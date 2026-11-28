@@ -911,3 +911,58 @@ html.lite .card.flipping .inner{animation-duration:.5s!important}
 .zlab{display:block!important;font:800 14px system-ui,sans-serif!important;letter-spacing:.22em!important;color:#fae8ff!important;text-shadow:0 0 4px #f0abfc,0 0 10px #e879f9,0 0 22px #a855f7,0 0 40px #7c3aed;animation:zneon 2.4s ease-in-out infinite alternate;z-index:1}
 @keyframes zneon{from{opacity:.75}to{opacity:1}}
 .pnl{z-index:90!important}.seat.dim{z-index:1!important}
+
+/* ===== v29 : plusieurs tables ===== */
+.ths{display:flex;gap:6px;flex:1}
+.ths button{flex:1;padding:5px 2px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#cbd5e1;font:700 12px system-ui,sans-serif}
+.ths button.on{background:linear-gradient(135deg,#a855f7,#22d3ee);color:#fff;border-color:transparent}
+#table{isolation:isolate}
+#scn{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+:root{--bk1:#6d28d9;--bk2:#2e1065;--emb:"T";--glow:#e879f9}
+.face.cback::before{background:repeating-linear-gradient(45deg,transparent 0 7px,#ffffff26 7px 8px),repeating-linear-gradient(-45deg,transparent 0 7px,#ffffff26 7px 8px),linear-gradient(135deg,var(--bk1),var(--bk2))!important}
+.face.cback i::after{content:var(--emb)!important}
+.zlab{text-shadow:0 0 4px var(--glow),0 0 10px var(--glow),0 0 22px var(--glow),0 0 40px var(--glow)!important}
+/* maison hantée */
+html[data-theme=haunt]{--bk1:#ea580c;--bk2:#2a0a02;--emb:"👻";--glow:#fb923c}
+html[data-theme=haunt] #table{background:radial-gradient(80% 50% at 80% 8%,#f9731633,transparent 60%),linear-gradient(180deg,#0a0612,#150a22 60%,#05030a)!important}
+html[data-theme=haunt] .felt{background:radial-gradient(ellipse at 50% 55%,#1f2a1c 0%,#0f1710 70%,#070b07 100%)!important;box-shadow:0 0 0 3px #b45309,0 0 0 6px #0a0612,0 0 36px 8px #f9731666,inset 0 0 60px #000!important}
+html[data-theme=haunt] .face.cback i{background:radial-gradient(circle at 35% 30%,#fff,#d6d3d1)!important;box-shadow:0 0 0 1.2cqw #ea580c,0 0 12px #fb923c!important}
+html[data-theme=haunt] .face.cback i::after{font-size:30cqw!important}
+.moon{position:absolute;right:8%;top:5%;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7d6,#fcd34d 60%,#d97706);box-shadow:0 0 40px 12px #fbbf2455,0 0 90px 30px #f59e0b33}
+.fog{position:absolute;left:-50%;width:200%;height:120px;background:radial-gradient(ellipse at 50% 50%,#c7d2fe30,transparent 65%);animation:fogm 22s linear infinite}
+.fog.f1{top:30%}.fog.f2{top:62%;animation-duration:30s;animation-direction:reverse}
+@keyframes fogm{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+.bat{position:absolute;left:-10%;font-size:22px;animation:batf 12s linear infinite;opacity:.8;filter:drop-shadow(0 0 6px #000)}
+@keyframes batf{0%{transform:translate(0,0) scaleX(1)}25%{transform:translate(30vw,-18px)}50%{transform:translate(60vw,10px)}75%{transform:translate(90vw,-14px)}100%{transform:translate(120vw,0)}}
+.gh{position:absolute;font-size:34px;opacity:.25;animation:ghf 5s ease-in-out infinite alternate}.gh.g2{animation-delay:-2s}
+@keyframes ghf{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-16px) rotate(6deg)}}
+.grave{position:absolute;left:0;right:0;bottom:0;width:100%;height:20%}
+.pk2{position:absolute;font-size:34px;filter:drop-shadow(0 0 10px #f97316);animation:flick 1.6s ease-in-out infinite alternate}.pk2.p2{animation-delay:-.8s}
+@keyframes flick{from{filter:drop-shadow(0 0 4px #f97316)}to{filter:drop-shadow(0 0 16px #fbbf24)}}
+/* hiver / Noël */
+html[data-theme=xmas]{--bk1:#dc2626;--bk2:#450a0a;--emb:"❄";--glow:#7dd3fc}
+html[data-theme=xmas] #table{background:radial-gradient(80% 50% at 50% 0%,#38bdf833,transparent 65%),linear-gradient(180deg,#0b1a3a,#10264f 55%,#07122b)!important}
+html[data-theme=xmas] .felt{background:radial-gradient(ellipse at 50% 55%,#14663a 0%,#0c4326 70%,#062915 100%)!important;box-shadow:0 0 0 3px #dc2626,0 0 0 6px #fde68a,0 0 0 8px #0b1a3a,0 0 34px 8px #ef444455,inset 0 0 60px #000a!important}
+html[data-theme=xmas] .face.cback i{background:radial-gradient(circle at 35% 30%,#fff,#bae6fd)!important;box-shadow:0 0 0 1.2cqw #16a34a,0 0 12px #7dd3fc!important}
+html[data-theme=xmas] .face.cback i::after{color:#0ea5e9!important}
+.sn2{position:absolute;top:-6%;color:#fff;opacity:.85;animation:snw linear infinite;text-shadow:0 0 6px #bae6fd}
+@keyframes snw{from{transform:translate(0,-5vh) rotate(0)}to{transform:translate(30px,108vh) rotate(360deg)}}
+.sn2.tree{top:auto;animation:none;font-size:30px;opacity:1}
+.lights{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-around;padding-top:4px}
+.lights i{width:9px;height:9px;border-radius:50%;margin-top:calc(var(--k,0)*1px);animation:lt 1.6s ease-in-out infinite alternate;box-shadow:0 0 10px currentColor}
+.lights i:nth-child(odd){margin-top:8px}
+@keyframes lt{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.2)}}
+.firs{position:absolute;left:0;right:0;bottom:0;width:100%;height:18%}
+html.lite .sn2:nth-child(n+14){display:none}
+.zlab{background:#1a0d3699;padding:4px 14px;border-radius:99px;font-size:15px!important}
+
+#scn2{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+html[data-theme=haunt] .felt{background:radial-gradient(ellipse at 50% 55%,rgba(31,42,28,.72) 0%,rgba(15,23,16,.78) 70%,rgba(7,11,7,.85) 100%)!important}
+html[data-theme=xmas] .felt{background:radial-gradient(ellipse at 50% 55%,rgba(20,102,58,.78) 0%,rgba(12,67,38,.82) 70%,rgba(6,41,21,.88) 100%)!important}
+.moon{z-index:0}
+html[data-theme=haunt] .gh{opacity:.35;font-size:40px}
+html[data-theme=haunt] .felt{background:radial-gradient(ellipse at 50% 55%,rgba(31,42,28,.5) 0%,rgba(15,23,16,.58) 70%,rgba(7,11,7,.7) 100%)!important}
+html[data-theme=xmas] .felt{background:radial-gradient(ellipse at 50% 55%,rgba(20,102,58,.55) 0%,rgba(12,67,38,.62) 70%,rgba(6,41,21,.75) 100%)!important}
+html[data-theme=haunt] #table{background:radial-gradient(80% 50% at 80% 8%,#f9731644,transparent 60%),linear-gradient(180deg,#0a0612 0%,#1c0f33 50%,#5a2236 100%)!important}
+.moon{top:7%;right:6%;width:84px;height:84px}
+.grave{height:26%}

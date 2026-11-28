@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '28';
+  const VERSION = '29';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -58,6 +58,30 @@
   $('#chatsend').onclick = doSend;
   $('#chattxt').onkeydown = (e) => { if (e.key === 'Enter') doSend(); };
   document.querySelectorAll('#chatq button').forEach((b) => { b.onclick = () => sendChat(b.textContent); });
+  /* Tables (thèmes) : néon, maison hantée, Noël */
+  const SCN = {
+    neon: '',
+    haunt: '<i class="moon"></i><i class="fog f1"></i><i class="fog f2"></i>' + [0, 1, 2, 3, 4].map((i) => '<span class="bat" style="top:' + (8 + i * 11) + '%;animation-delay:' + (-i * 3.1) + 's;animation-duration:' + (11 + i * 2) + 's">🦇</span>').join('') +
+      '<span class="gh" style="left:8%;top:30%">👻</span><span class="gh g2" style="right:6%;top:52%">👻</span>' +
+      '<svg class="grave" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 120V92l40-6 20 8 30-10 25 6 28-12 40 8 30-6 40 10 30-8 40 6 40-10 40 8 37-6v36z" fill="#0a0612"/><path d="M60 94V70q0-12 12-12t12 12v24zM250 90V66q0-12 12-12t12 12v24zM330 94V76q0-10 10-10t10 10v18z" fill="#1a1230"/><path d="M180 120V70h10V50l-6-8 6-14 6 14-6 8v20h10v50z" fill="#12091f"/></svg><span class="pk2" style="left:4%;bottom:3%">🎃</span><span class="pk2 p2" style="right:5%;bottom:3%">🎃</span>',
+    xmas: Array.from({ length: 26 }, (_, i) => '<span class="sn2" style="left:' + ((i * 37) % 100) + '%;animation-delay:' + (-(i % 9) * 1.1) + 's;animation-duration:' + (7 + (i % 5) * 1.6) + 's;font-size:' + (8 + (i % 4) * 4) + 'px">' + (i % 3 ? '❄' : '•') + '</span>').join('') +
+      '<div class="lights">' + Array.from({ length: 14 }, (_, i) => '<i style="background:' + ['#ef4444', '#22c55e', '#fde047', '#38bdf8'][i % 4] + ';animation-delay:' + (i % 4) * .4 + 's"></i>').join('') + '</div>' +
+      '<svg class="firs" viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M0 110V100h400v10z" fill="#e8f1ff"/><g fill="#14532d"><path d="M20 100l22-46 22 46zM30 78l12-26 12 26z"/><path d="M330 100l24-52 24 52z"/><path d="M92 100l16-34 16 34z"/><path d="M280 100l14-30 14 30z"/></g><g fill="#f8fafc"><path d="M36 64l6-12 6 12zM346 60l8-14 8 14z"/></g></svg><span class="sn2 tree" style="left:3%;bottom:2%">🎄</span><span class="sn2 tree" style="right:3%;bottom:2%">🎁</span>'
+  };
+  function setTheme(t) {
+    if (!SCN.hasOwnProperty(t)) t = 'neon';
+    try { localStorage.setItem('tp_theme', t); } catch (e) {}
+    document.documentElement.dataset.theme = t;
+    let sc = document.getElementById('scn'); const tb = $('#table');
+    if (!sc) { sc = document.createElement('div'); sc.id = 'scn'; tb.insertBefore(sc, tb.firstChild); }
+    sc.innerHTML = SCN[t];
+    let s2 = document.getElementById('scn2'); if (!s2) { s2 = document.createElement('div'); s2.id = 'scn2'; tb.insertBefore(s2, tb.firstChild.nextSibling); } s2.innerHTML = '';
+    sc.querySelectorAll('.bat,.gh,.sn2:not(.tree)').forEach((n) => s2.appendChild(n));
+    document.querySelectorAll('.ths button').forEach((b) => b.classList.toggle('on', b.dataset.th === t));
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'haunt' ? '#0a0612' : t === 'xmas' ? '#0b1a3a' : '#0b0618';
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('.ths [data-th]'); if (b) setTheme(b.dataset.th); });
+  { let t0 = 'neon'; try { t0 = localStorage.getItem('tp_theme') || 'neon'; } catch (e) {} setTheme(t0); }
   showStats();
   $('#btn-help').onclick = () => $('#help').classList.remove('hidden');
   $('#help-ok').onclick = () => $('#help').classList.add('hidden');
@@ -452,15 +476,15 @@
     const mi = G.players.findIndex((p) => p.id === 'me');
     const opp = []; for (let i = 1; i < n; i++) opp.push(G.players[(mi + i) % n]);
     const NO = opp.length, rowC = NO <= 3 ? [NO] : NO === 4 ? [2, 2] : [3, 2];
-    const zoneH = fh * (rowC.length === 1 ? .36 : .5), rowH = zoneH / rowC.length, pw = Math.min(fw / Math.max(...rowC), 150);
-    const ow = Math.max(30, Math.min(pw * .34, rowH * .34, 46)), oh = ow * 1.4, AS = rowC.length === 1 ? 64 : 54;
+    const AS = rowC.length === 1 ? 64 : 54, pw = Math.min(fw / Math.max(...rowC), 150);
+    const ow = Math.max(30, Math.min(pw * .34, 46)), oh = ow * 1.4, rowH = AS + 8 + oh + 12, zoneH = rowC.length * rowH + 16;
     const myTurn = cur.id === 'me' && G.phase === 'play', legal = myTurn ? G.legalMoves('me') : [];
     const can = (pid, pos) => legal.find((m) => m.type === 'hand' && m.pid === pid && m.pos === pos);
     if (sel && (!myTurn || !(can(sel, 'lo') || can(sel, 'hi')))) sel = null;
     let html = '', oi = 0;
     rowC.forEach((cnt, r) => {
       for (let q = 0; q < cnt; q++, oi++) {
-        const p = opp[oi], cx = fw / 2 + (q - (cnt - 1) / 2) * pw, top = 6 + r * rowH, L = p.hand.length, act = cur.id === p.id;
+        const p = opp[oi], cx = fw / 2 + (q - (cnt - 1) / 2) * pw, top = 22 + r * rowH, L = p.hand.length, act = cur.id === p.id;
         const tap = myTurn && !sel && (can(p.id, 'lo') || can(p.id, 'hi'));
         const step = L > 1 ? Math.min(ow * .52, (pw - 14 - ow) / (L - 1)) : 0, x0 = cx - (ow + step * (L - 1)) / 2, fy = top + AS + 8;
         if (!sel || sel === p.id) p.hand.forEach((c, k) => { if (sel === p.id) return; put(c, cl, x0 + k * step, fy, ow, { alive, z: 2 + k, opp: true }); });
@@ -470,21 +494,22 @@
     });
     // panneau du joueur choisi : son tas de cartes + boutons « la plus basse / la plus haute »
     if (sel) {
-      const p = G.player(sel), L = p.hand.length, PH = Math.min(zoneH + 6, 214), pwid = fw - 16;
-      let ow2 = 52, step2 = 0, ups = p.hand.filter((c) => G.faceUp(c.id)).length;
-      for (const o2 of [52, 46, 40, 34]) { ow2 = o2; const dn = L - ups; step2 = dn > 1 ? Math.min(ow2 * .6, (pwid - 16 - ow2 - ups * ow2 * 1.08) / (dn - 1)) : 0; if (step2 >= 9 || dn <= 1) break; }
+      const p = G.player(sel), L = p.hand.length, pwid = fw - 16, short = fh < 520;
+      let ow2 = short ? 40 : 52, step2 = 0, ups = p.hand.filter((c) => G.faceUp(c.id)).length;
+      for (const o2 of (short ? [40, 36, 32] : [52, 46, 40, 34])) { ow2 = o2; const dn = L - ups; step2 = dn > 1 ? Math.min(ow2 * .6, (pwid - 16 - ow2 - ups * ow2 * 1.08) / (dn - 1)) : 0; if (step2 >= 9 || dn <= 1) break; }
+      const PH = 70 + ow2 * 1.4 + 14 + 40 + 10;
       let xx = 8 + (pwid - 16 - (ow2 + p.hand.reduce((s, c, k) => s + (k < L - 1 ? (G.faceUp(c.id) ? ow2 * 1.08 : step2) : 0), 0))) / 2 + 8;
-      p.hand.forEach((c, k) => { put(c, cl, xx, 4 + AS + 18, ow2, { alive, z: 40 + k, pan: true }); xx += G.faceUp(c.id) ? ow2 * 1.08 : step2; });
+      p.hand.forEach((c, k) => { put(c, cl, xx, 4 + 70 - 4, ow2, { alive, z: 40 + k, pan: true }); xx += G.faceUp(c.id) ? ow2 * 1.08 : step2; });
       const chips = G.revealed.map((r) => '<i class="rv" style="--a:' + CH[r.card.num - 1].a + ';--b:' + CH[r.card.num - 1].b + '">' + r.card.num + '</i>').join('');
       html += '<div class="pnl" style="left:8px;top:4px;width:' + pwid + 'px;height:' + PH + 'px"><div class="ph">' + av(p.avatar, 'playing') + '<div class="sn"><span>' + esc(p.name.split(' ').pop()) + '</span><em>' + L + ' carte' + (L > 1 ? 's' : '') + ' · ' + pips(p.trios.length) + '</em></div>' + (chips ? '<div class="rvs"><small>Retournées</small>' + chips + '</div>' : '') + '<button class="px" type="button">✕</button></div>' +
         '<div class="pb"><button class="pbtn" type="button" data-pos="lo"' + (can(sel, 'lo') ? '' : ' disabled') + '>◀ La plus basse</button><button class="pbtn" type="button" data-pos="hi"' + (can(sel, 'hi') ? '' : ' disabled') + '>La plus haute ▶</button></div></div>';
     }
     // centre : cartes posées sur la table, bien au milieu de la zone libre
     const total = G.center.length, cols = Math.max(1, Math.ceil(total / 2)), rowsC = total > cols ? 2 : 1;
-    const zTop = 6 + zoneH + 10, zH = fh - zTop - 14;
-    const cw = Math.max(34, Math.min(fw * 0.84 / cols - 6, zH / rowsC / 1.4 - 8, 62)), ch = cw * 1.4;
-    const gx = cols * (cw + 6) - 6, gy = rowsC * (ch + 6) - 6, x0c = fw / 2 - gx / 2, y0c = zTop + (zH - gy) / 2 + 8;
-    html += '<div class="zlab" style="left:' + fw / 2 + 'px;top:' + (y0c - 26) + 'px">Cartes du milieu</div>';
+    const zTop = 6 + zoneH + 14, zH = fh - zTop - 12, LAB = 30;
+    const cw = Math.max(34, Math.min(fw * 0.84 / cols - 6, (zH - LAB) / rowsC / 1.4 - 8, 62)), ch = cw * 1.4;
+    const gx = cols * (cw + 6) - 6, gy = rowsC * (ch + 6) - 6, x0c = fw / 2 - gx / 2, y0c = zTop + LAB + Math.max(0, (zH - LAB - gy) / 2);
+    html += '<div class="zlab" style="left:' + fw / 2 + 'px;top:' + (y0c - 28) + 'px">Cartes du milieu</div>';
     if (seats.dataset.h !== html) { seats.innerHTML = html; seats.dataset.h = html; }
     G.center.forEach((c, i) => {
       if (!c) return;
@@ -505,7 +530,7 @@
     const mine = cur.id === 'me';
     const hud = $('#hud');
     hud.classList.toggle('mine', mine && G.phase === 'play');
-    hud.textContent = G.phase === 'play' ? (mine ? 'À toi ! Carte ' + (G.revealed.length + 1) + ' / 3 · touche un joueur ou le centre' : cur.name + ' joue… (' + G.revealed.length + '/3)') : '';
+    hud.textContent = G.phase === 'play' ? (mine ? 'À toi ! Carte ' + (G.revealed.length + 1) + ' / 3' : cur.name + ' joue… (' + G.revealed.length + '/3)') : '';
     $('#meinfo').classList.toggle('active', mine);
     const mh = av(profile.av, 'bk' + (mine && G.phase === 'play' ? ' playing' : '')) + '<span>' + esc(profile.name) + ' · ' + me.hand.length + ' cartes ' + pips(me.trios.length) + '' + '</span>';
     if ($('#meinfo').dataset.h !== mh) { $('#meinfo').innerHTML = mh; $('#meinfo').dataset.h = mh; }
