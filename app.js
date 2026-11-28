@@ -96,7 +96,7 @@
     const on = (ev, fn) => g.on(ev, (d) => { if (G === g && gen === my) fn(d); });
     on('turn', () => { render(); botStep(); });
     on('reveal', () => render());
-    on('mismatch', () => { toast('Raté !'); render(); });
+    on('mismatch', () => { toast(['Raté !', 'Aïe !', 'Pas de chance !', 'Oups !'][Math.floor(Math.random() * 4)]); document.body.classList.add('wobble'); setTimeout(() => document.body.classList.remove('wobble'), 500); if (navigator.vibrate) navigator.vibrate(60); render(); });
     on('flipback', () => render());
     on('trio', (d) => {
       render();
@@ -125,7 +125,7 @@
     e.classList.toggle('shown', G.faceUp(card.id));
     e.classList.toggle('pick', pickMap.has(card.id));
     const lift = G.faceUp(card.id);
-    e.style.transform = 'translate(' + x + 'px,' + (y - (o.mine && lift ? 12 : 0)) + 'px) scale(' + (lift && !o.mine ? 1.22 : 1) + ')';
+    e.style.transform = 'translate(' + x + 'px,' + (y - (o.mine && lift ? 12 : 0) + (o.dy || 0)) + 'px) ' + (o.mine ? 'perspective(500px) rotateX(10deg) rotate(' + (o.rot || 0) + 'deg) ' : '') + 'scale(' + (lift && !o.mine ? 1.22 : 1) + ')';
     e.style.zIndex = lift ? 20 : (o.z || 1);
     o.alive.add(card.id);
   }
@@ -173,7 +173,7 @@
     const k = me.hand.length;
     const step = k > 1 ? Math.min(w * 0.92, (hw - w - 10) / (k - 1)) : 0;
     const sx = (hw - (w + step * (k - 1))) / 2;
-    me.hand.forEach((c, i) => put(c, hand, sx + i * step, hh - w * 1.4 - 4, w, { alive, up: true, mine: true, z: 3 + i }));
+    me.hand.forEach((c, i) => { const m = i - (k - 1) / 2; put(c, hand, sx + i * step, hh - w * 1.4 - 4, w, { alive, up: true, mine: true, z: 3 + i, rot: m * 2.2, dy: Math.abs(m) * Math.abs(m) * 0.6 }); });
 
     els.forEach((e, id) => { if (!alive.has(id)) { els.delete(id); e.classList.add('gone'); setTimeout(() => e.remove(), 400); } });
 
@@ -211,7 +211,18 @@
     }, 1000);
   }
 
+  function confetti() {
+    const cols = ['#e879f9', '#a78bfa', '#38bdf8', '#fde68a', '#f472b6'];
+    for (let i = 0; i < 40; i++) {
+      const d = document.createElement('i'); d.className = 'confetti';
+      d.style.left = Math.random() * 100 + '%'; d.style.background = cols[i % 5];
+      d.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px'); d.style.setProperty('--r', (Math.random() * 720) + 'deg');
+      d.style.animationDelay = Math.random() * 0.8 + 's';
+      document.body.appendChild(d); setTimeout(() => d.remove(), 3000);
+    }
+  }
   function endScreen(p) {
+    if (p.id === 'me') confetti();
     const win = p.id === 'me';
     $('#end').innerHTML = '<div class="sheet end"><big>' + (win ? 'TU GAGNES !' : esc(p.name) + ' gagne') + '</big>' +
       '<p>' + (p.trios.includes(7) ? 'Trio de 7 !' : '3 trios : ' + p.trios.map((t) => '★' + t).join(' ')) + '</p>' +

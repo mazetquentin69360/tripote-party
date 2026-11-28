@@ -141,3 +141,31 @@ body.shake #app{animation:shake .6s}
 @keyframes spin{to{filter:hue-rotate(40deg)}}
 .fx-box:has(.fx-ray){animation:rot 6s linear infinite}
 @keyframes rot{to{transform:rotate(30deg) scale(1.1)}}
+
+/* ===== Amélioration design : 3D légère, néons modernes, plus de fun ===== */
+.face{box-shadow:0 3px 0 #0006,0 8px 14px #000a,inset 0 0 0 1px #fff3}
+.face.front::after{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,#ffffffaa 50%,transparent 60%);transform:translateX(-120%);pointer-events:none}
+.card.up .face.front::after{animation:sheen .9s .25s ease-out}
+@keyframes sheen{to{transform:translateX(120%)}}
+.face.front::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:linear-gradient(160deg,#fff4 0%,transparent 35%,#0005 100%)}
+.card.shown::after{content:"";position:absolute;inset:-6%;border-radius:12cqw;border:3px solid #38bdf8;box-shadow:0 0 18px #38bdf8,inset 0 0 14px #38bdf8;pointer-events:none;animation:ring .7s ease-out forwards}
+@keyframes ring{from{transform:scale(.8);opacity:1}to{transform:scale(1.35);opacity:0}}
+.card.pick .face.back{border-color:#fde68a}
+.felt{background:radial-gradient(ellipse at 50% 55%,#35167a 0%,#170a38 65%,#0b0520 100%)}
+.felt::before{content:"";position:absolute;inset:-3px;border-radius:33px;padding:3px;background:conic-gradient(from var(--ang,0deg),#a855f7,#22d3ee,#e879f9,#7c3aed,#a855f7);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;animation:spinb 5s linear infinite}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spinb{to{--ang:360deg}}
+.felt{overflow:visible}
+.rim{border:1px solid #c4b5fd44;box-shadow:inset 0 0 30px #7c3aed55}
+.neon{position:relative;overflow:hidden}
+.neon::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#fff5,transparent);animation:btnsheen 3s infinite}
+@keyframes btnsheen{to{left:130%}}
+#toast{font-size:22px;padding:12px 26px;top:22%}
+#toast.on{animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes pop{from{transform:translate(-50%,0) scale(.3) rotate(-8deg)}}
+.hud.mine{animation:hudp 1s ease-in-out infinite alternate}
+@keyframes hudp{to{text-shadow:0 0 18px #fde68a}}
+body.wobble #app{animation:wob .45s}
+@keyframes wob{25%{transform:translateX(-5px) rotate(-.4deg)}75%{transform:translateX(5px) rotate(.4deg)}}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:150;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r))}}
