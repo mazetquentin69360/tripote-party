@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '30';
+  const VERSION = '31';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -34,6 +34,7 @@
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   let selAv = 1;
+  let pendingJoin = '';
   function openProfile() {
     $('#pf-name').value = profile ? profile.name : '';
     selAv = profile ? profile.av : 1;
@@ -51,6 +52,7 @@
     profile = { name, av: selAv };
     saveProfile(); drawChip();
     $('#profile').classList.add('hidden');
+    if (pendingJoin) { const c = pendingJoin; pendingJoin = ''; joinOnline(c); }
   };
   $('#chip').onclick = openProfile;
   $('#chatbtn').onclick = () => { const s = $('#chatin'); s.classList.toggle('hidden'); if (!s.classList.contains('hidden')) $('#chattxt').focus(); };
@@ -176,6 +178,7 @@
   $('#btn-join').onclick = () => joinOnline($('#join-code').value);
   $('#btn-copy').onclick = () => {
     const link = location.href.split('?')[0] + '?g=' + room.code;
+    if (navigator.share) { navigator.share({ title: 'Tripote Party', text: 'Rejoins ma partie de Tripote Party !', url: link }).catch(() => {}); return; }
     try { navigator.clipboard.writeText(link); } catch (e) {}
     toast('Lien copié : envoie-le à tes potes');
   };
@@ -294,7 +297,7 @@
     g.on('reveal', (d) => remember(d));
   }
   /* Reprise après un rechargement de la page (téléphone qui a fermé l'onglet) */
-  function awayTimer(p) { clearTimeout(p.__t); p.__t = setTimeout(() => { if (conns[p.id]) return; p.bot = true; const gp = G && G.player(p.id); if (gp) gp.bot = true; toast(p.name + ' est parti : un bot le remplace'); botStep(); }, 30000); }
+  function awayTimer(p) { clearTimeout(p.__t); p.__t = setTimeout(() => { if (conns[p.id]) return; p.bot = true; const gp = G && G.player(p.id); if (gp) gp.bot = true; toast(p.name + ' est parti : un bot le remplace'); botStep(); }, 90000); }
   function resumeHost(sv) {
     room = { code: sv.code, online: sv.role === 'host', players: sv.players, you: 0 }; guestN = sv.guestN || 0; conns = {};
     role = sv.role; gen++; const my = gen;
@@ -422,7 +425,7 @@
     net = window.Net.join(code, {
       open() { rcTries = 0; ssSet('tp_sess', { code, ts: Date.now() }); net.send({ t: 'hello', name: profile.name, avatar: profile.av, token: myToken, has: !!G && !!$('#table') && !$('#table').classList.contains('hidden') }); },
       data(m) {
-        if (mine !== netGen) return;
+        if (mine !== netGen) return; lastRx = Date.now(); lastCode = code;
         if (m.t === 'full') { toast(m.why); netGen++; net.close(); return; }
         if (m.t === 'chat') { showChat(m); return; }
         if (m.t === 'room') { if (G && m.t === 'room' && !$('#table').classList.contains('hidden')) return; room = { code: m.code, online: true, guest: true, players: m.players.map((p, i) => ({ id: 'r' + i, name: p.name, avatar: p.avatar, bot: p.bot, lvl: p.lvl })), you: m.you }; drawRoom(); show('room'); return; }
@@ -443,7 +446,27 @@
     });
     role = 'guest';
   }
-  let rcTries = 0;
+  let rcTries = 0, lastRx = Date.now(), lastCode = '', wl = null, hiddenAt = 0;
+  /* Écran verrouillé / appli en arrière-plan : on garde l'écran allumé pendant la partie et on se reconnecte tout de suite au retour */
+  async function keepAwake(on) {
+    try {
+      if (on && 'wakeLock' in navigator && !document.hidden) { if (!wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } }
+      else if (!on && wl) { await wl.release(); wl = null; }
+    } catch (e) { wl = null; }
+  }
+  const inGame = () => !!G && !!$('#table') && !$('#table').classList.contains('hidden');
+  function revive(why) {
+    if (!(role === 'guest' || (room && room.guest)) || !lastCode || !inGame()) return;
+    toast('Reconnexion…'); rcTries = 0; joinOnline(lastCode, true);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    keepAwake(inGame());
+    if (role === 'guest' && inGame() && (Date.now() - hiddenAt > 3000 || Date.now() - lastRx > 7000)) revive('retour');
+  });
+  window.addEventListener('pageshow', (e) => { if (e.persisted && role === 'guest') revive('pageshow'); });
+  window.addEventListener('online', () => { if (role === 'guest') revive('online'); });
+  setInterval(() => { keepAwake(inGame()); if (role === 'guest' && inGame() && !document.hidden && Date.now() - lastRx > 13000) { lastRx = Date.now(); revive('silence'); } }, 4000);
   setInterval(() => { try { if (role === 'host') Object.keys(conns).forEach((k) => { try { conns[k].send({ t: 'p' }); } catch (e) {} }); else if (role === 'guest' && net) net.send({ t: 'p' }); } catch (e) {} }, 5000);
 
   /* Avant l'animation : on montre les 3 cartes du trio, zoomées, avec leur origine (2,8 s) */
@@ -673,7 +696,11 @@
   window.addEventListener('resize', () => render());
   if (profile) drawChip(); else { profile = { name: '', av: 1 }; openProfile(); profile = null; }
   const q = new URLSearchParams(location.search).get('g');
-  if (q) $('#join-code').value = q.toUpperCase();
+  if (q) {
+    $('#join-code').value = q.toUpperCase();
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (profile) setTimeout(() => joinOnline(q), 400); else pendingJoin = q;
+  }
   if (!profile) { /* profil demandé à l'ouverture */ }
   window.TP = { get room() { return room; }, get G() { return G; }, get net() { return net; }, render };
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
