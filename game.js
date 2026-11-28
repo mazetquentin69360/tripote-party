@@ -5,7 +5,7 @@
    - À son tour : on retourne une carte à la fois : la plus petite ou la plus grande d'un autre joueur, ou une carte du centre.
      Sa propre carte ne se retourne qu'une fois que les 2 autres cartes identiques sont sorties.
    - Si la carte est différente de la précédente, le tour s'arrête. Trois cartes identiques = un trio.
-   - Cartes d'un joueur visibles 4 s, cartes du centre 5 s, puis elles se retournent.
+   - Toutes les cartes restent visibles 3,2 s, puis se retournent ; le joueur suivant ne joue qu'après.
    - Gagne : 3 trios, ou le trio de 7 tout de suite. */
 (function () {
   const DEAL = { 3: 9, 4: 7, 5: 6, 6: 5 };
@@ -13,7 +13,7 @@
 
   class Game {
     constructor(players, opts) {
-      this.opts = Object.assign({ handMs: 4000, centerMs: 5000, ownAnytime: false }, opts || {});
+      this.opts = Object.assign({ handMs: 3200, centerMs: 3200, ownAnytime: false }, opts || {});
       this.players = players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, bot: !!p.bot, hand: [], trios: [] }));
       this.listeners = {};
       this.center = [];
@@ -99,7 +99,7 @@
         setTimeout(() => { this.locked.delete(r.card.id); this.emit('flipback', r.card.id); }, ms);
       });
       this.emit('mismatch', shown);
-      setTimeout(() => this.nextTurn(), 1500);
+      setTimeout(() => this.nextTurn(), Math.max(this.opts.handMs, this.opts.centerMs) + 400);
     }
 
     trio() {

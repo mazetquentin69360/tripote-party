@@ -62,61 +62,160 @@
   }
   function drawRoom() {
     $('#room-code').textContent = room.code;
+    const g = !!room.guest;
     $('#room-players').innerHTML = room.players.map((p, i) =>
-      '<li>' + av(p.avatar) + '<span>' + esc(p.name) + '</span>' + (p.bot ? '<button data-rm="' + i + '" type="button">Retirer</button>' : '<small>toi</small>') + '</li>').join('');
+      '<li>' + av(p.avatar) + '<span>' + esc(p.name) + '</span>' + (p.bot && !g ? '<button data-rm="' + i + '" type="button">Retirer</button>' : (i === (g ? room.you : 0) ? '<small>toi</small>' : (p.bot ? '<small>bot</small>' : ''))) + '</li>').join('');
     const n = room.players.length;
-    $('#room-note').textContent = n < 3 ? 'Il faut au moins 3 joueurs (' + n + '/6)' : n + '/6 joueurs';
+    ['#btn-addbot', '#btn-start', '#btn-copy'].forEach((q) => $(q).classList.toggle('hidden', g && q !== '#btn-copy' ? true : (g && q === '#btn-copy')));
+    $('#room-note').textContent = g ? 'En attente de l\'hôte… (' + n + '/6)' : (n < 3 ? 'Il faut au moins 3 joueurs (' + n + '/6)' : n + '/6 joueurs');
     $('#btn-start').style.opacity = n < 3 ? .4 : 1;
   }
   $('#room-players').addEventListener('click', (e) => {
     const b = e.target.closest('[data-rm]'); if (!b) return;
-    room.players.splice(+b.dataset.rm, 1); drawRoom();
+    room.players.splice(+b.dataset.rm, 1); drawRoom(); broadcastRoom();
   });
-  $('#btn-create').onclick = () => { newRoom(); drawRoom(); show('room'); };
-  $('#btn-bots').onclick = () => { newRoom(); addBot(); addBot(); addBot(); startGame(); };
-  $('#btn-addbot').onclick = () => { addBot(); drawRoom(); };
-  $('#btn-join').onclick = () => toast('Rejoindre en ligne : pas encore prêt');
+  $('#btn-create').onclick = () => { if (!window.Peer && !window.TP_LOOP) { toast('Réseau indisponible'); return; } createOnline(); toast('Création du salon…'); };
+  $('#btn-bots').onclick = () => { newRoom(); room.online = false; addBot(); addBot(); addBot(); startGame(); };
+  $('#btn-addbot').onclick = () => { addBot(); drawRoom(); broadcastRoom(); };
+  $('#btn-join').onclick = () => joinOnline($('#join-code').value);
   $('#btn-copy').onclick = () => {
     const link = location.href.split('?')[0] + '?g=' + room.code;
     try { navigator.clipboard.writeText(link); } catch (e) {}
-    toast('Lien copié (il ne marchera qu\'en ligne, bientôt)');
+    toast('Lien copié : envoie-le à tes potes');
   };
   $('#btn-start').onclick = () => { if (room.players.length < 3) { toast('Il faut 3 joueurs minimum'); return; } startGame(); };
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) { stopGame(); show(b.dataset.go); } });
   $('#btn-quit').onclick = () => { stopGame(); show('home'); };
 
   /* ---------- Table ---------- */
-  function stopGame() { gen++; G = null; clearTimeout(botTimer); els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
+  function stopGame(keepNet) { gen++; G = null; clearTimeout(botTimer); if (!keepNet && net) { net.close(); net = null; conns = {}; role = 'local'; } els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
+
+  /* role : 'local' (bots seuls), 'host' (partie en ligne, c'est moi qui fais tourner), 'guest' (invité) */
+  let role = 'local', net = null, myId = null, conns = {};
+  const H = {
+    turn() { render(); botStep(); },
+    reveal() { render(); },
+    mismatch() { toast(['Raté !', 'Aïe !', 'Pas de chance !', 'Oups !'][Math.floor(Math.random() * 4)]); document.body.classList.add('wobble'); setTimeout(() => document.body.classList.remove('wobble'), 500); if (navigator.vibrate) navigator.vibrate(60); render(); },
+    flipback() { render(); },
+    trio(d) { render(); window.playTrio(d.num, d.pid === 'me' ? 'Tu' : d.name, () => { if (role !== 'guest' && G) G.resume(); }); },
+    win(p) { endScreen(p); }
+  };
+  const backId = (vid, id) => (id === 'me' ? vid : id === 'host' ? 'me' : id);
+
+  function sendAll(ev, d) {
+    if (role !== 'host') return;
+    Object.keys(conns).forEach((pid) => {
+      const p = G.player(pid); if (!p || p.bot) return;
+      const map = (id) => (id === pid ? 'me' : id === 'me' ? 'host' : id);
+      const dd = d ? Object.assign({}, d, d.pid ? { pid: map(d.pid) } : {}, d.id ? { id: map(d.id) } : {}) : d;
+      try { conns[pid].send({ t: 'ev', ev, d: dd, s: window.Net.snapshot(G, pid) }); } catch (e) {}
+    });
+  }
 
   function startGame() {
-    stopGame();
+    stopGame(true);
+    role = room.online ? 'host' : 'local';
     const g = new window.Game(room.players, {});
     G = g;
     const my = gen;
-    const on = (ev, fn) => g.on(ev, (d) => { if (G === g && gen === my) fn(d); });
-    on('turn', () => { render(); botStep(); });
-    on('reveal', () => render());
-    on('mismatch', () => { toast(['Raté !', 'Aïe !', 'Pas de chance !', 'Oups !'][Math.floor(Math.random() * 4)]); document.body.classList.add('wobble'); setTimeout(() => document.body.classList.remove('wobble'), 500); if (navigator.vibrate) navigator.vibrate(60); render(); });
-    on('flipback', () => render());
-    on('trio', (d) => {
-      render();
-      const p = g.player(d.pid);
-      window.playTrio(d.num, p.id === 'me' ? 'Tu' : p.name, () => { if (G === g) g.resume(); });
+    const on = (ev, fn, adapt) => g.on(ev, (d) => {
+      if (G !== g || gen !== my) return;
+      const dd = adapt ? adapt(d) : d;
+      fn(dd); sendAll(ev, dd);
     });
-    on('win', (p) => endScreen(p));
+    on('turn', H.turn);
+    on('reveal', H.reveal);
+    on('mismatch', H.mismatch);
+    on('flipback', H.flipback);
+    on('trio', H.trio, (d) => ({ pid: d.pid, num: d.num, name: g.player(d.pid).name }));
+    on('win', H.win, (p) => ({ id: p.id, name: p.name, trios: p.trios }));
+    if (role === 'host') Object.keys(conns).forEach((pid) => { try { conns[pid].send({ t: 'start' }); } catch (e) {} });
     show('table');
     g.start();
+  }
+
+  /* Invité : applique ce que l'hôte envoie */
+  function guestEvent(m) {
+    if (m.t === 'start') { gen++; els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#end').classList.add('hidden'); role = 'guest'; show('table'); return; }
+    if (m.t !== 'ev') return;
+    G = new window.Net.View(m.s);
+    const d = m.d;
+    if (m.ev === 'win') d.trios = d.trios || [];
+    H[m.ev] && H[m.ev](d);
+  }
+
+  /* ---------- Salon en ligne ---------- */
+  function broadcastRoom() {
+    const list = room.players.map((p) => ({ name: p.name, avatar: p.avatar, bot: p.bot }));
+    Object.keys(conns).forEach((pid, i) => {
+      const idx = room.players.findIndex((p) => p.id === pid);
+      try { conns[pid].send({ t: 'room', code: room.code, players: list, you: idx }); } catch (e) {}
+    });
+  }
+  function createOnline() {
+    newRoom(); room.online = true; conns = {}; role = 'host';
+    let tries = 0;
+    const open = () => {
+      if (net) net.close();
+      net = window.Net.host(room.code, {
+        open() { drawRoom(); show('room'); },
+        error(e) { if (e && e.type === 'unavailable-id' && tries++ < 5) { room.code = mkCode(); open(); } else toast('Connexion impossible pour l\'instant'); },
+        conn(c) { c.__pending = true; },
+        data(c, d) {
+          if (d.t === 'hello') {
+            if (G && G.phase !== 'over' && G.phase !== 'idle') { c.send({ t: 'full', why: 'Partie déjà lancée' }); return; }
+            if (room.players.length >= 6) { c.send({ t: 'full', why: 'Salon plein (6)' }); return; }
+            const id = 'g' + (++guestN);
+            room.players.push({ id, name: String(d.name || 'Joueur').slice(0, 14), avatar: CH[(d.avatar | 0) - 1] ? d.avatar | 0 : 1, bot: false });
+            conns[id] = c; c.__id = id; drawRoom(); broadcastRoom();
+          } else if (d.t === 'act' && G && c.__id) {
+            const src = d.src.type === 'hand' ? { type: 'hand', pid: backId(c.__id, d.src.pid), pos: d.src.pos } : d.src;
+            G.reveal(c.__id, src);
+          }
+        },
+        close(c) {
+          const id = c.__id; if (!id) return;
+          delete conns[id];
+          const p = room.players.find((x) => x.id === id);
+          if (G && G.phase !== 'idle' && G.phase !== 'over') { if (p) { p.bot = true; const gp = G.player(id); if (gp) gp.bot = true; } toast((p ? p.name : 'Un joueur') + ' est parti : un bot le remplace'); botStep(); }
+          else { room.players = room.players.filter((x) => x.id !== id); drawRoom(); broadcastRoom(); }
+        }
+      });
+    };
+    open();
+  }
+  let guestN = 0;
+  function joinOnline(code) {
+    code = code.trim().toUpperCase();
+    if (code.length < 4) { toast('Entre le code à 4 lettres'); return; }
+    if (net) net.close();
+    toast('Connexion…');
+    net = window.Net.join(code, {
+      open() { net.send({ t: 'hello', name: profile.name, avatar: profile.av }); },
+      data(m) {
+        if (m.t === 'full') { toast(m.why); net.close(); return; }
+        if (m.t === 'room') { room = { code: m.code, online: true, guest: true, players: m.players.map((p, i) => ({ id: 'r' + i, name: p.name, avatar: p.avatar, bot: p.bot })), you: m.you }; drawRoom(); show('room'); return; }
+        guestEvent(m);
+      },
+      close() { if (role === 'guest' || (room && room.guest)) { toast('Connexion perdue'); stopGame(); show('home'); } },
+      error() { toast('Partie introuvable (code ou connexion bloquée)'); }
+    });
+    role = 'guest';
   }
 
   function put(card, layer, x, y, w, o) {
     let e = els.get(card.id);
     if (!e) {
-      const c = CH[card.num - 1];
       e = document.createElement('div');
       e.className = 'card'; e.dataset.id = card.id;
-      e.innerHTML = '<div class="inner"><div class="face back"><i></i></div><div class="face front" style="--a:' + c.a + ';--b:' + c.b + '">' +
-        window.artSvg(card.num) + '<b class="num">' + card.num + '</b><em>' + c.name + '</em></div></div>';
+      e.innerHTML = '<div class="inner"><div class="face back"><i></i></div><div class="face front"></div></div>';
       els.set(card.id, e);
+    }
+    if (card.num && e.dataset.num !== String(card.num)) {
+      const c = CH[card.num - 1], f = e.querySelector('.front');
+      f.style.setProperty('--a', c.a); f.style.setProperty('--b', c.b);
+      f.innerHTML = window.artSvg(card.num) + '<b class="num">' + card.num + '</b><em>' + c.name + '</em>';
+      e.dataset.num = card.num;
     }
     if (e.parentNode !== layer) layer.appendChild(e);
     e.style.setProperty('--w', w + 'px');
@@ -188,12 +287,13 @@
   document.addEventListener('click', (e) => {
     const c = e.target.closest('.card.pick'); if (!c || !G) return;
     const src = pickMap.get(c.dataset.id);
-    if (src && G.phase === 'play' && G.current().id === 'me') { G.reveal('me', src); }
+    if (!src || G.phase !== 'play' || G.current().id !== 'me') return;
+    if (role === 'guest') net.send({ t: 'act', src }); else G.reveal('me', src);
   });
 
   function botStep() {
     clearTimeout(botTimer);
-    if (!G || G.phase !== 'play') return;
+    if (!G || role === 'guest' || G.phase !== 'play') return;
     const g = G, p = g.current();
     if (!p.bot) return;
     botTimer = setTimeout(() => {
@@ -226,9 +326,9 @@
     const win = p.id === 'me';
     $('#end').innerHTML = '<div class="sheet end"><big>' + (win ? 'TU GAGNES !' : esc(p.name) + ' gagne') + '</big>' +
       '<p>' + (p.trios.includes(7) ? 'Trio de 7 !' : '3 trios : ' + p.trios.map((t) => '★' + t).join(' ')) + '</p>' +
-      '<button id="e-again" class="big neon" type="button">Rejouer</button><button id="e-home" class="big ghost" type="button">Accueil</button></div>';
+      (role === 'guest' ? '<p>L\'hôte peut relancer une partie.</p>' : '<button id="e-again" class="big neon" type="button">Rejouer</button>') + '<button id="e-home" class="big ghost" type="button">Accueil</button></div>';
     $('#end').classList.remove('hidden');
-    $('#e-again').onclick = () => { $('#end').classList.add('hidden'); startGame(); };
+    if ($('#e-again')) $('#e-again').onclick = () => { $('#end').classList.add('hidden'); startGame(); };
     $('#e-home').onclick = () => { stopGame(); show('home'); };
   }
 
