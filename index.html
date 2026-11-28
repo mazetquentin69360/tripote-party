@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0618">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Tripote Party</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Accueil -->
+  <section id="home" class="screen">
+    <div class="logo"><span>TRIPOTE</span><b>PARTY</b></div>
+    <button id="chip" class="chip" type="button"></button>
+    <div class="menu">
+      <button id="btn-create" class="big neon" type="button">Créer une partie</button>
+      <div class="join">
+        <input id="join-code" maxlength="6" placeholder="CODE" autocomplete="off" autocapitalize="characters">
+        <button id="btn-join" class="big ghost" type="button">Rejoindre</button>
+      </div>
+      <button id="btn-bots" class="big ghost" type="button">Partie d'essai avec des bots</button>
+    </div>
+    <p class="foot">3 à 6 joueurs · entre potes</p>
+  </section>
+
+  <!-- Salon -->
+  <section id="room" class="screen hidden">
+    <button class="back" data-go="home" type="button">‹ Retour</button>
+    <h2>Salon</h2>
+    <div class="code-box"><small>CODE DE LA PARTIE</small><strong id="room-code">----</strong></div>
+    <button id="btn-copy" class="big ghost small" type="button">Copier le lien d'invitation</button>
+    <ul id="room-players" class="plist"></ul>
+    <div class="row">
+      <button id="btn-addbot" class="big ghost small" type="button">+ Ajouter un bot</button>
+      <button id="btn-start" class="big neon small" type="button">Lancer</button>
+    </div>
+    <p id="room-note" class="note"></p>
+  </section>
+
+  <!-- Table -->
+  <section id="table" class="screen hidden">
+    <div id="hud" class="hud"></div>
+    <button id="btn-quit" class="quit" type="button">✕</button>
+    <div class="felt-wrap">
+      <div id="felt" class="felt">
+        <div class="rim"></div>
+        <div id="seats"></div>
+        <div id="center" class="center"></div>
+      </div>
+    </div>
+    <div id="me" class="me">
+      <div id="meinfo" class="meinfo"></div>
+      <div id="hand" class="hand"></div>
+    </div>
+  </section>
+
+  <!-- Profil -->
+  <div id="profile" class="modal hidden">
+    <div class="sheet">
+      <h3>Ton profil</h3>
+      <input id="pf-name" maxlength="14" placeholder="Ton prénom ou pseudo" autocomplete="off">
+      <p class="lbl">Choisis ton personnage</p>
+      <div id="pf-avatars" class="avatars"></div>
+      <button id="pf-ok" class="big neon" type="button">C'est parti</button>
+    </div>
+  </div>
+
+  <div id="fx" class="hidden"></div>
+  <div id="end" class="modal hidden"></div>
+  <div id="toast"></div>
+</div>
+<script src="cards.js"></script>
+<script src="game.js"></script>
+<script src="fx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

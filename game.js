@@ -1,0 +1,138 @@
+/* Règles de Tripote Party (moteur sans interface).
+   Règles données par Quentin :
+   - 36 cartes (1 à 12, 3 exemplaires), distribuées : 3 joueurs = 9, 4 = 7, 5 = 6, 6 = 5. Le reste forme le centre.
+   - Chaque main est rangée du plus petit au plus grand.
+   - À son tour : on retourne une carte à la fois : la plus petite ou la plus grande d'un autre joueur, ou une carte du centre.
+     Sa propre carte ne se retourne qu'une fois que les 2 autres cartes identiques sont sorties.
+   - Si la carte est différente de la précédente, le tour s'arrête. Trois cartes identiques = un trio.
+   - Cartes d'un joueur visibles 4 s, cartes du centre 5 s, puis elles se retournent.
+   - Gagne : 3 trios, ou le trio de 7 tout de suite. */
+(function () {
+  const DEAL = { 3: 9, 4: 7, 5: 6, 6: 5 };
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  class Game {
+    constructor(players, opts) {
+      this.opts = Object.assign({ handMs: 4000, centerMs: 5000, ownAnytime: false }, opts || {});
+      this.players = players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, bot: !!p.bot, hand: [], trios: [] }));
+      this.listeners = {};
+      this.center = [];
+      this.revealed = [];
+      this.locked = new Set();
+      this.turn = 0;
+      this.phase = 'idle';
+      this.winner = null;
+    }
+    on(ev, fn) { (this.listeners[ev] = this.listeners[ev] || []).push(fn); return this; }
+    emit(ev, d) { (this.listeners[ev] || []).forEach((f) => f(d)); }
+
+    start() {
+      const n = this.players.length;
+      const deck = [];
+      let id = 0;
+      for (let num = 1; num <= 12; num++) for (let k = 0; k < 3; k++) deck.push({ id: 'c' + (id++), num });
+      shuffle(deck);
+      const per = DEAL[n];
+      this.players.forEach((p) => {
+        p.hand = deck.splice(0, per).sort((a, b) => a.num - b.num || a.id.localeCompare(b.id));
+        p.trios = [];
+      });
+      this.center = deck.slice();
+      this.revealed = [];
+      this.locked.clear();
+      this.turn = Math.floor(Math.random() * n);
+      this.phase = 'play';
+      this.winner = null;
+      this.emit('start');
+      this.emit('turn', this.current());
+    }
+
+    current() { return this.players[this.turn]; }
+    player(id) { return this.players.find((p) => p.id === id); }
+    faceUp(cardId) { return this.locked.has(cardId) || this.revealed.some((r) => r.card.id === cardId); }
+
+    cardAt(src) {
+      if (src.type === 'center') return this.center[src.idx] || null;
+      const p = this.player(src.pid);
+      if (!p || !p.hand.length) return null;
+      return src.pos === 'lo' ? p.hand[0] : p.hand[p.hand.length - 1];
+    }
+    sameSrc(a, b) { return a.type === b.type && (a.type === 'center' ? a.idx === b.idx : (a.pid === b.pid && a.pos === b.pos)); }
+
+    legalMoves(pid) {
+      if (this.phase !== 'play' || this.current().id !== pid) return [];
+      const moves = [];
+      const add = (src) => { const c = this.cardAt(src); if (c && !this.faceUp(c.id)) moves.push(src); };
+      const r = this.revealed;
+      const ownOk = this.opts.ownAnytime || (r.length === 2 && r[0].card.num === r[1].card.num);
+      this.players.forEach((p) => {
+        if (!p.hand.length) return;
+        if (p.id === pid && !ownOk) return;
+        add({ type: 'hand', pid: p.id, pos: 'lo' });
+        if (p.hand.length > 1) add({ type: 'hand', pid: p.id, pos: 'hi' });
+      });
+      this.center.forEach((c, i) => { if (c) add({ type: 'center', idx: i }); });
+      return moves;
+    }
+
+    reveal(pid, src) {
+      if (!this.legalMoves(pid).some((m) => this.sameSrc(m, src))) return false;
+      const card = this.cardAt(src);
+      this.revealed.push({ src, card, by: pid });
+      const r = this.revealed;
+      this.emit('reveal', { pid, src, card, count: r.length });
+      const n = r.length;
+      if (n >= 2 && r[n - 1].card.num !== r[n - 2].card.num) { this.mismatch(); return true; }
+      if (n === 3) { this.trio(); return true; }
+      // Plus aucune carte jouable : le tour s'arrête.
+      if (!this.legalMoves(pid).length) this.mismatch();
+      return true;
+    }
+
+    mismatch() {
+      this.phase = 'resolving';
+      const shown = this.revealed.slice();
+      this.revealed = [];
+      shown.forEach((r) => {
+        this.locked.add(r.card.id);
+        const ms = r.src.type === 'center' ? this.opts.centerMs : this.opts.handMs;
+        setTimeout(() => { this.locked.delete(r.card.id); this.emit('flipback', r.card.id); }, ms);
+      });
+      this.emit('mismatch', shown);
+      setTimeout(() => this.nextTurn(), 1500);
+    }
+
+    trio() {
+      const p = this.current();
+      const cards = this.revealed.map((r) => r);
+      const num = cards[0].card.num;
+      cards.forEach((r) => {
+        if (r.src.type === 'center') this.center[r.src.idx] = null;
+        else { const o = this.player(r.src.pid); o.hand = o.hand.filter((c) => c.id !== r.card.id); }
+        this.locked.delete(r.card.id);
+      });
+      this.revealed = [];
+      p.trios.push(num);
+      this.phase = 'fx';
+      if (num === 7 || p.trios.length >= 3) this.winner = p.id;
+      this.emit('trio', { pid: p.id, num, cards: cards.map((r) => r.card) });
+    }
+
+    /* L'interface appelle resume() quand l'animation du trio est finie. */
+    resume() {
+      if (this.phase !== 'fx') return;
+      if (this.winner) { this.phase = 'over'; this.emit('win', this.player(this.winner)); return; }
+      this.nextTurn();
+    }
+
+    nextTurn() {
+      if (this.phase === 'over') return;
+      this.turn = (this.turn + 1) % this.players.length;
+      this.revealed = [];
+      this.phase = 'play';
+      this.emit('turn', this.current());
+    }
+  }
+
+  window.Game = Game;
+})();
