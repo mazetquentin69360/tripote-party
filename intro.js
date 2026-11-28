@@ -19,7 +19,7 @@
     HM = new Float32Array(MW * MH); CM = new Uint32Array(MW * MH);
     const PK = [[70, 430, .5, 120], [450, 400, .55, 130], [256, 560, .35, 110], [150, 330, .3, 90], [380, 520, .32, 100]];
     for (let y = 0; y < MH; y++) {
-      const ws = 1 - sm(620, 700, y), wd = sm(620, 700, y) * (1 - sm(820, 900, y)), wg = sm(820, 900, y);
+      const ws = 1 - sm(620, 700, y), wd = sm(620, 700, y) * (1 - sm(765, 815, y)), wg = sm(765, 815, y);
       for (let x = 0; x < MW; x++) {
         const n = fbm(x * .012, y * .012, 4);
         let h = 0;
@@ -30,15 +30,15 @@
           h += ws * (22 + 30 * n + mass * (60 + 150 * rg) + m2 * (30 + 80 * rg));
         }
         if (wd > 0.002) { h += wd * (34 + 24 * (Math.sin(x * .05 + n * 7) * .5 + .5) * (.6 + .4 * Math.sin(y * .021)) + 9 * n); }
-        if (wg > 0.002) { const dh = Math.hypot(x - 256, y - 990); h += wg * (26 + 28 * n + 12 * Math.sin(x * .021 + 1) * Math.sin(y * .017) + 50 * Math.exp(-Math.pow(dh / 48, 3))); }
+        if (wg > 0.002) { const dh = Math.hypot((x - 256) * .8, y - 880); h += wg * (30 + 4 * n + 62 * Math.exp(-Math.pow(dh / 62, 2)) * (1 - sm(930, 975, y))); }
         HM[y * MW + x] = Math.min(255, h);
       }
     }
-    { const B = new Float32Array(HM); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { let a = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) a += B[((y + j + MH) % MH) * MW + ((x + i + MW) % MW)]; HM[y * MW + x] = a / 9; } }
+    for (let pass = 0; pass < 2; pass++) { const B = new Float32Array(HM); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { let a = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) a += B[((y + j + MH) % MH) * MW + ((x + i + MW) % MW)]; HM[y * MW + x] = a / 9; } }
     const hs = (x, y) => HM[((y + MH) % MH) * MW + ((x + MW) % MW)];
     const hr = mul(9);
     for (let y = 0; y < MH; y++) {
-      const ws = 1 - sm(620, 700, y), wd = sm(620, 700, y) * (1 - sm(820, 900, y)), wg = sm(820, 900, y);
+      const ws = 1 - sm(620, 700, y), wd = sm(620, 700, y) * (1 - sm(765, 815, y)), wg = sm(765, 815, y);
       for (let x = 0; x < MW; x++) {
         const h = HM[y * MW + x], sl = hs(x - 2, y - 2) - hs(x + 2, y + 2), steep = Math.abs(hs(x + 1, y) - hs(x - 1, y)) + Math.abs(hs(x, y + 1) - hs(x, y - 1));
         const shade = cl(1 + sl * .045, .5, 1.3), nz = fbm(x * .05, y * .05, 3), rnd = hr();
@@ -47,25 +47,24 @@
           const snow = cl((h - 55) / 55 - steep * .09 + (nz - .5) * .9, 0, 1);
           let cr = mix(104, 245, snow), cg = mix(112, 249, snow), cb = mix(124, 255, snow);
           const sh = shade < 1 ? shade : 1; cr *= sh * .94; cg *= sh * .97; cb *= Math.min(1.12, sh + .12);
-          if (rnd < .035 && snow > .4) { cr = 255; cg = 255; cb = 255; }
+          const fr = cl(steep * .12 + (h - 70) / 90 + (nz - .5) * 1.1, 0, 1); cr = mix(cr, 178, fr * .55); cg = mix(cg, 214, fr * .55); cb = mix(cb, 248, fr * .55);
           r += ws * cr; g += ws * cg; b += ws * cb;
         }
         if (wd > .002) { const t = nz; r += wd * mix(228, 205, t) * shade; g += wd * mix(182, 140, t) * shade; b += wd * mix(112, 78, t) * shade; }
-        if (wg > .002) { const t = nz, top = cl((h - 55) / 20, 0, 1); let cr = mix(66, 40, t) + top * 40, cg = mix(150, 112, t) + top * 36, cb = mix(48, 34, t) + top * 20; cr *= shade; cg *= shade; cb *= shade; if (rnd < .004) { cr = 255; cg = 225; cb = 80; } else if (rnd < .007) { cr = 255; cg = 110; cb = 150; } r += wg * cr; g += wg * cg; b += wg * cb; }
+        if (wg > .002) { const t = nz, top = cl((h - 40) / 55, 0, 1), st = .94 + .06 * Math.sin(y * .5 + nz * 3); let cr = mix(70, 52, t) + top * 36, cg = mix(150, 124, t) + top * 30, cb = mix(52, 40, t) + top * 14; cr *= shade * st; cg *= shade * st; cb *= shade * st; r += wg * cr; g += wg * cg; b += wg * cb; }
         CM[y * MW + x] = (255 << 24) | (cl(b, 0, 255) << 16) | (cl(g, 0, 255) << 8) | cl(r, 0, 255);
       }
     }
   }
 
   /* ---------- Caméra / phases ---------- */
-  const T = { tun: 5.5, exit: 8.3, green: 11.5, pic: 14.5, chest: 16.1, cover: 17.7, end: 22 };
+  const T = { tun: 5.5, exit: 8.3, green: 11.5, pic: 15.4, chest: 17.4, zoom: 19.2, cover: 21.0, end: 26.5 };
   function cam(t) {
     let y, x = 256;
     if (t < T.tun) { y = 20 + 12 * t + 1.05 * t * t * t; x = 256 + 10 * Math.sin(t * .7); }
     else if (t < T.exit) { y = 655; }
-    else if (t < T.green) { const s = t - T.exit; y = 655 + 40 * s + 4 * s * s; x = 256 + 12 * Math.sin(s * .8); }
-    else if (t < T.pic) { const s = (t - T.green) / 3; y = 824 + 106 * (1 - (1 - s) * (1 - s)); x = 256 - 6 * (1 - s); }
-    else { y = 930; }
+    else if (t < T.green) { const s = t - T.exit; y = 655 + 30 * s + 2 * s * s; x = 256 + 12 * Math.sin(s * .8); }
+    else { const s = cl((t - T.green) / 5.2, 0, 1); y = 771 + 204 * (1 - Math.pow(1 - s, 1.6)); x = 256; }
     return { x, y };
   }
   const tAt = (x, y) => HM[(((y | 0) % MH + MH) % MH) * MW + (((x | 0) % MW + MW) % MW)];
@@ -76,7 +75,7 @@
   };
   const lerpc = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
   function skyAt(cy) {
-    const wd = sm(560, 640, cy) * (1 - sm(770, 840, cy)), wg = sm(770, 840, cy);
+    const wd = sm(560, 640, cy) * (1 - sm(740, 800, cy)), wg = sm(740, 800, cy);
     const k = (f) => { const a = lerpc(SKY.snow[f], SKY.desert[f], sm(560, 640, cy)); return lerpc(a, SKY.green[f], wg); };
     return { top: k('top'), mid: k('mid'), hor: k('hor'), fog: k('fog'), wd, wg };
   }
@@ -84,15 +83,15 @@
   /* ---------- Rendu terrain (voxel) ---------- */
   function terrain(c, camH, horizon, fog, dist, yaw) {
     vpix.fill(0);
-    const cols = Wi, sc = Hi * .86, fr = fog[0], fgc = fog[1], fb = fog[2];
+    const ex = dist > 400 || dist === 300 ? (dist === 300 ? 2.6 : 1.6) : 1.6, cols = Wi, sc = Hi * .86, fr = fog[0], fgc = fog[1], fb = fog[2];
     for (let i = 0; i < cols; i++) {
       const a = (i / cols - .5) * 1.05 + yaw, dx = Math.sin(a), dy = Math.cos(a);
       let hidden = Hi, z = 1, dz = 1;
       while (z < dist) {
-        const mx = ((c.x + dx * z) | 0) & 511, my = ((c.y + dy * z) | 0) & 1023, idx = my * 512 + mx;
+        const mx = ((c.x + dx * z) | 0) & 511, my = Math.max(0, Math.min(1023, (c.y + dy * z) | 0)), idx = my * 512 + mx;
         const sy = ((camH - HM[idx]) / z * sc + horizon) | 0;
         if (sy < hidden) {
-          const f = Math.pow(z / dist, 1.6), p = CM[idx];
+          const f = Math.pow(z / dist, ex), p = CM[idx];
           const r = (p & 255) + (fr - (p & 255)) * f, g = ((p >> 8) & 255) + (fgc - ((p >> 8) & 255)) * f, b = ((p >> 16) & 255) + (fb - ((p >> 16) & 255)) * f;
           const col = (255 << 24) | (b << 16) | (g << 8) | r;
           for (let yy = sy < 0 ? 0 : sy; yy < hidden; yy++) vpix[yy * Wi + i] = col;
@@ -156,7 +155,7 @@
 
   /* ---------- Ciel, orage, givre ---------- */
   function sky(sk, t, horizonY) {
-    const g = ctx.createLinearGradient(0, 0, 0, horizonY); const C = (c) => 'rgb(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ')';
+    const g = ctx.createLinearGradient(0, 0, 0, Math.max(horizonY, 40)); const C = (c) => 'rgb(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ')';
     g.addColorStop(0, C(sk.top)); g.addColorStop(.55, C(sk.mid)); g.addColorStop(1, C(sk.hor)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     if (sk.wd > .05) { ctx.globalAlpha = sk.wd; const sg = ctx.createRadialGradient(W * .7, horizonY - H * .08, 0, W * .7, horizonY - H * .08, W * .45); sg.addColorStop(0, 'rgba(255,250,220,1)'); sg.addColorStop(.12, 'rgba(255,240,180,.9)'); sg.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
     if (sk.wg > .05) { ctx.globalAlpha = sk.wg; const cr = mul(4); for (let i = 0; i < 6; i++) { const cx = W * cr(), cy = horizonY * (.25 + cr() * .5), r = W * (.1 + cr() * .1); const gg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); gg.addColorStop(0, 'rgba(255,255,255,.95)'); gg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gg; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); } ctx.globalAlpha = 1; }
@@ -213,24 +212,46 @@
     const lr = W * (.01 + Math.pow(Math.max(0, (u - .72) / .28), 2.2) * 1.4); const lg = ctx.createRadialGradient(cx, cy, 0, cx, cy, lr); lg.addColorStop(0, 'rgba(255,255,255,1)'); lg.addColorStop(.5, 'rgba(200,235,255,.7)'); lg.addColorStop(1, 'rgba(200,235,255,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(cx, cy, lr, 0, 6.283); ctx.fill();
   }
 
-  /* ---------- Pique-nique, coffre ---------- */
-  function sprite(n, x, y, h, bob) { const im = IMGS[n]; if (!im || !im.complete || !im.naturalWidth) return; const w = h * 200 / 280; ctx.drawImage(im, x - w / 2, y - h + (bob || 0), w, h); }
-  function picnic(t) {
-    const u = t - T.pic, a = ease(u / .8); const cx = W * .5, cy = H * .7, rx = W * .44, ry = H * .075;
-    ctx.save(); ctx.globalAlpha = a;
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(cx, cy + ry * .15, rx * 1.04, ry * 1.1, 0, 0, 6.283); ctx.fill();
-    ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 6.283); ctx.clip(); ctx.fillStyle = '#e23b3b'; ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2); ctx.fillStyle = '#fff'; const sq = W * .06; for (let yy = -4; yy < 4; yy++) for (let xx = -9; xx < 9; xx++) if ((xx + yy) & 1) ctx.fillRect(cx + xx * sq, cy + yy * sq * .5, sq, sq * .5); ctx.restore();
-    const hh = H * .15, bob = (k) => Math.sin(t * 3 + k) * 1.5 * (H / 800);
-    sprite(9, cx - rx * .62, cy - ry * .2, hh, bob(1)); sprite(4, cx - rx * .28, cy - ry * .72, hh * 1.05, bob(2)); sprite(3, cx + rx * .3, cy - ry * .7, hh, bob(3)); sprite(10, cx + rx * .64, cy - ry * .15, hh, bob(4));
-    ctx.font = (W * .07) + 'px serif'; ctx.textAlign = 'center'; ['🧺', '🍉', '🥖', '🧀', '🍇'].forEach((e, i) => ctx.fillText(e, cx - rx * .5 + i * rx * .26, cy + ry * .55));
-    // coffre
-    const bx = cx, by = cy + ry * .35, bw = W * .2, bh = H * .05, open = ease((t - T.chest) / .8);
-    if (t > T.chest) { const g = ctx.createRadialGradient(bx, by - bh, 0, bx, by - bh, W * (.2 + open * .7)); g.addColorStop(0, 'rgba(255,235,150,' + (.9 * open) + ')'); g.addColorStop(1, 'rgba(255,200,60,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-    ctx.fillStyle = '#7a4a21'; ctx.fillRect(bx - bw / 2, by - bh, bw, bh); ctx.fillStyle = '#e8b930'; ctx.fillRect(bx - bw / 2, by - bh * .55, bw, bh * .12); ctx.fillRect(bx - bw * .06, by - bh, bw * .12, bh);
-    ctx.save(); ctx.translate(bx - bw / 2, by - bh); ctx.rotate(-open * 1.15); ctx.fillStyle = '#935a2a'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(bw, 0); ctx.lineTo(bw, -bh * .6); ctx.quadraticCurveTo(bw / 2, -bh * 1.3, 0, -bh * .6); ctx.fill(); ctx.fillStyle = '#e8b930'; ctx.fillRect(bw * .47, -bh * .8, bw * .06, bh * .7); ctx.restore();
-    sprite(1, cx + rx * .12, cy + ry * .1, hh * 1.1, open * -8 * (H / 800) + bob(5));
-    if (t > T.chest) { const r = mul(21); for (let i = 0; i < 26; i++) { const p = ((t - T.chest) * .6 + i * .11) % 1; ctx.fillStyle = 'rgba(255,' + (210 + (i % 3) * 15) + ',90,' + (1 - p) * open + ')'; ctx.beginPath(); ctx.arc(bx + (r() - .5) * bw * 1.6, by - bh - p * H * .28, 2 + r() * 3, 0, 6.283); ctx.fill(); } }
+  /* ---------- Pique-nique vu du dessus, coffre ---------- */
+  let GRASS;
+  function grass() { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#5aa83e'); g.addColorStop(1, '#3f8a30'); x.fillStyle = g; x.fillRect(0, 0, W, H); const r = mul(5); for (let i = 0; i < 700; i++) { x.fillStyle = 'rgba(' + (r() < .5 ? '30,100,30' : '120,190,70') + ',.10)'; x.beginPath(); x.ellipse(r() * W, r() * H, W * (.01 + r() * .03), W * (.004 + r() * .008), r() * 3, 0, 6.283); x.fill(); } GRASS = c; }
+  const OUT = { 1: ['#3b6fb5', '#f4f1ec'], 3: ['#1c2a4a', '#6b4326'], 4: ['#f6f6f6', '#fafafa'], 9: ['#8a4fb5', '#e2762a'], 10: ['#1d3763', '#f2f2f2'] };
+  function topChar(n, x, y, r, face, t, k, lift) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(face - Math.PI / 2); const o = OUT[n], bob = Math.sin(t * 2.5 + k) * r * .04; ctx.translate(0, bob);
+    ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(r * .12, r * .18, r * 1.3, r * .95, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = o[0]; ctx.beginPath(); ctx.ellipse(0, r * .05, r * 1.25, r * .8, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#f0c49a'; const ay = r * (.75 + (lift || 0) * .25); ctx.beginPath(); ctx.arc(-r * .85, ay, r * .22, 0, 6.283); ctx.arc(r * .85, ay, r * .22, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = o[0]; ctx.lineWidth = r * .32; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r * 1.0, 0); ctx.lineTo(-r * .85, ay); ctx.moveTo(r * 1.0, 0); ctx.lineTo(r * .85, ay); ctx.stroke();
+    ctx.fillStyle = '#f0c49a'; ctx.beginPath(); ctx.arc(0, r * .1, r * .72, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.arc(0, r * .85, r * .12, 0, 6.283); ctx.fill();
+    ctx.fillStyle = o[1];
+    if (n === 4) { for (let i = 0; i < 7; i++) { const a = i * .9; ctx.beginPath(); ctx.arc(Math.cos(a) * r * .5, r * .05 + Math.sin(a) * r * .5, r * .42, 0, 6.283); ctx.fill(); } ctx.fillStyle = '#e4e4e4'; ctx.beginPath(); ctx.arc(0, r * .05, r * .55, 0, 6.283); ctx.fill(); }
+    else if (n === 9) { for (let i = 0; i < 11; i++) { const a = i * .57; ctx.beginPath(); ctx.arc(Math.cos(a) * r * .62, r * .05 + Math.sin(a) * r * .62, r * .34, 0, 6.283); ctx.fill(); } ctx.beginPath(); ctx.arc(0, r * .05, r * .6, 0, 6.283); ctx.fill(); }
+    else if (n === 10) { ctx.beginPath(); ctx.arc(0, r * .05, r * .74, 0, 6.283); ctx.fill(); ctx.fillStyle = '#1d3763'; ctx.beginPath(); ctx.ellipse(0, r * .62, r * .5, r * .22, 0, 0, 6.283); ctx.fill(); ctx.fillStyle = '#e8b930'; ctx.beginPath(); ctx.arc(0, r * .05, r * .14, 0, 6.283); ctx.fill(); }
+    else if (n === 1) { ctx.beginPath(); ctx.arc(0, -r * .15, r * .72, Math.PI * 1.02, Math.PI * 1.98, false); ctx.arc(0, r * .15, r * .2, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.arc(-r * .62, r * .1, r * .22, 0, 6.283); ctx.arc(r * .62, r * .1, r * .22, 0, 6.283); ctx.fill(); }
+    else { ctx.beginPath(); ctx.arc(0, -r * .02, r * .74, Math.PI * .95, Math.PI * 2.05, false); ctx.fill(); }
     ctx.restore();
+  }
+  function topdown(t, alpha) {
+    const cx = W * .5, cy = H * .5, open = ease((t - T.chest) / .9), z = t > T.zoom ? ease((t - T.zoom) / (T.cover - T.zoom)) : 0, S = Math.exp(Math.log(70) * z * z);
+    ctx.save(); ctx.globalAlpha = alpha; if (!GRASS) grass(); ctx.drawImage(GRASS, 0, 0);
+    ctx.translate(cx, cy); ctx.scale(S, S); ctx.translate(-cx, -cy);
+    const bw = W * .88, bh = H * .42;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-.05); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-bw / 2 + 5, -bh / 2 + 7, bw, bh);
+    ctx.fillStyle = '#e23b3b'; ctx.fillRect(-bw / 2, -bh / 2, bw, bh); ctx.fillStyle = '#fff'; const sq = W * .07; ctx.save(); ctx.beginPath(); ctx.rect(-bw / 2, -bh / 2, bw, bh); ctx.clip(); for (let yy = -8; yy < 8; yy++) for (let xx = -8; xx < 8; xx++) if ((xx + yy) & 1) ctx.fillRect(xx * sq, yy * sq, sq, sq); ctx.restore();
+    ctx.restore();
+    ctx.font = (W * .085) + 'px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    [['🧺', -.3, -.17], ['🍉', .27, -.16], ['🥖', -.12, .17], ['🧀', .02, .15], ['🍇', .33, .17], ['🥪', -.33, .02]].forEach((f) => ctx.fillText(f[0], cx + W * f[1], cy + H * f[2]));
+    const R = W * .075, P = [[9, -.3, -.07], [4, -.2, .12], [3, .3, .08], [10, -.04, -.17], [1, .17, -.02]];
+    P.forEach((p, k) => { const x = cx + W * p[1], y = cy + H * p[2]; topChar(p[0], x, y, R, Math.atan2(cy - y, cx - x), t, k, p[0] === 1 ? open : 0); });
+    // coffre vu du dessus
+    const cw = W * .2, ch = H * .075, lx = cx - cw / 2, ly = cy - ch / 2;
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(lx + 4, ly + 6, cw, ch);
+    ctx.fillStyle = '#4a2a10'; ctx.fillRect(lx, ly, cw, ch);
+    const ig = ctx.createRadialGradient(cx, cy, 0, cx, cy, cw * .7); ig.addColorStop(0, 'rgba(255,250,200,' + open + ')'); ig.addColorStop(1, 'rgba(255,190,50,' + open + ')'); ctx.fillStyle = ig; ctx.fillRect(lx + 4, ly + 4, cw - 8, ch - 8);
+    const lh = ch * (1 - open * .92); ctx.fillStyle = '#935a2a'; ctx.fillRect(lx, ly - (1 - lh / ch) * ch * .2, cw, lh); ctx.fillStyle = '#e8b930'; ctx.fillRect(lx, ly - (1 - lh / ch) * ch * .2 + lh * .4, cw, lh * .14); ctx.fillRect(cx - cw * .04, ly, cw * .08, lh);
+    if (open > 0) { const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, W * (.25 + open * .5)); g.addColorStop(0, 'rgba(255,235,150,' + .8 * open + ')'); g.addColorStop(1, 'rgba(255,200,60,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); const r = mul(21); for (let i = 0; i < 28; i++) { const p = ((t - T.chest) * .5 + i * .13) % 1; ctx.fillStyle = 'rgba(255,230,120,' + (1 - p) * open + ')'; ctx.beginPath(); ctx.arc(cx + (r() - .5) * cw, cy - p * H * .12 + (r() - .5) * ch, 1.5 + r() * 3, 0, 6.283); ctx.fill(); } }
+    ctx.restore();
+    if (z > 0) { ctx.fillStyle = 'rgba(255,240,170,' + ease(z * 1.6 - .4) + ')'; ctx.fillRect(0, 0, W, H); }
   }
 
   /* ---------- Composition ---------- */
@@ -238,29 +259,30 @@
     if (!ready) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true;
     if (t >= T.tun && t < T.exit) { tunnel(t); return; }
-    const c = cam(t), snowPh = t < T.tun, sk = skyAt(c.y);
-    const hor = t < T.pic ? .46 - (t > T.green ? ease((t - T.green) / 3) * .12 : 0) : .34, horizon = Hi * hor, horizonY = H * hor;
-    const camH = Math.max(tAt(c.x, c.y) + 28, snowPh ? 100 : 70) + (t >= T.pic ? 0 : 0);
-    sky(sk, t, horizonY);
-    let flash = 0;
-    if (snowPh) flash = storm(t, horizonY);
-    terrain(c, camH, horizon, sk.fog, snowPh ? 520 : 420, t < T.tun ? Math.sin(t * .5) * .03 : 0);
-    ctx.drawImage(vc, 0, 0, Wi, Hi, 0, 0, W, H);
-    if (snowPh) { cave(t); snowfx(t, t / 6); if (!FROST) frostLayer(); ctx.globalAlpha = ease(t / 5) * .85; ctx.drawImage(FROST, 0, 0); ctx.globalAlpha = 1; birds(t); }
-    else if (t < T.pic) { birds(t); if (t < T.exit + 1.4) { ctx.fillStyle = 'rgba(255,255,255,' + Math.max(0, 1 - (t - T.exit) * 1.4) + ')'; ctx.fillRect(0, 0, W, H); } }
-    if (flash > 0) { ctx.fillStyle = 'rgba(220,235,255,' + flash * .55 + ')'; ctx.fillRect(0, 0, W, H); }
-    if (t >= T.pic) { picnic(t); }
-    if (t >= T.cover - .25 && t < T.cover + .5) { ctx.fillStyle = 'rgba(255,245,200,' + (t < T.cover ? ease((t - T.cover + .25) / .25) : 1 - ease((t - T.cover) / .5)) + ')'; ctx.fillRect(0, 0, W, H); }
-    if (t >= T.cover) { const a = ease((t - T.cover) / .6); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(30,10,80,' + a * .85 + ')'); g.addColorStop(1, 'rgba(10,25,70,' + a * .7 + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+    const c = cam(t), snowPh = t < T.tun, sk = skyAt(c.y), gp = cl((t - T.green) / 4.9, 0, 1);
+    const hor = t < T.green ? .46 : mix(.4, -.3, ease(gp)), horizon = Hi * hor, horizonY = H * hor;
+    let camH = Math.max(tAt(c.x, c.y) + 28, snowPh ? 100 : 70);
+    if (t >= T.green) camH = Math.max(tAt(c.x, c.y) + 30, mix(150, 62, ease(gp)));
+    if (t < T.pic + 1.2) {
+      sky(sk, t, horizonY);
+      let flash = 0; if (snowPh) flash = storm(t, horizonY);
+      terrain(c, camH, horizon, sk.fog, snowPh ? 520 : (t > T.green - 1.5 ? 300 : 420), t < T.tun ? Math.sin(t * .5) * .03 : 0);
+      ctx.drawImage(vc, 0, 0, Wi, Hi, 0, 0, W, H);
+      if (snowPh) { cave(t); snowfx(t, t / 6); birds(t); }
+      else if (t < T.pic) { birds(t); if (t < T.exit + 1.4) { ctx.fillStyle = 'rgba(255,255,255,' + Math.max(0, 1 - (t - T.exit) * 1.4) + ')'; ctx.fillRect(0, 0, W, H); } }
+      if (flash > 0) { ctx.fillStyle = 'rgba(220,235,255,' + flash * .55 + ')'; ctx.fillRect(0, 0, W, H); }
+    }
+    if (t >= T.pic) topdown(t, ease((t - T.pic) / 1.1));
+    if (t >= T.cover) { const a = ease((t - T.cover) / .6); ctx.fillStyle = 'rgba(255,245,200,' + (1 - a) + ')'; ctx.fillRect(0, 0, W, H); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(30,10,80,' + a + ')'); g.addColorStop(1, 'rgba(10,25,70,' + a + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   }
 
   /* ---------- Démarrage ---------- */
-  function fit() { const d = Math.min(window.devicePixelRatio || 1, 1.5); W = cv.width = Math.round(innerWidth * d); H = cv.height = Math.round(innerHeight * d); Wi = 170; Hi = Math.max(200, Math.round(Wi * H / W)); vc.width = Wi; vc.height = Hi; vimg = vx.createImageData(Wi, Hi); vpix = new Uint32Array(vimg.data.buffer); FROST = null; }
+  function fit() { const d = Math.min(window.devicePixelRatio || 1, 1.5); W = cv.width = Math.round(innerWidth * d); H = cv.height = Math.round(innerHeight * d); Wi = 230; Hi = Math.max(200, Math.round(Wi * H / W)); vc.width = Wi; vc.height = Hi; vimg = vx.createImageData(Wi, Hi); vpix = new Uint32Array(vimg.data.buffer); FROST = null; GRASS = null; }
   function loadImgs() { [1, 3, 4, 9, 10].forEach((n) => { const s = window.charSvg(n).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="280" '); const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); IMGS[n] = im; }); }
 
   window.TPIntro = {
     init(el, opts) {
-      cv = el.querySelector('#icv'); ctx = cv.getContext('2d'); vc = document.createElement('canvas'); vx = vc.getContext('2d'); fit(); loadImgs();
+      cv = el.querySelector('#icv'); ctx = cv.getContext('2d'); vc = document.createElement('canvas'); vx = vc.getContext('2d'); fit();
       const build = () => { if (!ready) { gen(); ready = true; } };
       this.draw = (t) => { el.classList.remove('hidden'); build(); draw(t); };
       this.T = T;
@@ -270,7 +292,7 @@
         const end = () => { if (gone) return; gone = true; cancelAnimationFrame(raf); el.classList.add('out'); setTimeout(() => el.classList.add('hidden'), 700); onEnd && onEnd(); };
         el.onclick = end;
         setTimeout(() => { if (gone) return; build(); t0 = performance.now();
-          const loop = (now) => { if (gone) return; const t = (now - t0) / 1000; draw(t); if (t >= T.cover + .2 && !titled) { titled = true; onTitle && onTitle(); } if (t >= T.end) { end(); return; } raf = requestAnimationFrame(loop); };
+          const loop = (now) => { if (gone) return; const t = (now - t0) / 1000; draw(t); if (t >= T.cover + .4 && !titled) { titled = true; onTitle && onTitle(); } if (t >= T.end) { end(); return; } raf = requestAnimationFrame(loop); };
           raf = requestAnimationFrame(loop); }, 60);
         window.addEventListener('resize', () => { if (!gone) fit(); });
       };
