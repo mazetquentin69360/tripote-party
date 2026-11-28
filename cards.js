@@ -190,3 +190,14 @@ window.artSvg=function(num,vb){
   const a=c.art.replace(/id="(\w+)"/g,'id="$1_'+k+'"').replace(/url\(#(\w+)\)/g,'url(#$1_'+k+')');
   return '<svg class="art" viewBox="'+(vb||"0 0 200 280")+'" preserveAspectRatio="xMidYMid slice"><g transform="translate(0 -16)">'+a+'</g></svg>';
 };
+
+/* Personnage seul (sans le fond de la carte), pour le faire « sortir » de sa carte. */
+window.charSvg = function (num) {
+  const c = window.CARDS[num - 1]; const k = ++_k;
+  let a = c.art.replace(/<circle cx="(30|190|170)" cy="(40|250|30)" r="(90|110|38)" fill="[^"]*"\/>/g, '');
+  if (num === 7) a = a.replace(/<g fill="#b0583a">.*?<\/g>/s, '').replace(/<path d="M150 40h60[^>]*\/>/, '');
+  if (num === 10) a = a.replace(/<path d="M-10 (190|214) q30[^>]*\/>/g, '');
+  if (num === 4) a = a.replace(/<path d="[^"]*" fill="none" stroke="#ffd34d"[^>]*\/>/g, '').replace(/<circle [^>]*fill="#7a1f12"\/>/g, (m) => (/cy="(236|150|232)"/.test(m) ? '' : m));
+  a = a.replace(/id="(\w+)"/g, 'id="$1_c' + k + '"').replace(/url\(#(\w+)\)/g, 'url(#$1_c' + k + ')');
+  return '<svg class="chr" viewBox="0 16 200 280" overflow="visible">' + a + '</svg>';
+};

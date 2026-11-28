@@ -35,7 +35,8 @@
     },
     4(box) { /* Chef Spaghetti : lance les pâtes comme une crêpe */
       fall(box, ['🍝', '🍅', '🧀', '🍝'], 26, 1.6);
-      E('s4-hat', '👨‍🍳', box);
+      const o = E('s4-orbit', '', box);
+      for (let i = 0; i < 10; i++) E('s4-o', ['🍝', '🍅', '🧀', '🍕', '🥖'][i % 5], o, { '--a': (i * 36) + 'deg' });
     },
     5(box) { /* Bob le Pigeon : bat des ailes, plumes, fiente */
       fall(box, ['🪶', '🪶', '🐦'], 18, 1.4);
@@ -49,14 +50,12 @@
     },
     7(box) { /* Ninja Raté : dash, étoiles, fumée, rayons dorés */
       for (let i = 0; i < 24; i++) { const r = E('fx-ray', '', box); r.style.transform = 'rotate(' + (i * 15) + 'deg)'; }
-      for (let i = 0; i < 8; i++) E('s7-star', '⭐', box, { top: rnd(8, 85) + '%', '--dir': i % 2 ? 1 : -1, animationDelay: (.5 + i * .2) + 's' });
-      for (let i = 0; i < 7; i++) E('s7-smoke', '', box, { left: rnd(30, 70) + '%', top: rnd(30, 60) + '%', animationDelay: rnd(0, .5) + 's', '--s': rnd(1, 2.4) });
+      for (let i = 0; i < 8; i++) E('s7-star', '⭐', box, { top: rnd(8, 85) + '%', '--dir': i % 2 ? 1 : -1, animationDelay: (1 + i * .25) + 's' });
+      for (let i = 0; i < 7; i++) E('s7-smoke', '', box, { left: rnd(30, 70) + '%', top: rnd(30, 60) + '%', animationDelay: rnd(1.6, 2.3) + 's', '--s': rnd(1, 2.4) });
     },
-    8(box) { /* Docteur Pastèque : pastèque géante, jus, électro */
-      E('s8-melon', '🍉', box);
-      for (let i = 0; i < 22; i++) E('s8-juice', i % 3 ? '' : '●', box, { '--x': rnd(-60, 60) + 'vw', '--y': rnd(-45, 55) + 'vh', animationDelay: (.62 + rnd(0, .15)) + 's', '--s': rnd(.5, 2) });
-      E('s8-ecg', '<svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 30H120L135 30 150 6 168 54 184 30H260L275 30 290 12 305 46 320 30H400" fill="none" stroke="#4ade80" stroke-width="3" stroke-linejoin="round"/></svg>', box);
-      E('s8-steth', '🩺', box);
+    8(box) { /* Docteur Pastèque : cabinet, outils de médecin autour de lui */
+      ['💉', '🩺', '💊', '🩹', '🧪', '🔬', '🩻', '🌡️'].forEach((t, i) => E('s8-tool', t, box, { '--a': (i * 45) + 'deg', animationDelay: (1 + i * .12) + 's' }));
+      E('s8-ecg', '<svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 30H120L135 30 150 6 168 54 184 30H260L275 30 290 12 305 46 320 30H400" fill="none" stroke="#10b981" stroke-width="3" stroke-linejoin="round"/></svg>', box);
     },
     9(box) { /* Madame Dodo : nuit, Zzz, puis horizontale / verticale */
       E('s9-night', '', box);
@@ -78,7 +77,7 @@
       E('s12-gulp', 'GLOU GLOU GLOU…', box);
       E('s12-ahh', 'AAAH !', box);
       for (let i = 0; i < 4; i++) E('s12-ice', '🧊', box, { animationDelay: (.9 + i * .3) + 's', left: (40 + i * 6) + '%' });
-      at(3450, () => {
+      at(3950, () => {
         for (let i = 0; i < 16; i++) { const a = (Math.PI * 2 * i) / 16; E('s12-shard', '', box, { left: '22%', top: '86%', '--x': Math.cos(a) * rnd(30, 70) + 'vmin', '--y': Math.sin(a) * rnd(30, 60) + 'vmin', '--r': rnd(-720, 720) + 'deg' }); }
         splash(fx); document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 700);
         if (navigator.vibrate) navigator.vibrate([120, 30, 200]);
@@ -90,7 +89,7 @@
     1: { title: 'TURBO !', dur: 4000 }, 2: { title: 'BLEURGH !', dur: 4200 }, 3: { title: 'AU GALOP !', dur: 4000 },
     4: { title: 'MANGIA !', dur: 4000 }, 5: { title: 'COUIC ! SPLATCH !', dur: 4200, late: 1.3 }, 6: { title: 'DISCO !', dur: 4000 },
     7: { title: 'TRIO DE 7 !', dur: 4200 }, 8: { title: 'DOCTEUR !', dur: 4000 }, 9: { title: 'HORIZONTALE… VERTICALE !', dur: 4600, small: 1, late: 1.8 },
-    10: { title: 'COIN COIN !', dur: 4000 }, 11: { title: 'BOSS !', dur: 4000, late: .8 }, 12: { title: 'SANTÉ !', dur: 5000, late: 3.45 }
+    10: { title: 'COIN COIN !', dur: 4000 }, 11: { title: 'BOSS !', dur: 4200, late: 1.6 }, 12: { title: 'SANTÉ !', dur: 5700, late: 3.95 }
   };
 
   function splash(box) {
@@ -106,6 +105,20 @@
     for (let i = 0; i < 10; i++) E('fx-run green', '', box, { left: rnd(2, 96) + '%', width: rnd(12, 30) + 'px', '--len': rnd(30, 80) + 'vh', animationDelay: rnd(.2, 1) + 's' });
   }
 
+  const BGS = {
+    2: Array.from({ length: 14 }, (_, i) => '<i class="bub" style="left:' + (i * 7 + 2) + '%;animation-delay:' + (i * .23) + 's"></i>').join(''),
+    3: '<i class="hill h1"></i><i class="hill h2"></i><i class="fence"></i>',
+    4: '<i class="pan" style="left:10%">🍳</i><i class="pan" style="left:78%;animation-delay:.4s">🥘</i><i class="counter"></i>',
+    5: '<i class="sun5">☀️</i><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i>',
+    6: '<i class="floor"></i>',
+    7: '<i class="moon7"></i><i class="bam" style="left:6%"></i><i class="bam" style="left:16%;height:80%"></i><i class="bam" style="right:6%"></i><i class="bam" style="right:17%;height:78%"></i>',
+    8: '<i class="cross">+</i><i class="chart">E<br>F P<br>T O Z<br>L P E D</i><i class="bedd"></i>',
+    9: '<i class="bed"></i><i class="pillow"></i>',
+    10: '<i class="sun10"></i><i class="ship">🚢</i>',
+    11: '<i class="sky11"></i><i class="desk"></i>',
+    12: '<i class="sun12"></i><i class="palm" style="left:-2%">🌴</i><i class="palm r" style="right:-2%">🌴</i><i class="beach"></i>'
+  };
+
   window.playTrio = function (num, who, done, count) {
     const fx = document.getElementById('fx');
     const c = window.CARDS[num - 1], th = THEME[num];
@@ -114,6 +127,7 @@
     fx.classList.remove('hidden'); fx.classList.add('on');
     document.body.classList.add('shake');
     setTimeout(() => document.body.classList.remove('shake'), 600);
+    E('fx-bg bg' + num, BGS[num] || '', fx);
     const box = E('fx-box s' + num, '', fx);
     E('fx-flare', '', box);
     for (let i = 0; i < 3; i++) E('fx-ring', '', box, { animationDelay: (.1 + i * .22) + 's' });
@@ -121,7 +135,7 @@
     scenes[num](box, fx);
     E('fx-badge', num === 7 ? '⭐ TRIO DE 7 = VICTOIRE ! ⭐' : '🏆 TRIO N°' + (count || 1) + ' / 3', fx);
     const late = th.late != null ? th.late : .25;
-    const hero = E('fx-hero', '<div class="fx-card a' + num + '">' + window.artSvg(num) + '<div class="fx-num">' + num + '</div></div>' +
+    const hero = E('fx-hero', '<div class="fx-stage"><div class="fx-card">' + window.artSvg(num) + '<div class="fx-num">' + num + '</div></div><div class="fx-actor b' + num + '">' + window.charSvg(num) + (num === 1 ? '<span class="flame">🔥</span>' : '') + '</div></div>' +
       '<div class="fx-title' + (th.small ? ' small' : '') + '" style="animation-delay:' + late + 's,' + (late + .65) + 's">' + th.title + '</div>' +
       '<div class="fx-who" style="animation-delay:' + (late + .25) + 's">' + who + ' fait un trio de ' + num + '</div>', fx);
     if (navigator.vibrate && num !== 12) navigator.vibrate([80, 40, 160, 40, 80]);

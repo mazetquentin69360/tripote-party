@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '8';
+  const VERSION = '9';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -93,7 +93,7 @@
 
   /* role : 'local' (bots seuls), 'host' (partie en ligne, c'est moi qui fais tourner), 'guest' (invité) */
   let role = 'local', net = null, myId = null, conns = {};
-  const OOPS = [['OUPS !', '🙈'], ['AÏE AÏE !', '🤕'], ['RATÉ !', '🫠'], ['NOOON !', '😱'], ['PAS LÀ !', '🤪'], ['HÉHÉ !', '😜'], ['BOUM !', '💥'], ['ZUT !', '🙃']];
+  const OOPS = [['Raté', '🙈'], ['Oups', '🫢'], ['Pas de trio', '🙃'], ['Aïe', '😅']];
   const NEON = ['#e879f9', '#22d3ee', '#fde047', '#a78bfa', '#f472b6', '#4ade80'];
   function oops() {
     const [txt, emo] = OOPS[Math.floor(Math.random() * OOPS.length)];
