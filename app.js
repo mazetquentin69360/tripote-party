@@ -92,12 +92,29 @@
 
   /* role : 'local' (bots seuls), 'host' (partie en ligne, c'est moi qui fais tourner), 'guest' (invité) */
   let role = 'local', net = null, myId = null, conns = {};
+  const OOPS = [['OUPS !', '🙈'], ['AÏE AÏE !', '🤕'], ['RATÉ !', '🫠'], ['NOOON !', '😱'], ['PAS LÀ !', '🤪'], ['HÉHÉ !', '😜'], ['BOUM !', '💥'], ['ZUT !', '🙃']];
+  const NEON = ['#e879f9', '#22d3ee', '#fde047', '#a78bfa', '#f472b6', '#4ade80'];
+  function oops() {
+    const [txt, emo] = OOPS[Math.floor(Math.random() * OOPS.length)];
+    const o = document.createElement('div'); o.className = 'oops';
+    o.style.setProperty('--c1', NEON[Math.floor(Math.random() * 6)]); o.style.setProperty('--c2', NEON[Math.floor(Math.random() * 6)]);
+    o.innerHTML = '<span class="oe">' + emo + '</span><b>' + txt + '</b>';
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement('i'); p.className = 'ob'; p.textContent = ['✦', '★', '●', '✧', emo][i % 5];
+      const ang = (Math.PI * 2 * i) / 12;
+      p.style.setProperty('--x', Math.cos(ang) * (90 + Math.random() * 80) + 'px'); p.style.setProperty('--y', Math.sin(ang) * (70 + Math.random() * 70) + 'px');
+      p.style.color = NEON[i % 6]; o.appendChild(p);
+    }
+    document.body.appendChild(o);
+    const fl = document.createElement('div'); fl.className = 'flash'; fl.style.setProperty('--c1', o.style.getPropertyValue('--c1')); document.body.appendChild(fl);
+    setTimeout(() => { o.remove(); fl.remove(); }, 1500);
+  }
   const H = {
     turn() { render(); botStep(); },
     reveal() { render(); },
-    mismatch() { toast(['Raté !', 'Aïe !', 'Pas de chance !', 'Oups !'][Math.floor(Math.random() * 4)]); document.body.classList.add('wobble'); setTimeout(() => document.body.classList.remove('wobble'), 500); if (navigator.vibrate) navigator.vibrate(60); render(); },
+    mismatch() { oops(); document.body.classList.add('wobble'); setTimeout(() => document.body.classList.remove('wobble'), 500); if (navigator.vibrate) navigator.vibrate([40, 30, 60]); render(); },
     flipback() { render(); },
-    trio(d) { render(); window.playTrio(d.num, d.pid === 'me' ? 'Tu' : d.name, () => { if (role !== 'guest' && G) G.resume(); }); },
+    trio(d) { render(); confetti(); window.playTrio(d.num, d.pid === 'me' ? 'Tu' : d.name, () => { if (role !== 'guest' && G) G.resume(); }); },
     win(p) { endScreen(p); }
   };
   const backId = (vid, id) => (id === 'me' ? vid : id === 'host' ? 'me' : id);

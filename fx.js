@@ -97,7 +97,7 @@
     box.className = 'fx-box';
     fx.appendChild(box);
     if (th.special === 'gold') gold(box);
-    particles(box, th.emo, 34);
+    particles(box, th.emo, 26);
 
     const hero = document.createElement('div');
     hero.className = 'fx-hero';

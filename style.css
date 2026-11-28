@@ -169,3 +169,20 @@ body.wobble #app{animation:wob .45s}
 @keyframes wob{25%{transform:translateX(-5px) rotate(-.4deg)}75%{transform:translateX(5px) rotate(.4deg)}}
 .confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:150;pointer-events:none;animation:fall 1.8s ease-in forwards}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r))}}
+
+/* ===== OUPS ! plus rigolo, coloré et néon ===== */
+.oops{position:fixed;left:50%;top:30%;z-index:160;pointer-events:none;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;animation:oopsin 1.4s cubic-bezier(.2,1.7,.4,1) forwards}
+.oops b{font-size:clamp(46px,16vw,84px);font-weight:900;letter-spacing:1px;white-space:nowrap;color:#fff;-webkit-text-stroke:7px #1a0d36;paint-order:stroke fill;text-shadow:0 0 14px var(--c1),0 0 34px var(--c2),0 7px 0 #1a0d36;transform:rotate(-6deg)}
+.oops .oe{font-size:64px;animation:spinemo 1.2s ease-out;filter:drop-shadow(0 0 12px var(--c1))}
+@keyframes oopsin{0%{transform:translate(-50%,-50%) scale(0) rotate(-30deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.35) rotate(8deg);opacity:1}40%{transform:translate(-50%,-50%) scale(.92) rotate(-4deg)}55%{transform:translate(-50%,-50%) scale(1.05) rotate(3deg)}80%{opacity:1}100%{transform:translate(-50%,-70%) scale(1) rotate(0);opacity:0}}
+@keyframes spinemo{from{transform:rotate(-360deg) scale(0)}to{transform:none}}
+.ob{position:absolute;left:50%;top:50%;font-style:normal;font-size:22px;text-shadow:0 0 10px currentColor;animation:burst 1.1s ease-out forwards;opacity:0}
+@keyframes burst{0%{transform:translate(0,0) scale(.2);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.6) rotate(240deg);opacity:0}}
+.flash{position:fixed;inset:0;z-index:140;pointer-events:none;background:radial-gradient(circle at 50% 30%,var(--c1),transparent 65%);opacity:0;animation:flash .5s ease-out}
+@keyframes flash{20%{opacity:.55}100%{opacity:0}}
+/* cartes : petit bond à la révélation, tremblement quand c'est raté */
+.card.shown .inner{animation:jig .5s ease-out}
+@keyframes jig{30%{translate:0 -6px}60%{translate:0 2px}}
+body.wobble .card.shown{animation:cardshake .45s}
+@keyframes cardshake{25%{rotate:-6deg}75%{rotate:6deg}}
+@media (prefers-reduced-motion:reduce){.felt::before,.neon::after,.card.pick,.fx-box:has(.fx-ray){animation:none}}
