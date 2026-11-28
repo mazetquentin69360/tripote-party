@@ -76,8 +76,8 @@ button{cursor:pointer;border:0}
 .card .inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.3,.5,1)}
 .card.up .inner{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:9cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 2px 8px #000a}
-.face.back{background:repeating-linear-gradient(45deg,#2b1259 0 6px,#1d0c40 6px 12px);border:2px solid #6d3fd1;display:flex;align-items:center;justify-content:center}
-.face.back i{width:46%;aspect-ratio:1;border-radius:50%;border:2px solid #a855f7;box-shadow:0 0 10px #a855f7,inset 0 0 8px #a855f7;background:radial-gradient(#7c3aed55,transparent)}
+.face.cback{background:repeating-linear-gradient(45deg,#2b1259 0 6px,#1d0c40 6px 12px);border:2px solid #6d3fd1;display:flex;align-items:center;justify-content:center}
+.face.cback i{width:46%;aspect-ratio:1;border-radius:50%;border:2px solid #a855f7;box-shadow:0 0 10px #a855f7,inset 0 0 8px #a855f7;background:radial-gradient(#7c3aed55,transparent)}
 .face.front{transform:rotateY(180deg);background:linear-gradient(160deg,var(--a),var(--b));border:2px solid #ffffffaa}
 .face .art{position:absolute;inset:0;width:100%;height:100%}
 .face .num{position:absolute;left:50%;top:57%;transform:translate(-50%,-50%);font-size:58cqw;font-weight:900;color:#fff;line-height:1;-webkit-text-stroke:3cqw #1a0d36;paint-order:stroke fill;text-shadow:0 2cqw 0 #1a0d36,0 0 14cqw #0008}
@@ -150,7 +150,7 @@ body.shake #app{animation:shake .6s}
 .face.front::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:linear-gradient(160deg,#fff4 0%,transparent 35%,#0005 100%)}
 .card.shown::after{content:"";position:absolute;inset:-6%;border-radius:12cqw;border:3px solid #38bdf8;box-shadow:0 0 18px #38bdf8,inset 0 0 14px #38bdf8;pointer-events:none;animation:ring .7s ease-out forwards}
 @keyframes ring{from{transform:scale(.8);opacity:1}to{transform:scale(1.35);opacity:0}}
-.card.pick .face.back{border-color:#fde68a}
+.card.pick .face.cback{border-color:#fde68a}
 .felt{background:radial-gradient(ellipse at 50% 55%,#35167a 0%,#170a38 65%,#0b0520 100%)}
 .felt::before{content:"";position:absolute;inset:-3px;border-radius:33px;padding:3px;background:conic-gradient(from var(--ang,0deg),#a855f7,#22d3ee,#e879f9,#7c3aed,#a855f7);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;animation:spinb 5s linear infinite}
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -460,7 +460,7 @@ body.wobble #app,body.wobble .card.shown{animation:none}
 .rim::before{left:-4px;top:-4px;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
 .rim::after{right:-4px;bottom:-4px;border-left:0;border-top:0;border-radius:0 0 14px 0}
 .card .face{box-shadow:0 0 0 1px #ffffff40,0 4px 14px #0009,0 0 12px color-mix(in srgb,var(--a,#a855f7) 40%,transparent)}
-.card .back{background:linear-gradient(135deg,#2a1066,#5b21b6 50%,#0e7490);box-shadow:0 0 0 1px #c4b5fd88,0 4px 12px #0009,inset 0 0 12px #e879f955}
+.card .cback{background:linear-gradient(135deg,#2a1066,#5b21b6 50%,#0e7490);box-shadow:0 0 0 1px #c4b5fd88,0 4px 12px #0009,inset 0 0 12px #e879f955}
 .card .front::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffffff2a 45%,#e879f922 52%,#22d3ee22 58%,transparent 70%);mix-blend-mode:screen}
 /* trios */
 .emo{position:absolute;opacity:.22;filter:saturate(1.3);animation:emof 6s ease-in-out infinite alternate}
@@ -839,3 +839,40 @@ html.lite .card.flipping .inner{animation-duration:.5s!important}
 @keyframes spk{from{transform:rotate(var(--r)) translateY(0) scaleY(.3);opacity:1}to{transform:rotate(var(--r)) translateY(-48vmin) scaleY(1.6);opacity:0}}
 .dbl-x2{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font:900 34vmin/1 system-ui,sans-serif;color:transparent;-webkit-text-stroke:3px #fde047;text-shadow:0 0 40px #fde047;opacity:.35;animation:x2 3.8s ease-in-out both;z-index:1}
 @keyframes x2{from{transform:translate(-50%,-50%) rotateY(-180deg) scale(.3);opacity:0}30%{opacity:.5}to{transform:translate(-50%,-50%) rotateY(180deg) scale(1.3);opacity:0}}
+
+/* ===== v26 : vraies cartes, table claire, sièges lisibles ===== */
+.felt{transform:none!important}
+.face.cback{background:#f6f0ff!important;border:0!important;display:block!important}
+.face.cback::before{content:"";position:absolute;inset:6cqw;border-radius:6cqw;background:repeating-linear-gradient(45deg,transparent 0 7px,#ffffff26 7px 8px),repeating-linear-gradient(-45deg,transparent 0 7px,#ffffff26 7px 8px),linear-gradient(135deg,#6d28d9,#2e1065)}
+.face.cback::after{content:"";position:absolute;inset:6cqw;border-radius:6cqw;box-shadow:inset 0 0 0 1.2cqw #fde68a88;pointer-events:none}
+.face.cback i{position:absolute!important;left:50%;top:50%;width:44%!important;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%!important;background:radial-gradient(circle at 35% 30%,#fff3b0,#f59e0b)!important;border:1.6cqw solid #fff!important;box-shadow:0 0 0 1.2cqw #7c3aed,0 0 12px #a855f7!important;display:grid;place-items:center}
+.face.cback i::after{content:"T";font:900 24cqw/1 system-ui,sans-serif;color:#5b21b6}
+.card.pick .face.cback{box-shadow:0 0 0 2px #fde68a,0 0 16px 3px #fbbf24!important}
+.seat{transform:translate(-50%,0)!important;align-items:center}
+.seat .sh{display:flex;align-items:center;gap:6px;justify-content:center}
+.seat .sh .av{width:46px!important;height:46px!important;flex:none}
+.seat .sn{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left;max-width:80px;overflow:hidden}
+.seat .sn span{font:800 12px system-ui,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;max-width:80px}
+.seat .sn em{font:600 10px system-ui,sans-serif;color:#c4b5fd;font-style:normal}
+.seat.active .sn span{color:#fde68a}
+.zone{position:absolute;border-radius:16px;border:1px dashed #c4b5fd55;background:radial-gradient(ellipse at 50% 50%,#7c3aed26,transparent 75%);pointer-events:none}
+.zlab{position:absolute;transform:translateX(-50%);font:700 10px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c4b5fd99;pointer-events:none;white-space:nowrap}
+.cnt{display:none}
+/* le joueur dont c'est le tour : il lève la main, grossit, halo */
+.seat.active .sh .av{animation:avpop 1.1s ease-in-out infinite alternate}
+@keyframes avpop{from{transform:translateY(0) scale(1)}to{transform:translateY(-4px) scale(1.12)}}
+.seat.active .sh::before{content:"";position:absolute;width:64px;height:64px;left:calc(50% - 64px);margin-left:6px;border-radius:50%;background:radial-gradient(circle,#fde68a66,transparent 70%);animation:halo 1.1s ease-in-out infinite alternate;pointer-events:none}
+@keyframes halo{from{opacity:.4;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
+.av.fig.playing .arm{width:22%!important;height:58%!important;right:-12%!important;bottom:22%!important;animation:armup .5s cubic-bezier(.3,1.7,.5,1) forwards,armwave .45s .5s ease-in-out infinite alternate!important}
+@keyframes armup{from{transform:rotate(18deg) scaleY(.2);opacity:0}to{transform:rotate(-8deg) scaleY(1);opacity:1}}
+@keyframes armwave{from{transform:rotate(-24deg) scaleY(1)}to{transform:rotate(14deg) scaleY(1)}}
+/* paquet de distribution */
+.deckpile{position:absolute;left:50%;top:44%;width:64px;aspect-ratio:5/7;margin:-45px 0 0 -32px;z-index:50;pointer-events:none;animation:deckin .5s cubic-bezier(.2,1.6,.4,1) both,deckshuf .9s .5s ease-in-out both,deckout .5s 2.6s ease-in forwards}
+.deckpile .face{position:absolute;inset:0;border-radius:9cqw}
+.deckpile{container-type:inline-size}
+.deckpile b{position:absolute;inset:0;border-radius:9cqw;background:#f6f0ff;box-shadow:0 0 0 1px #0004}
+.deckpile .dc{position:absolute;inset:0;border-radius:9cqw;overflow:hidden;background:#f6f0ff;box-shadow:0 2px 6px #000a}
+@keyframes deckin{from{transform:scale(.2) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes deckshuf{0%,100%{transform:none}20%{transform:translateX(-10px) rotate(-8deg)}40%{transform:translateX(10px) rotate(8deg)}60%{transform:translateX(-6px) rotate(-4deg)}80%{transform:translateX(6px) rotate(4deg)}}
+@keyframes deckout{to{opacity:0;transform:scale(.6) translateY(-20px)}}
+.deckcap{position:absolute;left:50%;top:44%;transform:translate(-50%,46px);font:800 12px system-ui,sans-serif;color:#fde68a;letter-spacing:.1em;text-transform:uppercase;z-index:50;pointer-events:none;animation:deckout .4s 2.4s ease-in forwards;text-shadow:0 2px 8px #000}

@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '25';
+  const VERSION = '26';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -151,6 +151,7 @@
   let dealing = false, dealN = 0, dealTm = 0;
   function startDeal() {
     dealing = true; dealN = 0; clearTimeout(dealTm);
+    try { const f = $('#felt'); f.querySelectorAll('.deckpile,.deckcap').forEach((x) => x.remove()); const dk = document.createElement('div'); dk.className = 'deckpile'; dk.innerHTML = [4, 3, 2, 1, 0].map((k) => '<div class="card" style="position:absolute;left:' + (k * 1.5) + 'px;top:' + (k * 1.5) + 'px;width:100%;transition:none"><div class="inner" style="transition:none"><div class="face cback" style="position:absolute;inset:0"><i></i></div></div></div>').join(''); const cap = document.createElement('div'); cap.className = 'deckcap'; cap.textContent = 'Distribution des cartes'; f.append(dk, cap); setTimeout(() => { dk.remove(); cap.remove(); }, 3200); } catch (e) {}
     const t = $('#table'); t.classList.add('dealing');
     dealTm = setTimeout(() => { dealing = false; t.classList.remove('dealing'); }, 3200);
     if (window.TPMusic) { const n = (G && G.players.length || 4) * 6; for (let i = 0; i < Math.min(n, 30); i++) setTimeout(() => TPMusic.sfx('deal'), 120 + i * 75); }
@@ -255,7 +256,7 @@
     wireGame(g, my);
     botMem.clear();
     if (role === 'host') Object.keys(conns).forEach((pid) => { try { conns[pid].send({ t: 'start', ni: !!skipIntro }); } catch (e) {} });
-    playGameIntro(skipIntro, () => { if (G !== g || gen !== my) return; show('table'); startDeal(); chatUi(); g.start(); });
+    playGameIntro(skipIntro, () => { if (G !== g || gen !== my) return; show('table'); startDeal(); chatUi(); g.start(); saveHost(); });
   }
   /* Mini animation de début de partie (5 s) puis on lance */
   /* Présentation des joueurs juste avant la partie (style « VS ») */
@@ -394,19 +395,20 @@
     const cards = parts.map((pt, i) => {
       const c = CH[pt.num - 1];
       const lab = pt.from === 'center' ? 'Centre de la table' : pt.from === 'own' ? (d.pid === 'me' ? 'Ta main' : 'Sa main') : 'Main de ' + nameOf(pt.pid) + (pt.side ? (pt.side === 'lo' ? ' · la plus petite' : ' · la plus grande') : '');
-      return '<div class="sg-i" style="animation-delay:' + (.25 + i * .22) + 's"><div class="card up" style="--w:' + Math.min(110, Math.floor((innerWidth - 60) / 3)) + 'px"><div class="inner"><div class="face back"><i></i></div><div class="face front" style="--a:' + c.a + ';--b:' + c.b + '">' + window.artSvg(pt.num) + '<b class="num">' + pt.num + '</b><em>' + c.name + '</em></div></div></div><small>' + esc(lab) + '</small></div>';
+      return '<div class="sg-i" style="animation-delay:' + (.25 + i * .22) + 's"><div class="card up" style="--w:' + Math.min(110, Math.floor((innerWidth - 60) / 3)) + 'px"><div class="inner"><div class="face cback"><i></i></div><div class="face front" style="--a:' + c.a + ';--b:' + c.b + '">' + window.artSvg(pt.num) + '<b class="num">' + pt.num + '</b><em>' + c.name + '</em></div></div></div><small>' + esc(lab) + '</small></div>';
     }).join('');
     st.innerHTML = '<div class="sg-t">' + esc(who) + (who === 'Tu' ? ' fais' : ' fait') + ' un trio de ' + d.num + ' !</div><div class="sg-r">' + cards + '</div>';
     st.classList.remove('hidden'); st.classList.add('on');
     setTimeout(() => { st.classList.remove('on'); st.classList.add('hidden'); st.innerHTML = ''; then(); }, 2900);
   }
   const pips = (n) => '<i class="pips" title="' + n + ' trio(s)"><b class="' + (n > 0 ? 'on' : '') + '"></b><b class="' + (n > 1 ? 'on' : '') + '"></b><b class="' + (n > 2 ? 'on' : '') + '"></b></i>';
+  const ow0 = () => 18;
   function put(card, layer, x, y, w, o) {
     let e = els.get(card.id);
     if (!e) {
       e = document.createElement('div');
       e.className = 'card'; e.dataset.id = card.id;
-      e.innerHTML = '<div class="inner"><div class="face back"><i></i></div><div class="face front"></div></div>';
+      e.innerHTML = '<div class="inner"><div class="face cback"><i></i></div><div class="face front"></div></div>';
       els.set(card.id, e);
     }
     if (card.num && e.dataset.num !== String(card.num)) {
@@ -433,7 +435,7 @@
     e.classList.toggle('shown', G.faceUp(card.id));
     e.classList.toggle('pick', pickMap.has(card.id));
     const lift = G.faceUp(card.id);
-    e.style.transform = 'translate(' + x + 'px,' + (y - (o.mine && lift ? 12 : 0) + (o.dy || 0)) + 'px) ' + (o.mine ? 'perspective(500px) rotateX(10deg) rotate(' + (o.rot || 0) + 'deg) ' : '') + 'scale(' + (lift && !o.mine ? 1.22 : 1) + ')';
+    e.style.transform = 'translate(' + x + 'px,' + (y - (o.mine && lift ? 12 : 0) + (o.opp && lift ? 16 : 0) + (o.dy || 0)) + 'px) ' + (o.mine ? 'perspective(500px) rotateX(10deg) rotate(' + (o.rot || 0) + 'deg) ' : '') + 'scale(' + (lift && !o.mine ? (o.opp ? 1.5 : 1.3) : 1) + ')';
     e.style.zIndex = lift ? 20 : (o.z || 1);
     o.alive.add(card.id);
   }
@@ -449,34 +451,30 @@
     const n = G.players.length;
     const mi = G.players.findIndex((p) => p.id === 'me');
     const opp = []; for (let i = 1; i < n; i++) opp.push(G.players[(mi + i) % n]);
-    const pos = SEATS[opp.length];
-    const ow = fw * (opp.length >= 4 ? 0.12 : opp.length === 3 ? 0.15 : 0.18);
-    const oh = ow * 1.4;
-    let html = '';
-    opp.forEach((p, i) => {
-      const cx = pos[i][0] / 100 * fw, cy = pos[i][1] / 100 * fh;
-      const L = p.hand.length;
-      if (L) {
-        const lo = [], hi = [];
-        let i = 0; while (i < L) { lo.push(i); if (!G.faceUp(p.hand[i].id)) break; i++; }
-        let j = L - 1; while (j > i) { hi.push(j); if (!G.faceUp(p.hand[j].id)) break; j--; }
-        const off = ow * 0.78, base = hi.length ? ow + 2 : ow / 2;
-        lo.forEach((k, t) => put(p.hand[k], cl, cx - base - (lo.length - 1 - t) * off, cy - oh / 2, ow, { alive, z: 2 + t }));
-        hi.forEach((k, t) => put(p.hand[k], cl, cx + (base === ow / 2 ? 0 : 2) + (hi.length - 1 - t) * off, cy - oh / 2, ow, { alive, z: 2 + t }));
+    const NO = opp.length, rowC = NO <= 3 ? [NO] : NO === 4 ? [2, 2] : [3, 2];
+    const zoneH = fh * (rowC.length === 1 ? .34 : .5), rowH = zoneH / rowC.length, pw = Math.min(fw / Math.max(...rowC), 150);
+    const ow = Math.max(30, Math.min(pw * .34, rowH * .34, 46)), oh = ow * 1.4;
+    let html = '', oi = 0;
+    rowC.forEach((cnt, r) => {
+      for (let q = 0; q < cnt; q++, oi++) {
+        const p = opp[oi], cx = fw / 2 + (q - (cnt - 1) / 2) * pw, top = 6 + r * rowH, L = p.hand.length, act = cur.id === p.id;
+        const step = L > 1 ? Math.min(ow * .52, (pw - 14 - ow) / (L - 1)) : 0, x0 = cx - (ow + step * (L - 1)) / 2, fy = top + 50;
+        const pk = [];
+        p.hand.forEach((c, k) => { const isP = pickMap.has(c.id); put(c, cl, x0 + k * step, fy, ow, { alive, z: isP ? 30 : 2 + k, opp: true }); });
+        html += '<div class="seat' + (act ? ' active' : '') + '" style="left:' + cx + 'px;top:' + top + 'px;width:' + pw + 'px;animation-delay:' + (oi * 0.18) + 's">' +
+          '<div class="sh">' + av(p.avatar, act && G.phase === 'play' ? 'playing' : '') + '<div class="sn"><span>' + esc(p.name.split(' ').pop()) + '</span><em>' + L + ' carte' + (L > 1 ? 's' : '') + '</em>' + pips(p.trios.length) + '</div></div></div>';
       }
-      html += '<div class="cnt" style="left:' + cx + 'px;top:' + (cy - oh / 2 - 21) + 'px"><b class="mc"></b>' + L + '</div>';
-      html += '<div class="seat' + (cur.id === p.id ? ' active' : '') + '" style="left:' + cx + 'px;top:' + (cy + oh / 2 + 3) + 'px;animation-delay:' + (i * 0.18) + 's">' +
-        av(p.avatar, cur.id === p.id && G.phase === 'play' ? 'playing' : '') + '<span>' + esc(p.name.split(' ').pop()) + '</span>' + pips(p.trios.length) + '</div>';
     });
+    // centre : cartes posées sur la table, bien au milieu de la zone libre
+    const total = G.center.length, cols = Math.max(1, Math.ceil(total / 2)), rowsC = total > cols ? 2 : 1;
+    const zTop = 6 + zoneH + 10, zH = fh - zTop - 14;
+    const cw = Math.max(34, Math.min(fw * 0.84 / cols - 6, zH / rowsC / 1.4 - 8, 62)), ch = cw * 1.4;
+    const gx = cols * (cw + 6) - 6, gy = rowsC * (ch + 6) - 6, x0c = fw / 2 - gx / 2, y0c = zTop + (zH - gy) / 2 + 8;
+    html += '<div class="zlab" style="left:' + fw / 2 + 'px;top:' + (y0c - 20) + 'px">Cartes du centre</div><div class="zone" style="left:' + (x0c - 10) + 'px;top:' + (y0c - 10) + 'px;width:' + (gx + 20) + 'px;height:' + (gy + 20) + 'px"></div>';
     if (seats.dataset.h !== html) { seats.innerHTML = html; seats.dataset.h = html; }
-
-    // centre
-    const total = G.center.length, cols = Math.ceil(total / 2);
-    const cw = Math.min(fw * 0.78 / cols - 4, fh * 0.34 / 2 / 1.4 - 3), ch = cw * 1.4;
-    const x0 = fw / 2 - cols * (cw + 4) / 2, y0 = fh * 0.9 - ch - 2;
     G.center.forEach((c, i) => {
       if (!c) return;
-      put(c, cl, x0 + (i % cols) * (cw + 4), y0 + Math.floor(i / cols) * (ch + 4), cw, { alive, z: 1 });
+      put(c, cl, x0c + (i % cols) * (cw + 6), y0c + Math.floor(i / cols) * (ch + 6), cw, { alive, z: 1, ctr: true });
     });
 
     // ma main (visible pour moi)
