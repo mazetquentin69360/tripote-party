@@ -1,21 +1,23 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '12';
+  const VERSION = '13';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
-    1: [[50, 24]],
-    2: [[24, 28], [76, 28]],
-    3: [[15, 46], [50, 20], [85, 46]],
-    4: [[12, 50], [36, 20], [64, 20], [88, 50]],
-    5: [[10, 54], [26, 26], [50, 14], [74, 26], [90, 54]]
+    1: [[50, 16]],
+    2: [[25, 15], [75, 15]],
+    3: [[19, 38], [50, 12], [81, 38]],
+    4: [[15, 42], [37, 12], [63, 12], [85, 42]],
+    5: [[14, 48], [27, 20], [50, 8], [73, 20], [86, 48]]
   };
   let profile = null;
   try { profile = JSON.parse(localStorage.getItem('tp_profile')); } catch (e) {}
   let room = null, G = null, els = new Map(), pickMap = new Map(), botTimer = 0, gen = 0;
 
   const saveProfile = () => { try { localStorage.setItem('tp_profile', JSON.stringify(profile)); } catch (e) {} };
-  const av = (n) => { const c = CH[n - 1]; return '<span class="av fig" style="--a:' + c.a + ';--b:' + c.b + '"><i class="pl"></i>' + window.charSvg(n).replace('viewBox="0 16 200 280"', 'viewBox="22 12 156 156"') + '<i class="gl"></i></span>'; };
+  const HAIR = ['#ececec', '#4f8a1e', '#4a2c14', '#f4f4f4', '#8a96ab', '#2a1408', '#15151c', '#d92f4a', '#b8431c', '#f2f2f2', '#3a2412', '#f2f2f2'];
+  const av = (n, x) => { const c = CH[n - 1]; x = x || ''; return '<span class="av fig ' + x + '" style="--a:' + c.a + ';--b:' + c.b + ';--hair:' + HAIR[n - 1] + '"><i class="pl"></i>' + window.charSvg(n).replace('viewBox="0 16 200 280"', 'viewBox="22 12 156 156"') + (x.indexOf('bk') >= 0 ? '<i class="nape"></i>' : '') + '<i class="arm"></i></span>'; };
+  const PEEK = ['💨', '🤮', '🐴', '🍕', '🕊️', '🎶', '⚔️', '➕', '💤', '🦆', '💰', '🍹'];
   (function crew() { const el = document.getElementById('crew'); if (el) el.innerHTML = Array.from({ length: 12 }, (_, i) => '<div class="cr" style="animation-delay:' + (-i * .45) + 's">' + av(i + 1) + '</div>').join(''); })();
   let tt = 0;
   function toast(m) {
@@ -234,6 +236,8 @@
       f.style.setProperty('--a', c.a); f.style.setProperty('--b', c.b);
       f.innerHTML = window.artSvg(card.num) + '<b class="num">' + card.num + '</b><em>' + c.name + '</em>';
       e.dataset.num = card.num;
+      const old = e.querySelector('.peek'); if (old) old.remove();
+      e.insertAdjacentHTML('afterbegin', '<div class="peek" style="--e:\'' + PEEK[card.num - 1] + '\'">' + window.charSvg(card.num).replace('viewBox="0 16 200 280"', 'viewBox="22 12 156 156"') + '</div>');
     }
     if (e.parentNode !== layer) layer.appendChild(e);
     e.style.setProperty('--w', w + 'px');
@@ -275,14 +279,14 @@
       }
       html += '<div class="cnt" style="left:' + cx + 'px;top:' + (cy - oh / 2 - 21) + 'px"><b class="mc"></b>' + L + '</div>';
       html += '<div class="seat' + (cur.id === p.id ? ' active' : '') + '" style="left:' + cx + 'px;top:' + (cy + oh / 2 + 3) + 'px">' +
-        av(p.avatar) + '<span>' + esc(p.name.split(' ').pop()) + '</span>' + (p.trios.length ? '<i>' + p.trios.map((t) => '★' + t).join(' ') + '</i>' : '') + '</div>';
+        av(p.avatar, cur.id === p.id && G.phase === 'play' ? 'playing' : '') + '<span>' + esc(p.name.split(' ').pop()) + '</span>' + (p.trios.length ? '<i>' + p.trios.map((t) => '★' + t).join(' ') + '</i>' : '') + '</div>';
     });
-    seats.innerHTML = html;
+    if (seats.dataset.h !== html) { seats.innerHTML = html; seats.dataset.h = html; }
 
     // centre
     const total = G.center.length, cols = Math.ceil(total / 2);
-    const cw = Math.min(fw * 0.78 / cols - 4, fh * 0.4 / 2 / 1.4 - 3), ch = cw * 1.4;
-    const x0 = fw / 2 - cols * (cw + 4) / 2, y0 = fh * 0.8 - ch - 2;
+    const cw = Math.min(fw * 0.78 / cols - 4, fh * 0.34 / 2 / 1.4 - 3), ch = cw * 1.4;
+    const x0 = fw / 2 - cols * (cw + 4) / 2, y0 = fh * 0.9 - ch - 2;
     G.center.forEach((c, i) => {
       if (!c) return;
       put(c, cl, x0 + (i % cols) * (cw + 4), y0 + Math.floor(i / cols) * (ch + 4), cw, { alive, z: 1 });
@@ -304,7 +308,8 @@
     hud.classList.toggle('mine', mine && G.phase === 'play');
     hud.textContent = G.phase === 'play' ? (mine ? 'À toi ! Carte ' + (G.revealed.length + 1) + ' / 3' : cur.name + ' joue… (' + G.revealed.length + '/3)') : '';
     $('#meinfo').classList.toggle('active', mine);
-    $('#meinfo').innerHTML = av(profile.av) + '<span>' + esc(profile.name) + ' · ' + me.hand.length + ' cartes' + (me.trios.length ? ' · ' + me.trios.map((t) => '★' + t).join(' ') : '') + '</span>';
+    const mh = av(profile.av, 'bk' + (mine && G.phase === 'play' ? ' playing' : '')) + '<span>' + esc(profile.name) + ' · ' + me.hand.length + ' cartes' + (me.trios.length ? ' · ' + me.trios.map((t) => '★' + t).join(' ') : '') + '</span>';
+    if ($('#meinfo').dataset.h !== mh) { $('#meinfo').innerHTML = mh; $('#meinfo').dataset.h = mh; }
   }
 
   document.addEventListener('click', (e) => {

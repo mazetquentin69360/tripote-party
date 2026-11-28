@@ -139,10 +139,12 @@
     for (let i = 0; i < 34; i++) { const left = i % 2; E('fx-conf', '', box, { left: left ? '2%' : '98%', background: ['#e879f9', '#22d3ee', '#fde047', '#4ade80', '#f472b6', '#fff'][i % 6], '--x': (left ? 1 : -1) * rnd(10, 85) + 'vw', '--y': -rnd(35, 90) + 'vh', '--r': rnd(-900, 900) + 'deg', animationDelay: rnd(.05, .5) + 's' }); }
     scenes[num](box, fx);
     E('fx-badge', num === 7 ? '⭐ TRIO DE 7 = VICTOIRE ! ⭐' : '🏆 TRIO N°' + (count || 1) + ' / 3', fx);
+    E('fx-flash', '', fx); E('fx-speed', '', fx); E('fx-band', '', fx); E('fx-bar top', '', fx); E('fx-bar bot', '', fx);
+    E('fx-plus', '<b>+1</b><small>TRIO</small>', fx);
     const late = .9;
-    const hero = E('fx-hero', '<div class="fx-stage"><div class="fx-card">' + window.artSvg(num) + '<div class="fx-num">' + num + '</div></div><div class="fx-actor b' + num + '">' + window.charSvg(num) + (num === 1 ? '<span class="flame">🔥</span>' : '') + '</div></div>' +
+    const hero = E('fx-hero', '<div class="fx-stage"><i class="aura"></i><div class="fx-card">' + window.artSvg(num) + '<div class="fx-num">' + num + '</div></div><div class="fx-actor b' + num + '">' + window.charSvg(num) + (num === 1 ? '<span class="flame">🔥</span>' : '') + '</div></div>' +
       '<div class="fx-title nm" style="animation-delay:' + late + 's">' + c.name + '</div>' +
-      '<div class="fx-who" style="animation-delay:' + (late + .25) + 's">' + who + ' fait un trio de ' + num + '</div>', fx);
+      '<div class="fx-who" style="animation-delay:' + (late + .25) + 's">' + who + (who === 'Tu' ? ' fais' : ' fait') + ' un trio de ' + num + '</div>', fx);
     // 2e vague à mi-parcours : onde de choc + explosion d'emojis du personnage
     later.push(setTimeout(() => {
       for (let i = 0; i < 3; i++) E('fx-ring', '', box, { animationDelay: (i * .2) + 's' });

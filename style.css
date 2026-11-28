@@ -515,3 +515,48 @@ body.wobble #app,body.wobble .card.shown{animation:none}
 .av.fig svg{top:-6%;height:100%;width:88%;left:6%;clip-path:inset(-14% -8% 14% -8%)}
 .av.fig .pl{height:26%;bottom:0}
 .avatars .av svg{left:10%;width:80%;top:0;height:86%}
+
+/* ===== v13 : table plus longue, bonhommes qui lèvent la main, personnage qui sort de la carte, trios jeu vidéo ===== */
+.felt-wrap{top:calc(env(safe-area-inset-top) + 40px);bottom:25vh}
+.me{height:26vh}
+.av.fig .arm{position:absolute;right:-4%;bottom:26%;width:15%;height:42%;border-radius:99px;background:linear-gradient(90deg,#f6c9a3,#e2a276);transform-origin:50% 100%;transform:rotate(18deg) scaleY(.25);opacity:0;z-index:4;box-shadow:0 2px 3px #0006}
+.av.fig .arm::after{content:"";position:absolute;left:-10%;top:-26%;width:120%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe0c2,#f0b283);box-shadow:0 1px 3px #0007}
+.av.fig.playing .arm{opacity:1;animation:armup .45s cubic-bezier(.3,1.5,.5,1) forwards,armwave .7s .45s ease-in-out infinite alternate}
+@keyframes armup{to{transform:rotate(-8deg) scaleY(1)}}
+@keyframes armwave{from{transform:rotate(-16deg) scaleY(1)}to{transform:rotate(6deg) scaleY(1)}}
+.av.fig.bk svg{filter:brightness(.78) saturate(1.1)}
+.av.fig .nape{position:absolute;left:26%;top:8%;width:48%;height:48%;border-radius:50% 50% 46% 46%;z-index:2;background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--hair) 80%,#fff),var(--hair) 70%);box-shadow:inset 0 -4px 6px #0006}
+.meinfo .av{width:44px;height:44px;margin-right:6px}
+.seat .av{width:44px;height:44px}
+/* personnage qui sort de la carte (au-dessus, pour garder le chiffre visible) */
+.card .peek{position:absolute;left:50%;bottom:82%;width:84%;aspect-ratio:1;pointer-events:none;opacity:0;transform:translate(-50%,70%);z-index:0;filter:drop-shadow(0 3px 4px #000a)}
+.card .peek svg{width:100%;height:100%;overflow:visible}
+.card .peek::after{content:var(--e);position:absolute;right:-14%;top:-6%;font-size:22cqw;opacity:0}
+.card.shown .peek{animation:peekup 3.1s ease-out forwards}
+.card.shown .peek::after{animation:peekem 3.1s ease-out forwards}
+@keyframes peekup{0%{opacity:0;transform:translate(-50%,70%)}10%{opacity:1}18%{transform:translate(-50%,-4%) rotate(-3deg)}26%{transform:translate(-50%,-10%) rotate(3deg)}34%{transform:translate(-50%,-4%) rotate(-2deg)}80%{opacity:1;transform:translate(-50%,-6%) rotate(2deg)}100%{opacity:0;transform:translate(-50%,70%)}}
+@keyframes peekem{0%,14%{opacity:0;transform:scale(.3)}24%{opacity:1;transform:scale(1.2) rotate(8deg)}34%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:translateY(-30%)}}
+.card[data-num="2"] .peek::after{animation:vomit 3.1s ease-out forwards}
+@keyframes vomit{0%,14%{opacity:0;transform:scale(.3)}22%{opacity:1;transform:scale(1.2) translate(0,0)}40%{transform:translate(8%,18%) scale(1.1) rotate(10deg)}60%{transform:translate(-6%,26%) rotate(-8deg)}85%{opacity:1}100%{opacity:0;transform:translate(0,40%)}}
+.card .face{z-index:1}.card .inner{z-index:1}
+/* trios : effets jeu vidéo */
+.fx-flash{position:absolute;inset:0;z-index:9;background:#fff;pointer-events:none;animation:flashf .45s ease-out forwards}
+@keyframes flashf{from{opacity:.9}to{opacity:0}}
+.fx-speed{position:absolute;left:50%;top:44%;width:220vmax;height:220vmax;margin:-110vmax;z-index:2;pointer-events:none;background:repeating-conic-gradient(#ffffff55 0 .6deg,transparent .6deg 7deg);-webkit-mask:radial-gradient(circle,transparent 12%,#000 45%);mask:radial-gradient(circle,transparent 12%,#000 45%);animation:speedf 1s ease-out forwards}
+@keyframes speedf{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.4)}}
+.fx-band{position:absolute;left:-30%;right:-30%;top:34%;height:30vh;z-index:2;pointer-events:none;transform:skewY(-9deg) translateX(-120%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--a) 70%,transparent) 30%,color-mix(in srgb,var(--b) 70%,transparent) 70%,transparent);mix-blend-mode:screen;animation:bandin .6s .05s cubic-bezier(.2,.9,.2,1) forwards,bandpulse 1.6s .7s ease-in-out infinite alternate}
+@keyframes bandin{to{transform:skewY(-9deg) translateX(0)}}
+@keyframes bandpulse{from{opacity:.55}to{opacity:1}}
+.fx-bar{position:absolute;left:0;right:0;height:6vh;background:#000;z-index:6;pointer-events:none;box-shadow:0 0 24px color-mix(in srgb,var(--a) 70%,transparent)}
+.fx-bar.top{top:0;transform:translateY(-100%);animation:barin .4s .05s ease-out forwards}
+.fx-bar.bot{bottom:0;transform:translateY(100%);animation:barin .4s .05s ease-out forwards}
+@keyframes barin{to{transform:none}}
+.fx-badge{z-index:8}
+.fx-stage .aura{position:absolute;left:-14%;right:-14%;bottom:-7%;height:15%;border-radius:50%;z-index:0;background:radial-gradient(ellipse,color-mix(in srgb,var(--a) 80%,transparent),transparent 70%);border:2px solid var(--a);box-shadow:0 0 30px var(--a);animation:auraf 1.2s ease-in-out infinite alternate}
+@keyframes auraf{from{transform:scale(.9);opacity:.6}to{transform:scale(1.15);opacity:1}}
+.fx-plus{position:absolute;right:8%;top:30%;z-index:9;opacity:0;text-align:center;line-height:1;animation:plusf 2.4s 3.3s ease-out forwards}
+.fx-plus b{display:block;font:900 64px/1 system-ui,sans-serif;color:#fde047;text-shadow:0 0 18px #f59e0b,0 4px 0 #92400e}
+.fx-plus small{font:800 14px system-ui;letter-spacing:.3em;color:#fff}
+@keyframes plusf{0%{opacity:0;transform:scale(.3) translateY(20px)}15%{opacity:1;transform:scale(1.25)}30%{transform:scale(1)}80%{opacity:1;transform:translateY(-30px)}100%{opacity:0;transform:translateY(-60px)}}
+.felt-wrap{top:calc(env(safe-area-inset-top) + 34px)}
+.felt{transform:rotateX(15deg)}
