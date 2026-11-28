@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '29';
+  const VERSION = '30';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -59,15 +59,50 @@
   $('#chattxt').onkeydown = (e) => { if (e.key === 'Enter') doSend(); };
   document.querySelectorAll('#chatq button').forEach((b) => { b.onclick = () => sendChat(b.textContent); });
   /* Tables (thèmes) : néon, maison hantée, Noël */
+  const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  const fl = (cls, txt, st) => '<span class="fl ' + cls + '" style="' + st + '">' + txt + '</span>';
+  const SVG = (cls, vb, body) => '<svg class="' + cls + '" viewBox="' + vb + '" preserveAspectRatio="none">' + body + '</svg>';
   const SCN = {
     neon: '',
-    haunt: '<i class="moon"></i><i class="fog f1"></i><i class="fog f2"></i>' + [0, 1, 2, 3, 4].map((i) => '<span class="bat" style="top:' + (8 + i * 11) + '%;animation-delay:' + (-i * 3.1) + 's;animation-duration:' + (11 + i * 2) + 's">🦇</span>').join('') +
-      '<span class="gh" style="left:8%;top:30%">👻</span><span class="gh g2" style="right:6%;top:52%">👻</span>' +
-      '<svg class="grave" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 120V92l40-6 20 8 30-10 25 6 28-12 40 8 30-6 40 10 30-8 40 6 40-10 40 8 37-6v36z" fill="#0a0612"/><path d="M60 94V70q0-12 12-12t12 12v24zM250 90V66q0-12 12-12t12 12v24zM330 94V76q0-10 10-10t10 10v18z" fill="#1a1230"/><path d="M180 120V70h10V50l-6-8 6-14 6 14-6 8v20h10v50z" fill="#12091f"/></svg><span class="pk2" style="left:4%;bottom:3%">🎃</span><span class="pk2 p2" style="right:5%;bottom:3%">🎃</span>',
-    xmas: Array.from({ length: 26 }, (_, i) => '<span class="sn2" style="left:' + ((i * 37) % 100) + '%;animation-delay:' + (-(i % 9) * 1.1) + 's;animation-duration:' + (7 + (i % 5) * 1.6) + 's;font-size:' + (8 + (i % 4) * 4) + 'px">' + (i % 3 ? '❄' : '•') + '</span>').join('') +
-      '<div class="lights">' + Array.from({ length: 14 }, (_, i) => '<i style="background:' + ['#ef4444', '#22c55e', '#fde047', '#38bdf8'][i % 4] + ';animation-delay:' + (i % 4) * .4 + 's"></i>').join('') + '</div>' +
-      '<svg class="firs" viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M0 110V100h400v10z" fill="#e8f1ff"/><g fill="#14532d"><path d="M20 100l22-46 22 46zM30 78l12-26 12 26z"/><path d="M330 100l24-52 24 52z"/><path d="M92 100l16-34 16 34z"/><path d="M280 100l14-30 14 30z"/></g><g fill="#f8fafc"><path d="M36 64l6-12 6 12zM346 60l8-14 8 14z"/></g></svg><span class="sn2 tree" style="left:3%;bottom:2%">🎄</span><span class="sn2 tree" style="right:3%;bottom:2%">🎁</span>'
+    haunt: '<i class="moon"></i><i class="fog f1"></i><i class="fog f2"></i><i class="fog f3"></i><i class="lightning fl"></i>' +
+      SVG('house', '0 0 200 160', '<path d="M0 160V96l24-14V60l8-10 8 10v18l20-12 22 16 16-8 8-26 14 26 18-6v36l36 6v60z" fill="#07030d"/><path d="M70 60l30-30 30 30z" fill="#07030d"/><g fill="#fbbf24"><rect class="win" x="46" y="100" width="12" height="16"/><rect class="win w2" x="100" y="96" width="14" height="18"/><rect class="win" x="140" y="108" width="12" height="14"/><rect class="win w2" x="84" y="64" width="8" height="10"/></g>') +
+      SVG('deadtree', '0 0 100 160', '<path d="M52 160V90L30 60l-14 4 16-16-6-22 12 14 10-30 4 32 24-20-12 28 22 6-26 8-4 26 14 10z" fill="#07030d"/>') +
+      SVG('grave', '0 0 400 120', '<path d="M0 120V92l40-6 20 8 30-10 25 6 28-12 40 8 30-6 40 10 30-8 40 6 40-10 40 8 37-6v36z" fill="#07030d"/><path d="M60 94V70q0-12 12-12t12 12v24zM250 90V66q0-12 12-12t12 12v24zM330 94V76q0-10 10-10t10 10v18z" fill="#1a1230"/>') +
+      rep(5, (i) => fl('bat', '🦇', 'top:' + (8 + i * 11) + '%;animation-delay:' + (-i * 3.1) + 's;animation-duration:' + (11 + i * 2) + 's')) +
+      rep(3, (i) => fl('crow', '🐦‍⬛', 'top:' + (14 + i * 14) + '%;animation-delay:' + (-i * 6) + 's')) +
+      fl('gh', '👻', 'left:8%;top:30%') + fl('gh g2', '👻', 'right:6%;top:52%') + fl('gh g3', '👻', 'left:40%;top:70%;font-size:26px') +
+      fl('web', '🕸️', 'left:-6px;top:-4px') + fl('web w2', '🕸️', 'right:-6px;top:-4px') + fl('spd', '🕷️', 'left:12%') + fl('spd s2', '🕷️', 'right:16%') +
+      fl('can', '🕯️', 'left:3%;top:46%') + fl('can c2', '🕯️', 'right:3%;top:40%') +
+      '<span class="pk2" style="left:4%;bottom:3%">🎃</span><span class="pk2 p2" style="right:5%;bottom:3%">🎃</span><span class="pk2 p3" style="left:40%;bottom:2%">💀</span>',
+    xmas: rep(34, (i) => fl('sn2', i % 3 ? '❄' : '•', 'left:' + ((i * 37) % 100) + '%;animation-delay:' + (-(i % 9) * 1.1) + 's;animation-duration:' + (7 + (i % 5) * 1.6) + 's;font-size:' + (8 + (i % 4) * 4) + 'px')) +
+      '<i class="aur"></i>' + fl('santa', '🎅🦌🦌', 'top:5%') + rep(8, (i) => fl('star', '⭐', 'left:' + (6 + i * 12) + '%;top:' + (3 + (i % 3) * 3) + '%;animation-delay:' + (i * .3) + 's;font-size:' + (10 + (i % 3) * 4) + 'px')) +
+      '<div class="lights">' + rep(16, (i) => '<i style="background:' + ['#ef4444', '#22c55e', '#fde047', '#38bdf8'][i % 4] + ';animation-delay:' + (i % 4) * .4 + 's"></i>') + '</div>' +
+      fl('bell', '🔔', 'left:4%;top:5%') + fl('bell b2', '🔔', 'right:4%;top:5%') +
+      SVG('firs', '0 0 400 110', '<path d="M0 110V100h400v10z" fill="#e8f1ff"/><g fill="#14532d"><path d="M20 100l22-46 22 46zM30 78l12-26 12 26z"/><path d="M330 100l24-52 24 52z"/><path d="M92 100l16-34 16 34z"/><path d="M280 100l14-30 14 30z"/></g><g fill="#f8fafc"><path d="M36 64l6-12 6 12zM346 60l8-14 8 14z"/></g>') +
+      '<span class="sn2 tree" style="left:3%;bottom:3%;font-size:46px">🎄</span><span class="sn2 tree" style="right:4%;bottom:3%;font-size:34px">🎁</span><span class="sn2 tree" style="left:30%;bottom:2%;font-size:28px">⛄</span><span class="sn2 tree" style="right:26%;bottom:2%;font-size:26px">🎁</span>',
+    easter: '<i class="sunE"></i>' + rep(4, (i) => '<i class="cloud" style="top:' + (4 + i * 6) + '%;animation-delay:' + (-i * 9) + 's;animation-duration:' + (50 + i * 10) + 's;transform:scale(' + (.7 + i * .12) + ')"></i>') +
+      SVG('hills', '0 0 400 140', '<path d="M0 140V70q60-40 120-10t110-8q90-20 170 20v68z" fill="#86efac"/><path d="M0 140V96q80-30 150 0t130-14q70-14 120 16v42z" fill="#4ade80"/><path d="M0 140V118q100-28 200-4t200-6v32z" fill="#22c55e"/>') +
+      rep(8, (i) => '<i class="egg" style="left:' + (3 + i * 12.5) + '%;bottom:' + (2 + (i % 3)) + '%;--c1:' + ['#f472b6', '#fde047', '#60a5fa', '#a78bfa', '#fb923c', '#34d399', '#f87171', '#38bdf8'][i] + ';animation-delay:' + (i * .25) + 's"></i>') +
+      fl('hop', '🐰', 'left:2%;bottom:7%;font-size:40px') + fl('hop h2', '🐇', 'right:3%;bottom:8%;font-size:34px') + fl('chick', '🐥', 'left:30%;bottom:6%') + fl('chick c2', '🐣', 'right:30%;bottom:6%') +
+      rep(7, (i) => fl('flw', ['🌷', '🌼', '🌸', '🌷', '🌼', '🌸', '🌷'][i], 'left:' + (6 + i * 14) + '%;bottom:' + (1 + (i % 2) * 2) + '%;animation-delay:' + (i * .4) + 's')) +
+      rep(4, (i) => fl('bfly', '🦋', 'top:' + (20 + i * 15) + '%;animation-delay:' + (-i * 4) + 's;animation-duration:' + (14 + i * 3) + 's')) + fl('cestb', '🧺', 'left:46%;bottom:3%;font-size:34px'),
+    love: '<i class="bigheart"></i>' + rep(22, (i) => fl('hrt', ['💖', '❤️', '💗', '💕', '💘', '🌹'][i % 6], 'left:' + ((i * 41) % 100) + '%;animation-delay:' + (-(i % 11) * 1.2) + 's;animation-duration:' + (9 + (i % 5) * 1.8) + 's;font-size:' + (14 + (i % 4) * 7) + 'px')) +
+      rep(10, (i) => '<i class="bokeh" style="left:' + ((i * 29) % 100) + '%;top:' + ((i * 47) % 90) + '%;width:' + (30 + (i % 4) * 24) + 'px;height:' + (30 + (i % 4) * 24) + 'px;animation-delay:' + (i * .5) + 's"></i>') +
+      fl('cupid', '💘', 'top:12%') + fl('cupid c2', '😍', 'top:26%;animation-delay:-8s') + '<span class="sn2 tree" style="left:3%;bottom:3%;font-size:40px">🌹</span><span class="sn2 tree" style="right:4%;bottom:3%;font-size:36px">💝</span><span class="sn2 tree" style="left:44%;bottom:2%;font-size:30px">🍫</span>',
+    beach: '<i class="sunB"></i>' + rep(3, (i) => '<i class="cloud" style="top:' + (6 + i * 7) + '%;animation-delay:' + (-i * 14) + 's;animation-duration:' + (60 + i * 12) + 's;transform:scale(' + (.8 + i * .1) + ')"></i>') +
+      fl('boat', '⛵', 'top:26%') + rep(3, (i) => fl('gull', '🕊️', 'top:' + (10 + i * 8) + '%;animation-delay:' + (-i * 7) + 's')) +
+      SVG('sea', '0 0 400 100', '<path class="wv1" d="M0 40q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v60H0z" fill="#06b6d4"/><path class="wv2" d="M0 56q25-12 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v44H0z" fill="#0891b2"/>') +
+      SVG('sand', '0 0 400 60', '<path d="M0 60V22q100-18 200-4t200 4v38z" fill="#fcd34d"/><path d="M0 60V38q120-14 240-2t160-2v26z" fill="#f59e0b" opacity=".55"/>') +
+      SVG('chair', '0 0 80 70', '<path d="M8 62L30 14" stroke="#7c2d12" stroke-width="5"/><path d="M52 62L34 22" stroke="#7c2d12" stroke-width="5"/><path d="M20 20L66 52" stroke="#fff" stroke-width="12"/><path d="M26 17L62 43" stroke="#ef4444" stroke-width="12" stroke-dasharray="6 6"/>') +
+      fl('palm', '🌴', 'left:-2%;bottom:6%;font-size:64px') + fl('palm p2', '🌴', 'right:-2%;bottom:7%;font-size:56px') + fl('umb', '⛱️', 'right:18%;bottom:3%;font-size:40px') + fl('crab', '🦀', 'left:25%;bottom:2%;font-size:26px') + fl('drk', '🍹', 'left:44%;bottom:3%;font-size:28px') + fl('shl', '🐚', 'right:40%;bottom:2%;font-size:22px') +
+      rep(6, (i) => fl('bub', '🫧', 'left:' + (8 + i * 16) + '%;animation-delay:' + (-i * 1.5) + 's')),
+    ski: rep(32, (i) => fl('sn2', i % 3 ? '❄' : '•', 'left:' + ((i * 37) % 100) + '%;animation-delay:' + (-(i % 9) * 1.1) + 's;animation-duration:' + (6 + (i % 5) * 1.4) + 's;font-size:' + (8 + (i % 4) * 4) + 'px')) +
+      '<i class="sunS"></i>' + SVG('alps', '0 0 400 200', '<path d="M0 200V90l50-60 40 50 40-30 50 60 50-70 60 80 50-40 60 50v60z" fill="#c7d2fe"/><path d="M0 200V120l40-30 50 40 50-50 60 60 60-40 60 50 80-30v80z" fill="#e0e7ff"/><g fill="#fff"><path d="M50 30l-18 22 12-4 6 6zM180 10l-22 30 14-6 8 8zM290 20l-20 32 12-6 8 6z"/></g>') +
+      '<i class="cable"></i>' + fl('lift', '🚡', 'top:12%') + fl('lift l2', '🚡', 'top:12%;animation-delay:-9s') + fl('skier', '⛷️', 'top:24%') + fl('skier s2', '🏂', 'top:20%;animation-delay:-5s') + fl('skier s3', '⛷️', 'top:30%;animation-delay:-9s') +
+      SVG('pines', '0 0 400 110', '<path d="M0 110V96h400v14z" fill="#f1f5f9"/><g fill="#166534"><path d="M16 98l18-44 18 44zM60 98l14-34 14 34zM300 98l16-40 16 40zM350 98l20-48 20 48z"/></g><g fill="#fff"><path d="M26 64l8-10 8 10zM310 68l6-10 6 10zM360 60l10-10 10 10z"/></g>') +
+      '<span class="sn2 tree" style="left:42%;bottom:3%;font-size:34px">🏔️</span><span class="sn2 tree" style="right:3%;bottom:3%;font-size:30px">☕</span><span class="sn2 tree" style="left:5%;bottom:3%;font-size:34px">🛷</span>'
   };
+  const THN = { neon: ['🟣', 'Néon'], haunt: ['🎃', 'Maison hantée'], xmas: ['🎄', 'Noël'], easter: ['🐣', 'Pâques'], love: ['💘', 'Saint-Valentin'], beach: ['🏖️', 'Plage'], ski: ['⛷️', 'Ski'] };
   function setTheme(t) {
     if (!SCN.hasOwnProperty(t)) t = 'neon';
     try { localStorage.setItem('tp_theme', t); } catch (e) {}
@@ -76,9 +111,9 @@
     if (!sc) { sc = document.createElement('div'); sc.id = 'scn'; tb.insertBefore(sc, tb.firstChild); }
     sc.innerHTML = SCN[t];
     let s2 = document.getElementById('scn2'); if (!s2) { s2 = document.createElement('div'); s2.id = 'scn2'; tb.insertBefore(s2, tb.firstChild.nextSibling); } s2.innerHTML = '';
-    sc.querySelectorAll('.bat,.gh,.sn2:not(.tree)').forEach((n) => s2.appendChild(n));
+    sc.querySelectorAll('.fl,.sn2:not(.tree)').forEach((n) => s2.appendChild(n));
     document.querySelectorAll('.ths button').forEach((b) => b.classList.toggle('on', b.dataset.th === t));
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'haunt' ? '#0a0612' : t === 'xmas' ? '#0b1a3a' : '#0b0618';
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { haunt: '#0a0612', xmas: '#0b1a3a', easter: '#a7f3d0', love: '#3b0a24', beach: '#38bdf8', ski: '#1e1b4b' }[t] || '#0b0618'; const tn = document.getElementById('thname'); if (tn) tn.textContent = THN[t][1];
   }
   document.addEventListener('click', (e) => { const b = e.target.closest('.ths [data-th]'); if (b) setTheme(b.dataset.th); });
   { let t0 = 'neon'; try { t0 = localStorage.getItem('tp_theme') || 'neon'; } catch (e) {} setTheme(t0); }

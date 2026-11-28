@@ -966,3 +966,100 @@ html[data-theme=xmas] .felt{background:radial-gradient(ellipse at 50% 55%,rgba(2
 html[data-theme=haunt] #table{background:radial-gradient(80% 50% at 80% 8%,#f9731644,transparent 60%),linear-gradient(180deg,#0a0612 0%,#1c0f33 50%,#5a2236 100%)!important}
 .moon{top:7%;right:6%;width:84px;height:84px}
 .grave{height:26%}
+
+/* ===== v30 : 7 tables très thématiques ===== */
+.ths button{font-size:17px;padding:3px 0;line-height:1.2}
+#thname{min-width:74px;text-align:left}
+.meinfo,.hud{text-shadow:0 1px 5px #000,0 0 3px #000}
+.fl{position:absolute}
+/* --- hantée --- */
+.lightning{inset:0;background:#e0e7ff;opacity:0;animation:lgt 9s linear infinite}
+@keyframes lgt{0%,91%,93%,95%,100%{opacity:0}92%{opacity:.5}94%{opacity:.25}}
+.fog.f3{top:80%;animation-duration:26s;background:radial-gradient(ellipse at 50% 50%,#86efac22,transparent 65%)}
+.house{position:absolute;right:-2%;bottom:14%;width:42%;height:22%;z-index:0}
+.house .win{animation:wf 2.6s steps(2) infinite}.house .w2{animation-delay:-1.1s}
+@keyframes wf{0%,100%{opacity:1}50%{opacity:.35}}
+.deadtree{position:absolute;left:-1%;bottom:12%;width:20%;height:24%}
+.crow{left:-10%;font-size:20px;animation:batf 17s linear infinite;opacity:.85}
+.web{font-size:54px;opacity:.7;left:-6px;top:-4px}.web.w2{transform:scaleX(-1);left:auto}
+.spd{top:0;font-size:22px;animation:spdn 4s ease-in-out infinite alternate}.spd.s2{animation-delay:-2s}
+@keyframes spdn{from{transform:translateY(0)}to{transform:translateY(60px)}}
+.can{font-size:26px;filter:drop-shadow(0 0 10px #fbbf24);animation:flick 1.2s ease-in-out infinite alternate}
+.pk2.p3{animation-delay:-.4s;filter:none;font-size:28px;opacity:.9}
+html[data-theme=haunt] .face.front{box-shadow:0 0 0 2px #84cc1655}
+/* --- Noël --- */
+.aur{position:absolute;left:-20%;right:-20%;top:-10%;height:34%;background:linear-gradient(100deg,transparent,#22d3ee44,#4ade8044,#a78bfa44,transparent);filter:blur(18px);animation:aur 8s ease-in-out infinite alternate}
+@keyframes aur{from{transform:translateX(-8%) skewX(-8deg)}to{transform:translateX(8%) skewX(8deg)}}
+.santa{left:-30%;font-size:26px;animation:santa 14s linear infinite;filter:drop-shadow(0 0 8px #fde047)}
+@keyframes santa{from{transform:translateX(0) rotate(4deg)}50%{transform:translateX(90vw) translateY(-12px) rotate(-4deg)}to{transform:translateX(150vw) rotate(4deg)}}
+.star{animation:lt 1.4s ease-in-out infinite alternate}
+.bell{font-size:26px;transform-origin:50% 0;animation:bell 1.4s ease-in-out infinite alternate}.bell.b2{animation-delay:-.7s}
+@keyframes bell{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+html[data-theme=xmas] .felt{outline:4px dotted #fde68a;outline-offset:4px}
+html[data-theme=xmas] .rim{border-color:#ef4444aa;border-width:2px}
+html[data-theme=xmas] .zlab{color:#fff!important}
+/* --- Pâques --- */
+html[data-theme=easter]{--bk1:#f472b6;--bk2:#7e22ce;--emb:"🐣";--glow:#f472b6}
+html[data-theme=easter] #table{background:linear-gradient(180deg,#bae6fd 0%,#fef9c3 45%,#bbf7d0 100%)!important}
+html[data-theme=easter] .felt{background:radial-gradient(ellipse at 50% 55%,rgba(74,222,128,.55),rgba(34,197,94,.62) 70%,rgba(21,128,61,.72))!important;box-shadow:0 0 0 3px #f9a8d4,0 0 0 6px #fde047,0 0 0 9px #a78bfa,0 6px 24px #0006,inset 0 0 50px #14532d66!important}
+html[data-theme=easter] .face.cback i{background:radial-gradient(circle at 35% 30%,#fff,#fde68a)!important;box-shadow:0 0 0 1.2cqw #f472b6,0 0 12px #f9a8d4!important}
+html[data-theme=easter] .zlab{background:#14532dcc;color:#fff!important}
+.sunE{position:absolute;right:6%;top:3%;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,#fff7ae,#fde047 60%,#fbbf24);box-shadow:0 0 40px 14px #fde04788}
+.cloud{position:absolute;left:-30%;width:90px;height:30px;border-radius:30px;background:#fff;box-shadow:30px -12px 0 6px #fff,-20px -6px 0 -2px #fff;opacity:.85;animation:cld linear infinite}
+@keyframes cld{from{left:-30%}to{left:120%}}
+.hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:24%}
+.egg{position:absolute;width:26px;height:34px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:repeating-linear-gradient(0deg,var(--c1) 0 6px,#fff 6px 9px);box-shadow:inset -4px -4px 6px #0003,0 3px 6px #0005;animation:eggw 2.4s ease-in-out infinite alternate}
+@keyframes eggw{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.hop{animation:hop 1.1s ease-in-out infinite}.hop.h2{animation-delay:-.5s}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+.chick{font-size:24px;animation:hop 1.4s ease-in-out infinite}.chick.c2{animation-delay:-.7s}
+.flw{font-size:22px;animation:eggw 2s ease-in-out infinite alternate}
+.bfly{left:-10%;font-size:22px;animation:batf 18s linear infinite}
+/* --- Saint-Valentin --- */
+html[data-theme=love]{--bk1:#fb7185;--bk2:#881337;--emb:"❤";--glow:#f472b6}
+html[data-theme=love] #table{background:radial-gradient(70% 50% at 50% 30%,#be185d55,transparent 70%),linear-gradient(180deg,#2b0618,#5f0f2e 55%,#1f0412)!important}
+html[data-theme=love] .felt{background:radial-gradient(ellipse at 50% 55%,rgba(159,18,57,.62),rgba(112,12,42,.7) 70%,rgba(60,6,24,.82))!important;box-shadow:0 0 0 3px #fbbf24,0 0 0 6px #831843,0 0 40px 8px #f472b688,inset 0 0 60px #000a!important}
+html[data-theme=love] .face.cback i{background:radial-gradient(circle at 35% 30%,#ffe4e6,#fb7185)!important;box-shadow:0 0 0 1.2cqw #fbbf24,0 0 12px #f472b6!important}
+html[data-theme=love] .face.cback i::after{color:#be123c!important}
+.bigheart{position:absolute;left:50%;top:44%;width:260px;height:240px;margin:-120px 0 0 -130px;background:radial-gradient(circle at 30% 30%,#f472b655,#be123c22 70%);clip-path:path('M130 230C20 150 0 80 40 40 80 0 120 30 130 60 140 30 180 0 220 40 260 80 240 150 130 230Z');animation:beat 1.4s ease-in-out infinite;filter:blur(2px)}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
+.hrt{bottom:-8%;animation:hup linear infinite;opacity:.85;filter:drop-shadow(0 0 8px #f472b6)}
+@keyframes hup{from{transform:translateY(0) rotate(-10deg)}to{transform:translateY(-112vh) rotate(14deg)}}
+.bokeh{position:absolute;border-radius:50%;background:radial-gradient(circle,#f9a8d455,transparent 70%);animation:lt 3s ease-in-out infinite alternate}
+.cupid{left:-20%;font-size:30px;animation:santa 12s linear infinite}.cupid.c2{font-size:24px}
+/* --- Plage --- */
+html[data-theme=beach]{--bk1:#06b6d4;--bk2:#c2410c;--emb:"☀";--glow:#22d3ee}
+html[data-theme=beach] #table{background:linear-gradient(180deg,#38bdf8 0%,#bae6fd 42%,#fde68a 100%)!important}
+html[data-theme=beach] .felt{background:radial-gradient(ellipse at 50% 55%,rgba(6,182,212,.5),rgba(8,145,178,.6) 70%,rgba(14,116,144,.72))!important;box-shadow:0 0 0 3px #fff,0 0 0 6px #fcd34d,0 6px 24px #0005,inset 0 0 50px #0e749077!important}
+html[data-theme=beach] .face.cback i{background:radial-gradient(circle at 35% 30%,#fff7ae,#fb923c)!important;box-shadow:0 0 0 1.2cqw #06b6d4,0 0 12px #fde047!important}
+html[data-theme=beach] .face.cback i::after{color:#c2410c!important}
+html[data-theme=beach] .zlab{background:#0e7490cc;color:#fff!important}
+.sunB{position:absolute;right:8%;top:2%;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#fff7ae,#fde047 55%,#f59e0b);box-shadow:0 0 0 12px #fde04744,0 0 60px 20px #fbbf2488;animation:beat 3s ease-in-out infinite}
+.boat{left:-12%;font-size:24px;animation:batf 40s linear infinite}
+.gull{left:-10%;font-size:20px;animation:batf 16s linear infinite}
+.sea{position:absolute;left:0;right:0;bottom:12%;width:100%;height:20%}
+.wv1{animation:wvx 5s ease-in-out infinite alternate}.wv2{animation:wvx 4s ease-in-out -2s infinite alternate}
+@keyframes wvx{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+.sand{position:absolute;left:0;right:0;bottom:0;width:100%;height:16%}
+.chair{position:absolute;left:14%;bottom:4%;width:60px;height:52px;transform-origin:50% 100%}
+.palm{animation:eggw 4s ease-in-out infinite alternate;transform-origin:50% 100%}.palm.p2{animation-delay:-2s}
+.crab{animation:crab 5s ease-in-out infinite alternate}
+@keyframes crab{from{transform:translateX(-20px)}to{transform:translateX(30px)}}
+.bub{bottom:12%;font-size:16px;animation:hup 8s linear infinite;opacity:.7}
+.umb,.drk,.shl,.cestb{filter:drop-shadow(0 3px 3px #0006)}
+/* --- Ski --- */
+html[data-theme=ski]{--bk1:#60a5fa;--bk2:#1e3a8a;--emb:"⛷";--glow:#7dd3fc}
+html[data-theme=ski] #table{background:linear-gradient(180deg,#1e1b4b 0%,#4338ca 30%,#93c5fd 70%,#e0f2fe 100%)!important}
+html[data-theme=ski] .felt{background:radial-gradient(ellipse at 50% 55%,rgba(147,197,253,.38),rgba(59,130,246,.46) 70%,rgba(30,64,175,.62))!important;box-shadow:0 0 0 3px #fff,0 0 0 6px #7dd3fc,0 0 30px 6px #bae6fd88,inset 0 0 50px #1e3a8a88!important}
+html[data-theme=ski] .face.cback i{background:radial-gradient(circle at 35% 30%,#fff,#bae6fd)!important;box-shadow:0 0 0 1.2cqw #1d4ed8,0 0 12px #7dd3fc!important}
+html[data-theme=ski] .face.cback i::after{color:#1d4ed8!important;font-size:28cqw!important}
+.sunS{position:absolute;left:12%;top:4%;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#fff,#fde68a);box-shadow:0 0 30px 10px #fef3c755}
+.alps{position:absolute;left:0;right:0;bottom:16%;width:100%;height:34%;opacity:.9}
+.cable{position:absolute;left:-5%;right:-5%;top:12%;height:2px;background:#0f172a99;transform:rotate(6deg);transform-origin:0 0}
+.lift{left:-12%;font-size:26px;animation:lift 18s linear infinite}.lift.l2{animation-delay:-9s}
+@keyframes lift{from{transform:translate(0,0)}to{transform:translate(130vw,60px)}}
+.skier{left:-10%;font-size:24px;animation:skier 9s linear infinite}
+@keyframes skier{from{transform:translate(0,0) rotate(12deg)}to{transform:translate(115vw,240px) rotate(12deg)}}
+.pines{position:absolute;left:0;right:0;bottom:0;width:100%;height:18%}
+html.lite .fl:nth-child(n+26){display:none}
+html[data-theme=neon] .house{display:none}
