@@ -372,7 +372,47 @@
     }
     SUM = { x: bx, y: by, h: top };
   }
-  function chest2d(cx, by, w, o) {
+
+  /* ---------- Coffre en vrai 3D (maillage + projection) ---------- */
+  function chest3d(cx, by, w, o, yaw) {
+    const F = [], pit = .42, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit), th = -o * 1.95, ct = Math.cos(th), st = Math.sin(th);
+    const WOOD = [150, 93, 48], DARK = [96, 56, 26], GOLDc = [236, 186, 48];
+    const xs = [-.5, -.34, -.26, .26, .34, .5];
+    const T = (x, y, z) => { // rotation + projection ; renvoie [sx, sy, z]
+      const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, k = 1 / (1 - z2 * .22);
+      return [cx + x1 * w * k, by - y2 * w * k, z2];
+    };
+    const face = (pts, col, glow) => { F.push({ p: pts, c: col, z: pts.reduce((a, q) => a + q[2], 0) / pts.length, g: glow }); };
+    const lid = (y, z) => { const yy = y - .5, zz = z + .32; return [yy * ct - zz * st + .5, yy * st + zz * ct - .32]; }; // charnière en (y .5, z -.32)
+    // corps : 6 tranches en x pour les ferrures
+    for (let i = 0; i < 5; i++) {
+      const x0 = xs[i], x1 = xs[i + 1], band = i === 1 || i === 3, c = band ? GOLDc : WOOD;
+      face([T(x0, 0, .32), T(x1, 0, .32), T(x1, .5, .32), T(x0, .5, .32)], c);
+      face([T(x0, 0, -.32), T(x1, 0, -.32), T(x1, .5, -.32), T(x0, .5, -.32)], band ? GOLDc : DARK);
+    }
+    face([T(-.5, 0, -.32), T(-.5, 0, .32), T(-.5, .5, .32), T(-.5, .5, -.32)], DARK);
+    face([T(.5, 0, -.32), T(.5, 0, .32), T(.5, .5, .32), T(.5, .5, -.32)], DARK);
+    if (o > 0) face([T(-.5, .5, -.32), T(.5, .5, -.32), T(.5, .5, .32), T(-.5, .5, .32)], [255, 232, 140], true);
+    else face([T(-.5, .5, -.32), T(.5, .5, -.32), T(.5, .5, .32), T(-.5, .5, .32)], WOOD);
+    // couvercle en arc
+    const SEG = 8, prof = []; for (let a = 0; a <= SEG; a++) { const q = a / SEG * Math.PI, z = .32 * Math.cos(q), y = .5 + .24 * Math.sin(q); prof.push(lid(y, z)); }
+    for (let a = 0; a < SEG; a++) for (let i = 0; i < 5; i++) {
+      const x0 = xs[i], x1 = xs[i + 1], band = i === 1 || i === 3, A = prof[a], B = prof[a + 1];
+      face([T(x0, A[0], A[1]), T(x1, A[0], A[1]), T(x1, B[0], B[1]), T(x0, B[0], B[1])], band ? GOLDc : (o > .3 && a > SEG / 2 ? DARK : WOOD));
+    }
+    [-.5, .5].forEach((x) => face(prof.map((q) => T(x, q[0], q[1])), DARK));
+    // serrure
+    const lk = lid(.5, .32); face([T(-.06, .32, .335), T(.06, .32, .335), T(.06, .47, .335), T(-.06, .47, .335)], GOLDc);
+    F.sort((a, b) => a.z - b.z);
+    F.forEach((f) => {
+      const p = f.p, ax = p[1][0] - p[0][0], ay = p[1][1] - p[0][1], bx = p[2][0] - p[0][0], by2 = p[2][1] - p[0][1];
+      const sh = f.g ? 1 : .62 + .38 * Math.abs((ax * by2 - ay * bx)) / (Math.hypot(ax, ay) * Math.hypot(bx, by2) + 1e-6) * (.6 + .4 * Math.max(0, Math.sin(f.z * 3 + 1)));
+      const c = f.c; ctx.fillStyle = 'rgb(' + (c[0] * sh | 0) + ',' + (c[1] * sh | 0) + ',' + (c[2] * sh | 0) + ')';
+      ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(30,15,5,.45)'; ctx.lineWidth = Math.max(1, w * .008); ctx.stroke();
+    });
+  }
+  function chest2d(cx, by, w, o, yaw) {
     const bh = w * .5, top = by - bh;
     if (o > 0) { // rayons de lumière
       const g = ctx.createLinearGradient(0, top, 0, top - w * 2.4); g.addColorStop(0, 'rgba(255,240,170,' + .85 * o + ')'); g.addColorStop(1, 'rgba(255,240,170,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx - w * .4, top); ctx.lineTo(cx - w * 1.5, top - w * 2.4); ctx.lineTo(cx + w * 1.5, top - w * 2.4); ctx.lineTo(cx + w * .4, top); ctx.fill();
@@ -382,6 +422,7 @@
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(cx, by + 3, w * .9, w * .16, 0, 0, 6.283); ctx.fill();
     ctx.fillStyle = '#6f6c75'; ctx.beginPath(); ctx.ellipse(cx, by + 1, w * .78, w * .13, 0, 0, 6.283); ctx.fill(); ctx.fillStyle = '#8b8892'; ctx.beginPath(); ctx.ellipse(cx, by - 1, w * .74, w * .1, 0, 0, 6.283); ctx.fill();
     [[-1.05, .02, .34], [1.0, .0, .3], [-.78, -.1, .2], [.85, -.08, .22]].forEach((r) => { const rx = cx + r[0] * w, ry = by + r[1] * w, rs = r[2] * w; ctx.fillStyle = '#58555e'; ctx.beginPath(); ctx.moveTo(rx - rs, ry + rs * .3); ctx.lineTo(rx - rs * .6, ry - rs * .7); ctx.lineTo(rx + rs * .1, ry - rs); ctx.lineTo(rx + rs * .9, ry - rs * .3); ctx.lineTo(rx + rs, ry + rs * .3); ctx.fill(); ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.moveTo(rx - rs * .6, ry - rs * .7); ctx.lineTo(rx + rs * .1, ry - rs); ctx.lineTo(rx + rs * .55, ry - rs * .6); ctx.lineTo(rx - rs * .1, ry - rs * .45); ctx.fill(); });
+    if (yaw !== undefined) { chest3d(cx, by - 1, w, o, yaw); return; }
     const bg = ctx.createLinearGradient(0, top, 0, by); bg.addColorStop(0, '#9a6130'); bg.addColorStop(1, '#5e3515'); ctx.fillStyle = bg; ctx.fillRect(cx - w / 2, top, w, bh);
     ctx.strokeStyle = 'rgba(40,20,8,.5)'; ctx.lineWidth = Math.max(1, w * .012); for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(cx - w / 2, top + bh * k / 4); ctx.lineTo(cx + w / 2, top + bh * k / 4); ctx.stroke(); }
     ctx.fillStyle = '#e8b930'; ctx.fillRect(cx - w / 2, top, w * .07, bh); ctx.fillRect(cx + w / 2 - w * .07, top, w * .07, bh); ctx.fillRect(cx - w * .05, top + bh * .25, w * .1, bh * .35);
@@ -395,19 +436,33 @@
     const r = mul(61); for (let i = 0; i < 7; i++) { const x = ((r() * 1.4 + t * .015 * (1 + r())) % 1.4 - .2) * W, y = H * (y0 + r() * .12), rr = W * (.28 + r() * .2), g = ctx.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, 'rgba(255,255,255,' + a + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - rr, y - rr * .5, rr * 2, rr); }
   }
   function sunrays(t, a) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const cx = W * .78, cy = H * .22; for (let i = 0; i < 9; i++) { const ang = Math.PI * (.55 + i * .08) + Math.sin(t * .3 + i) * .02, g = ctx.createLinearGradient(cx, cy, cx + Math.cos(ang) * H, cy + Math.sin(ang) * H); g.addColorStop(0, 'rgba(255,230,170,' + a + ')'); g.addColorStop(1, 'rgba(255,230,170,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang - .03) * H * 1.4, cy + Math.sin(ang - .03) * H * 1.4); ctx.lineTo(cx + Math.cos(ang + .03) * H * 1.4, cy + Math.sin(ang + .03) * H * 1.4); ctx.fill(); } ctx.restore(); }
+  const MINI = 6.2;
   function drawMini(t) {
-    const p = ease(t / 4.4), sway = Math.sin(t * .8) * 9, cam0 = { x: SUM.x + sway * (1 - p), y: SUM.y - 360 + 345 * p }, z = Math.max(12, SUM.y - cam0.y), hor = mix(.46, .38, p);
-    const camH = mix(140, SUM.h + 27, p), yaw = -sway * .0035 * (1 - p);
+    const p = ease(t / 5), yaw = (1 - p) * .5, z = mix(360, 66, p), cam0 = { x: SUM.x - Math.sin(yaw) * z, y: SUM.y - Math.cos(yaw) * z }, hor = mix(.46, .36, p);
+    const camH = mix(150, SUM.h + 20, p);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     sky(DAWN, t, H * hor); terrain(cam0, camH, Hi * hor, DAWN.fog, 480, yaw); ctx.drawImage(vc, 0, 0, Wi, Hi, 0, 0, W, H);
-    sunrays(t, .07); mist(t, .55, .22 * (1 - p * .7)); snowfx(t, .2);
-    if (t > 1.6) {
-      const a = ease((t - 1.6) / .6), by = ((camH - SUM.h) / z * Hi * .86 + Hi * hor) * (H / Hi), w = Math.min(W * .62, 7 / z * H * .86), open = ease((t - 3.4) / .9);
-      ctx.save(); ctx.globalAlpha = a; chest2d(W * .5, by, w, open);
-      if (open > 0) { const r = mul(9); for (let i = 0; i < 26; i++) { const q = ((t - 3.4) * .7 + i * .09) % 1; ctx.fillStyle = 'rgba(255,235,140,' + (1 - q) + ')'; ctx.beginPath(); ctx.arc(W * .5 + (r() - .5) * w * 1.2, by - w * .5 - q * w * 1.8, 1.5 + r() * 3, 0, 6.283); ctx.fill(); } }
+    sunrays(t, .08); mist(t, .55, .2 * (1 - p * .7)); snowfx(t, .2);
+    const by = ((camH - SUM.h) / Math.max(12, z) * Hi * .86 + Hi * hor) * (H / Hi), w = Math.min(W * .5, 18 / Math.max(12, z) * H * .86);
+    if (t > 1.8) {
+      const a = ease((t - 1.8) / .6), open = ease((t - 3.9) / .9);
+      ctx.save(); ctx.globalAlpha = a; chest2d(W * .5, by, w, open, mix(-1.15, .18, ease((t - 1.8) / 3.6)) + Math.sin(t * 1.2) * .03 * (1 - open));
+      if (open > 0) { ctx.globalCompositeOperation = 'lighter'; const r = mul(9); for (let i = 0; i < 40; i++) { const q = ((t - 3.9) * .8 + i * .07) % 1; ctx.fillStyle = 'rgba(255,225,120,' + (1 - q) + ')'; ctx.beginPath(); ctx.arc(W * .5 + (r() - .5) * w * 1.1 * (1 + q), by - w * .6 - q * w * 2.2, 1.5 + r() * 3.5, 0, 6.283); ctx.fill(); } }
       ctx.restore();
     }
-    if (t > 4.25) { ctx.fillStyle = 'rgba(255,248,210,' + ease((t - 4.25) / .75) + ')'; ctx.fillRect(0, 0, W, H); }
+    // reflet de lumière, vignette, bandes cinéma
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const fx = W * (.15 + .7 * ((t * .22) % 1)), fg = ctx.createRadialGradient(fx, H * .2, 0, fx, H * .2, W * .5); fg.addColorStop(0, 'rgba(255,235,190,.16)'); fg.addColorStop(1, 'rgba(255,235,190,0)'); ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H); ctx.restore();
+    const vg = ctx.createRadialGradient(W / 2, H / 2, W * .25, W / 2, H / 2, H * .75); vg.addColorStop(0, 'rgba(10,4,30,0)'); vg.addColorStop(1, 'rgba(10,4,30,.55)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    const bar = H * .07 * ease(Math.min(1, t / .7)) * (1 - ease((t - 5.4) / .5)); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar);
+    if (t > 4.5) { // titre
+      const u = ease((t - 4.5) / .5), sc = 1 + (1 - u) * 1.1, fs = W * .13;
+      ctx.save(); ctx.globalAlpha = u; ctx.translate(W / 2, H * .15); ctx.scale(sc, sc); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 ' + fs + 'px system-ui,sans-serif';
+      ctx.shadowColor = '#a855f7'; ctx.shadowBlur = W * .05; ctx.lineWidth = fs * .08; ctx.strokeStyle = '#3b0764'; ctx.strokeText('TRIPOTE', 0, 0); ctx.strokeText('PARTY', 0, fs * 1.05);
+      const gr = ctx.createLinearGradient(0, -fs / 2, 0, fs * 1.5); gr.addColorStop(0, '#fff'); gr.addColorStop(.5, '#e9d5ff'); gr.addColorStop(1, '#c084fc'); ctx.fillStyle = gr; ctx.fillText('TRIPOTE', 0, 0); ctx.fillText('PARTY', 0, fs * 1.05);
+      ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'lighter'; const sw = ((t - 4.8) / 1.0) * (W * 1.2) - W * .6; const sg = ctx.createLinearGradient(sw - W * .12, 0, sw + W * .12, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,.7)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sg; ctx.fillText('TRIPOTE', 0, 0); ctx.fillText('PARTY', 0, fs * 1.05);
+      ctx.restore();
+    }
+    if (t > 5.5) { ctx.fillStyle = 'rgba(255,248,230,' + ease((t - 5.5) / .7) + ')'; ctx.fillRect(0, 0, W, H); }
   }
 
   /* ---------- Décors animés en arrière-plan (victoire, double trio) ---------- */
@@ -429,7 +484,7 @@
       cv = el.querySelector('#icv'); ctx = cv.getContext('2d'); vc = document.createElement('canvas'); vx = vc.getContext('2d'); fit();
       const build = () => { if (!ready) { gen(); ready = true; } };
       this.draw = (t) => { el.classList.remove('hidden'); build(); draw(t); };
-      this.T = T;
+      this.T = T; this.drawMini = (t) => { el.classList.remove('hidden'); build(); if (!SUM) summit(); drawMini(t); };
       MAINCV = cv;
       this.bg = (canvas, fire) => {
         build(); if (!SUM) summit(); const dpr = Math.min(window.devicePixelRatio || 1, 1.25); canvas.width = Math.round(canvas.clientWidth * dpr) || 300; canvas.height = Math.round(canvas.clientHeight * dpr) || 600;
@@ -446,7 +501,7 @@
         let gone = false, raf = 0, t0 = performance.now();
         const end = () => { if (gone) return; gone = true; cancelAnimationFrame(raf); el.classList.add('out'); setTimeout(() => { el.classList.add('hidden'); el.classList.remove('mini', 'out'); }, 650); onEnd && onEnd(); };
         el.onclick = end;
-        const loop = (now) => { if (gone) return; const t = (now - t0) / 1000; drawMini(t); if (t >= 5) { end(); return; } raf = requestAnimationFrame(loop); };
+        const loop = (now) => { if (gone) return; const t = (now - t0) / 1000; drawMini(t); if (t >= MINI) { end(); return; } raf = requestAnimationFrame(loop); };
         raf = requestAnimationFrame(loop);
       };
       this.start = (onTitle, onEnd) => {

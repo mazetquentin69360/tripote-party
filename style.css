@@ -760,3 +760,18 @@ html.lite #fx *,html.lite .victory *{filter:none!important;mix-blend-mode:normal
 .v2 .vtrios i{animation:vtri .5s both cubic-bezier(.2,1.8,.4,1)}
 @keyframes vtri{from{transform:scale(0) rotate(-120deg)}to{transform:none}}
 .vbtn{display:flex;flex-direction:column;gap:8px;width:min(80%,320px);animation:vsub .5s 2.2s both}
+/* victoire v3 : arène néon 3D */
+.victory.v2{perspective:900px}
+.vshade{background:linear-gradient(180deg,rgba(5,2,12,.1),rgba(5,2,12,0) 45%,rgba(5,2,12,.55))}
+.vpod{perspective:700px}
+.v2 .vfig{animation:vsway 3.6s ease-in-out 1s infinite alternate;transform-style:preserve-3d;filter:drop-shadow(0 14px 18px rgba(0,0,0,.55)) drop-shadow(0 0 22px var(--a))}
+@keyframes vsway{from{transform:rotateY(-22deg) translateY(0)}to{transform:rotateY(22deg) translateY(-8px)}}
+.vbase{transform:rotateX(18deg);transform-origin:50% 100%;background:linear-gradient(180deg,#fff3b0,#f5c518 55%,#a16207);box-shadow:0 18px 0 #6b3f00,0 30px 40px rgba(0,0,0,.6),0 0 46px rgba(253,224,71,.55)}
+.vpod::after{content:"";position:absolute;bottom:-26px;width:260px;height:46px;border-radius:50%;background:radial-gradient(ellipse,rgba(253,224,71,.55),rgba(168,85,247,.25) 55%,transparent 72%);z-index:-1;animation:vglow 1.6s ease-in-out infinite alternate}
+.vpod{position:relative}
+@keyframes vglow{from{opacity:.5;transform:scale(.9)}to{opacity:1;transform:scale(1.1)}}
+.vtitle{perspective:600px}
+.vtitle b{animation:vtl3 .8s cubic-bezier(.2,1.4,.4,1) both,vshine 2.4s 1.8s ease-in-out infinite}
+@keyframes vtl3{from{transform:rotateX(-120deg) translateY(-50px) scale(1.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes vshine{0%,100%{filter:drop-shadow(0 3px 0 #7c2d12) drop-shadow(0 0 14px rgba(253,224,71,.6))}50%{filter:drop-shadow(0 3px 0 #7c2d12) drop-shadow(0 0 28px rgba(255,255,255,.95))}}
+html.lite .vtitle b{animation:vtl3 .8s both}

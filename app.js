@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '23';
+  const VERSION = '24';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -257,7 +257,7 @@
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (skip || reduce || !window.TPIntro || !TPIntro.mini) { once(); return; }
     try { TPIntro.mini(once); } catch (e) { once(); }
-    setTimeout(once, 7000);
+    setTimeout(once, 8500);
   }
 
   let hold = null, stopBg = null;
@@ -554,7 +554,7 @@
       '<p class="vsub">' + ((p.trios || []).includes(7) ? 'Trio de 7 : victoire immédiate !' : '3 trios réussis') + '</p><div class="vtrios">' + trios + '</div>' +
       '<div class="vbtn">' + (role === 'guest' ? '<p class="vsub">L\'hôte peut relancer une partie.</p>' : '<button id="e-again" class="big neon" type="button">Rejouer</button>') + '<button id="e-home" class="big ghost" type="button">Accueil</button></div></div>';
     $('#end').classList.remove('hidden');
-    if (window.TPIntro && TPIntro.bg) { try { if (stopBg) stopBg(); stopBg = TPIntro.bg($('#end .vbg'), true); } catch (e) {} }
+    if (window.TPVic) { try { if (stopBg) stopBg(); stopBg = TPVic.run($('#end .vbg')); } catch (e) {} }
     if ($('#e-again')) $('#e-again').onclick = () => { if (stopBg) { stopBg(); stopBg = null; } $('#end').classList.add('hidden'); startGame(true); };
     $('#e-home').onclick = () => { stopGame(); show('home'); };
   }
