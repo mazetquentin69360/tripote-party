@@ -120,7 +120,9 @@
     11: '<i class="rays11"></i><i class="skyline"></i><i class="skyline s2"></i><svg class="graph" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 190 L60 150 L110 165 L170 90 L230 110 L300 40 L400 6" fill="none" stroke="#4ade80" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     12: '<i class="retro"></i><i class="palm" style="left:-3%"></i><i class="palm r" style="right:-3%"></i><i class="grid12"></i>'
   };
-  const bgHtml = (n) => blobs + '<i class="bignum">' + n + '</i>' + (SCENERY[n] || '');
+  const EMO = { 1: '🔥💨', 2: '🤢🫧', 3: '🐴🛒', 4: '🍕🍝', 5: '🐦🥖', 6: '🪩✨', 7: '⭐🥷', 8: '🍉➕', 9: '💤🌙', 10: '🦆🌊', 11: '💰📈', 12: '🍹🌴' };
+  const emo = (n) => { const e = Array.from(EMO[n]); let h = ''; for (let i = 0; i < 14; i++) h += '<i class="emo" style="left:' + ((i * 29 + 7) % 92) + '%;top:' + ((i * 47 + 11) % 88) + '%;font-size:' + (22 + (i % 4) * 9) + 'px;animation-delay:' + (-(i % 6) * .7) + 's">' + e[i % e.length] + '</i>'; return h; };
+  const bgHtml = (n) => blobs + '<i class="bignum">' + n + '</i>' + (SCENERY[n] || '') + emo(n) + '<i class="sweep"></i><i class="vig"></i>';
 
   window.playTrio = function (num, who, done, count) {
     const fx = document.getElementById('fx');

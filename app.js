@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '10';
+  const VERSION = '11';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -272,8 +272,9 @@
         lo.forEach((k, t) => put(p.hand[k], cl, cx - base - (lo.length - 1 - t) * off, cy - oh / 2, ow, { alive, z: 2 + t }));
         hi.forEach((k, t) => put(p.hand[k], cl, cx + (base === ow / 2 ? 0 : 2) + (hi.length - 1 - t) * off, cy - oh / 2, ow, { alive, z: 2 + t }));
       }
+      html += '<div class="cnt" style="left:' + cx + 'px;top:' + (cy - oh / 2 - 21) + 'px"><b class="mc"></b>' + L + '</div>';
       html += '<div class="seat' + (cur.id === p.id ? ' active' : '') + '" style="left:' + cx + 'px;top:' + (cy + oh / 2 + 3) + 'px">' +
-        av(p.avatar) + '<span>' + esc(p.name.split(' ').pop()) + '</span><i>' + p.hand.length + ' cartes' + (p.trios.length ? ' · ' + p.trios.map((t) => '★' + t).join(' ') : '') + '</i></div>';
+        av(p.avatar) + '<span>' + esc(p.name.split(' ').pop()) + '</span>' + (p.trios.length ? '<i>' + p.trios.map((t) => '★' + t).join(' ') + '</i>' : '') + '</div>';
     });
     seats.innerHTML = html;
 
@@ -302,7 +303,7 @@
     hud.classList.toggle('mine', mine && G.phase === 'play');
     hud.textContent = G.phase === 'play' ? (mine ? 'À toi ! Carte ' + (G.revealed.length + 1) + ' / 3' : cur.name + ' joue… (' + G.revealed.length + '/3)') : '';
     $('#meinfo').classList.toggle('active', mine);
-    $('#meinfo').innerHTML = av(profile.av) + '<span>' + esc(profile.name) + (me.trios.length ? ' · ' + me.trios.map((t) => '★' + t).join(' ') : '') + '</span>';
+    $('#meinfo').innerHTML = av(profile.av) + '<span>' + esc(profile.name) + ' · ' + me.hand.length + ' cartes' + (me.trios.length ? ' · ' + me.trios.map((t) => '★' + t).join(' ') : '') + '</span>';
   }
 
   document.addEventListener('click', (e) => {
