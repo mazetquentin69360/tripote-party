@@ -246,10 +246,14 @@
     let html = '';
     opp.forEach((p, i) => {
       const cx = pos[i][0] / 100 * fw, cy = pos[i][1] / 100 * fh;
-      if (p.hand.length) {
-        const lo = p.hand[0], hi = p.hand[p.hand.length - 1];
-        if (p.hand.length === 1) put(lo, cl, cx - ow / 2, cy - oh / 2, ow, { alive, z: 2 });
-        else { put(lo, cl, cx - ow - 2, cy - oh / 2, ow, { alive, z: 2 }); put(hi, cl, cx + 2, cy - oh / 2, ow, { alive, z: 2 }); }
+      const L = p.hand.length;
+      if (L) {
+        const lo = [], hi = [];
+        let i = 0; while (i < L) { lo.push(i); if (!G.faceUp(p.hand[i].id)) break; i++; }
+        let j = L - 1; while (j > i) { hi.push(j); if (!G.faceUp(p.hand[j].id)) break; j--; }
+        const off = ow * 0.5, base = hi.length ? ow + 2 : ow / 2;
+        lo.forEach((k, t) => put(p.hand[k], cl, cx - base - (lo.length - 1 - t) * off, cy - oh / 2, ow, { alive, z: 2 + t }));
+        hi.forEach((k, t) => put(p.hand[k], cl, cx + (base === ow / 2 ? 0 : 2) + (hi.length - 1 - t) * off, cy - oh / 2, ow, { alive, z: 2 + t }));
       }
       html += '<div class="seat' + (cur.id === p.id ? ' active' : '') + '" style="left:' + cx + 'px;top:' + (cy + oh / 2 + 3) + 'px">' +
         av(p.avatar) + '<span>' + esc(p.name.split(' ').pop()) + '</span><i>' + p.hand.length + ' cartes' + (p.trios.length ? ' · ' + p.trios.map((t) => '★' + t).join(' ') : '') + '</i></div>';

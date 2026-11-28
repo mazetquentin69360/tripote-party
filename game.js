@@ -2,8 +2,8 @@
    Règles données par Quentin :
    - 36 cartes (1 à 12, 3 exemplaires), distribuées : 3 joueurs = 9, 4 = 7, 5 = 6, 6 = 5. Le reste forme le centre.
    - Chaque main est rangée du plus petit au plus grand.
-   - À son tour : on retourne une carte à la fois : la plus petite ou la plus grande d'un autre joueur, ou une carte du centre.
-     Sa propre carte ne se retourne qu'une fois que les 2 autres cartes identiques sont sorties.
+   - À son tour : on retourne une carte à la fois : la plus petite ou la plus grande d'un autre joueur (redemander la plus petite donne la suivante), ou une carte du centre.
+     Les cartes identiques déjà dans sa propre main comptent dans le trio.
    - Si la carte est différente de la précédente, le tour s'arrête. Trois cartes identiques = un trio.
    - Toutes les cartes restent visibles 3,2 s, puis se retournent ; le joueur suivant ne joue qu'après.
    - Gagne : 3 trios, ou le trio de 7 tout de suite. */
@@ -51,11 +51,15 @@
     player(id) { return this.players.find((p) => p.id === id); }
     faceUp(cardId) { return this.locked.has(cardId) || this.revealed.some((r) => r.card.id === cardId); }
 
+    /* Combien de cartes ce joueur a déjà montrées ce tour par le bas (lo) ou le haut (hi) : redemander « la plus petite » donne la suivante. */
+    idx(pid, pos) { return this.revealed.filter((r) => r.src.type === 'hand' && r.src.pid === pid && r.src.pos === pos).length; }
     cardAt(src) {
       if (src.type === 'center') return this.center[src.idx] || null;
       const p = this.player(src.pid);
       if (!p || !p.hand.length) return null;
-      return src.pos === 'lo' ? p.hand[0] : p.hand[p.hand.length - 1];
+      const L = p.hand.length, lo = this.idx(p.id, 'lo'), hi = this.idx(p.id, 'hi');
+      if (src.pos === 'lo') return lo < L - hi ? p.hand[lo] : null;
+      return L - lo - hi >= 2 ? p.hand[L - 1 - hi] : null;
     }
     sameSrc(a, b) { return a.type === b.type && (a.type === 'center' ? a.idx === b.idx : (a.pid === b.pid && a.pos === b.pos)); }
 
@@ -69,7 +73,7 @@
         if (!p.hand.length) return;
         if (p.id === pid && !ownOk) return;
         add({ type: 'hand', pid: p.id, pos: 'lo' });
-        if (p.hand.length > 1) add({ type: 'hand', pid: p.id, pos: 'hi' });
+        add({ type: 'hand', pid: p.id, pos: 'hi' });
       });
       this.center.forEach((c, i) => { if (c) add({ type: 'center', idx: i }); });
       return moves;
@@ -81,9 +85,12 @@
       this.revealed.push({ src, card, by: pid });
       const r = this.revealed;
       this.emit('reveal', { pid, src, card, count: r.length });
-      const n = r.length;
+      const n = r.length, me = this.player(pid), num = card.num;
+      // Les cartes identiques déjà dans la main du joueur comptent dans le trio.
+      const same = r.filter((x) => x.card.num === num).length;
+      const own = me.hand.filter((c) => c.num === num && !r.some((x) => x.card.id === c.id)).length;
+      if (same + own >= 3) { this.trio(num); return true; }
       if (n >= 2 && r[n - 1].card.num !== r[n - 2].card.num) { this.mismatch(); return true; }
-      if (n === 3) { this.trio(); return true; }
       // Plus aucune carte jouable : le tour s'arrête.
       if (!this.legalMoves(pid).length) this.mismatch();
       return true;
@@ -102,20 +109,28 @@
       setTimeout(() => this.nextTurn(), Math.max(this.opts.handMs, this.opts.centerMs) + 400);
     }
 
-    trio() {
+    trio(num) {
       const p = this.current();
-      const cards = this.revealed.map((r) => r);
-      const num = cards[0].card.num;
-      cards.forEach((r) => {
+      const same = this.revealed.filter((r) => r.card.num === num);
+      const others = this.revealed.filter((r) => r.card.num !== num);
+      const own = p.hand.filter((c) => c.num === num && !this.revealed.some((r) => r.card.id === c.id)).slice(0, 3 - same.length);
+      same.forEach((r) => {
         if (r.src.type === 'center') this.center[r.src.idx] = null;
         else { const o = this.player(r.src.pid); o.hand = o.hand.filter((c) => c.id !== r.card.id); }
         this.locked.delete(r.card.id);
+      });
+      p.hand = p.hand.filter((c) => !own.some((o) => o.id === c.id));
+      // Une carte différente montrée avant le trio reste visible un instant, puis se retourne.
+      others.forEach((r) => {
+        this.locked.add(r.card.id);
+        const ms = r.src.type === 'center' ? this.opts.centerMs : this.opts.handMs;
+        setTimeout(() => { this.locked.delete(r.card.id); this.emit('flipback', r.card.id); }, ms);
       });
       this.revealed = [];
       p.trios.push(num);
       this.phase = 'fx';
       if (num === 7 || p.trios.length >= 3) this.winner = p.id;
-      this.emit('trio', { pid: p.id, num, cards: cards.map((r) => r.card) });
+      this.emit('trio', { pid: p.id, num, cards: same.map((r) => r.card).concat(own) });
     }
 
     /* L'interface appelle resume() quand l'animation du trio est finie. */

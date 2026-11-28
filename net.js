@@ -40,11 +40,14 @@
     current() { return this.players[this.turn]; }
     player(id) { return this.players.find((p) => p.id === id); }
     faceUp(id) { return this.faceIds.includes(id); }
+    idx(pid, pos) { return this.revealed.filter((r) => r.src.type === 'hand' && r.src.pid === pid && r.src.pos === pos).length; }
     cardAt(src) {
       if (src.type === 'center') return this.center[src.idx] || null;
       const p = this.player(src.pid);
       if (!p || !p.hand.length) return null;
-      return src.pos === 'lo' ? p.hand[0] : p.hand[p.hand.length - 1];
+      const L = p.hand.length, lo = this.idx(p.id, 'lo'), hi = this.idx(p.id, 'hi');
+      if (src.pos === 'lo') return lo < L - hi ? p.hand[lo] : null;
+      return L - lo - hi >= 2 ? p.hand[L - 1 - hi] : null;
     }
     legalMoves(pid) { return pid === 'me' ? this.legal : []; }
   }
