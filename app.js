@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '11';
+  const VERSION = '12';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -15,7 +15,8 @@
   let room = null, G = null, els = new Map(), pickMap = new Map(), botTimer = 0, gen = 0;
 
   const saveProfile = () => { try { localStorage.setItem('tp_profile', JSON.stringify(profile)); } catch (e) {} };
-  const av = (n) => '<span class="av">' + window.artSvg(n, '30 0 140 150') + '</span>';
+  const av = (n) => { const c = CH[n - 1]; return '<span class="av fig" style="--a:' + c.a + ';--b:' + c.b + '"><i class="pl"></i>' + window.charSvg(n).replace('viewBox="0 16 200 280"', 'viewBox="22 12 156 156"') + '<i class="gl"></i></span>'; };
+  (function crew() { const el = document.getElementById('crew'); if (el) el.innerHTML = Array.from({ length: 12 }, (_, i) => '<div class="cr" style="animation-delay:' + (-i * .45) + 's">' + av(i + 1) + '</div>').join(''); })();
   let tt = 0;
   function toast(m) {
     const t = $('#toast'); t.textContent = m; t.classList.add('on');

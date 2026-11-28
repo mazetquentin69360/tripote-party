@@ -471,3 +471,47 @@ body.wobble #app,body.wobble .card.shown{animation:none}
 .fx-bg{animation:bgin .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes bgin{from{filter:brightness(3) blur(10px);transform:scale(1.15)}to{filter:none;transform:none}}
 .fx-title.nm{background:linear-gradient(180deg,#ffffff22,#ffffff08);border:1px solid #ffffff66;border-radius:14px;padding:8px 22px 14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 0 28px var(--a),inset 0 0 18px #ffffff22}
+
+/* ===== v12 : bonhommes 3D, accueil, 2e vague ===== */
+.av.fig{position:relative;border:0!important;background:none!important;box-shadow:none!important;border-radius:0;overflow:visible;aspect-ratio:1}
+.av.fig .pl{position:absolute;left:4%;right:4%;bottom:0;height:34%;border-radius:50%;background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--a) 70%,#fff),var(--b) 70%);box-shadow:0 3px 0 color-mix(in srgb,var(--b) 60%,#000),0 6px 8px #000a,inset 0 2px 2px #ffffffaa}
+.av.fig svg{position:absolute;left:8%;top:-4%;width:84%;height:86%;overflow:visible;filter:drop-shadow(0 3px 2px #000a) saturate(1.1) contrast(1.05)}
+.av.fig .gl{position:absolute;left:8%;top:-4%;width:84%;height:86%;border-radius:50% 50% 40% 40%;pointer-events:none;background:radial-gradient(circle at 32% 24%,#ffffff88 0,transparent 30%),linear-gradient(160deg,transparent 55%,#00000044);mix-blend-mode:soft-light}
+.chip .av{width:54px;height:54px}
+.seat .av{width:38px;height:38px}
+.meinfo .av{width:36px;height:36px}
+.plist .av{width:50px;height:50px}
+.avatars .av{width:100%;aspect-ratio:1;padding:4px;border-radius:16px!important;background:#1c0d3d!important;border:1px solid #4c2a8c!important;box-shadow:inset 0 0 14px #7c3aed33!important}
+.avatars button.sel .av{border-color:#fde68a!important;box-shadow:0 0 16px #fde68a!important;transform:scale(1.06)}
+.avatars .av .pl{left:12%;right:12%;bottom:6%}.avatars .av svg,.avatars .av .gl{left:14%;width:72%;top:2%;height:76%}
+.seat.active .av .pl{box-shadow:0 0 16px #fde68a,0 3px 0 #92400e,inset 0 2px 2px #fff}
+/* accueil */
+#home{background:radial-gradient(70% 40% at 50% 8%,#7c3aed66,transparent 70%),radial-gradient(60% 40% at 90% 90%,#0891b244,transparent 70%);overflow:hidden}
+#home::before{content:"";position:absolute;left:-20%;right:-20%;bottom:0;height:46%;background:linear-gradient(90deg,#a78bfa33 1px,transparent 1px) 0 0/44px 100%,linear-gradient(#a78bfa33 1px,transparent 1px) 0 0/100% 34px;transform:perspective(300px) rotateX(62deg);transform-origin:50% 100%;-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000);animation:gfloor 2.4s linear infinite;pointer-events:none}
+@keyframes gfloor{to{background-position:0 0,0 34px}}
+#home>*{position:relative}
+.logo span{letter-spacing:.32em;font-size:clamp(20px,6vw,30px);-webkit-text-stroke:0;opacity:.95}
+.logo b{font-size:clamp(52px,17vw,88px);letter-spacing:.02em;filter:drop-shadow(0 0 18px #a855f7) drop-shadow(0 4px 0 #3b0764)}
+.chip{background:linear-gradient(135deg,#ffffff18,#ffffff08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff3a}
+.big{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.neon{background:linear-gradient(135deg,#7c3aed,#c026d3 55%,#06b6d4);box-shadow:0 0 28px #a855f7aa,0 8px 20px #0006,inset 0 1px 0 #ffffff66}
+.ghost{background:linear-gradient(135deg,#ffffff14,#ffffff06);border:1px solid #ffffff30}
+.crew{width:calc(100% + 36px);margin:auto -18px 6px;display:flex;justify-content:space-around;padding:0 6px;pointer-events:none}
+.cr{flex:1;max-width:46px;animation:crf 3.2s ease-in-out infinite alternate}
+.cr .av{width:100%}
+@keyframes crf{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.foot{margin-top:6px}
+.fx-burst{position:absolute;left:50%;top:44%;z-index:4;opacity:0;animation:burst 1.6s ease-out forwards;text-shadow:0 0 10px #fff8}
+@keyframes burst{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.2) rotate(40deg)}}
+/* v12b : socle devant le buste */
+.av.fig svg{clip-path:inset(-14% -6% 26% -6%)}
+.av.fig .gl{clip-path:inset(0 0 26% 0)}
+.av.fig .pl{z-index:3;height:30%;bottom:2%}
+.crew{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 8px;width:100%;margin:auto 0 10px;padding:0 4px}
+.cr{max-width:none}
+.avatars .av .pl{bottom:8%}
+/* v12c */
+.av.fig .gl{display:none}
+.av.fig svg{top:-6%;height:100%;width:88%;left:6%;clip-path:inset(-14% -8% 14% -8%)}
+.av.fig .pl{height:26%;bottom:0}
+.avatars .av svg{left:10%;width:80%;top:0;height:86%}

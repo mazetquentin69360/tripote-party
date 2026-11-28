@@ -84,8 +84,8 @@
   };
 
   const THEME = {
-    1: { dur: 4300 }, 2: { dur: 4300 }, 3: { dur: 4300 }, 4: { dur: 4300 }, 5: { dur: 4300 }, 6: { dur: 4300 },
-    7: { dur: 4500 }, 8: { dur: 4300 }, 9: { dur: 4700 }, 10: { dur: 4300 }, 11: { dur: 4300 }, 12: { dur: 5700 }
+    1: { dur: 6200 }, 2: { dur: 6200 }, 3: { dur: 6200 }, 4: { dur: 6200 }, 5: { dur: 6400 }, 6: { dur: 6200 },
+    7: { dur: 6600 }, 8: { dur: 6200 }, 9: { dur: 6600 }, 10: { dur: 6200 }, 11: { dur: 6200 }, 12: { dur: 7200 }
   };
 
   function splash(box) {
@@ -143,6 +143,12 @@
     const hero = E('fx-hero', '<div class="fx-stage"><div class="fx-card">' + window.artSvg(num) + '<div class="fx-num">' + num + '</div></div><div class="fx-actor b' + num + '">' + window.charSvg(num) + (num === 1 ? '<span class="flame">🔥</span>' : '') + '</div></div>' +
       '<div class="fx-title nm" style="animation-delay:' + late + 's">' + c.name + '</div>' +
       '<div class="fx-who" style="animation-delay:' + (late + .25) + 's">' + who + ' fait un trio de ' + num + '</div>', fx);
+    // 2e vague à mi-parcours : onde de choc + explosion d'emojis du personnage
+    later.push(setTimeout(() => {
+      for (let i = 0; i < 3; i++) E('fx-ring', '', box, { animationDelay: (i * .2) + 's' });
+      const em = Array.from(EMO[num]);
+      for (let i = 0; i < 18; i++) { const ang = i / 18 * Math.PI * 2, d = rnd(30, 60); E('fx-burst', em[i % em.length], box, { '--x': Math.cos(ang) * d + 'vw', '--y': Math.sin(ang) * d * .9 + 'vh', fontSize: rnd(26, 46) + 'px', animationDelay: rnd(0, .25) + 's' }); }
+    }, 2700));
     if (navigator.vibrate && num !== 12) navigator.vibrate([80, 40, 160, 40, 80]);
     let finished = false;
     const end = () => {
