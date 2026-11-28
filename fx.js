@@ -106,7 +106,7 @@
     for (let i = 0; i < 10; i++) E('fx-run green', '', box, { left: rnd(2, 96) + '%', width: rnd(12, 30) + 'px', '--len': rnd(30, 80) + 'vh', animationDelay: rnd(.2, 1) + 's' });
   }
 
-  window.playTrio = function (num, who, done) {
+  window.playTrio = function (num, who, done, count) {
     const fx = document.getElementById('fx');
     const c = window.CARDS[num - 1], th = THEME[num];
     fx.innerHTML = '';
@@ -115,7 +115,11 @@
     document.body.classList.add('shake');
     setTimeout(() => document.body.classList.remove('shake'), 600);
     const box = E('fx-box s' + num, '', fx);
+    E('fx-flare', '', box);
+    for (let i = 0; i < 3; i++) E('fx-ring', '', box, { animationDelay: (.1 + i * .22) + 's' });
+    for (let i = 0; i < 34; i++) { const left = i % 2; E('fx-conf', '', box, { left: left ? '2%' : '98%', background: ['#e879f9', '#22d3ee', '#fde047', '#4ade80', '#f472b6', '#fff'][i % 6], '--x': (left ? 1 : -1) * rnd(10, 85) + 'vw', '--y': -rnd(35, 90) + 'vh', '--r': rnd(-900, 900) + 'deg', animationDelay: rnd(.05, .5) + 's' }); }
     scenes[num](box, fx);
+    E('fx-badge', num === 7 ? '⭐ TRIO DE 7 = VICTOIRE ! ⭐' : '🏆 TRIO N°' + (count || 1) + ' / 3', fx);
     const late = th.late != null ? th.late : .25;
     const hero = E('fx-hero', '<div class="fx-card a' + num + '">' + window.artSvg(num) + '<div class="fx-num">' + num + '</div></div>' +
       '<div class="fx-title' + (th.small ? ' small' : '') + '" style="animation-delay:' + late + 's,' + (late + .65) + 's">' + th.title + '</div>' +

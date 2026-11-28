@@ -1,5 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
+  const VERSION = '8';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -99,22 +100,21 @@
     const o = document.createElement('div'); o.className = 'oops';
     o.style.setProperty('--c1', NEON[Math.floor(Math.random() * 6)]); o.style.setProperty('--c2', NEON[Math.floor(Math.random() * 6)]);
     o.innerHTML = '<span class="oe">' + emo + '</span><b>' + txt + '</b>';
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 8; i++) {
       const p = document.createElement('i'); p.className = 'ob'; p.textContent = ['✦', '★', '●', '✧', emo][i % 5];
-      const ang = (Math.PI * 2 * i) / 12;
+      const ang = (Math.PI * 2 * i) / 8;
       p.style.setProperty('--x', Math.cos(ang) * (90 + Math.random() * 80) + 'px'); p.style.setProperty('--y', Math.sin(ang) * (70 + Math.random() * 70) + 'px');
       p.style.color = NEON[i % 6]; o.appendChild(p);
     }
     document.body.appendChild(o);
-    const fl = document.createElement('div'); fl.className = 'flash'; fl.style.setProperty('--c1', o.style.getPropertyValue('--c1')); document.body.appendChild(fl);
-    setTimeout(() => { o.remove(); fl.remove(); }, 1500);
+    setTimeout(() => o.remove(), 1300);
   }
   const H = {
     turn() { render(); botStep(); },
     reveal() { render(); },
-    mismatch() { oops(); document.body.classList.add('wobble'); setTimeout(() => document.body.classList.remove('wobble'), 500); if (navigator.vibrate) navigator.vibrate([40, 30, 60]); render(); },
+    mismatch() { oops(); render(); },
     flipback() { render(); },
-    trio(d) { render(); confetti(); window.playTrio(d.num, d.pid === 'me' ? 'Tu' : d.name, () => { if (role !== 'guest' && G) G.resume(); }); },
+    trio(d) { render(); confetti(); window.playTrio(d.num, d.pid === 'me' ? 'Tu' : d.name, () => { if (role !== 'guest' && G) G.resume(); }, d.count); },
     win(p) { endScreen(p); }
   };
   const backId = (vid, id) => (id === 'me' ? vid : id === 'host' ? 'me' : id);
@@ -144,7 +144,7 @@
     on('reveal', H.reveal);
     on('mismatch', H.mismatch);
     on('flipback', H.flipback);
-    on('trio', H.trio, (d) => ({ pid: d.pid, num: d.num, name: g.player(d.pid).name }));
+    on('trio', H.trio, (d) => ({ pid: d.pid, num: d.num, name: g.player(d.pid).name, count: g.player(d.pid).trios.length }));
     on('win', H.win, (p) => ({ id: p.id, name: p.name, trios: p.trios }));
     if (role === 'host') Object.keys(conns).forEach((pid) => { try { conns[pid].send({ t: 'start' }); } catch (e) {} });
     show('table');
@@ -353,6 +353,12 @@
     $('#e-home').onclick = () => { stopGame(); show('home'); };
   }
 
+  function checkVersion() {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (j.v !== VERSION && !G) location.reload(); }).catch(() => {});
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+  setInterval(checkVersion, 60000); checkVersion();
+  const vf = document.querySelector('.foot'); if (vf) vf.textContent += ' · v' + VERSION;
   window.addEventListener('resize', () => render());
   if (profile) drawChip(); else { profile = { name: '', av: 1 }; openProfile(); profile = null; }
   const q = new URLSearchParams(location.search).get('g');
