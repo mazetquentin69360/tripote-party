@@ -92,6 +92,14 @@
       return moves;
     }
 
+    /* Copies qu'un joueur a EN MAIN et qui comptent pour un trio : seulement celles posées à une extrémité de sa main (la plus petite ou la plus grande), de proche en proche. */
+    ownRun(p, num) {
+      const h = p.hand, ids = [];
+      let i = 0; while (i < h.length && h[i].num === num) { ids.push(h[i].id); i++; }
+      let j = h.length - 1; while (j >= i && h[j].num === num) { ids.push(h[j].id); j--; }
+      return ids.filter((id) => !this.revealed.some((r) => r.card.id === id));
+    }
+
     reveal(pid, src) {
       if (!this.legalMoves(pid).some((m) => this.sameSrc(m, src))) return false;
       const card = this.cardAt(src);
@@ -101,7 +109,7 @@
       const n = r.length, me = this.player(pid), num = card.num;
       // Les cartes identiques déjà dans la main du joueur comptent dans le trio.
       const same = r.filter((x) => x.card.num === num).length;
-      const own = me.hand.filter((c) => c.num === num && !r.some((x) => x.card.id === c.id)).length;
+      const own = this.ownRun(me, num).length;
       if (same + own >= 3) { this.trio(num); return true; }
       if (n >= 2 && r[n - 1].card.num !== r[n - 2].card.num) { this.mismatch(); return true; }
       // Plus aucune carte jouable : le tour s'arrête.
@@ -128,7 +136,8 @@
       const p = this.current();
       const same = this.revealed.filter((r) => r.card.num === num);
       const others = this.revealed.filter((r) => r.card.num !== num);
-      const own = p.hand.filter((c) => c.num === num && !this.revealed.some((r) => r.card.id === c.id)).slice(0, 3 - same.length);
+      const ownIds = this.ownRun(p, num).slice(0, 3 - same.length);
+      const own = p.hand.filter((c) => ownIds.includes(c.id));
       same.forEach((r) => {
         if (r.src.type === 'center') this.center[r.src.idx] = null;
         else { const o = this.player(r.src.pid); o.hand = o.hand.filter((c) => c.id !== r.card.id); }

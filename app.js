@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '15';
+  const VERSION = '16';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -57,6 +57,20 @@
   $('#chattxt').onkeydown = (e) => { if (e.key === 'Enter') doSend(); };
   document.querySelectorAll('#chatq button').forEach((b) => { b.onclick = () => sendChat(b.textContent); });
   showStats();
+  /* Intro de 5 s à l'ouverture (une fois par session ; touche pour passer) */
+  (function intro() {
+    const el = document.getElementById('intro'); if (!el) return;
+    let seen = false; try { seen = sessionStorage.getItem('tp_intro') === '1'; sessionStorage.setItem('tp_intro', '1'); } catch (e) {}
+    if (seen) return;
+    el.classList.remove('hidden');
+    el.querySelector('.i-t').innerHTML = Array.from('TRIPOTE').map((l, i) => '<b style="animation-delay:' + (1.5 + i * .09) + 's">' + l + '</b>').join('');
+    el.querySelector('.i-p').innerHTML = Array.from('PARTY').map((l, i) => '<b style="animation-delay:' + (2.1 + i * .11) + 's">' + l + '</b>').join('');
+    el.querySelector('.i-ring').innerHTML = '<div class="i-spin">' + CH.map((c, i) => '<div class="i-card" style="--r:' + (i * 30) + 'deg;--a:' + c.a + ';--b:' + c.b + ';animation-delay:' + (i * .06) + 's"><div class="f">' + window.artSvg(i + 1) + '<b>' + (i + 1) + '</b></div><div class="k"></div></div>').join('') + '</div>';
+    el.querySelector('.i-crew').innerHTML = CH.map((c, i) => '<div class="ic" style="animation-delay:' + (3.0 + i * .1) + 's">' + av(i + 1) + '</div>').join('');
+    let gone = false;
+    const end = () => { if (gone) return; gone = true; el.classList.add('out'); setTimeout(() => el.classList.add('hidden'), 600); };
+    el.onclick = end; setTimeout(end, 5200);
+  })();
 
   /* ---------- Salon ---------- */
   const mkCode = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
@@ -163,12 +177,10 @@
   }
   function sendChat(text) {
     text = String(text || '').trim().slice(0, 60); if (!text || Date.now() - lastChat < 700) return; lastChat = Date.now();
-    if (role === 'guest') { try { net.send({ t: 'chat', text }); } catch (e) {} } else if (role === 'host') relayChat({ name: profile.name, avatar: profile.av }, text);
+    if (role === 'guest') { try { net.send({ t: 'chat', text }); } catch (e) {} } else if (role === 'host') relayChat({ name: profile.name, avatar: profile.av }, text); else showChat({ name: profile.name, avatar: profile.av, text });
   }
   function chatUi() {
-    const online = role !== 'local';
-    $('#chatbtn').classList.toggle('hidden', !online);
-    if (!online) { $('#chatin').classList.add('hidden'); $('#chatlog').innerHTML = ''; }
+    $('#chatbtn').classList.remove('hidden'); $('#chatlog').innerHTML = ''; $('#chatin').classList.add('hidden');
   }
   const H = {
     turn() { render(); botStep(); startClock(); },
