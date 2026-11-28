@@ -13,7 +13,7 @@
 
   class Game {
     constructor(players, opts) {
-      this.opts = Object.assign({ handMs: 3200, centerMs: 3200, ownAnytime: false }, opts || {});
+      this.opts = Object.assign({ handMs: 3200, centerMs: 3200, ownAnytime: false, turnMs: 30000 }, opts || {});
       this.players = players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, bot: !!p.bot, hand: [], trios: [] }));
       this.listeners = {};
       this.center = [];
@@ -44,8 +44,21 @@
       this.phase = 'play';
       this.winner = null;
       this.emit('start');
+      this.arm();
       this.emit('turn', this.current());
     }
+
+    /* Limite de temps par tour (pas d'affichage seconde par seconde : l'interface écrit juste « 30 s » puis « 10 s »). */
+    arm() {
+      this.disarm();
+      if (!this.opts.turnMs) return;
+      this.tl = setTimeout(() => {
+        if (this.phase !== 'play') return;
+        this.emit('timeout', this.current());
+        if (this.revealed.length) this.mismatch(); else this.nextTurn();
+      }, this.opts.turnMs);
+    }
+    disarm() { clearTimeout(this.tl); this.tl = null; }
 
     current() { return this.players[this.turn]; }
     player(id) { return this.players.find((p) => p.id === id); }
@@ -97,6 +110,7 @@
     }
 
     mismatch() {
+      this.disarm();
       this.phase = 'resolving';
       const shown = this.revealed.slice();
       this.revealed = [];
@@ -110,6 +124,7 @@
     }
 
     trio(num) {
+      this.disarm();
       const p = this.current();
       const same = this.revealed.filter((r) => r.card.num === num);
       const others = this.revealed.filter((r) => r.card.num !== num);
@@ -145,6 +160,7 @@
       this.turn = (this.turn + 1) % this.players.length;
       this.revealed = [];
       this.phase = 'play';
+      this.arm();
       this.emit('turn', this.current());
     }
   }

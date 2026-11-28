@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '13';
+  const VERSION = '14';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -51,6 +51,7 @@
     $('#profile').classList.add('hidden');
   };
   $('#chip').onclick = openProfile;
+  showStats();
 
   /* ---------- Salon ---------- */
   const mkCode = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
@@ -92,7 +93,7 @@
   $('#btn-quit').onclick = () => { stopGame(); show('home'); };
 
   /* ---------- Table ---------- */
-  function stopGame(keepNet) { gen++; G = null; clearTimeout(botTimer); if (!keepNet && net) { net.close(); net = null; conns = {}; role = 'local'; } els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
+  function stopGame(keepNet) { stopClock(); gen++; G = null; clearTimeout(botTimer); if (!keepNet && net) { net.close(); net = null; conns = {}; role = 'local'; } els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
 
   /* role : 'local' (bots seuls), 'host' (partie en ligne, c'est moi qui fais tourner), 'guest' (invité) */
   let role = 'local', net = null, myId = null, conns = {};
@@ -112,13 +113,32 @@
     document.body.appendChild(o);
     setTimeout(() => o.remove(), 1300);
   }
+  /* Limite de 30 s par tour : texte fixe en haut, sans compte à rebours (économise la batterie et les données) */
+  let clk1 = 0, clk2 = 0;
+  function stopClock() { clearTimeout(clk1); clearTimeout(clk2); const t = $('#tl'); if (t) t.classList.add('hidden'); }
+  function startClock() {
+    stopClock();
+    const t = $('#tl'); if (!t) return;
+    t.className = 'tl'; t.textContent = '⏱ 30 s pour jouer';
+    clk1 = setTimeout(() => { t.className = 'tl warn'; t.textContent = '⚠ Plus que 10 s !'; }, 20000);
+    clk2 = setTimeout(() => t.classList.add('hidden'), 30500);
+  }
+  /* Victoires / parties jouées (parties en ligne uniquement, pas l'essai avec bots) */
+  function getStats() { try { return Object.assign({ played: 0, wins: 0 }, JSON.parse(localStorage.getItem('tp_stats'))); } catch (e) { return { played: 0, wins: 0 }; } }
+  function addStats(p) {
+    if (role === 'local') return;
+    const s = getStats(); s.played++; if (p && p.id === 'me') s.wins++;
+    try { localStorage.setItem('tp_stats', JSON.stringify(s)); } catch (e) {}
+    showStats();
+  }
+  function showStats() { const s = getStats(), el = $('#stats'); if (el) el.innerHTML = '<span>🏆 ' + s.wins + ' victoire' + (s.wins > 1 ? 's' : '') + '</span><span>🎮 ' + s.played + ' partie' + (s.played > 1 ? 's' : '') + '</span>'; }
   const H = {
-    turn() { render(); botStep(); },
+    turn() { render(); botStep(); startClock(); },
     reveal() { render(); },
-    mismatch() { oops(); render(); },
+    mismatch() { stopClock(); oops(); render(); },
     flipback() { render(); },
-    trio(d) { render(); confetti(); window.playTrio(d.num, d.pid === 'me' ? 'Tu' : d.name, () => { if (role !== 'guest' && G) G.resume(); }, d.count); },
-    win(p) { endScreen(p); }
+    trio(d) { stopClock(); render(); confetti(); window.playTrio(d.num, d.pid === 'me' ? 'Tu' : d.name, () => { if (role !== 'guest' && G) G.resume(); }, d.count); },
+    win(p) { stopClock(); addStats(p); endScreen(p); }
   };
   const backId = (vid, id) => (id === 'me' ? vid : id === 'host' ? 'me' : id);
 

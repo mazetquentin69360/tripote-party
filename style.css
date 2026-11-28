@@ -560,3 +560,16 @@ body.wobble #app,body.wobble .card.shown{animation:none}
 @keyframes plusf{0%{opacity:0;transform:scale(.3) translateY(20px)}15%{opacity:1;transform:scale(1.25)}30%{transform:scale(1)}80%{opacity:1;transform:translateY(-30px)}100%{opacity:0;transform:translateY(-60px)}}
 .felt-wrap{top:calc(env(safe-area-inset-top) + 34px)}
 .felt{transform:rotateX(15deg)}
+
+/* ===== v14 : minuteur texte, stats, accueil ===== */
+.tl{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:30;padding:3px 12px;border-radius:99px;font:800 12px/1.5 system-ui,sans-serif;white-space:nowrap;color:#e9d5ff;background:#0b0520d0;border:1px solid #c4b5fd77;pointer-events:none}
+.tl.warn{color:#fff;background:#b91c1cdd;border-color:#fecaca;box-shadow:0 0 14px #ef4444aa}
+.hud{top:calc(env(safe-area-inset-top) + 30px)!important}
+.stats{margin-top:8px;display:flex;gap:8px;font:700 11px/1.4 system-ui,sans-serif;color:#d8c8ff}
+.stats span{padding:3px 10px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff26}
+.menu{margin-top:3vh;margin-bottom:0}
+.crew{padding-top:38px;margin-top:auto;gap:10px 6px}
+.cr{max-width:42px;margin:0 auto}
+@media (max-height:780px){.cr:nth-child(n+7){display:none}.crew{padding-top:34px}}
+@media (max-height:640px){.crew{display:none}}
+.cr{width:42px;max-width:none;margin:0;justify-self:center}
