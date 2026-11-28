@@ -1071,3 +1071,14 @@ html.slow .card{will-change:auto}
 html.slow .card.pick{animation:none}
 #center,#seats{contain:layout style}
 .card .inner{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+/* v33 : finitions */
+.zlab{transition:opacity .4s}
+#table.dealing .zlab{opacity:0}
+.card.flipping{filter:drop-shadow(0 0 12px var(--glow,#a855f7))}
+.card.pick{transition:transform .25s cubic-bezier(.3,1.5,.5,1),box-shadow .25s}
+.card.pick:active{transform:scale(.95)}
+@keyframes tpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.toast,#toast{animation:tpop .35s cubic-bezier(.3,1.5,.5,1)}
+html.slow .card.flipping{filter:none}
+#table.dealing .zlab{opacity:0!important;animation:none!important}
+.deckcap{white-space:nowrap}
