@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '26';
+  const VERSION = '27';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -12,7 +12,7 @@
   };
   let profile = null;
   try { profile = JSON.parse(localStorage.getItem('tp_profile')); } catch (e) {}
-  let room = null, G = null, els = new Map(), pickMap = new Map(), botTimer = 0, gen = 0;
+  let sel = null, room = null, G = null, els = new Map(), pickMap = new Map(), botTimer = 0, gen = 0;
 
   const saveProfile = () => { try { localStorage.setItem('tp_profile', JSON.stringify(profile)); } catch (e) {} };
   const HAIR = ['#ececec', '#4f8a1e', '#4a2c14', '#f4f4f4', '#8a96ab', '#2a1408', '#15151c', '#d92f4a', '#b8431c', '#f2f2f2', '#3a2412', '#f2f2f2'];
@@ -127,7 +127,7 @@
   const mb = $('#mutebtn'); if (mb) { const ic = () => { mb.textContent = TPMusic.muted ? '🔇' : '🎵'; }; ic(); mb.onclick = () => { TPMusic.toggle(); ic(); }; }
 
   /* ---------- Table ---------- */
-  function stopGame(keepNet) { hold = null; netGen++; if (!keepNet) { ssSet('tp_sess', null); ssSet('tp_host', null); } if (stopBg) { stopBg(); stopBg = null; } stopClock(); gen++; G = null; clearTimeout(botTimer); if (!keepNet && net) { net.close(); net = null; conns = {}; role = 'local'; } els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
+  function stopGame(keepNet) { sel = null; hold = null; netGen++; if (!keepNet) { ssSet('tp_sess', null); ssSet('tp_host', null); } if (stopBg) { stopBg(); stopBg = null; } stopClock(); gen++; G = null; clearTimeout(botTimer); if (!keepNet && net) { net.close(); net = null; conns = {}; role = 'local'; } els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
 
   /* role : 'local' (bots seuls), 'host' (partie en ligne, c'est moi qui fais tourner), 'guest' (invité) */
   let role = 'local', net = null, myId = null, conns = {};
@@ -200,12 +200,12 @@
     $('#chatbtn').classList.remove('hidden'); $('#chatlog').innerHTML = ''; $('#chatin').classList.add('hidden');
   }
   const H = {
-    turn() { render(); botStep(); startClock(); if (G && G.current().id === 'me' && window.TPMusic) TPMusic.sfx('turn'); },
+    turn() { sel = null; render(); botStep(); startClock(); if (G && G.current().id === 'me' && window.TPMusic) TPMusic.sfx('turn'); },
     reveal() { const r = G && G.revealed; const n = r ? r.length : 0; if (window.TPMusic) TPMusic.sfx(n >= 2 && r[n - 1].card.num === r[n - 2].card.num ? 'match' : 'flip'); render(); },
-    mismatch() { stopClock(); oops(); if (window.TPMusic) TPMusic.sfx('miss'); render(); },
+    mismatch() { sel = null; stopClock(); oops(); if (window.TPMusic) TPMusic.sfx('miss'); render(); },
     flipback() { render(); },
     trio(d) {
-      stopClock(); render();
+      sel = null; stopClock(); render();
       if (window.TPMusic) TPMusic.sfx('stage');
       const who = d.pid === 'me' ? 'Tu' : d.name;
       trioStage(d, who, () => { confetti(); window.playTrio(d.num, who, () => { const fin = () => { if (role !== 'guest' && G) G.resume(); }; if (d.count === 2 && window.playDouble) window.playDouble(who, fin); else fin(); }, d.count); });
@@ -433,10 +433,10 @@
     if (up !== wasUp && e.parentNode === layer && !dealing && !o.mine) { e.classList.remove('back-d'); if (!up) e.classList.add('back-d'); e.classList.add('flipping'); clearTimeout(e.__ft); e.__ft = setTimeout(() => e.classList.remove('flipping', 'back-d'), 850); }
     e.classList.toggle('up', up);
     e.classList.toggle('shown', G.faceUp(card.id));
-    e.classList.toggle('pick', pickMap.has(card.id));
+    e.classList.toggle('pick', pickMap.has(card.id) && !o.opp && !o.pan); e.classList.toggle('inpan', !!o.pan);
     const lift = G.faceUp(card.id);
-    e.style.transform = 'translate(' + x + 'px,' + (y - (o.mine && lift ? 12 : 0) + (o.opp && lift ? 16 : 0) + (o.dy || 0)) + 'px) ' + (o.mine ? 'perspective(500px) rotateX(10deg) rotate(' + (o.rot || 0) + 'deg) ' : '') + 'scale(' + (lift && !o.mine ? (o.opp ? 1.5 : 1.3) : 1) + ')';
-    e.style.zIndex = lift ? 20 : (o.z || 1);
+    e.style.transform = 'translate(' + x + 'px,' + (y - (o.mine && lift ? 12 : 0) + (o.opp && lift ? 16 : 0) - (o.pan && lift ? 8 : 0) + (o.dy || 0)) + 'px) ' + (o.mine ? 'perspective(500px) rotateX(10deg) rotate(' + (o.rot || 0) + 'deg) ' : '') + 'scale(' + (lift && !o.mine ? (o.pan ? 1.12 : o.opp ? 1.5 : 1.3) : 1) + ')';
+    e.style.zIndex = o.pan ? (lift ? 70 : o.z) : lift ? 20 : (o.z || 1);
     o.alive.add(card.id);
   }
 
@@ -452,25 +452,38 @@
     const mi = G.players.findIndex((p) => p.id === 'me');
     const opp = []; for (let i = 1; i < n; i++) opp.push(G.players[(mi + i) % n]);
     const NO = opp.length, rowC = NO <= 3 ? [NO] : NO === 4 ? [2, 2] : [3, 2];
-    const zoneH = fh * (rowC.length === 1 ? .34 : .5), rowH = zoneH / rowC.length, pw = Math.min(fw / Math.max(...rowC), 150);
-    const ow = Math.max(30, Math.min(pw * .34, rowH * .34, 46)), oh = ow * 1.4;
+    const zoneH = fh * (rowC.length === 1 ? .36 : .5), rowH = zoneH / rowC.length, pw = Math.min(fw / Math.max(...rowC), 150);
+    const ow = Math.max(30, Math.min(pw * .34, rowH * .34, 46)), oh = ow * 1.4, AS = rowC.length === 1 ? 64 : 54;
+    const myTurn = cur.id === 'me' && G.phase === 'play', legal = myTurn ? G.legalMoves('me') : [];
+    const can = (pid, pos) => legal.find((m) => m.type === 'hand' && m.pid === pid && m.pos === pos);
+    if (sel && (!myTurn || !(can(sel, 'lo') || can(sel, 'hi')))) sel = null;
     let html = '', oi = 0;
     rowC.forEach((cnt, r) => {
       for (let q = 0; q < cnt; q++, oi++) {
         const p = opp[oi], cx = fw / 2 + (q - (cnt - 1) / 2) * pw, top = 6 + r * rowH, L = p.hand.length, act = cur.id === p.id;
-        const step = L > 1 ? Math.min(ow * .52, (pw - 14 - ow) / (L - 1)) : 0, x0 = cx - (ow + step * (L - 1)) / 2, fy = top + 50;
-        const pk = [];
-        p.hand.forEach((c, k) => { const isP = pickMap.has(c.id); put(c, cl, x0 + k * step, fy, ow, { alive, z: isP ? 30 : 2 + k, opp: true }); });
-        html += '<div class="seat' + (act ? ' active' : '') + '" style="left:' + cx + 'px;top:' + top + 'px;width:' + pw + 'px;animation-delay:' + (oi * 0.18) + 's">' +
-          '<div class="sh">' + av(p.avatar, act && G.phase === 'play' ? 'playing' : '') + '<div class="sn"><span>' + esc(p.name.split(' ').pop()) + '</span><em>' + L + ' carte' + (L > 1 ? 's' : '') + '</em>' + pips(p.trios.length) + '</div></div></div>';
+        const tap = myTurn && (can(p.id, 'lo') || can(p.id, 'hi'));
+        const step = L > 1 ? Math.min(ow * .52, (pw - 14 - ow) / (L - 1)) : 0, x0 = cx - (ow + step * (L - 1)) / 2, fy = top + AS + 8;
+        if (!sel || sel === p.id) p.hand.forEach((c, k) => { if (sel === p.id) return; put(c, cl, x0 + k * step, fy, ow, { alive, z: 2 + k, opp: true }); });
+        html += '<div class="seat' + (act ? ' active' : '') + (tap ? ' tappable' : '') + (sel && sel !== p.id ? ' dim' : '') + '" data-pid="' + p.id + '" style="left:' + cx + 'px;top:' + top + 'px;width:' + pw + 'px;animation-delay:' + (oi * 0.18) + 's">' +
+          '<div class="sh" style="--as:' + AS + 'px">' + av(p.avatar, act && G.phase === 'play' ? 'playing' : '') + '<div class="sn"><span>' + esc(p.name.split(' ').pop()) + '</span><em>' + L + ' carte' + (L > 1 ? 's' : '') + '</em>' + pips(p.trios.length) + '</div></div>' + (tap ? '<b class="tapme">👆 Touche</b>' : '') + '</div>';
       }
     });
+    // panneau du joueur choisi : son tas de cartes + boutons « la plus basse / la plus haute »
+    if (sel) {
+      const p = G.player(sel), L = p.hand.length, PH = Math.min(zoneH + 6, 214), pwid = fw - 16;
+      let ow2 = 52, step2 = 0, ups = p.hand.filter((c) => G.faceUp(c.id)).length;
+      for (const o2 of [52, 46, 40, 34]) { ow2 = o2; const dn = L - ups; step2 = dn > 1 ? Math.min(ow2 * .6, (pwid - 16 - ow2 - ups * ow2 * 1.08) / (dn - 1)) : 0; if (step2 >= 9 || dn <= 1) break; }
+      let xx = 8 + (pwid - 16 - (ow2 + p.hand.reduce((s, c, k) => s + (k < L - 1 ? (G.faceUp(c.id) ? ow2 * 1.08 : step2) : 0), 0))) / 2 + 8;
+      p.hand.forEach((c, k) => { put(c, cl, xx, 4 + AS + 18, ow2, { alive, z: 40 + k, pan: true }); xx += G.faceUp(c.id) ? ow2 * 1.08 : step2; });
+      const chips = G.revealed.map((r) => '<i class="rv" style="--a:' + CH[r.card.num - 1].a + ';--b:' + CH[r.card.num - 1].b + '">' + r.card.num + '</i>').join('');
+      html += '<div class="pnl" style="left:8px;top:4px;width:' + pwid + 'px;height:' + PH + 'px"><div class="ph">' + av(p.avatar, 'playing') + '<div class="sn"><span>' + esc(p.name.split(' ').pop()) + '</span><em>' + L + ' carte' + (L > 1 ? 's' : '') + ' · ' + pips(p.trios.length) + '</em></div>' + (chips ? '<div class="rvs"><small>Retournées</small>' + chips + '</div>' : '') + '<button class="px" type="button">✕</button></div>' +
+        '<div class="pb"><button class="pbtn" type="button" data-pos="lo"' + (can(sel, 'lo') ? '' : ' disabled') + '>◀ La plus basse</button><button class="pbtn" type="button" data-pos="hi"' + (can(sel, 'hi') ? '' : ' disabled') + '>La plus haute ▶</button></div></div>';
+    }
     // centre : cartes posées sur la table, bien au milieu de la zone libre
     const total = G.center.length, cols = Math.max(1, Math.ceil(total / 2)), rowsC = total > cols ? 2 : 1;
     const zTop = 6 + zoneH + 10, zH = fh - zTop - 14;
     const cw = Math.max(34, Math.min(fw * 0.84 / cols - 6, zH / rowsC / 1.4 - 8, 62)), ch = cw * 1.4;
     const gx = cols * (cw + 6) - 6, gy = rowsC * (ch + 6) - 6, x0c = fw / 2 - gx / 2, y0c = zTop + (zH - gy) / 2 + 8;
-    html += '<div class="zlab" style="left:' + fw / 2 + 'px;top:' + (y0c - 20) + 'px">Cartes du centre</div><div class="zone" style="left:' + (x0c - 10) + 'px;top:' + (y0c - 10) + 'px;width:' + (gx + 20) + 'px;height:' + (gy + 20) + 'px"></div>';
     if (seats.dataset.h !== html) { seats.innerHTML = html; seats.dataset.h = html; }
     G.center.forEach((c, i) => {
       if (!c) return;
@@ -491,14 +504,24 @@
     const mine = cur.id === 'me';
     const hud = $('#hud');
     hud.classList.toggle('mine', mine && G.phase === 'play');
-    hud.textContent = G.phase === 'play' ? (mine ? 'À toi ! Carte ' + (G.revealed.length + 1) + ' / 3' : cur.name + ' joue… (' + G.revealed.length + '/3)') : '';
+    hud.textContent = G.phase === 'play' ? (mine ? 'À toi ! Carte ' + (G.revealed.length + 1) + ' / 3 · touche un joueur ou le centre' : cur.name + ' joue… (' + G.revealed.length + '/3)') : '';
     $('#meinfo').classList.toggle('active', mine);
     const mh = av(profile.av, 'bk' + (mine && G.phase === 'play' ? ' playing' : '')) + '<span>' + esc(profile.name) + ' · ' + me.hand.length + ' cartes ' + pips(me.trios.length) + '' + '</span>';
     if ($('#meinfo').dataset.h !== mh) { $('#meinfo').innerHTML = mh; $('#meinfo').dataset.h = mh; }
   }
 
   document.addEventListener('click', (e) => {
-    const c = e.target.closest('.card.pick'); if (!c || !G) return;
+    if (!G) return;
+    const st = e.target.closest('.seat.tappable');
+    if (st) { sel = st.dataset.pid; render(); return; }
+    if (e.target.closest('.pnl .px')) { sel = null; render(); return; }
+    const pb = e.target.closest('.pbtn');
+    if (pb && sel && !pb.disabled) {
+      const src = G.legalMoves('me').find((m) => m.type === 'hand' && m.pid === sel && m.pos === pb.dataset.pos);
+      if (src && G.phase === 'play' && G.current().id === 'me') { if (role === 'guest') net.send({ t: 'act', src }); else G.reveal('me', src); }
+      return;
+    }
+    const c = e.target.closest('.card.pick'); if (!c) return;
     const src = pickMap.get(c.dataset.id);
     if (!src || G.phase !== 'play' || G.current().id !== 'me') return;
     if (role === 'guest') net.send({ t: 'act', src }); else G.reveal('me', src);
