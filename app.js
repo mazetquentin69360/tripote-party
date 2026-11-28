@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '31';
+  const VERSION = '32';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -434,13 +434,13 @@
       close() {
         if (mine !== netGen) return;
         if (!(role === 'guest' || (room && room.guest))) return;
-        if (rcTries >= 10) { toast('Connexion perdue'); stopGame(); show('home'); return; }
+        if (rcTries >= 40) { toast('Connexion perdue : touche ✕ pour quitter'); return; }
         if (rcTries === 0) toast('Connexion perdue… je me reconnecte');
-        rcTries++; setTimeout(() => { if (mine === netGen) joinOnline(code, true); }, 1500);
+        rcTries++; setTimeout(() => { if (mine === netGen) joinOnline(code, true); }, rcTries < 6 ? 1500 : 3500);
       },
       error() {
         if (mine !== netGen) return;
-        if (retry && rcTries < 10) { rcTries++; setTimeout(() => { if (mine === netGen) joinOnline(code, true); }, 2000); return; }
+        if (retry && rcTries < 40) { rcTries++; setTimeout(() => { if (mine === netGen) joinOnline(code, true); }, rcTries < 6 ? 2000 : 3500); return; }
         toast('Partie introuvable (code ou connexion bloquée)');
       }
     });
@@ -691,6 +691,13 @@
     const h = ssGet('tp_host'), g = ssGet('tp_sess');
     if (h && Date.now() - h.ts < 20 * 60 * 1000 && profile && window.Game && window.Game.restore) { try { resumeHost(h); return; } catch (e) { ssSet('tp_host', null); } }
     if (g && Date.now() - g.ts < 20 * 60 * 1000 && profile) { toast('Je te remets dans la partie…'); joinOnline(g.code, true); }
+  })();
+  /* Fluidité : si le téléphone rame, on allège tout seul les effets (ombres, flous, particules). */
+  (function perf() {
+    let n = 0, t0 = 0, left = 3;
+    const R = document.documentElement;
+    const f = (t) => { if (document.hidden) { n = 0; t0 = 0; requestAnimationFrame(f); return; } if (!t0) t0 = t; n++; if (t - t0 > 2500) { const fps = n / ((t - t0) / 1000); if (fps < 42) R.classList.add('lite', 'slow'); if (--left > 0) { n = 0; t0 = t; } else return; } requestAnimationFrame(f); };
+    setTimeout(() => requestAnimationFrame(f), 4000);
   })();
   const vf = document.querySelector('.foot'); if (vf) vf.textContent += ' · v' + VERSION;
   window.addEventListener('resize', () => render());

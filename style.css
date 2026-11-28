@@ -1063,3 +1063,11 @@ html[data-theme=ski] .face.cback i::after{color:#1d4ed8!important;font-size:28cq
 .pines{position:absolute;left:0;right:0;bottom:0;width:100%;height:18%}
 html.lite .fl:nth-child(n+26){display:none}
 html[data-theme=neon] .house{display:none}
+
+/* v32 : mode fluide automatique (téléphone qui rame) et moins d'effets coûteux */
+html.slow *{text-shadow:none!important}
+html.slow #scn,html.slow #scn2{filter:none!important;opacity:.85}
+html.slow .card{will-change:auto}
+html.slow .card.pick{animation:none}
+#center,#seats{contain:layout style}
+.card .inner{backface-visibility:hidden;-webkit-backface-visibility:hidden}
