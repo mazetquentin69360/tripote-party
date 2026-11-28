@@ -359,6 +359,37 @@
     if (t >= T.cover) { const a = ease((t - T.cover) / .6); ctx.fillStyle = 'rgba(255,245,200,' + (1 - a) + ')'; ctx.fillRect(0, 0, W, H); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(30,10,80,' + a + ')'); g.addColorStop(1, 'rgba(10,25,70,' + a + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   }
 
+  /* ---------- Mini intro de partie (5 s) : montagne enneigée, coffre au sommet ---------- */
+  let SUM = null;
+  function summit() { let b = 0, bx = 256, by = 450; for (let y = 350; y < 560; y += 2) for (let x = 150; x < 370; x += 2) { const h = HM[y * MW + x]; if (h > b) { b = h; bx = x; by = y; } } SUM = { x: bx, y: by, h: b }; }
+  function chest2d(cx, by, w, o) {
+    const bh = w * .5, top = by - bh;
+    if (o > 0) { // rayons de lumière
+      const g = ctx.createLinearGradient(0, top, 0, top - w * 2.4); g.addColorStop(0, 'rgba(255,240,170,' + .85 * o + ')'); g.addColorStop(1, 'rgba(255,240,170,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx - w * .4, top); ctx.lineTo(cx - w * 1.5, top - w * 2.4); ctx.lineTo(cx + w * 1.5, top - w * 2.4); ctx.lineTo(cx + w * .4, top); ctx.fill();
+      const rg = ctx.createRadialGradient(cx, top, 0, cx, top, w * 2); rg.addColorStop(0, 'rgba(255,235,150,' + .9 * o + ')'); rg.addColorStop(1, 'rgba(255,200,60,0)'); ctx.fillStyle = rg; ctx.fillRect(cx - w * 2, top - w * 2, w * 4, w * 4);
+    }
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(cx, by + 2, w * .62, w * .1, 0, 0, 6.283); ctx.fill();
+    const bg = ctx.createLinearGradient(0, top, 0, by); bg.addColorStop(0, '#9a6130'); bg.addColorStop(1, '#5e3515'); ctx.fillStyle = bg; ctx.fillRect(cx - w / 2, top, w, bh);
+    ctx.strokeStyle = 'rgba(40,20,8,.5)'; ctx.lineWidth = Math.max(1, w * .012); for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(cx - w / 2, top + bh * k / 4); ctx.lineTo(cx + w / 2, top + bh * k / 4); ctx.stroke(); }
+    ctx.fillStyle = '#e8b930'; ctx.fillRect(cx - w / 2, top, w * .07, bh); ctx.fillRect(cx + w / 2 - w * .07, top, w * .07, bh); ctx.fillRect(cx - w * .05, top + bh * .25, w * .1, bh * .35);
+    if (o > 0) { ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.ellipse(cx, top, w * .46, w * .08 * o + 1, 0, 0, 6.283); ctx.fill(); }
+    const lh = w * .26, lift = o * w * .42; ctx.fillStyle = o > 0 ? '#7a4a21' : '#a86a34'; ctx.beginPath(); ctx.moveTo(cx - w / 2 + o * w * .05, top - lift); ctx.lineTo(cx + w / 2 - o * w * .05, top - lift); ctx.quadraticCurveTo(cx, top - lift - lh * 1.5, cx - w / 2 + o * w * .05, top - lift); ctx.fill();
+    ctx.fillStyle = '#e8b930'; ctx.fillRect(cx - w * .03, top - lift - lh * .55, w * .06, lh * .55);
+  }
+  function drawMini(t) {
+    const p = ease(t / 4.4), cam0 = { x: SUM.x + Math.sin(t * .6) * 6, y: SUM.y - 340 + 330 * p }, z = Math.max(8, SUM.y - cam0.y), hor = mix(.46, .36, p);
+    const camH = mix(120, SUM.h + 34, p), sk = skyAt(100);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    sky(sk, t, H * hor); terrain(cam0, camH, Hi * hor, sk.fog, 480, 0); ctx.drawImage(vc, 0, 0, Wi, Hi, 0, 0, W, H); snowfx(t, .2);
+    if (t > 1.8) {
+      const a = ease((t - 1.8) / .6), by = ((camH - SUM.h - 1) / z * Hi * .86 + Hi * hor) * (H / Hi), w = Math.min(W * .7, 8 / z * H * .86), open = ease((t - 3.5) / .8);
+      ctx.save(); ctx.globalAlpha = a; chest2d(W * .5, by, w, open);
+      if (open > 0) { const r = mul(9); for (let i = 0; i < 24; i++) { const q = ((t - 3.5) * .7 + i * .09) % 1; ctx.fillStyle = 'rgba(255,235,140,' + (1 - q) + ')'; ctx.beginPath(); ctx.arc(W * .5 + (r() - .5) * w * 1.2, by - w * .5 - q * w * 1.6, 1.5 + r() * 3, 0, 6.283); ctx.fill(); } }
+      ctx.restore();
+    }
+    if (t > 4.2) { ctx.fillStyle = 'rgba(255,248,210,' + ease((t - 4.2) / .8) + ')'; ctx.fillRect(0, 0, W, H); }
+  }
+
   /* ---------- Démarrage ---------- */
   function fit() { const d = Math.min(window.devicePixelRatio || 1, 1.5); W = cv.width = Math.round(innerWidth * d); H = cv.height = Math.round(innerHeight * d); Wi = 230; Hi = Math.max(200, Math.round(Wi * H / W)); vc.width = Wi; vc.height = Hi; vimg = vx.createImageData(Wi, Hi); vpix = new Uint32Array(vimg.data.buffer); FROST = null; GRASS = null; }
   function loadImgs() { [1, 3, 4, 9, 10].forEach((n) => { const s = window.charSvg(n).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="280" '); const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); IMGS[n] = im; }); }
@@ -369,6 +400,16 @@
       const build = () => { if (!ready) { gen(); ready = true; } };
       this.draw = (t) => { el.classList.remove('hidden'); build(); draw(t); };
       this.T = T;
+      this.mini = (onEnd) => {
+        el.classList.remove('hidden', 'out', 'hit'); el.classList.add('mini');
+        ['.i-t', '.i-p', '.i-crew'].forEach((q) => { const n = el.querySelector(q); if (n) n.innerHTML = ''; });
+        fit(); build(); if (!SUM) summit();
+        let gone = false, raf = 0, t0 = performance.now();
+        const end = () => { if (gone) return; gone = true; cancelAnimationFrame(raf); el.classList.add('out'); setTimeout(() => { el.classList.add('hidden'); el.classList.remove('mini', 'out'); }, 650); onEnd && onEnd(); };
+        el.onclick = end;
+        const loop = (now) => { if (gone) return; const t = (now - t0) / 1000; drawMini(t); if (t >= 5) { end(); return; } raf = requestAnimationFrame(loop); };
+        raf = requestAnimationFrame(loop);
+      };
       this.start = (onTitle, onEnd) => {
         el.classList.remove('hidden'); ctx.fillStyle = '#05070d'; ctx.fillRect(0, 0, W, H);
         let gone = false, raf = 0, t0 = 0, titled = false;

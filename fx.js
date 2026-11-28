@@ -163,7 +163,19 @@
       fx.classList.remove('on'); fx.classList.add('hidden'); fx.innerHTML = '';
       done && done();
     };
-    fx.onclick = end;
+    fx.onclick = null; /* pas de saut : l'animation va jusqu'au bout */
     later.push(setTimeout(end, th.dur));
+  };
+
+  /* Mini animation « Double trio » (3,2 s) */
+  window.playDouble = function (who, done) {
+    const fx = document.getElementById('fx'); if (!fx) { done && done(); return; }
+    fx.style.setProperty('--a', '#fde047'); fx.style.setProperty('--b', '#7c3aed');
+    let h = '<div class="dbl"><div class="dbl-glow"></div>';
+    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, d = 28 + (i % 3) * 8; h += '<i class="dbl-s" style="--x:' + (Math.cos(a) * d).toFixed(1) + 'vw;--y:' + (Math.sin(a) * d * .9).toFixed(1) + 'vh;animation-delay:' + (.25 + (i % 5) * .08).toFixed(2) + 's">' + (i % 2 ? '★' : '✦') + '</i>'; }
+    h += '<div class="dbl-st"><span>★</span><span>★</span></div><b class="dbl-t">DOUBLE TRIO</b><p class="dbl-w">' + who + ' ' + (who === 'Tu' ? 'as' : 'a') + ' déjà 2 trios !</p></div>';
+    fx.innerHTML = h; fx.classList.remove('hidden'); fx.classList.add('on'); fx.onclick = null;
+    if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+    setTimeout(() => { fx.classList.remove('on'); fx.classList.add('hidden'); fx.innerHTML = ''; done && done(); }, 3200);
   };
 })();

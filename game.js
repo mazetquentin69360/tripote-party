@@ -31,8 +31,14 @@
       const deck = [];
       let id = 0;
       for (let num = 1; num <= 12; num++) for (let k = 0; k < 3; k++) deck.push({ id: 'c' + (id++), num });
-      shuffle(deck);
       const per = DEAL[n];
+      /* Jamais 3 cartes identiques dans la même main : on remélange jusqu'à ce que ce soit bon. */
+      for (let tries = 0; tries < 2000; tries++) {
+        shuffle(deck);
+        let ok = true;
+        for (let i = 0; i < n && ok; i++) { const c = {}; for (const k of deck.slice(i * per, (i + 1) * per)) { c[k.num] = (c[k.num] || 0) + 1; if (c[k.num] > 2) { ok = false; break; } } }
+        if (ok) break;
+      }
       this.players.forEach((p) => {
         p.hand = deck.splice(0, per).sort((a, b) => a.num - b.num || a.id.localeCompare(b.id));
         p.trios = [];

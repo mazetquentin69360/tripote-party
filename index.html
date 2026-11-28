@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Tripote Party</title>
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <div id="intro" class="intro hidden">
@@ -32,6 +32,7 @@
         <input id="join-code" maxlength="6" placeholder="CODE" autocomplete="off" autocapitalize="characters">
         <button id="btn-join" class="big ghost" type="button">Rejoindre</button>
       </div>
+      <p class="lbl" style="text-align:center;margin:6px 0 2px">Niveau des bots</p><div class="lvs"></div>
       <button id="btn-bots" class="big ghost" type="button">Partie d'essai avec des bots</button>
     </div>
     <div id="crew" class="crew"></div>
@@ -44,6 +45,7 @@
     <h2>Salon</h2>
     <div class="code-box"><small>CODE DE LA PARTIE</small><strong id="room-code">----</strong></div>
     <button id="btn-copy" class="big ghost small" type="button">Copier le lien d'invitation</button>
+    <div class="lvs" id="lvs-room"></div>
     <ul id="room-players" class="plist"></ul>
     <div class="row">
       <button id="btn-addbot" class="big ghost small" type="button">+ Ajouter un bot</button>
@@ -86,14 +88,16 @@
 
   <div id="fx" class="hidden"></div>
   <div id="end" class="modal hidden"></div>
+  <button id="mutebtn" class="mutebtn" type="button" aria-label="Musique">🎵</button>
   <div id="toast"></div>
 </div>
-<script src="peerjs.min.js?v=21"></script>
-<script src="cards.js?v=21"></script>
-<script src="game.js?v=21"></script>
-<script src="fx.js?v=21"></script>
-<script src="intro.js?v=21"></script>
-<script src="net.js?v=21"></script>
-<script src="app.js?v=21"></script>
+<script src="peerjs.min.js?v=22"></script>
+<script src="cards.js?v=22"></script>
+<script src="game.js?v=22"></script>
+<script src="fx.js?v=22"></script>
+<script src="music.js?v=22"></script>
+<script src="intro.js?v=22"></script>
+<script src="net.js?v=22"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>
