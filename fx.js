@@ -74,8 +74,6 @@
     },
     12(box, fx) { /* Papi Pastaga : boit son verre, puis le jette par terre */
       E('s12-glass', glass, box);
-      E('s12-gulp', 'GLOU GLOU GLOU…', box);
-      E('s12-ahh', 'AAAH !', box);
       for (let i = 0; i < 4; i++) E('s12-ice', '🧊', box, { animationDelay: (.9 + i * .3) + 's', left: (40 + i * 6) + '%' });
       at(3950, () => {
         for (let i = 0; i < 16; i++) { const a = (Math.PI * 2 * i) / 16; E('s12-shard', '', box, { left: '22%', top: '86%', '--x': Math.cos(a) * rnd(30, 70) + 'vmin', '--y': Math.sin(a) * rnd(30, 60) + 'vmin', '--r': rnd(-720, 720) + 'deg' }); }
@@ -86,10 +84,8 @@
   };
 
   const THEME = {
-    1: { title: 'TURBO !', dur: 4000 }, 2: { title: 'BLEURGH !', dur: 4200 }, 3: { title: 'AU GALOP !', dur: 4000 },
-    4: { title: 'MANGIA !', dur: 4000 }, 5: { title: 'COUIC ! SPLATCH !', dur: 4200, late: 1.3 }, 6: { title: 'DISCO !', dur: 4000 },
-    7: { title: 'TRIO DE 7 !', dur: 4200 }, 8: { title: 'DOCTEUR !', dur: 4000 }, 9: { title: 'HORIZONTALE… VERTICALE !', dur: 4600, small: 1, late: 1.8 },
-    10: { title: 'COIN COIN !', dur: 4000 }, 11: { title: 'BOSS !', dur: 4200, late: 1.6 }, 12: { title: 'SANTÉ !', dur: 5700, late: 3.95 }
+    1: { dur: 4300 }, 2: { dur: 4300 }, 3: { dur: 4300 }, 4: { dur: 4300 }, 5: { dur: 4300 }, 6: { dur: 4300 },
+    7: { dur: 4500 }, 8: { dur: 4300 }, 9: { dur: 4700 }, 10: { dur: 4300 }, 11: { dur: 4300 }, 12: { dur: 5700 }
   };
 
   function splash(box) {
@@ -105,19 +101,26 @@
     for (let i = 0; i < 10; i++) E('fx-run green', '', box, { left: rnd(2, 96) + '%', width: rnd(12, 30) + 'px', '--len': rnd(30, 80) + 'vh', animationDelay: rnd(.2, 1) + 's' });
   }
 
-  const BGS = {
-    2: Array.from({ length: 14 }, (_, i) => '<i class="bub" style="left:' + (i * 7 + 2) + '%;animation-delay:' + (i * .23) + 's"></i>').join(''),
-    3: '<i class="hill h1"></i><i class="hill h2"></i><i class="fence"></i>',
-    4: '<i class="pan" style="left:10%">🍳</i><i class="pan" style="left:78%;animation-delay:.4s">🥘</i><i class="counter"></i>',
-    5: '<i class="sun5">☀️</i><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i>',
-    6: '<i class="floor"></i>',
-    7: '<i class="moon7"></i><i class="bam" style="left:6%"></i><i class="bam" style="left:16%;height:80%"></i><i class="bam" style="right:6%"></i><i class="bam" style="right:17%;height:78%"></i>',
-    8: '<i class="cross">+</i><i class="chart">E<br>F P<br>T O Z<br>L P E D</i><i class="bedd"></i>',
-    9: '<i class="bed"></i><i class="pillow"></i>',
-    10: '<i class="sun10"></i><i class="ship">🚢</i>',
-    11: '<i class="sky11"></i><i class="desk"></i>',
-    12: '<i class="sun12"></i><i class="palm" style="left:-2%">🌴</i><i class="palm r" style="right:-2%">🌴</i><i class="beach"></i>'
+  const blobs = '<i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>';
+  const stars = (n) => Array.from({ length: n }, (_, i) => '<i class="star2" style="left:' + ((i * 37) % 100) + '%;top:' + ((i * 53) % 70) + '%;animation-delay:' + ((i % 7) * .4) + 's"></i>').join('');
+  const bars = Array.from({ length: 16 }, (_, i) => '<i class="eq" style="left:' + (i * 6.3 + 1) + '%;animation-delay:' + ((i * 7) % 10) * .06 + 's"></i>').join('');
+  const lasers = Array.from({ length: 8 }, (_, i) => '<i class="laser" style="--a:' + (i * 22 - 78) + 'deg;animation-delay:' + i * .12 + 's;background:' + ['#e879f9', '#22d3ee', '#facc15', '#4ade80'][i % 4] + '"></i>').join('');
+  const stripes = Array.from({ length: 9 }, (_, i) => '<i class="band" style="top:' + (6 + i * 11) + '%;animation-delay:' + (i * .17) + 's"></i>').join('');
+  const SCENERY = {
+    1: '<i class="warp"></i>',
+    2: '<i class="rings"></i>',
+    3: '<i class="sunset"></i><i class="hill h1"></i><i class="hill h2"></i><i class="hill h3"></i>',
+    4: '<i class="cloth"></i><i class="steam" style="left:12%"></i><i class="steam" style="left:70%;animation-delay:.8s"></i>',
+    5: '<i class="sun5"></i><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="cl c4"></i>',
+    6: lasers + '<i class="floor"></i>' + bars,
+    7: '<i class="redsun"></i>' + stripes + '<i class="bam" style="left:3%"></i><i class="bam" style="left:14%;height:76%"></i><i class="bam" style="right:3%"></i><i class="bam" style="right:15%;height:80%"></i>',
+    8: '<i class="plusfield"></i><i class="cross2">+</i>',
+    9: stars(34) + '<i class="aurora"></i><i class="moon9"></i>',
+    10: '<i class="sun10"></i><i class="wv w1"></i><i class="wv w2"></i><i class="wv w3"></i>',
+    11: '<i class="rays11"></i><i class="skyline"></i><i class="skyline s2"></i><svg class="graph" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 190 L60 150 L110 165 L170 90 L230 110 L300 40 L400 6" fill="none" stroke="#4ade80" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    12: '<i class="retro"></i><i class="palm" style="left:-3%"></i><i class="palm r" style="right:-3%"></i><i class="grid12"></i>'
   };
+  const bgHtml = (n) => blobs + '<i class="bignum">' + n + '</i>' + (SCENERY[n] || '');
 
   window.playTrio = function (num, who, done, count) {
     const fx = document.getElementById('fx');
@@ -127,16 +130,16 @@
     fx.classList.remove('hidden'); fx.classList.add('on');
     document.body.classList.add('shake');
     setTimeout(() => document.body.classList.remove('shake'), 600);
-    E('fx-bg bg' + num, BGS[num] || '', fx);
+    E('fx-bg m' + num, bgHtml(num), fx);
     const box = E('fx-box s' + num, '', fx);
     E('fx-flare', '', box);
     for (let i = 0; i < 3; i++) E('fx-ring', '', box, { animationDelay: (.1 + i * .22) + 's' });
     for (let i = 0; i < 34; i++) { const left = i % 2; E('fx-conf', '', box, { left: left ? '2%' : '98%', background: ['#e879f9', '#22d3ee', '#fde047', '#4ade80', '#f472b6', '#fff'][i % 6], '--x': (left ? 1 : -1) * rnd(10, 85) + 'vw', '--y': -rnd(35, 90) + 'vh', '--r': rnd(-900, 900) + 'deg', animationDelay: rnd(.05, .5) + 's' }); }
     scenes[num](box, fx);
     E('fx-badge', num === 7 ? '⭐ TRIO DE 7 = VICTOIRE ! ⭐' : '🏆 TRIO N°' + (count || 1) + ' / 3', fx);
-    const late = th.late != null ? th.late : .25;
+    const late = .9;
     const hero = E('fx-hero', '<div class="fx-stage"><div class="fx-card">' + window.artSvg(num) + '<div class="fx-num">' + num + '</div></div><div class="fx-actor b' + num + '">' + window.charSvg(num) + (num === 1 ? '<span class="flame">🔥</span>' : '') + '</div></div>' +
-      '<div class="fx-title' + (th.small ? ' small' : '') + '" style="animation-delay:' + late + 's,' + (late + .65) + 's">' + th.title + '</div>' +
+      '<div class="fx-title nm" style="animation-delay:' + late + 's">' + c.name + '</div>' +
       '<div class="fx-who" style="animation-delay:' + (late + .25) + 's">' + who + ' fait un trio de ' + num + '</div>', fx);
     if (navigator.vibrate && num !== 12) navigator.vibrate([80, 40, 160, 40, 80]);
     let finished = false;
