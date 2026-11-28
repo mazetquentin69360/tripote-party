@@ -878,7 +878,7 @@ html.lite .card.flipping .inner{animation-duration:.5s!important}
 .deckcap{position:absolute;left:50%;top:44%;transform:translate(-50%,46px);font:800 12px system-ui,sans-serif;color:#fde68a;letter-spacing:.1em;text-transform:uppercase;z-index:50;pointer-events:none;animation:deckout .4s 2.4s ease-in forwards;text-shadow:0 2px 8px #000}
 
 /* ===== v27 : choisir un joueur puis sa carte ===== */
-.zone,.zlab{display:none!important}
+.zone{display:none!important}
 .seat{pointer-events:none}
 .seat.tappable{pointer-events:auto;cursor:pointer}
 .seat .sh .av{width:var(--as,46px)!important;height:var(--as,46px)!important}
@@ -903,3 +903,11 @@ html.lite .card.flipping .inner{animation-duration:.5s!important}
 .pbtn:disabled{opacity:.35;filter:grayscale(1)}
 .pbtn:active{transform:scale(.96)}
 .card.inpan .peek{display:none!important}
+
+/* v28 : clic sur les personnages (la couche des cartes bloquait les touches) + titre néon du centre */
+.center{pointer-events:none!important}
+.card.pick{pointer-events:auto}
+.seat.tappable{z-index:60}
+.zlab{display:block!important;font:800 14px system-ui,sans-serif!important;letter-spacing:.22em!important;color:#fae8ff!important;text-shadow:0 0 4px #f0abfc,0 0 10px #e879f9,0 0 22px #a855f7,0 0 40px #7c3aed;animation:zneon 2.4s ease-in-out infinite alternate;z-index:1}
+@keyframes zneon{from{opacity:.75}to{opacity:1}}
+.pnl{z-index:90!important}.seat.dim{z-index:1!important}

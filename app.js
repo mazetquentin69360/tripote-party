@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '27';
+  const VERSION = '28';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -436,7 +436,7 @@
     e.classList.toggle('pick', pickMap.has(card.id) && !o.opp && !o.pan); e.classList.toggle('inpan', !!o.pan);
     const lift = G.faceUp(card.id);
     e.style.transform = 'translate(' + x + 'px,' + (y - (o.mine && lift ? 12 : 0) + (o.opp && lift ? 16 : 0) - (o.pan && lift ? 8 : 0) + (o.dy || 0)) + 'px) ' + (o.mine ? 'perspective(500px) rotateX(10deg) rotate(' + (o.rot || 0) + 'deg) ' : '') + 'scale(' + (lift && !o.mine ? (o.pan ? 1.12 : o.opp ? 1.5 : 1.3) : 1) + ')';
-    e.style.zIndex = o.pan ? (lift ? 70 : o.z) : lift ? 20 : (o.z || 1);
+    e.style.zIndex = o.pan ? (lift ? 130 : 60 + o.z) : lift ? 20 : (o.z || 1);
     o.alive.add(card.id);
   }
 
@@ -461,7 +461,7 @@
     rowC.forEach((cnt, r) => {
       for (let q = 0; q < cnt; q++, oi++) {
         const p = opp[oi], cx = fw / 2 + (q - (cnt - 1) / 2) * pw, top = 6 + r * rowH, L = p.hand.length, act = cur.id === p.id;
-        const tap = myTurn && (can(p.id, 'lo') || can(p.id, 'hi'));
+        const tap = myTurn && !sel && (can(p.id, 'lo') || can(p.id, 'hi'));
         const step = L > 1 ? Math.min(ow * .52, (pw - 14 - ow) / (L - 1)) : 0, x0 = cx - (ow + step * (L - 1)) / 2, fy = top + AS + 8;
         if (!sel || sel === p.id) p.hand.forEach((c, k) => { if (sel === p.id) return; put(c, cl, x0 + k * step, fy, ow, { alive, z: 2 + k, opp: true }); });
         html += '<div class="seat' + (act ? ' active' : '') + (tap ? ' tappable' : '') + (sel && sel !== p.id ? ' dim' : '') + '" data-pid="' + p.id + '" style="left:' + cx + 'px;top:' + top + 'px;width:' + pw + 'px;animation-delay:' + (oi * 0.18) + 's">' +
@@ -484,6 +484,7 @@
     const zTop = 6 + zoneH + 10, zH = fh - zTop - 14;
     const cw = Math.max(34, Math.min(fw * 0.84 / cols - 6, zH / rowsC / 1.4 - 8, 62)), ch = cw * 1.4;
     const gx = cols * (cw + 6) - 6, gy = rowsC * (ch + 6) - 6, x0c = fw / 2 - gx / 2, y0c = zTop + (zH - gy) / 2 + 8;
+    html += '<div class="zlab" style="left:' + fw / 2 + 'px;top:' + (y0c - 26) + 'px">Cartes du milieu</div>';
     if (seats.dataset.h !== html) { seats.innerHTML = html; seats.dataset.h = html; }
     G.center.forEach((c, i) => {
       if (!c) return;
