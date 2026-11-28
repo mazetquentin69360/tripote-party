@@ -1,5 +1,8 @@
 /* Animations plein écran quand quelqu'un fait un trio : une petite scène rigolote par personnage. */
 (function () {
+  const LITE = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  if (LITE) document.documentElement.classList.add('lite');
+  const K = (v) => Math.max(3, Math.round(v * (LITE ? .45 : 1)));
   const rnd = (a, b) => a + Math.random() * (b - a);
   const E = (cls, html, parent, st) => {
     const d = document.createElement('div');
@@ -19,13 +22,13 @@
   /* --- une scène par personnage --- */
   const scenes = {
     1(box) { /* Papi Turbo : arrive en roue arrière, lignes de vitesse */
-      for (let i = 0; i < 18; i++) E('s1-line', '', box, { top: rnd(4, 96) + '%', width: rnd(20, 60) + 'vw', animationDelay: rnd(0, 1.6) + 's', animationDuration: rnd(.35, .6) + 's' });
+      for (let i = 0; i < K(18); i++) E('s1-line', '', box, { top: rnd(4, 96) + '%', width: rnd(20, 60) + 'vw', animationDelay: rnd(0, 1.6) + 's', animationDuration: rnd(.35, .6) + 's' });
       rain(box, ['💨', '🔥', '💨'], 14, 'fx-p', 1.6);
       E('s1-fire', '🔥🔥', box);
     },
     2(box, fx) { /* Vomito : gonfle, rote, vomit vert */
       E('s2-vomit', '', box);
-      for (let i = 0; i < 16; i++) E('s2-chunk', ['🤢', '🟢', '🤮'][i % 3], box, { '--x': rnd(-48, 48) + 'vw', '--y': rnd(20, 70) + 'vh', animationDelay: (1.4 + rnd(0, .5)) + 's', fontSize: rnd(24, 48) + 'px' });
+      for (let i = 0; i < K(16); i++) E('s2-chunk', ['🤢', '🟢', '🤮'][i % 3], box, { '--x': rnd(-48, 48) + 'vw', '--y': rnd(20, 70) + 'vh', animationDelay: (1.4 + rnd(0, .5)) + 's', fontSize: rnd(24, 48) + 'px' });
       at(1400, () => slime(fx));
     },
     3(box) { /* Cavalier Gérard : galop + troupeau + caddie */
@@ -36,7 +39,7 @@
     4(box) { /* Chef Spaghetti : lance les pâtes comme une crêpe */
       fall(box, ['🍝', '🍅', '🧀', '🍝'], 26, 1.6);
       const o = E('s4-orbit', '', box);
-      for (let i = 0; i < 10; i++) E('s4-o', ['🍝', '🍅', '🧀', '🍕', '🥖'][i % 5], o, { '--a': (i * 36) + 'deg' });
+      for (let i = 0; i < K(10); i++) E('s4-o', ['🍝', '🍅', '🧀', '🍕', '🥖'][i % 5], o, { '--a': (i * 36) + 'deg' });
     },
     5(box) { /* Bob le Pigeon : bat des ailes, plumes, fiente */
       fall(box, ['🪶', '🪶', '🐦'], 18, 1.4);
@@ -49,9 +52,9 @@
       rain(box, ['✨', '🕺', '💃', '🎶'], 18, 'fx-p', 1.6);
     },
     7(box) { /* Ninja Raté : dash, étoiles, fumée, rayons dorés */
-      for (let i = 0; i < 24; i++) { const r = E('fx-ray', '', box); r.style.transform = 'rotate(' + (i * 15) + 'deg)'; }
-      for (let i = 0; i < 8; i++) E('s7-star', '⭐', box, { top: rnd(8, 85) + '%', '--dir': i % 2 ? 1 : -1, animationDelay: (1 + i * .25) + 's' });
-      for (let i = 0; i < 7; i++) E('s7-smoke', '', box, { left: rnd(30, 70) + '%', top: rnd(30, 60) + '%', animationDelay: rnd(1.6, 2.3) + 's', '--s': rnd(1, 2.4) });
+      for (let i = 0; i < K(24); i++) { const r = E('fx-ray', '', box); r.style.transform = 'rotate(' + (i * 15) + 'deg)'; }
+      for (let i = 0; i < K(8); i++) E('s7-star', '⭐', box, { top: rnd(8, 85) + '%', '--dir': i % 2 ? 1 : -1, animationDelay: (1 + i * .25) + 's' });
+      for (let i = 0; i < K(7); i++) E('s7-smoke', '', box, { left: rnd(30, 70) + '%', top: rnd(30, 60) + '%', animationDelay: rnd(1.6, 2.3) + 's', '--s': rnd(1, 2.4) });
     },
     8(box) { /* Docteur Pastèque : cabinet, outils de médecin autour de lui */
       ['💉', '🩺', '💊', '🩹', '🧪', '🔬', '🩻', '🌡️'].forEach((t, i) => E('s8-tool', t, box, { '--a': (i * 45) + 'deg', animationDelay: (1 + i * .12) + 's' }));
@@ -59,12 +62,12 @@
     },
     9(box) { /* Madame Dodo : nuit, Zzz, puis horizontale / verticale */
       E('s9-night', '', box);
-      for (let i = 0; i < 14; i++) E('s9-z', ['Z', 'z', 'Zz'][i % 3], box, { left: rnd(20, 80) + '%', fontSize: rnd(30, 80) + 'px', animationDelay: rnd(0, 2.4) + 's' });
+      for (let i = 0; i < K(14); i++) E('s9-z', ['Z', 'z', 'Zz'][i % 3], box, { left: rnd(20, 80) + '%', fontSize: rnd(30, 80) + 'px', animationDelay: rnd(0, 2.4) + 's' });
       E('s9-moon', '🌙', box);
       E('s9-coffee', '☕', box);
     },
     10(box) { /* Capitaine Canard : marée, canards en plastique */
-      for (let i = 0; i < 7; i++) E('s10-duck', '🦆', box, { bottom: rnd(8, 40) + '%', fontSize: rnd(34, 60) + 'px', animationDelay: (i * .35) + 's', animationDuration: rnd(2.4, 3.4) + 's', '--d': i % 2 ? 1 : -1 });
+      for (let i = 0; i < K(7); i++) E('s10-duck', '🦆', box, { bottom: rnd(8, 40) + '%', fontSize: rnd(34, 60) + 'px', animationDelay: (i * .35) + 's', animationDuration: rnd(2.4, 3.4) + 's', '--d': i % 2 ? 1 : -1 });
       E('s10-sea', '<svg viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 30Q50 0 100 30T200 30T300 30T400 30V100H0Z" fill="#22d3eecc"/><path d="M0 50Q50 20 100 50T200 50T300 50T400 50V100H0Z" fill="#0ea5e9"/></svg>', box);
       rain(box, ['🫧', '⚓', '🫧'], 10, 'fx-p', 1.8);
     },
@@ -76,7 +79,7 @@
       E('s12-glass', glass, box);
       for (let i = 0; i < 4; i++) E('s12-ice', '🧊', box, { animationDelay: (.9 + i * .3) + 's', left: (40 + i * 6) + '%' });
       at(3950, () => {
-        for (let i = 0; i < 16; i++) { const a = (Math.PI * 2 * i) / 16; E('s12-shard', '', box, { left: '22%', top: '86%', '--x': Math.cos(a) * rnd(30, 70) + 'vmin', '--y': Math.sin(a) * rnd(30, 60) + 'vmin', '--r': rnd(-720, 720) + 'deg' }); }
+        for (let i = 0; i < K(16); i++) { const a = (Math.PI * 2 * i) / 16; E('s12-shard', '', box, { left: '22%', top: '86%', '--x': Math.cos(a) * rnd(30, 70) + 'vmin', '--y': Math.sin(a) * rnd(30, 60) + 'vmin', '--r': rnd(-720, 720) + 'deg' }); }
         splash(fx); document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 700);
         if (navigator.vibrate) navigator.vibrate([120, 30, 200]);
       });
@@ -90,15 +93,15 @@
 
   function splash(box) {
     E('fx-wash yellow', '', box);
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < K(16); i++) {
       const a = (Math.PI * 2 * i) / 16 + rnd(-0.2, 0.2), dist = rnd(90, 190);
       E('fx-drop yellow', '', box, { '--x': Math.cos(a) * dist + 'vmin', '--y': Math.sin(a) * dist + 'vmin', '--s': rnd(1.2, 3.2), animationDelay: rnd(0, .25) + 's' });
     }
-    for (let i = 0; i < 9; i++) E('fx-run yellow', '', box, { left: rnd(2, 96) + '%', width: rnd(14, 34) + 'px', '--len': rnd(35, 85) + 'vh', animationDelay: rnd(.3, 1.1) + 's' });
+    for (let i = 0; i < K(9); i++) E('fx-run yellow', '', box, { left: rnd(2, 96) + '%', width: rnd(14, 34) + 'px', '--len': rnd(35, 85) + 'vh', animationDelay: rnd(.3, 1.1) + 's' });
   }
   function slime(box) {
     E('fx-slime', '<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M0 0H100V24C96 24 96 44 90 44C84 44 86 22 78 22C70 22 72 54 64 54C56 54 58 26 50 26C42 26 44 48 36 48C28 48 30 20 22 20C14 20 16 40 10 40C4 40 4 24 0 24Z" fill="#8bd12b"/><path d="M0 0H100V16C94 16 92 30 86 30C80 30 80 14 72 14C64 14 66 34 58 34C50 34 52 14 44 14C36 14 38 30 30 30C22 30 24 12 16 12C8 12 8 22 0 22Z" fill="#c8f23a" opacity=".7"/></svg>', box);
-    for (let i = 0; i < 10; i++) E('fx-run green', '', box, { left: rnd(2, 96) + '%', width: rnd(12, 30) + 'px', '--len': rnd(30, 80) + 'vh', animationDelay: rnd(.2, 1) + 's' });
+    for (let i = 0; i < K(10); i++) E('fx-run green', '', box, { left: rnd(2, 96) + '%', width: rnd(12, 30) + 'px', '--len': rnd(30, 80) + 'vh', animationDelay: rnd(.2, 1) + 's' });
   }
 
   const blobs = '<i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>';
@@ -121,7 +124,7 @@
     12: '<i class="retro"></i><i class="palm" style="left:-3%"></i><i class="palm r" style="right:-3%"></i><i class="grid12"></i>'
   };
   const EMO = { 1: '🔥💨', 2: '🤢🫧', 3: '🐴🛒', 4: '🍕🍝', 5: '🐦🥖', 6: '🪩✨', 7: '⭐🥷', 8: '🍉➕', 9: '💤🌙', 10: '🦆🌊', 11: '💰📈', 12: '🍹🌴' };
-  const emo = (n) => { const e = Array.from(EMO[n]); let h = ''; for (let i = 0; i < 14; i++) h += '<i class="emo" style="left:' + ((i * 29 + 7) % 92) + '%;top:' + ((i * 47 + 11) % 88) + '%;font-size:' + (22 + (i % 4) * 9) + 'px;animation-delay:' + (-(i % 6) * .7) + 's">' + e[i % e.length] + '</i>'; return h; };
+  const emo = (n) => { const e = Array.from(EMO[n]); let h = ''; for (let i = 0; i < K(14); i++) h += '<i class="emo" style="left:' + ((i * 29 + 7) % 92) + '%;top:' + ((i * 47 + 11) % 88) + '%;font-size:' + (22 + (i % 4) * 9) + 'px;animation-delay:' + (-(i % 6) * .7) + 's">' + e[i % e.length] + '</i>'; return h; };
   const bgHtml = (n) => blobs + '<i class="bignum">' + n + '</i>' + (SCENERY[n] || '') + emo(n) + '<i class="sweep"></i><i class="vig"></i>';
 
   window.playTrio = function (num, who, done, count) {
@@ -136,7 +139,7 @@
     const box = E('fx-box s' + num, '', fx);
     E('fx-flare', '', box);
     for (let i = 0; i < 3; i++) E('fx-ring', '', box, { animationDelay: (.1 + i * .22) + 's' });
-    for (let i = 0; i < 34; i++) { const left = i % 2; E('fx-conf', '', box, { left: left ? '2%' : '98%', background: ['#e879f9', '#22d3ee', '#fde047', '#4ade80', '#f472b6', '#fff'][i % 6], '--x': (left ? 1 : -1) * rnd(10, 85) + 'vw', '--y': -rnd(35, 90) + 'vh', '--r': rnd(-900, 900) + 'deg', animationDelay: rnd(.05, .5) + 's' }); }
+    for (let i = 0; i < K(34); i++) { const left = i % 2; E('fx-conf', '', box, { left: left ? '2%' : '98%', background: ['#e879f9', '#22d3ee', '#fde047', '#4ade80', '#f472b6', '#fff'][i % 6], '--x': (left ? 1 : -1) * rnd(10, 85) + 'vw', '--y': -rnd(35, 90) + 'vh', '--r': rnd(-900, 900) + 'deg', animationDelay: rnd(.05, .5) + 's' }); }
     scenes[num](box, fx);
     E('fx-badge', num === 7 ? '⭐ TRIO DE 7 = VICTOIRE ! ⭐' : '🏆 TRIO N°' + (count || 1) + ' / 3', fx);
     const mq = (c.name.toUpperCase() + ' · ').repeat(9);
@@ -153,7 +156,7 @@
     later.push(setTimeout(() => {
       for (let i = 0; i < 3; i++) E('fx-ring', '', box, { animationDelay: (i * .2) + 's' });
       const em = Array.from(EMO[num]);
-      for (let i = 0; i < 18; i++) { const ang = i / 18 * Math.PI * 2, d = rnd(30, 60); E('fx-burst', em[i % em.length], box, { '--x': Math.cos(ang) * d + 'vw', '--y': Math.sin(ang) * d * .9 + 'vh', fontSize: rnd(26, 46) + 'px', animationDelay: rnd(0, .25) + 's' }); }
+      for (let i = 0; i < K(18); i++) { const ang = i / 18 * Math.PI * 2, d = rnd(30, 60); E('fx-burst', em[i % em.length], box, { '--x': Math.cos(ang) * d + 'vw', '--y': Math.sin(ang) * d * .9 + 'vh', fontSize: rnd(26, 46) + 'px', animationDelay: rnd(0, .25) + 's' }); }
     }, 2700));
     if (navigator.vibrate && num !== 12) navigator.vibrate([80, 40, 160, 40, 80]);
     let finished = false;
@@ -171,11 +174,12 @@
   window.playDouble = function (who, done) {
     const fx = document.getElementById('fx'); if (!fx) { done && done(); return; }
     fx.style.setProperty('--a', '#fde047'); fx.style.setProperty('--b', '#7c3aed');
-    let h = '<div class="dbl"><div class="dbl-glow"></div>';
-    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, d = 28 + (i % 3) * 8; h += '<i class="dbl-s" style="--x:' + (Math.cos(a) * d).toFixed(1) + 'vw;--y:' + (Math.sin(a) * d * .9).toFixed(1) + 'vh;animation-delay:' + (.25 + (i % 5) * .08).toFixed(2) + 's">' + (i % 2 ? '★' : '✦') + '</i>'; }
+    let h = '<div class="dbl"><canvas class="dbl-bg"></canvas><div class="dbl-shade"></div><div class="dbl-glow"></div>';
+    for (let i = 0; i < K(14); i++) { const a = i / 14 * 6.283, d = 28 + (i % 3) * 8; h += '<i class="dbl-s" style="--x:' + (Math.cos(a) * d).toFixed(1) + 'vw;--y:' + (Math.sin(a) * d * .9).toFixed(1) + 'vh;animation-delay:' + (.25 + (i % 5) * .08).toFixed(2) + 's">' + (i % 2 ? '★' : '✦') + '</i>'; }
     h += '<div class="dbl-st"><span>★</span><span>★</span></div><b class="dbl-t">DOUBLE TRIO</b><p class="dbl-w">' + who + ' ' + (who === 'Tu' ? 'as' : 'a') + ' déjà 2 trios !</p></div>';
     fx.innerHTML = h; fx.classList.remove('hidden'); fx.classList.add('on'); fx.onclick = null;
+    let stop = null; try { const cvs = fx.querySelector('.dbl-bg'); if (window.TPIntro && TPIntro.bg && cvs) stop = TPIntro.bg(cvs, false); } catch (e) {}
     if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
-    setTimeout(() => { fx.classList.remove('on'); fx.classList.add('hidden'); fx.innerHTML = ''; done && done(); }, 3200);
+    setTimeout(() => { if (stop) stop(); fx.classList.remove('on'); fx.classList.add('hidden'); fx.innerHTML = ''; done && done(); }, 3300);
   };
 })();

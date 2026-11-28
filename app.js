@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '22';
+  const VERSION = '23';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -24,7 +24,8 @@
     const t = $('#toast'); t.textContent = m; t.classList.add('on');
     clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800);
   }
-  let netGen = 0; const myToken = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  let netGen = 0; let myToken = ''; try { myToken = sessionStorage.getItem('tp_tok') || ''; } catch (e) {} if (!myToken) { myToken = Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem('tp_tok', myToken); } catch (e) {} }
+  const ssGet = (k) => { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } }, ssSet = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   function show(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('hidden', s.id !== id)); if (window.TPMusic) TPMusic.set(id === 'table' ? 'game' : 'menu'); }
 
   /* ---------- Profil ---------- */
@@ -122,7 +123,7 @@
   const mb = $('#mutebtn'); if (mb) { const ic = () => { mb.textContent = TPMusic.muted ? '🔇' : '🎵'; }; ic(); mb.onclick = () => { TPMusic.toggle(); ic(); }; }
 
   /* ---------- Table ---------- */
-  function stopGame(keepNet) { hold = null; netGen++; stopClock(); gen++; G = null; clearTimeout(botTimer); if (!keepNet && net) { net.close(); net = null; conns = {}; role = 'local'; } els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
+  function stopGame(keepNet) { hold = null; netGen++; if (!keepNet) { ssSet('tp_sess', null); ssSet('tp_host', null); } if (stopBg) { stopBg(); stopBg = null; } stopClock(); gen++; G = null; clearTimeout(botTimer); if (!keepNet && net) { net.close(); net = null; conns = {}; role = 'local'; } els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
 
   /* role : 'local' (bots seuls), 'host' (partie en ligne, c'est moi qui fais tourner), 'guest' (invité) */
   let role = 'local', net = null, myId = null, conns = {};
@@ -197,7 +198,11 @@
     reveal() { render(); },
     mismatch() { stopClock(); oops(); render(); },
     flipback() { render(); },
-    trio(d) { stopClock(); render(); confetti(); window.playTrio(d.num, d.pid === 'me' ? 'Tu' : d.name, () => { const fin = () => { if (role !== 'guest' && G) G.resume(); }; if (d.count === 2 && window.playDouble) window.playDouble(d.pid === 'me' ? 'Tu' : d.name, fin); else fin(); }, d.count); },
+    trio(d) {
+      stopClock(); render();
+      const who = d.pid === 'me' ? 'Tu' : d.name;
+      trioStage(d, who, () => { confetti(); window.playTrio(d.num, who, () => { const fin = () => { if (role !== 'guest' && G) G.resume(); }; if (d.count === 2 && window.playDouble) window.playDouble(who, fin); else fin(); }, d.count); });
+    },
     win(p) { stopClock(); addStats(p); endScreen(p); }
   };
   const backId = (vid, id) => (id === 'me' ? vid : id === 'host' ? 'me' : id);
@@ -207,29 +212,42 @@
     Object.keys(conns).forEach((pid) => {
       const p = G.player(pid); if (!p || p.bot) return;
       const map = (id) => (id === pid ? 'me' : id === 'me' ? 'host' : id);
-      const dd = d ? Object.assign({}, d, d.pid ? { pid: map(d.pid) } : {}, d.id ? { id: map(d.id) } : {}) : d;
+      const dd = d ? Object.assign({}, d, d.pid ? { pid: map(d.pid) } : {}, d.id ? { id: map(d.id) } : {}, d.parts ? { parts: d.parts.map((x) => Object.assign({}, x, { pid: map(x.pid) })) } : {}) : d;
       try { conns[pid].send({ t: 'ev', ev, d: dd, s: window.Net.snapshot(G, pid) }); } catch (e) {}
     });
   }
 
+  function saveHost() {
+    if (role === 'local' || role === 'host') { if (!G || G.phase === 'over' || G.winner) { ssSet('tp_host', null); return; } ssSet('tp_host', { role, code: room && room.code, players: room.players.map((p) => ({ id: p.id, tok: p.tok, name: p.name, avatar: p.avatar, bot: p.bot, lvl: p.lvl })), game: G.serialize(), guestN, ts: Date.now() }); }
+  }
+  function wireGame(g, my) {
+    const on = (ev, fn, adapt) => g.on(ev, (d) => { if (G !== g || gen !== my) return; const dd = adapt ? adapt(d) : d; fn(dd); sendAll(ev, dd); saveHost(); });
+    on('turn', H.turn); on('reveal', H.reveal); on('mismatch', H.mismatch); on('flipback', H.flipback);
+    on('trio', H.trio, (d) => ({ pid: d.pid, num: d.num, name: g.player(d.pid).name, count: g.player(d.pid).trios.length, parts: d.parts }));
+    on('win', H.win, (p) => ({ id: p.id, name: p.name, trios: p.trios, avatar: p.avatar }));
+    g.on('reveal', (d) => remember(d));
+  }
+  /* Reprise après un rechargement de la page (téléphone qui a fermé l'onglet) */
+  function awayTimer(p) { clearTimeout(p.__t); p.__t = setTimeout(() => { if (conns[p.id]) return; p.bot = true; const gp = G && G.player(p.id); if (gp) gp.bot = true; toast(p.name + ' est parti : un bot le remplace'); botStep(); }, 30000); }
+  function resumeHost(sv) {
+    room = { code: sv.code, online: sv.role === 'host', players: sv.players, you: 0 }; guestN = sv.guestN || 0; conns = {};
+    role = sv.role; gen++; const my = gen;
+    const g = window.Game.restore(sv.game, {}); G = g; wireGame(g, my); botMem.clear();
+    const go = () => { show('table'); chatUi(); render(); g.arm(); if (g.current().bot) botStep(); startClock(); toast('Partie reprise'); };
+    if (sv.role === 'host') {
+      room.players.forEach((p) => { if (p.id !== 'me' && !p.bot) awayTimer(p); });
+      let tries = 0; const open = () => { if (net) net.close(); net = window.Net.host(room.code, { open() { go(); }, error(e) { if (e && e.type === 'unavailable-id' && tries++ < 20) setTimeout(open, 2000); else if (tries >= 20) { toast('Reprise impossible'); stopGame(); show('home'); } }, conn(c) {}, data: hostData, close: hostClose }); };
+      open();
+    } else go();
+  }
   function startGame(skipIntro) {
     stopGame(true);
     role = room.online ? 'host' : 'local';
     const g = new window.Game(room.players, {});
     G = g;
     const my = gen;
-    const on = (ev, fn, adapt) => g.on(ev, (d) => {
-      if (G !== g || gen !== my) return;
-      const dd = adapt ? adapt(d) : d;
-      fn(dd); sendAll(ev, dd);
-    });
-    on('turn', H.turn);
-    on('reveal', H.reveal);
-    on('mismatch', H.mismatch);
-    on('flipback', H.flipback);
-    on('trio', H.trio, (d) => ({ pid: d.pid, num: d.num, name: g.player(d.pid).name, count: g.player(d.pid).trios.length }));
-    on('win', H.win, (p) => ({ id: p.id, name: p.name, trios: p.trios, avatar: p.avatar }));
-    botMem.clear(); g.on('reveal', (d) => remember(d));
+    wireGame(g, my);
+    botMem.clear();
     if (role === 'host') Object.keys(conns).forEach((pid) => { try { conns[pid].send({ t: 'start', ni: !!skipIntro }); } catch (e) {} });
     playGameIntro(skipIntro, () => { if (G !== g || gen !== my) return; show('table'); startDeal(); chatUi(); g.start(); });
   }
@@ -242,7 +260,7 @@
     setTimeout(once, 7000);
   }
 
-  let hold = null;
+  let hold = null, stopBg = null;
   /* Invité : applique ce que l'hôte envoie */
   function guestEvent(m) {
     if (m.t === 'start') {
@@ -268,16 +286,7 @@
       try { conns[pid].send({ t: 'room', code: room.code, players: list, you: idx }); } catch (e) {}
     });
   }
-  function createOnline() {
-    newRoom(); room.online = true; conns = {}; role = 'host';
-    let tries = 0, opened = false;
-    const open = () => {
-      if (net) net.close();
-      net = window.Net.host(room.code, {
-        open() { opened = true; drawRoom(); show('room'); },
-        error(e) { if (e && e.type === 'unavailable-id' && tries++ < 5) { room.code = mkCode(); open(); } else if (!opened) toast('Connexion impossible pour l\'instant'); },
-        conn(c) { c.__pending = true; },
-        data(c, d) {
+  function hostData(c, d) {
           if (d.t === 'hello') {
             const ex = d.token && room.players.find((x) => x.tok === d.token);
             if (ex) {
@@ -285,7 +294,7 @@
               if (old && old !== c) { try { old.close(); } catch (e) {} }
               if (G && G.phase !== 'idle' && G.phase !== 'over') {
                 const gp = G.player(ex.id); if (gp) gp.bot = false;
-                try { if (!d.has) c.send({ t: 'start' }); c.send({ t: 'ev', ev: 'sync', d: {}, s: window.Net.snapshot(G, ex.id) }); } catch (e) {}
+                try { if (!d.has) c.send({ t: 'start', ni: true }); c.send({ t: 'ev', ev: 'sync', d: {}, s: window.Net.snapshot(G, ex.id) }); } catch (e) {}
                 toast(ex.name + ' est revenu');
               } else { drawRoom(); broadcastRoom(); }
               return;
@@ -302,16 +311,27 @@
             const src = d.src.type === 'hand' ? { type: 'hand', pid: backId(c.__id, d.src.pid), pos: d.src.pos } : d.src;
             G.reveal(c.__id, src);
           }
-        },
-        close(c) {
+        }
+  function hostClose(c) {
           const id = c.__id; if (!id || conns[id] !== c) return;
           delete conns[id];
           const p = room.players.find((x) => x.id === id);
           if (G && G.phase !== 'idle' && G.phase !== 'over') {
             toast((p ? p.name : 'Un joueur') + ' a perdu la connexion…');
-            if (p) p.__t = setTimeout(() => { if (conns[id]) return; p.bot = true; const gp = G && G.player(id); if (gp) gp.bot = true; toast(p.name + ' est parti : un bot le remplace'); botStep(); }, 25000);
+            if (p) awayTimer(p);
           } else { room.players = room.players.filter((x) => x.id !== id); drawRoom(); broadcastRoom(); }
         }
+  function createOnline() {
+    newRoom(); room.online = true; conns = {}; role = 'host';
+    let tries = 0, opened = false;
+    const open = () => {
+      if (net) net.close();
+      net = window.Net.host(room.code, {
+        open() { opened = true; drawRoom(); show('room'); },
+        error(e) { if (e && e.type === 'unavailable-id' && tries++ < 5) { room.code = mkCode(); open(); } else if (!opened) toast('Connexion impossible pour l\'instant'); },
+        conn(c) { c.__pending = true; },
+        data: hostData,
+        close: hostClose
       });
     };
     open();
@@ -324,7 +344,7 @@
     netGen++; const mine = netGen;
     if (!retry) { rcTries = 0; toast('Connexion…'); }
     net = window.Net.join(code, {
-      open() { rcTries = 0; net.send({ t: 'hello', name: profile.name, avatar: profile.av, token: myToken, has: !!G && !!$('#table') && !$('#table').classList.contains('hidden') }); },
+      open() { rcTries = 0; ssSet('tp_sess', { code, ts: Date.now() }); net.send({ t: 'hello', name: profile.name, avatar: profile.av, token: myToken, has: !!G && !!$('#table') && !$('#table').classList.contains('hidden') }); },
       data(m) {
         if (mine !== netGen) return;
         if (m.t === 'full') { toast(m.why); netGen++; net.close(); return; }
@@ -350,6 +370,21 @@
   let rcTries = 0;
   setInterval(() => { try { if (role === 'host') Object.keys(conns).forEach((k) => { try { conns[k].send({ t: 'p' }); } catch (e) {} }); else if (role === 'guest' && net) net.send({ t: 'p' }); } catch (e) {} }, 5000);
 
+  /* Avant l'animation : on montre les 3 cartes du trio, zoomées, avec leur origine (2,8 s) */
+  function trioStage(d, who, then) {
+    const st = $('#stage'); const parts = d.parts || [];
+    if (!st || !parts.length) { then(); return; }
+    const nameOf = (pid) => { if (pid === 'me') return 'toi'; const p = G && G.player && G.player(pid); return p ? p.name : '?'; };
+    const cards = parts.map((pt, i) => {
+      const c = CH[pt.num - 1];
+      const lab = pt.from === 'center' ? 'Centre de la table' : pt.from === 'own' ? (d.pid === 'me' ? 'Ta main' : 'Sa main') : 'Main de ' + nameOf(pt.pid) + (pt.side ? (pt.side === 'lo' ? ' · la plus petite' : ' · la plus grande') : '');
+      return '<div class="sg-i" style="animation-delay:' + (.25 + i * .22) + 's"><div class="card up" style="--w:' + Math.min(110, Math.floor((innerWidth - 60) / 3)) + 'px"><div class="inner"><div class="face back"><i></i></div><div class="face front" style="--a:' + c.a + ';--b:' + c.b + '">' + window.artSvg(pt.num) + '<b class="num">' + pt.num + '</b><em>' + c.name + '</em></div></div></div><small>' + esc(lab) + '</small></div>';
+    }).join('');
+    st.innerHTML = '<div class="sg-t">' + esc(who) + (who === 'Tu' ? ' fais' : ' fait') + ' un trio de ' + d.num + ' !</div><div class="sg-r">' + cards + '</div>';
+    st.classList.remove('hidden'); st.classList.add('on');
+    setTimeout(() => { st.classList.remove('on'); st.classList.add('hidden'); st.innerHTML = ''; then(); }, 2900);
+  }
+  const pips = (n) => '<i class="pips" title="' + n + ' trio(s)"><b class="' + (n > 0 ? 'on' : '') + '"></b><b class="' + (n > 1 ? 'on' : '') + '"></b><b class="' + (n > 2 ? 'on' : '') + '"></b></i>';
   function put(card, layer, x, y, w, o) {
     let e = els.get(card.id);
     if (!e) {
@@ -414,7 +449,7 @@
       }
       html += '<div class="cnt" style="left:' + cx + 'px;top:' + (cy - oh / 2 - 21) + 'px"><b class="mc"></b>' + L + '</div>';
       html += '<div class="seat' + (cur.id === p.id ? ' active' : '') + '" style="left:' + cx + 'px;top:' + (cy + oh / 2 + 3) + 'px;animation-delay:' + (i * 0.18) + 's">' +
-        av(p.avatar, cur.id === p.id && G.phase === 'play' ? 'playing' : '') + '<span>' + esc(p.name.split(' ').pop()) + '</span>' + (p.trios.length ? '<i class="tc">★ ' + p.trios.length + '</i>' : '') + '</div>';
+        av(p.avatar, cur.id === p.id && G.phase === 'play' ? 'playing' : '') + '<span>' + esc(p.name.split(' ').pop()) + '</span>' + pips(p.trios.length) + '</div>';
     });
     if (seats.dataset.h !== html) { seats.innerHTML = html; seats.dataset.h = html; }
 
@@ -443,7 +478,7 @@
     hud.classList.toggle('mine', mine && G.phase === 'play');
     hud.textContent = G.phase === 'play' ? (mine ? 'À toi ! Carte ' + (G.revealed.length + 1) + ' / 3' : cur.name + ' joue… (' + G.revealed.length + '/3)') : '';
     $('#meinfo').classList.toggle('active', mine);
-    const mh = av(profile.av, 'bk' + (mine && G.phase === 'play' ? ' playing' : '')) + '<span>' + esc(profile.name) + ' · ' + me.hand.length + ' cartes' + (me.trios.length ? ' · ★ ' + me.trios.length : '') + '</span>';
+    const mh = av(profile.av, 'bk' + (mine && G.phase === 'play' ? ' playing' : '')) + '<span>' + esc(profile.name) + ' · ' + me.hand.length + ' cartes ' + pips(me.trios.length) + '' + '</span>';
     if ($('#meinfo').dataset.h !== mh) { $('#meinfo').innerHTML = mh; $('#meinfo').dataset.h = mh; }
   }
 
@@ -510,15 +545,17 @@
   function endScreen(p) {
     const win = p.id === 'me';
     const avn = win ? profile.av : (p.avatar || 1), c = CH[avn - 1];
-    const trios = (p.trios || []).map((t) => '<i style="background:' + CH[t - 1].a + '">' + t + '</i>').join('');
-    $('#end').innerHTML = '<div class="victory" style="--a:' + c.a + ';--b:' + c.b + '"><div class="vrays"></div><div class="vspot"></div>' +
-      '<div class="vtrophy">🏆</div><div class="vfig">' + av(avn, 'playing') + '</div>' +
-      '<div class="vname">' + (win ? 'TU GAGNES !' : esc(p.name) + ' gagne !') + '</div>' +
-      '<p class="vsub">' + ((p.trios || []).includes(7) ? 'Trio de 7 : victoire immédiate !' : '3 trios') + '</p><div class="vtrios">' + trios + '</div>' +
-      (role === 'guest' ? '<p class="vsub">L\'hôte peut relancer une partie.</p>' : '<button id="e-again" class="big neon" type="button">Rejouer</button>') + '<button id="e-home" class="big ghost" type="button">Accueil</button></div>';
+    const trios = (p.trios || []).map((t, i) => '<i style="background:' + CH[t - 1].a + ';animation-delay:' + (1.6 + i * .18) + 's">' + t + '</i>').join('');
+    const title = win ? 'VICTOIRE !' : 'VICTOIRE';
+    $('#end').innerHTML = '<div class="victory v2" style="--a:' + c.a + ';--b:' + c.b + '"><canvas class="vbg"></canvas><div class="vshade"></div>' +
+      '<div class="vcrown">👑</div><div class="vpod"><div class="vfig">' + av(avn, 'playing') + '</div><div class="vbase"><b>1</b></div></div>' +
+      '<div class="vtitle">' + Array.from(title).map((l, i) => '<b style="animation-delay:' + (.5 + i * .07) + 's">' + l + '</b>').join('') + '</div>' +
+      '<div class="vname">' + (win ? 'Bravo, c\'est toi !' : esc(p.name) + ' remporte la partie') + '</div>' +
+      '<p class="vsub">' + ((p.trios || []).includes(7) ? 'Trio de 7 : victoire immédiate !' : '3 trios réussis') + '</p><div class="vtrios">' + trios + '</div>' +
+      '<div class="vbtn">' + (role === 'guest' ? '<p class="vsub">L\'hôte peut relancer une partie.</p>' : '<button id="e-again" class="big neon" type="button">Rejouer</button>') + '<button id="e-home" class="big ghost" type="button">Accueil</button></div></div>';
     $('#end').classList.remove('hidden');
-    confetti(); setTimeout(confetti, 900); setTimeout(confetti, 1800);
-    if ($('#e-again')) $('#e-again').onclick = () => { $('#end').classList.add('hidden'); startGame(true); };
+    if (window.TPIntro && TPIntro.bg) { try { if (stopBg) stopBg(); stopBg = TPIntro.bg($('#end .vbg'), true); } catch (e) {} }
+    if ($('#e-again')) $('#e-again').onclick = () => { if (stopBg) { stopBg(); stopBg = null; } $('#end').classList.add('hidden'); startGame(true); };
     $('#e-home').onclick = () => { stopGame(); show('home'); };
   }
 
@@ -527,6 +564,12 @@
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
   setInterval(checkVersion, 60000); checkVersion();
+  (function resume() {
+    if (new URLSearchParams(location.search).get('g')) return;
+    const h = ssGet('tp_host'), g = ssGet('tp_sess');
+    if (h && Date.now() - h.ts < 20 * 60 * 1000 && profile && window.Game && window.Game.restore) { try { resumeHost(h); return; } catch (e) { ssSet('tp_host', null); } }
+    if (g && Date.now() - g.ts < 20 * 60 * 1000 && profile) { toast('Je te remets dans la partie…'); joinOnline(g.code, true); }
+  })();
   const vf = document.querySelector('.foot'); if (vf) vf.textContent += ' · v' + VERSION;
   window.addEventListener('resize', () => render());
   if (profile) drawChip(); else { profile = { name: '', av: 1 }; openProfile(); profile = null; }

@@ -23,6 +23,14 @@
       this.phase = 'idle';
       this.winner = null;
     }
+    /* Sauvegarde / reprise (si le téléphone recharge la page en pleine partie) */
+    serialize() { return { players: this.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, bot: p.bot, hand: p.hand, trios: p.trios })), center: this.center, turn: this.turn, winner: this.winner, opts: { turnMs: this.opts.turnMs } }; }
+    static restore(j, opts) {
+      const g = new Game(j.players, Object.assign({}, opts || {}, j.opts || {}));
+      g.players.forEach((p, i) => { p.hand = j.players[i].hand; p.trios = j.players[i].trios; });
+      g.center = j.center; g.turn = j.turn; g.winner = null; g.phase = 'play'; g.revealed = [];
+      return g;
+    }
     on(ev, fn) { (this.listeners[ev] = this.listeners[ev] || []).push(fn); return this; }
     emit(ev, d) { (this.listeners[ev] || []).forEach((f) => f(d)); }
 
@@ -160,7 +168,7 @@
       p.trios.push(num);
       this.phase = 'fx';
       if (num === 7 || p.trios.length >= 3) this.winner = p.id;
-      this.emit('trio', { pid: p.id, num, cards: same.map((r) => r.card).concat(own) });
+      this.emit('trio', { pid: p.id, num, cards: same.map((r) => r.card).concat(own), parts: same.map((r) => ({ num: r.card.num, from: r.src.type === 'center' ? 'center' : 'hand', pid: r.src.pid, side: r.src.type === 'hand' ? r.src.pos : undefined })).concat(own.map((c) => ({ num: c.num, from: 'own', pid: p.id }))) });
     }
 
     /* L'interface appelle resume() quand l'animation du trio est finie. */
