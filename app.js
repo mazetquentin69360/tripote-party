@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '24';
+  const VERSION = '25';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -59,6 +59,10 @@
   $('#chattxt').onkeydown = (e) => { if (e.key === 'Enter') doSend(); };
   document.querySelectorAll('#chatq button').forEach((b) => { b.onclick = () => sendChat(b.textContent); });
   showStats();
+  $('#btn-help').onclick = () => $('#help').classList.remove('hidden');
+  $('#help-ok').onclick = () => $('#help').classList.add('hidden');
+  $('#help').addEventListener('click', (e) => { if (e.target.id === 'help') $('#help').classList.add('hidden'); });
+  document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('button') && window.TPMusic) TPMusic.sfx('tap'); }, true);
   /* Intro cinématique : montagne enneigée, on fonce dans une grotte de glace, impact, titre + personnages */
   (function intro() {
     const el = document.getElementById('intro'); if (!el || !window.TPIntro) return;
@@ -67,12 +71,12 @@
     TPIntro.init(el);
     window.__introDraw = (t) => TPIntro.draw(t);
     if (seen || reduce) return;
-    TPIntro.start(() => {
+    setTimeout(() => TPIntro.start(() => {
       el.classList.add('hit');
       el.querySelector('.i-t').innerHTML = Array.from('TRIPOTE').map((l, i) => '<b style="animation-delay:' + (i * .06) + 's">' + l + '</b>').join('');
       el.querySelector('.i-p').innerHTML = Array.from('PARTY').map((l, i) => '<b style="animation-delay:' + (.25 + i * .08) + 's">' + l + '</b>').join('');
       setTimeout(() => { el.querySelector('.i-crew').innerHTML = CH.map((c, i) => '<div class="ic" style="animation-delay:' + (i * .09) + 's">' + av(i + 1) + '</div>').join(''); }, 800);
-    });
+    }), 1700);
   })();
 
   /* ---------- Salon ---------- */
@@ -148,7 +152,8 @@
   function startDeal() {
     dealing = true; dealN = 0; clearTimeout(dealTm);
     const t = $('#table'); t.classList.add('dealing');
-    dealTm = setTimeout(() => { dealing = false; t.classList.remove('dealing'); }, 2600);
+    dealTm = setTimeout(() => { dealing = false; t.classList.remove('dealing'); }, 3200);
+    if (window.TPMusic) { const n = (G && G.players.length || 4) * 6; for (let i = 0; i < Math.min(n, 30); i++) setTimeout(() => TPMusic.sfx('deal'), 120 + i * 75); }
   }
   /* Limite de 30 s par tour : texte fixe en haut, sans compte à rebours (économise la batterie et les données) */
   let clk1 = 0, clk2 = 0;
@@ -194,16 +199,17 @@
     $('#chatbtn').classList.remove('hidden'); $('#chatlog').innerHTML = ''; $('#chatin').classList.add('hidden');
   }
   const H = {
-    turn() { render(); botStep(); startClock(); },
-    reveal() { render(); },
-    mismatch() { stopClock(); oops(); render(); },
+    turn() { render(); botStep(); startClock(); if (G && G.current().id === 'me' && window.TPMusic) TPMusic.sfx('turn'); },
+    reveal() { const r = G && G.revealed; const n = r ? r.length : 0; if (window.TPMusic) TPMusic.sfx(n >= 2 && r[n - 1].card.num === r[n - 2].card.num ? 'match' : 'flip'); render(); },
+    mismatch() { stopClock(); oops(); if (window.TPMusic) TPMusic.sfx('miss'); render(); },
     flipback() { render(); },
     trio(d) {
       stopClock(); render();
+      if (window.TPMusic) TPMusic.sfx('stage');
       const who = d.pid === 'me' ? 'Tu' : d.name;
       trioStage(d, who, () => { confetti(); window.playTrio(d.num, who, () => { const fin = () => { if (role !== 'guest' && G) G.resume(); }; if (d.count === 2 && window.playDouble) window.playDouble(who, fin); else fin(); }, d.count); });
     },
-    win(p) { stopClock(); addStats(p); endScreen(p); }
+    win(p) { stopClock(); addStats(p); if (window.TPMusic) TPMusic.sfx('win'); endScreen(p); }
   };
   const backId = (vid, id) => (id === 'me' ? vid : id === 'host' ? 'me' : id);
 
@@ -252,12 +258,22 @@
     playGameIntro(skipIntro, () => { if (G !== g || gen !== my) return; show('table'); startDeal(); chatUi(); g.start(); });
   }
   /* Mini animation de début de partie (5 s) puis on lance */
+  /* Présentation des joueurs juste avant la partie (style « VS ») */
+  function lineup(cb) {
+    let L = []; try { L = ((G && G.players) || (room && room.players) || []).slice(0, 6); } catch (e) {}
+    if (!L.length) { cb(); return; }
+    const d = document.createElement('div'); d.id = 'lineup';
+    d.innerHTML = '<i class="lu-b" style="top:18%"></i><i class="lu-b" style="top:74%;animation-delay:-.6s"></i><div class="lu-r">' + L.map((p, i) => '<div class="lu-p" style="animation-delay:' + (i * .12) + 's">' + av(p.id === 'me' ? profile.av : (p.avatar || 1)) + '<span>' + esc(p.id === 'me' ? profile.name : p.name) + '</span></div>').join('') + '</div><div class="lu-vs">C\'EST PARTI !</div>';
+    document.body.appendChild(d); if (window.TPMusic) TPMusic.sfx('whoosh');
+    let gone = false; const end = () => { if (gone) return; gone = true; d.style.transition = 'opacity .35s'; d.style.opacity = 0; setTimeout(() => d.remove(), 360); cb(); };
+    d.onclick = end; setTimeout(end, 2500);
+  }
   function playGameIntro(skip, go) {
     let done = false; const once = () => { if (done) return; done = true; go(); };
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (skip || reduce || !window.TPIntro || !TPIntro.mini) { once(); return; }
-    try { TPIntro.mini(once); } catch (e) { once(); }
-    setTimeout(once, 8500);
+    try { TPIntro.mini(() => lineup(once)); } catch (e) { once(); }
+    setTimeout(once, 12000);
   }
 
   let hold = null, stopBg = null;
@@ -405,13 +421,14 @@
       if (dealing) {
         const sx = o.mine ? layer.clientWidth / 2 - w / 2 : layer.clientWidth / 2 - w / 2, sy = o.mine ? -layer.clientHeight * 1.6 : layer.clientHeight * 0.42;
         e.style.transitionDelay = '0s'; e.style.opacity = 0;
-        e.style.transform = 'translate(' + sx + 'px,' + sy + 'px) scale(.3)';
+        e.style.transform = 'translate(' + sx + 'px,' + sy + 'px) ' + (o.mine ? 'perspective(500px) rotateX(10deg) ' : '') + 'rotate(' + ((dealN % 2 ? -1 : 1) * 260) + 'deg) scale(.3)';
         layer.appendChild(e); void e.offsetWidth;
-        e.style.transitionDelay = (dealN++ * 0.035) + 's'; e.style.opacity = '';
+        e.style.transitionDelay = (dealN++ * 0.07) + 's'; e.style.opacity = '';
       } else { e.style.transitionDelay = ''; layer.appendChild(e); }
     }
     e.style.setProperty('--w', w + 'px');
-    const up = o.up || G.faceUp(card.id);
+    const up = o.up || G.faceUp(card.id), wasUp = e.classList.contains('up');
+    if (up !== wasUp && e.parentNode === layer && !dealing && !o.mine) { e.classList.remove('back-d'); if (!up) e.classList.add('back-d'); e.classList.add('flipping'); clearTimeout(e.__ft); e.__ft = setTimeout(() => e.classList.remove('flipping', 'back-d'), 850); }
     e.classList.toggle('up', up);
     e.classList.toggle('shown', G.faceUp(card.id));
     e.classList.toggle('pick', pickMap.has(card.id));
@@ -443,7 +460,7 @@
         const lo = [], hi = [];
         let i = 0; while (i < L) { lo.push(i); if (!G.faceUp(p.hand[i].id)) break; i++; }
         let j = L - 1; while (j > i) { hi.push(j); if (!G.faceUp(p.hand[j].id)) break; j--; }
-        const off = ow * 0.5, base = hi.length ? ow + 2 : ow / 2;
+        const off = ow * 0.78, base = hi.length ? ow + 2 : ow / 2;
         lo.forEach((k, t) => put(p.hand[k], cl, cx - base - (lo.length - 1 - t) * off, cy - oh / 2, ow, { alive, z: 2 + t }));
         hi.forEach((k, t) => put(p.hand[k], cl, cx + (base === ow / 2 ? 0 : 2) + (hi.length - 1 - t) * off, cy - oh / 2, ow, { alive, z: 2 + t }));
       }

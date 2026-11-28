@@ -10,9 +10,10 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Tripote Party</title>
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 </head>
 <body>
+<div id="splash"><i class="sp-r"></i><i class="sp-r b"></i><div class="sp-l"><span>TRIPOTE</span><b>PARTY</b></div><i class="sp-s"></i></div>
 <div id="intro" class="intro hidden">
   <canvas id="icv"></canvas>
   <div class="i-logo"><div class="i-t"></div><div class="i-p"></div></div>
@@ -23,6 +24,10 @@
 
   <!-- Accueil -->
   <section id="home" class="screen">
+    <svg class="peaks" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="pk1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e879f9" stop-opacity=".35"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></linearGradient></defs>
+      <polygon class="pk back" points="-10,300 -10,200 40,150 70,185 120,100 165,170 205,60 250,160 290,110 330,175 370,130 410,190 410,300"/>
+      <polygon class="pk mid" points="-10,300 -10,230 50,170 95,215 150,130 200,215 240,150 285,225 335,160 410,230 410,300"/>
+      <polygon class="pk front" points="-10,300 -10,255 30,225 80,262 135,200 185,258 235,215 280,262 330,225 380,258 410,235 410,300"/></svg>
     <div class="logo"><span>TRIPOTE</span><b>PARTY</b></div>
     <button id="chip" class="chip" type="button"></button>
     <div id="stats" class="stats"></div>
@@ -32,8 +37,9 @@
         <input id="join-code" maxlength="6" placeholder="CODE" autocomplete="off" autocapitalize="characters">
         <button id="btn-join" class="big ghost" type="button">Rejoindre</button>
       </div>
-      <p class="lbl" style="text-align:center;margin:6px 0 2px">Niveau des bots</p><div class="lvs"></div>
-      <button id="btn-bots" class="big ghost" type="button">Partie d'essai avec des bots</button>
+      <div class="botrow"><span>Bots</span><div class="lvs"></div></div>
+      <button id="btn-bots" class="big ghost small" type="button">🤖 Jouer contre des bots</button>
+      <button id="btn-help" class="helpbtn" type="button">❓ Aide · règles du jeu</button>
     </div>
     <div id="crew" class="crew"></div>
     <p class="foot">3 à 6 joueurs · entre potes</p>
@@ -86,20 +92,33 @@
     </div>
   </div>
 
+  <div id="help" class="modal hidden"><div class="sheet helpsheet">
+    <h3>Règles de Tripote Party</h3>
+    <ul>
+      <li><b>But :</b> faire <b>3 trios</b> (ou un trio de 7 = victoire immédiate).</li>
+      <li><b>Un trio :</b> 3 cartes du même numéro.</li>
+      <li><b>À ton tour :</b> retourne des cartes une par une (3 maximum) : la plus petite ou la plus grande de la main d'un joueur, ou une carte du centre de la table.</li>
+      <li>Si la carte retournée a le même numéro que la précédente, continue ! Sinon, c'est raté : tout se retourne et c'est au suivant.</li>
+      <li>3 cartes identiques retournées = <b>trio gagné</b> : tu gardes les cartes.</li>
+      <li>Chaque main est triée du plus petit au plus grand : on ne peut prendre que ses deux bouts. Tes propres cartes identiques comptent aussi.</li>
+      <li>Tu as 30 s par tour. En ligne : un code à partager, 3 à 6 joueurs.</li>
+    </ul>
+    <button id="help-ok" class="big neon small" type="button">Compris</button>
+  </div></div>
   <div id="fx" class="hidden"></div>
   <div id="stage" class="hidden"></div>
   <div id="end" class="modal hidden"></div>
   <button id="mutebtn" class="mutebtn" type="button" aria-label="Musique">🎵</button>
   <div id="toast"></div>
 </div>
-<script src="peerjs.min.js?v=24"></script>
-<script src="cards.js?v=24"></script>
-<script src="game.js?v=24"></script>
-<script src="fx.js?v=24"></script>
-<script src="music.js?v=24"></script>
-  <script src="vic.js?v=24"></script>
-<script src="intro.js?v=24"></script>
-<script src="net.js?v=24"></script>
-<script src="app.js?v=24"></script>
+<script src="peerjs.min.js?v=25"></script>
+<script src="cards.js?v=25"></script>
+<script src="game.js?v=25"></script>
+<script src="fx.js?v=25"></script>
+<script src="music.js?v=25"></script>
+  <script src="vic.js?v=25"></script>
+<script src="intro.js?v=25"></script>
+<script src="net.js?v=25"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>

@@ -437,7 +437,9 @@
   }
   function sunrays(t, a) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const cx = W * .78, cy = H * .22; for (let i = 0; i < 9; i++) { const ang = Math.PI * (.55 + i * .08) + Math.sin(t * .3 + i) * .02, g = ctx.createLinearGradient(cx, cy, cx + Math.cos(ang) * H, cy + Math.sin(ang) * H); g.addColorStop(0, 'rgba(255,230,170,' + a + ')'); g.addColorStop(1, 'rgba(255,230,170,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang - .03) * H * 1.4, cy + Math.sin(ang - .03) * H * 1.4); ctx.lineTo(cx + Math.cos(ang + .03) * H * 1.4, cy + Math.sin(ang + .03) * H * 1.4); ctx.fill(); } ctx.restore(); }
   const MINI = 6.2;
+  const SF = {};
   function drawMini(t) {
+    if (t < .1) { SF.o = 0; SF.w = 0; } if (t > .1 && !SF.w) { SF.w = 1; window.TPMusic && TPMusic.sfx('whoosh'); }
     const p = ease(t / 5), yaw = (1 - p) * .5, z = mix(360, 66, p), cam0 = { x: SUM.x - Math.sin(yaw) * z, y: SUM.y - Math.cos(yaw) * z }, hor = mix(.46, .36, p);
     const camH = mix(150, SUM.h + 20, p);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
@@ -446,6 +448,7 @@
     const by = ((camH - SUM.h) / Math.max(12, z) * Hi * .86 + Hi * hor) * (H / Hi), w = Math.min(W * .5, 18 / Math.max(12, z) * H * .86);
     if (t > 1.8) {
       const a = ease((t - 1.8) / .6), open = ease((t - 3.9) / .9);
+      if (t > 3.9 && !SF.o) { SF.o = 1; window.TPMusic && TPMusic.sfx('chest'); }
       ctx.save(); ctx.globalAlpha = a; chest2d(W * .5, by, w, open, mix(-1.15, .18, ease((t - 1.8) / 3.6)) + Math.sin(t * 1.2) * .03 * (1 - open));
       if (open > 0) { ctx.globalCompositeOperation = 'lighter'; const r = mul(9); for (let i = 0; i < 40; i++) { const q = ((t - 3.9) * .8 + i * .07) % 1; ctx.fillStyle = 'rgba(255,225,120,' + (1 - q) + ')'; ctx.beginPath(); ctx.arc(W * .5 + (r() - .5) * w * 1.1 * (1 + q), by - w * .6 - q * w * 2.2, 1.5 + r() * 3.5, 0, 6.283); ctx.fill(); } }
       ctx.restore();
