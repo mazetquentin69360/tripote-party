@@ -668,3 +668,31 @@ body.wobble #app,body.wobble .card.shown{animation:none}
 .i-ring{top:32%}
 .i-logo{top:48%}
 @keyframes ispin{from{transform:translateZ(-420px) rotateY(-300deg) scale(.2);opacity:0}20%{opacity:1}to{transform:translateZ(-40px) rotateY(400deg) scale(1)}}
+
+/* ===== v17 : intro montagne ===== */
+.intro{background:#cfe6fb}
+#icv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.i-logo{top:30%}
+.i-t,.i-p{opacity:1}
+.i-t{color:#fff;text-shadow:0 0 12px #7fe3ff,0 0 30px #5ab8ff,0 3px 0 #0b2f55}
+.i-t b,.i-p b{animation:slam .7s cubic-bezier(.2,1.5,.4,1) both}
+.i-p b{background:linear-gradient(180deg,#ffffff 10%,#c9f1ff 50%,#4fb4ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #7fe3ff) drop-shadow(0 5px 0 #0b2f55)}
+@keyframes slam{from{opacity:0;transform:scale(3.2) translateY(-40px);filter:blur(14px)}60%{opacity:1}to{opacity:1;transform:none;filter:none}}
+.intro.hit .i-p{animation:titlepulse 1.6s .8s ease-in-out infinite alternate}
+@keyframes titlepulse{from{transform:scale(1)}to{transform:scale(1.04)}}
+.i-crew{bottom:9%}
+.i-crew .ic{filter:drop-shadow(0 6px 6px #0008)}
+.i-tap{animation:none;opacity:.7;color:#fff;text-shadow:0 1px 4px #0008}
+
+/* ===== v17 : trios encore plus modernes ===== */
+.fx-title.nm{display:flex;flex-wrap:wrap;justify-content:center;animation:none!important}
+.fx-title.nm .lt{display:inline-block;opacity:0;animation:ltin .55s cubic-bezier(.2,1.6,.4,1) forwards;text-shadow:3px 0 #ff2d6f,-3px 0 #22d3ee,0 0 16px var(--a)}
+@keyframes ltin{from{opacity:0;transform:translateY(34px) scale(1.7);filter:blur(8px)}60%{opacity:1;text-shadow:2px 0 #ff2d6f,-2px 0 #22d3ee,0 0 16px var(--a)}to{opacity:1;transform:none;filter:none;text-shadow:0 0 16px var(--a),0 0 34px var(--b),0 3px 0 #0006}}
+.fx-stage::before{content:"";position:absolute;inset:-7px;border-radius:calc(min(54vw,240px)*.09 + 6px);padding:4px;background:conic-gradient(from var(--ang,0deg),var(--a),#fff,var(--b),var(--a));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spinb 2.4s linear infinite;filter:drop-shadow(0 0 10px var(--a));z-index:6;pointer-events:none}
+.fx-streak{position:absolute;left:-20%;right:-20%;top:45%;height:3px;z-index:7;pointer-events:none;background:linear-gradient(90deg,transparent,#fff 30%,var(--a) 50%,#fff 70%,transparent);box-shadow:0 0 24px 6px var(--a);transform:scaleX(0);opacity:0;animation:streak 1.1s .2s ease-out forwards}
+.fx-streak.two{animation-delay:2.75s}
+@keyframes streak{0%{transform:scaleX(0);opacity:1}40%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1.2);opacity:0}}
+.fx-hero{animation:punch .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes punch{from{transform:scale(1.3)}to{transform:none}}
+.fx-title.nm{opacity:1!important;transform:none!important}
+.fx-title.nm{gap:0 .5em}.fx-title.nm .wd{display:inline-flex;white-space:nowrap}

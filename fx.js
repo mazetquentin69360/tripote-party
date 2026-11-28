@@ -142,11 +142,12 @@
     const mq = (c.name.toUpperCase() + ' · ').repeat(9);
     for (let i = 0; i < 5; i++) E('fx-mq r' + (i % 2), mq, fx, { top: (4 + i * 20) + '%', animationDuration: (14 + i * 3) + 's' });
     E('fx-wipe a', '', fx); E('fx-wipe b', '', fx);
+    E('fx-streak', '', fx); later.push(setTimeout(() => E('fx-streak two', '', fx), 2700));
     E('fx-flash', '', fx); E('fx-speed', '', fx); E('fx-band', '', fx); E('fx-bar top', '', fx); E('fx-bar bot', '', fx);
     E('fx-plus', '<b>+1</b><small>TRIO</small>', fx);
     const late = .9;
     const hero = E('fx-hero', '<div class="fx-stage"><i class="aura"></i><i class="orbit">' + Array.from({ length: 10 }, (_, k) => '<s style="left:' + (50 + 50 * Math.cos(k / 10 * 6.2832)) + '%;top:' + (50 + 50 * Math.sin(k / 10 * 6.2832)) + '%"></s>').join('') + '</i><div class="fx-card">' + window.artSvg(num) + '<div class="fx-num">' + num + '</div></div><div class="fx-actor b' + num + '">' + window.charSvg(num) + (num === 1 ? '<span class="flame">🔥</span>' : '') + '</div></div>' +
-      '<div class="fx-title nm" style="animation-delay:' + late + 's">' + c.name + '</div>' +
+      '<div class="fx-title nm">' + (() => { let n = 0; return c.name.split(' ').map((w) => '<span class="wd">' + Array.from(w).map((ch) => '<span class="lt" style="animation-delay:' + (late + (n++) * .045) + 's">' + ch + '</span>').join('') + '</span>').join(''); })() + '</div>' +
       '<div class="fx-who" style="animation-delay:' + (late + .25) + 's">' + who + (who === 'Tu' ? ' fais' : ' fait') + ' un trio de ' + num + '</div>', fx);
     // 2e vague à mi-parcours : onde de choc + explosion d'emojis du personnage
     later.push(setTimeout(() => {
