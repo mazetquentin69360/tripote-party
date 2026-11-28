@@ -33,6 +33,11 @@
   }
   const P = () => (window.TP_LOOP ? FakePeer : window.Peer);
   const PREFIX = 'tripoteparty-';
+  const ICE = { config: { iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' },
+    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
+    { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
+  ] } };
 
   /* Vue d'un invité : même interface que Game (lecture seule). */
   class View {
@@ -73,31 +78,37 @@
   }
 
   function host(code, h) {
-    const peer = new (P())(PREFIX + code);
+    const peer = new (P())(PREFIX + code, ICE);
     peer.on('open', () => h.open && h.open());
     peer.on('error', (e) => h.error && h.error(e));
+    /* Si le serveur d'annuaire nous perd (téléphone qui dort, réseau instable), on se reconnecte : sinon le code ne marche plus pour les autres. */
+    peer.on('disconnected', () => { const retry = () => { if (peer.destroyed) return; try { peer.reconnect(); } catch (e) {} setTimeout(() => { if (peer.disconnected && !peer.destroyed) retry(); }, 3000); }; retry(); });
     peer.on('connection', (c) => {
       c.on('open', () => h.conn && h.conn(c));
       c.on('data', (d) => h.data && h.data(c, d));
       c.on('close', () => h.close && h.close(c));
+      c.on('error', () => {});
     });
     return { close() { try { peer.destroy(); } catch (e) {} } };
   }
 
   function join(code, h) {
-    const peer = new (P())();
-    let conn = null, done = false;
-    const fail = (e) => { if (!done) { done = true; h.error && h.error(e); } };
-    const to = setTimeout(() => fail({ type: 'timeout' }), 12000);
-    peer.on('open', () => {
-      conn = peer.connect(PREFIX + code, { reliable: true });
-      conn.on('open', () => { done = true; clearTimeout(to); h.open && h.open(); });
-      conn.on('data', (d) => h.data && h.data(d));
-      conn.on('close', () => h.close && h.close());
-      conn.on('error', fail);
-    });
-    peer.on('error', fail);
-    return { send(d) { conn && conn.send(d); }, close() { clearTimeout(to); try { peer.destroy(); } catch (e) {} } };
+    let peer = null, conn = null, done = false, tries = 0, dead = false;
+    const fail = (e) => { if (!done && !dead) { done = true; clearTimeout(to); h.error && h.error(e); } };
+    const to = setTimeout(() => fail({ type: 'timeout' }), 22000);
+    const start = () => {
+      peer = new (P())(undefined, ICE);
+      peer.on('open', () => {
+        conn = peer.connect(PREFIX + code, { reliable: true });
+        conn.on('open', () => { done = true; clearTimeout(to); h.open && h.open(); });
+        conn.on('data', (d) => h.data && h.data(d));
+        conn.on('close', () => { if (!dead) h.close && h.close(); });
+        conn.on('error', fail);
+      });
+      peer.on('error', (e) => { if (!done && e && e.type === 'peer-unavailable' && tries++ < 3 && !dead) { try { peer.destroy(); } catch (x) {} setTimeout(start, 1500); } else if (!done) fail(e); });
+    };
+    start();
+    return { _c: () => conn, send(d) { conn && conn.send(d); }, close() { dead = true; clearTimeout(to); try { peer.destroy(); } catch (e) {} } };
   }
 
   window.Net = { host, join, View, snapshot };

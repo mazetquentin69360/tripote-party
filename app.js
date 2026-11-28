@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '20';
+  const VERSION = '21';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -24,6 +24,7 @@
     const t = $('#toast'); t.textContent = m; t.classList.add('on');
     clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800);
   }
+  let netGen = 0; const myToken = Math.random().toString(36).slice(2) + Date.now().toString(36);
   function show(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('hidden', s.id !== id)); }
 
   /* ---------- Profil ---------- */
@@ -113,7 +114,7 @@
   $('#btn-quit').onclick = () => { stopGame(); show('home'); };
 
   /* ---------- Table ---------- */
-  function stopGame(keepNet) { stopClock(); gen++; G = null; clearTimeout(botTimer); if (!keepNet && net) { net.close(); net = null; conns = {}; role = 'local'; } els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
+  function stopGame(keepNet) { netGen++; stopClock(); gen++; G = null; clearTimeout(botTimer); if (!keepNet && net) { net.close(); net = null; conns = {}; role = 'local'; } els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
 
   /* role : 'local' (bots seuls), 'host' (partie en ligne, c'est moi qui fais tourner), 'guest' (invité) */
   let role = 'local', net = null, myId = null, conns = {};
@@ -231,6 +232,7 @@
     if (m.t === 'start') { gen++; els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#end').classList.add('hidden'); role = 'guest'; show('table'); startDeal(); chatUi(); return; }
     if (m.t !== 'ev') return;
     G = new window.Net.View(m.s);
+    if (m.ev === 'sync') { role = 'guest'; if ($('#table').classList.contains('hidden')) show('table'); render(); return; }
     const d = m.d;
     if (m.ev === 'win') d.trios = d.trios || [];
     H[m.ev] && H[m.ev](d);
@@ -246,19 +248,30 @@
   }
   function createOnline() {
     newRoom(); room.online = true; conns = {}; role = 'host';
-    let tries = 0;
+    let tries = 0, opened = false;
     const open = () => {
       if (net) net.close();
       net = window.Net.host(room.code, {
-        open() { drawRoom(); show('room'); },
-        error(e) { if (e && e.type === 'unavailable-id' && tries++ < 5) { room.code = mkCode(); open(); } else toast('Connexion impossible pour l\'instant'); },
+        open() { opened = true; drawRoom(); show('room'); },
+        error(e) { if (e && e.type === 'unavailable-id' && tries++ < 5) { room.code = mkCode(); open(); } else if (!opened) toast('Connexion impossible pour l\'instant'); },
         conn(c) { c.__pending = true; },
         data(c, d) {
           if (d.t === 'hello') {
+            const ex = d.token && room.players.find((x) => x.tok === d.token);
+            if (ex) {
+              const old = conns[ex.id]; conns[ex.id] = c; c.__id = ex.id; clearTimeout(ex.__t); ex.bot = false;
+              if (old && old !== c) { try { old.close(); } catch (e) {} }
+              if (G && G.phase !== 'idle' && G.phase !== 'over') {
+                const gp = G.player(ex.id); if (gp) gp.bot = false;
+                try { if (!d.has) c.send({ t: 'start' }); c.send({ t: 'ev', ev: 'sync', d: {}, s: window.Net.snapshot(G, ex.id) }); } catch (e) {}
+                toast(ex.name + ' est revenu');
+              } else { drawRoom(); broadcastRoom(); }
+              return;
+            }
             if (G && G.phase !== 'over' && G.phase !== 'idle') { c.send({ t: 'full', why: 'Partie déjà lancée' }); return; }
             if (room.players.length >= 6) { c.send({ t: 'full', why: 'Salon plein (6)' }); return; }
             const id = 'g' + (++guestN);
-            room.players.push({ id, name: String(d.name || 'Joueur').slice(0, 14), avatar: CH[(d.avatar | 0) - 1] ? d.avatar | 0 : 1, bot: false });
+            room.players.push({ id, tok: d.token || '', name: String(d.name || 'Joueur').slice(0, 14), avatar: CH[(d.avatar | 0) - 1] ? d.avatar | 0 : 1, bot: false });
             conns[id] = c; c.__id = id; drawRoom(); broadcastRoom();
           } else if (d.t === 'chat' && c.__id) {
             const now = Date.now(); if (now - (c.__chat || 0) < 700) return; c.__chat = now;
@@ -269,35 +282,51 @@
           }
         },
         close(c) {
-          const id = c.__id; if (!id) return;
+          const id = c.__id; if (!id || conns[id] !== c) return;
           delete conns[id];
           const p = room.players.find((x) => x.id === id);
-          if (G && G.phase !== 'idle' && G.phase !== 'over') { if (p) { p.bot = true; const gp = G.player(id); if (gp) gp.bot = true; } toast((p ? p.name : 'Un joueur') + ' est parti : un bot le remplace'); botStep(); }
-          else { room.players = room.players.filter((x) => x.id !== id); drawRoom(); broadcastRoom(); }
+          if (G && G.phase !== 'idle' && G.phase !== 'over') {
+            toast((p ? p.name : 'Un joueur') + ' a perdu la connexion…');
+            if (p) p.__t = setTimeout(() => { if (conns[id]) return; p.bot = true; const gp = G && G.player(id); if (gp) gp.bot = true; toast(p.name + ' est parti : un bot le remplace'); botStep(); }, 25000);
+          } else { room.players = room.players.filter((x) => x.id !== id); drawRoom(); broadcastRoom(); }
         }
       });
     };
     open();
   }
   let guestN = 0;
-  function joinOnline(code) {
+  function joinOnline(code, retry) {
     code = code.trim().toUpperCase();
     if (code.length < 4) { toast('Entre le code à 4 lettres'); return; }
     if (net) net.close();
-    toast('Connexion…');
+    netGen++; const mine = netGen;
+    if (!retry) { rcTries = 0; toast('Connexion…'); }
     net = window.Net.join(code, {
-      open() { net.send({ t: 'hello', name: profile.name, avatar: profile.av }); },
+      open() { rcTries = 0; net.send({ t: 'hello', name: profile.name, avatar: profile.av, token: myToken, has: !!G && !!$('#table') && !$('#table').classList.contains('hidden') }); },
       data(m) {
-        if (m.t === 'full') { toast(m.why); net.close(); return; }
+        if (mine !== netGen) return;
+        if (m.t === 'full') { toast(m.why); netGen++; net.close(); return; }
         if (m.t === 'chat') { showChat(m); return; }
-        if (m.t === 'room') { room = { code: m.code, online: true, guest: true, players: m.players.map((p, i) => ({ id: 'r' + i, name: p.name, avatar: p.avatar, bot: p.bot })), you: m.you }; drawRoom(); show('room'); return; }
+        if (m.t === 'room') { if (G && m.t === 'room' && !$('#table').classList.contains('hidden')) return; room = { code: m.code, online: true, guest: true, players: m.players.map((p, i) => ({ id: 'r' + i, name: p.name, avatar: p.avatar, bot: p.bot })), you: m.you }; drawRoom(); show('room'); return; }
         guestEvent(m);
       },
-      close() { if (role === 'guest' || (room && room.guest)) { toast('Connexion perdue'); stopGame(); show('home'); } },
-      error() { toast('Partie introuvable (code ou connexion bloquée)'); }
+      close() {
+        if (mine !== netGen) return;
+        if (!(role === 'guest' || (room && room.guest))) return;
+        if (rcTries >= 10) { toast('Connexion perdue'); stopGame(); show('home'); return; }
+        if (rcTries === 0) toast('Connexion perdue… je me reconnecte');
+        rcTries++; setTimeout(() => { if (mine === netGen) joinOnline(code, true); }, 1500);
+      },
+      error() {
+        if (mine !== netGen) return;
+        if (retry && rcTries < 10) { rcTries++; setTimeout(() => { if (mine === netGen) joinOnline(code, true); }, 2000); return; }
+        toast('Partie introuvable (code ou connexion bloquée)');
+      }
     });
     role = 'guest';
   }
+  let rcTries = 0;
+  setInterval(() => { try { if (role === 'host') Object.keys(conns).forEach((k) => { try { conns[k].send({ t: 'p' }); } catch (e) {} }); else if (role === 'guest' && net) net.send({ t: 'p' }); } catch (e) {} }, 5000);
 
   function put(card, layer, x, y, w, o) {
     let e = els.get(card.id);
@@ -449,7 +478,7 @@
   }
 
   function checkVersion() {
-    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (j.v !== VERSION && !G) location.reload(); }).catch(() => {});
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (j.v !== VERSION && !G && !net) location.reload(); }).catch(() => {});
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
   setInterval(checkVersion, 60000); checkVersion();
@@ -459,6 +488,6 @@
   const q = new URLSearchParams(location.search).get('g');
   if (q) $('#join-code').value = q.toUpperCase();
   if (!profile) { /* profil demandé à l'ouverture */ }
-  window.TP = { get G() { return G; }, render };
+  window.TP = { get G() { return G; }, get net() { return net; }, render };
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
