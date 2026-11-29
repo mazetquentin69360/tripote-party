@@ -174,19 +174,6 @@
     later.push(setTimeout(end, th.dur));
   };
 
-  /* Mini animation « Double trio » (3,2 s) */
-  window.playDouble = function (who, done) {
-    const fx = document.getElementById('fx'); if (!fx) { done && done(); return; }
-    fx.style.setProperty('--a', '#fde047'); fx.style.setProperty('--b', '#7c3aed');
-    let h = '<div class="dbl"><canvas class="dbl-bg"></canvas><div class="dbl-shade"></div><div class="dbl-glow"></div>';
-    for (let i = 0; i < K(14); i++) { const a = i / 14 * 6.283, d = 28 + (i % 3) * 8; h += '<i class="dbl-s" style="--x:' + (Math.cos(a) * d).toFixed(1) + 'vw;--y:' + (Math.sin(a) * d * .9).toFixed(1) + 'vh;animation-delay:' + (.25 + (i % 5) * .08).toFixed(2) + 's">' + (i % 2 ? '★' : '✦') + '</i>'; }
-    h += '<div class="dbl-st"><span>★</span><span>★</span></div><b class="dbl-t">DOUBLE TRIO</b><p class="dbl-w">' + who + ' ' + (who === 'Tu' ? 'as' : 'a') + ' déjà 2 trios !</p></div>';
-    h += '<i class="dbl-x2">×2</i>'; ['#fde047', '#e879f9', '#22d3ee'].forEach((col, i) => { h += '<i class="fx-nr" style="--c:' + col + ';animation-delay:' + (i * .18) + 's"></i>'; });
-    for (let i = 0; i < K(24); i++) h += '<i class="fx-spark" style="--c:' + ['#fde047', '#e879f9', '#22d3ee', '#fff'][i % 4] + ';--r:' + (i * 360 / K(24)) + 'deg;animation-delay:' + ((i % 5) * .08) + 's"></i>';
-    fx.innerHTML = h; fx.classList.remove('hidden'); fx.classList.add('on'); fx.onclick = null;
-    if (window.TPMusic) TPMusic.sfx('double'); document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 700);
-    let stop = null; try { const cvs = fx.querySelector('.dbl-bg'); if (window.TPIntro && TPIntro.bg && cvs) stop = TPIntro.bg(cvs, false); } catch (e) {}
-    if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
-    setTimeout(() => { if (stop) stop(); fx.classList.remove('on'); fx.classList.add('hidden'); fx.innerHTML = ''; done && done(); }, 3800);
-  };
+  /* Animation « Double trio » retirée à la demande de Quentin (29/11/2026) */
+  window.playDouble = function (who, done) { done && done(); };
 })();
