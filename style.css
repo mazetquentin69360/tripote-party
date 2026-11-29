@@ -1114,3 +1114,50 @@ html.lite .em:nth-child(n+22){display:none}
 html.slow .hsun,html.slow .hglow{animation:none}
 html[data-theme=hell] .felt::before{background:conic-gradient(from var(--ang,0deg),#ff4d1a,#fbbf24,#dc2626,#7f1d1d,#ff4d1a)!important}
 html[data-theme=hell] .felt{background:radial-gradient(ellipse at 50% 55%,rgba(58,13,13,.4) 0%,rgba(28,5,5,.5) 70%,rgba(10,2,2,.66) 100%)!important}
+
+/* ===== v38 : grands décors ===== */
+.bd{position:absolute;inset:0;z-index:0;pointer-events:none}.bdsvg{width:100%;height:100%;display:block}
+.cdy{top:-6%;animation:snw linear infinite;opacity:.9;filter:drop-shadow(0 0 6px #0008)}
+.eg{animation:egb 3.4s ease-in-out infinite alternate;transform-box:fill-box}
+@keyframes egb{from{translate:0 0}to{translate:0 -7px}}
+.bl{animation:blt 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+@keyframes blt{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.lt{animation:ltb 1.4s ease-in-out infinite alternate}
+@keyframes ltb{from{opacity:.15}to{opacity:1}}
+.star{animation:stp 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes stp{from{transform:scale(.92);opacity:.8}to{transform:scale(1.12);opacity:1}}
+.fb{animation:fbk 3.2s ease-out infinite;transform-box:fill-box}
+@keyframes fbk{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx,0),-300px);opacity:0}}
+.lvr{stroke-dasharray:14 10;animation:lvd 1.6s linear infinite}.lvr.l2{animation-duration:2.1s}.lvr.l3{animation-duration:1.2s}
+@keyframes lvd{to{stroke-dashoffset:-48}}
+.smoke{animation:smk 6s ease-in-out infinite alternate}
+@keyframes smk{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+.heye{animation:hey 2.2s ease-in-out infinite alternate}
+@keyframes hey{from{opacity:.15}to{opacity:.7}}
+.witch{animation:wtc 9s ease-in-out infinite alternate}
+@keyframes wtc{from{transform:translate(-20px,10px)}to{transform:translate(14px,-8px)}}
+.clown{animation:cln 5s ease-in-out infinite alternate;transform-origin:195px 220px;opacity:.9}
+@keyframes cln{from{transform:scale(.97)}to{transform:scale(1.04)}}
+.eyes2{animation:ltb 3s steps(2) infinite}
+.bun{animation:egb 4s ease-in-out infinite alternate}
+.bh{animation:bht 1.3s ease-in-out infinite;transform-origin:195px 300px;transform-box:view-box}
+@keyframes bht{0%,100%{opacity:.35}30%{opacity:.6}}
+.hrt{animation:hru linear infinite;transform-box:fill-box;opacity:0}
+@keyframes hru{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-900px);opacity:0}}
+.cup{animation:egb 3s ease-in-out infinite alternate}.arw{animation:egb 2.4s ease-in-out infinite alternate}
+.wv1{animation:wvm 5s linear infinite}.wv2{animation:wvm 7s linear infinite reverse}
+@keyframes wvm{to{transform:translateX(-60px)}}
+.boat{animation:egb 3s ease-in-out infinite alternate}
+.sun{animation:sunp 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes sunp{from{transform:scale(.97)}to{transform:scale(1.05)}}
+.rays{transform-box:view-box;transform-origin:195px 210px;animation:rot 40s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.ball{animation:bll 1.6s ease-in infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bll{0%,100%{translate:0 0}50%{translate:0 -50px}}
+.neonsign{filter:drop-shadow(0 0 4px #22d3ee) drop-shadow(0 0 10px #22d3ee);animation:flick 1.8s ease-in-out infinite alternate}
+html.lite .eg:nth-child(n+16),html.slow .rays,html.slow .smoke{animation:none}
+html.slow .chair,html.slow .lvr{display:none}
+/* le décor doit se voir à travers la table */
+html[data-theme=hell] .felt,html[data-theme=haunt] .felt,html[data-theme=xmas] .felt,html[data-theme=ski] .felt,html[data-theme=easter] .felt,html[data-theme=love] .felt,html[data-theme=beach] .felt{background:rgba(10,4,20,.16)!important}
+html[data-theme=easter] .felt,html[data-theme=beach] .felt{background:rgba(255,255,255,.06)!important}
+.bd{opacity:.95}

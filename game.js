@@ -132,7 +132,13 @@
       const own = this.ownRun(me, num).length;
       if (same + own >= 3) {
         const d = this.opts.trioMs | 0;
-        if (d > 0) { this.disarm(); this.phase = 'resolving'; setTimeout(() => { if (this.phase === 'resolving' && this.revealed.length) this.trio(num); }, d); } else this.trio(num);
+        if (d > 0) {
+          this.disarm(); this.phase = 'resolving';
+          /* On montre aussi les cartes du trio qui étaient dans la main de celui qui le fait. */
+          this.ownRun(me, num).slice(0, Math.max(0, 3 - same)).forEach((id) => this.locked.add(id));
+          this.emit('show', { pid });
+          setTimeout(() => { if (this.phase === 'resolving' && this.revealed.length) this.trio(num); }, d);
+        } else this.trio(num);
         return true;
       }
       if (n >= 2 && r[n - 1].card.num !== r[n - 2].card.num) { this.mismatch(); return true; }
@@ -168,6 +174,7 @@
         this.locked.delete(r.card.id);
       });
       p.hand = p.hand.filter((c) => !own.some((o) => o.id === c.id));
+      own.forEach((o) => this.locked.delete(o.id));
       // Une carte différente montrée avant le trio reste visible un instant, puis se retourne.
       others.forEach((r) => {
         this.locked.add(r.card.id);

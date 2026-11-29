@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '37';
+  const VERSION = '38';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS, XCH = window.XCHARS || [], ALL = CH.concat(XCH);
   const SEATS = {
@@ -112,6 +112,13 @@
       SVG('pines', '0 0 400 110', '<path d="M0 110V96h400v14z" fill="#f1f5f9"/><g fill="#166534"><path d="M16 98l18-44 18 44zM60 98l14-34 14 34zM300 98l16-40 16 40zM350 98l20-48 20 48z"/></g><g fill="#fff"><path d="M26 64l8-10 8 10zM310 68l6-10 6 10zM360 60l10-10 10 10z"/></g>') +
       '<span class="sn2 tree" style="left:42%;bottom:3%;font-size:34px">🏔️</span><span class="sn2 tree" style="right:3%;bottom:3%;font-size:30px">☕</span><span class="sn2 tree" style="left:5%;bottom:3%;font-size:34px">🛷</span>'
   };
+  /* v38 : grands décors (themes2.js) + bonbons / œufs en plus */
+  if (window.TPSCENES) {
+    Object.keys(window.TPSCENES).forEach((k) => { try { SCN[k] = window.TPSCENES[k]() + SCN[k]; } catch (e) {} });
+    SCN.haunt += rep(9, (i) => fl('cdy', ['🍬', '🍭', '🍫', '🍬', '🍭', '🍫', '🧁', '🍬', '🍭'][i], 'left:' + (6 + i * 10.5) + '%;top:-6%;animation-delay:' + (-i * 1.7) + 's;animation-duration:' + (9 + (i % 4) * 2) + 's;font-size:' + (20 + (i % 3) * 6) + 'px')) + '<span class="pk2" style="left:20%;bottom:5%">🍬</span><span class="pk2 p2" style="right:22%;bottom:5%">🍭</span>';
+    SCN.easter += rep(8, (i) => fl('cdy', ['🥚', '🐣', '🌷', '🥚', '🐇', '🥚', '🌸', '🐥'][i], 'left:' + (5 + i * 12) + '%;top:-6%;animation-delay:' + (-i * 2) + 's;animation-duration:' + (11 + (i % 3) * 2) + 's;font-size:' + (20 + (i % 3) * 6) + 'px'));
+    SCN.xmas += rep(7, (i) => fl('cdy', ['🔔', '🎁', '⭐', '🍪', '🧦', '🎄', '❄️'][i], 'left:' + (8 + i * 13) + '%;top:-6%;animation-delay:' + (-i * 2.2) + 's;animation-duration:' + (12 + (i % 3) * 2) + 's;font-size:' + (18 + (i % 3) * 5) + 'px'));
+  }
   const THN = { neon: ['🟣', 'Néon'], haunt: ['🎃', 'Maison hantée'], xmas: ['🎄', 'Noël'], easter: ['🐣', 'Pâques'], love: ['💘', 'Saint-Valentin'], beach: ['🏖️', 'Plage'], ski: ['⛷️', 'Ski'], hell: ['🔥', 'Les Enfers'] };
   function setTheme(t) {
     if (!SCN.hasOwnProperty(t)) t = 'neon';
@@ -275,6 +282,7 @@
     reveal() { const r = G && G.revealed; const n = r ? r.length : 0; if (window.TPMusic) TPMusic.sfx(n >= 2 && r[n - 1].card.num === r[n - 2].card.num ? 'match' : 'flip'); render(); },
     mismatch() { sel = null; stopClock(); oops(); if (window.TPMusic) TPMusic.sfx('miss'); render(); },
     flipback() { render(); },
+    show() { if (window.TPMusic) TPMusic.sfx('match'); render(); },
     trio(d) {
       sel = null; stopClock(); render();
       if (window.TPMusic) TPMusic.sfx('stage');
@@ -300,7 +308,7 @@
   }
   function wireGame(g, my) {
     const on = (ev, fn, adapt) => g.on(ev, (d) => { if (G !== g || gen !== my) return; const dd = adapt ? adapt(d) : d; fn(dd); sendAll(ev, dd); saveHost(); });
-    on('turn', H.turn); on('reveal', H.reveal); on('mismatch', H.mismatch); on('flipback', H.flipback);
+    on('turn', H.turn); on('reveal', H.reveal); on('mismatch', H.mismatch); on('flipback', H.flipback); on('show', H.show, (d) => ({ pid: d.pid }));
     on('trio', H.trio, (d) => ({ pid: d.pid, num: d.num, name: g.player(d.pid).name, count: g.player(d.pid).trios.length, parts: d.parts }));
     on('win', H.win, (p) => ({ id: p.id, name: p.name, trios: p.trios, avatar: p.avatar }));
     g.on('reveal', (d) => remember(d));
@@ -310,7 +318,7 @@
   function resumeHost(sv) {
     room = { code: sv.code, online: sv.role === 'host', players: sv.players, you: 0 }; guestN = sv.guestN || 0; conns = {};
     role = sv.role; gen++; const my = gen;
-    const g = window.Game.restore(sv.game, { trioMs: 1000 }); G = g; wireGame(g, my); botMem.clear();
+    const g = window.Game.restore(sv.game, { trioMs: 1500 }); G = g; wireGame(g, my); botMem.clear();
     const go = () => { show('table'); chatUi(); render(); g.arm(); if (g.current().bot) botStep(); startClock(); toast('Partie reprise'); };
     if (sv.role === 'host') {
       room.players.forEach((p) => { if (p.id !== 'me' && !p.bot) awayTimer(p); });
@@ -321,7 +329,7 @@
   function startGame(skipIntro) {
     stopGame(true);
     role = room.online ? 'host' : 'local';
-    const g = new window.Game(room.players, { trioMs: 1000 });
+    const g = new window.Game(room.players, { trioMs: 1500 });
     G = g;
     const my = gen;
     wireGame(g, my);
