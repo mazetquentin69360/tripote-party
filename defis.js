@@ -154,6 +154,9 @@
   }
   const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
   const owned = (s) => Object.keys(s.obj || {}).filter((k) => s.obj[k]).length;
+  const BOOK_TK = 500;
+  /* les 100 objets réunis : 500 jetons, une seule fois */
+  function full(s) { if (s.flags.obj100 || owned(s) < OBJ.length) return []; s.flags.obj100 = 1; const tk = TPTr.gain(BOOK_TK); s.tk += tk; return ['🎉 Livret complet ! +' + tk + ' 🪙']; }
   /* un seul objet par jour : l'objet visé d'abord, sinon le premier dont le défi est réussi */
   function objects(s, g) {
     if (s.objDay === today()) return [];
@@ -162,7 +165,7 @@
     if (i < 0) i = OBJ.findIndex((x, k) => ok(k));
     if (i < 0) return [];
     s.obj['o' + i] = today(); s.objDay = today(); if (s.objPin === i + 1) s.objPin = 0;
-    return ['📒 Objet gagné : ' + OBJ[i][0] + ' ' + OBJ[i][1] + ' (' + owned(s) + ' / 100)'];
+    return ['📒 Objet gagné : ' + OBJ[i][0] + ' ' + OBJ[i][1] + ' (' + owned(s) + ' / 100)'].concat(full(s));
   }
 
   /* fin de partie */
@@ -221,7 +224,7 @@
   function objHtml() {
     const s = TPTr.get(), n = owned(s), used = s.objDay === today();
     const order = OBJ.map((x, i) => i).filter((i) => !only || !s.obj['o' + i]).sort((a, b) => (s.objPin === b + 1) - (s.objPin === a + 1));
-    return '<div class="objhead"><b>' + n + ' / 100</b>' + bar(n, 100) + '<small>' + (used ? '✅ Objet du jour gagné. Reviens demain.' : 'Un seul objet par jour. Touche « Viser » pour choisir ton défi.') + '</small></div>' +
+    return '<div class="objhead"><b>' + n + ' / 100</b>' + bar(n, 100) + '<small class="obj500">' + (s.flags.obj100 ? '🎉 Livret complet : bonus gagné' : '🎁 Les 100 objets = ' + BOOK_TK + ' jetons') + '</small><small>' + (used ? '✅ Objet du jour gagné. Reviens demain.' : 'Un seul objet par jour. Touche « Viser » pour choisir ton défi.') + '</small></div>' +
       '<button type="button" class="objfil' + (only ? ' on' : '') + '" data-todo="1">' + (only ? '✔ ' : '') + 'Seulement ceux qui manquent</button>' +
       order.map((i) => { const o = OBJ[i], got = !!s.obj['o' + i], pin = s.objPin === i + 1; return '<div class="trr obj' + (got ? ' on' : '') + (pin ? ' pin' : '') + '"><i class="tri">' + o[0] + '</i><div class="trt"><b>' + o[1] + '</b><small>' + esc(describe(o[2])) + '</small></div>' + (got ? '<span class="ok">✅</span>' : '<button type="button" data-pin="' + (i + 1) + '">' + (pin ? '🎯 Visé' : 'Viser') + '</button>') + '</div>'; }).join('');
   }
@@ -236,7 +239,7 @@
     let m = $('#bookm');
     if (!m) { m = document.createElement('div'); m.id = 'bookm'; m.className = 'modal hidden'; $('#app').appendChild(m); m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-x]')) { m.classList.add('hidden'); return; } const o = e.target.closest('[data-o]'); if (o) { const i = +o.dataset.o; m.querySelector('.bkinfo').innerHTML = '<b>' + OBJ[i][0] + ' ' + OBJ[i][1] + '</b><small>' + (TPTr.get().obj['o' + i] ? '✅ Gagné' : esc(describe(OBJ[i][2]))) + '</small>'; } if (e.target.closest('[data-go]')) { m.classList.add('hidden'); only = true; open('objets'); } }); }
     const s = TPTr.get(), n = owned(s);
-    m.innerHTML = '<div class="sheet setsheet v70sheet"><h3>📒 Livret des 100 objets <small>' + n + ' / 100</small></h3><div class="bkinfo"><small>Touche un objet pour voir son défi.</small></div><div class="bkgrid">' + OBJ.map((o, i) => '<button type="button" data-o="' + i + '" class="' + (s.obj['o' + i] ? 'got' : '') + '" aria-label="' + esc(o[1]) + '"><i>' + o[0] + '</i></button>').join('') + '</div><button type="button" class="big ghost small" data-go="1">🎯 Choisir un défi</button><button type="button" class="big neon small" data-x="1">Retour au profil</button></div>';
+    m.innerHTML = '<div class="sheet setsheet v70sheet"><h3>📒 Livret des 100 objets <small>' + n + ' / 100</small></h3><p class="tdesc obj500">' + (s.flags.obj100 ? '🎉 Livret complet : bonus gagné' : '🎁 Les 100 objets = ' + BOOK_TK + ' jetons') + '</p><div class="bkinfo"><small>Touche un objet pour voir son défi.</small></div><div class="bkgrid">' + OBJ.map((o, i) => '<button type="button" data-o="' + i + '" class="' + (s.obj['o' + i] ? 'got' : '') + '" aria-label="' + esc(o[1]) + '"><i>' + o[0] + '</i></button>').join('') + '</div><button type="button" class="big ghost small" data-go="1">🎯 Choisir un défi</button><button type="button" class="big neon small" data-x="1">Retour au profil</button></div>';
     m.classList.remove('hidden');
   }
   window.TPDefis = { TOTAL, label, SER, CATS, OBJ, need, describe, matches, game, team, login, evaluate, done, open, book, objects: () => owned(TPTr.get()) };

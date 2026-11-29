@@ -4,7 +4,7 @@
   const TH = ['neon', 'haunt', 'xmas', 'easter', 'love', 'beach', 'ski', 'hell', 'jungle', 'space', 'pirates', 'cyber', 'west', 'castle', 'ocean', 'candy', 'egypt', 'dino'];
   const THN = { neon: ['🟣', 'Néon'], haunt: ['🎃', 'Maison hantée'], xmas: ['🎄', 'Noël'], easter: ['🐣', 'Pâques'], love: ['💘', 'Saint-Valentin'], beach: ['🏖️', 'Plage'], ski: ['⛷️', 'Ski'], hell: ['🔥', 'Les Enfers'], jungle: ['🐒', 'Jungle'], space: ['🚀', 'Espace'], pirates: ['🏴‍☠️', 'Pirates'], cyber: ['🤖', 'Cyberpunk'], west: ['🤠', 'Far West'], castle: ['🏰', 'Moyen-Âge'], ocean: ['🐠', 'Océan'], candy: ['🍭', 'Pays des bonbons'], egypt: ['🐪', 'Égypte ancienne'], dino: ['🦖', 'Dinosaures'] };
   const NUMI = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟', '🕚', '🕛'];
-  const DEF = () => ({ own: {}, tk: 0, lg: 0, lgTop: 0, passes: 0, quests: 0, mvps: 0, missions: 0, fullLog: [], played: 0, wins: 0, losses: 0, lossCur: 0, lossBest: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamPlayed: 0, teamWins: 0, botWins: 0, online: 0, onlineWins: 0, hosted: 0, fast: 0, long: 0, crush: 0, night: 0, days: [], months: [], dstreak: 0, dbest: 0, today: { d: '', n: 0 }, maxDay: 0, mins: 0, flips: 0, misses: 0, chat: 0, shares: 0, reconn: 0, avatars: 0, names: 0, tuto: 0, tutoDone: 0, bug: 0, quits: 0, trophOpen: 0, themes: [], thW: {}, thP: {}, num: {}, plW: {}, lvW: {}, tW: {}, flags: {}, rec: {}, ex: {}, daily: { d: '', c: {}, done: [] }, weekly: { w: '', c: {}, done: [] }, dailyDone: 0, weeklyDone: 0, fullDays: 0, bonusXp: 0, perfect: 0, noTrio: 0, close: 0, allDiff: 0, big: 0, small: 0, manyMiss: 0, setCh: 0, chests: 0, logDay: 0, logN: 0, logRow: 0, logBest: 0, logTotal: 0, seaId: 0, seaPts: 0, seaBest: 0, seaDay: 0, seaDayPts: 0, dk: {}, dc: {}, dkMin: 0, obj: {}, objDay: 0, objPin: 0 });
+  const DEF = () => ({ own: {}, tk: 0, lg: 0, lgTop: 0, passes: 0, quests: 0, mvps: 0, missions: 0, fullLog: [], played: 0, wins: 0, losses: 0, lossCur: 0, lossBest: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamPlayed: 0, teamWins: 0, botWins: 0, online: 0, onlineWins: 0, hosted: 0, fast: 0, long: 0, crush: 0, night: 0, days: [], months: [], dstreak: 0, dbest: 0, today: { d: '', n: 0 }, maxDay: 0, mins: 0, flips: 0, misses: 0, chat: 0, shares: 0, reconn: 0, avatars: 0, names: 0, tuto: 0, tutoDone: 0, bug: 0, quits: 0, trophOpen: 0, themes: [], thW: {}, thP: {}, num: {}, plW: {}, lvW: {}, tW: {}, flags: {}, rec: {}, ex: {}, daily: { d: '', c: {}, done: [] }, weekly: { w: '', c: {}, done: [] }, dailyDone: 0, weeklyDone: 0, fullDays: 0, bonusXp: 0, perfect: 0, noTrio: 0, close: 0, allDiff: 0, big: 0, small: 0, manyMiss: 0, setCh: 0, chests: 0, logDay: 0, logN: 0, logRow: 0, logBest: 0, logTotal: 0, seaId: 0, seaPts: 0, seaBest: 0, seaDay: 0, seaDayPts: 0, mqV: 0, mqDone: 0, mqWon: 0, dk: {}, dc: {}, dkMin: 0, obj: {}, objDay: 0, objPin: 0 });
   let S = DEF(), W = {};
   const load = () => { try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem('tp_tr'))); } catch (e) { S = DEF(); } try { W = JSON.parse(localStorage.getItem('tp_trw')) || {}; } catch (e) { W = {}; } };
   const save = () => { try { localStorage.setItem('tp_tr', JSON.stringify(S)); localStorage.setItem('tp_trw', JSON.stringify(W)); } catch (e) {} };
@@ -252,7 +252,7 @@
     ['Collectionneur fou', 'Débloquer 100 cosmétiques', (s) => cosCount(s), 100], ['Richissime', 'Débloquer 150 personnages', (s) => bought(s), 150]
   ];
   const seaTitles = () => (window.TPSeason ? TPSeason.titles() : []);
-  const titles = () => seaTitles().concat(TITLES.map((t) => ({ name: t[1], hint: 'Niveau ' + t[0], ok: level().n >= t[0], v: Math.min(level().n, t[0]), need: t[0], x: false })).concat(XTITLES.map((t) => { const v = t[2](S) || 0; return { name: t[0], hint: t[1], ok: v >= t[3], v: Math.min(v, t[3]), need: t[3], x: true }; })));
+  const titles = () => TITLES.map((t) => ({ name: t[1], hint: 'Niveau ' + t[0], ok: level().n >= t[0], v: Math.min(level().n, t[0]), need: t[0], x: false })).concat(XTITLES.map((t) => { const v = t[2](S) || 0; return { name: t[0], hint: t[1], ok: v >= t[3], v: Math.min(v, t[3]), need: t[3], x: true }; })).concat(window.TPTitles ? TPTitles.list(S) : [], seaTitles());
   function levelOf(xp) { let n = 1; while (n < 99 && need(n + 1) <= xp) n++; const t = TITLES.filter((x) => x[0] <= n).pop()[1]; return { n, xp, from: need(n), to: need(n + 1), title: t }; }
   const level = () => levelOf(xpOf(S));
   /* Personnages secrets : conditions */
@@ -395,7 +395,7 @@
     combos(g, mt, dow);
     /* v70 : points de saison, défis et objets */
     let more = [];
-    try { if (window.TPSeason) more = more.concat(TPSeason.add(TPSeason.gamePoints(g))); if (window.TPDefis) more = more.concat(TPDefis.game(S, g)); } catch (e) {}
+    try { if (window.TPSeason) more = more.concat(TPSeason.add(TPSeason.gamePoints(g)), TPSeason.monthlyGame(g)); if (window.TPDefis) more = more.concat(TPDefis.game(S, g)); } catch (e) {}
     return commit(false, dmsg.concat(more));
   }
   /* compteur simple + évaluation */

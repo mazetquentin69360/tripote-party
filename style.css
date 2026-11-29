@@ -2096,3 +2096,27 @@ html.eco .hmboost{animation:none}
 .bkgrid button.got{border:2px solid #fde047;background:#f59e0b33}.bkgrid button.got i{filter:none;opacity:1}
 #dailym [data-x].big,#seasonm [data-x].big,#defism [data-x].big,#bookm [data-x].big{background:linear-gradient(180deg,#bef264,#22c55e)!important;color:#052e16!important;border:2px solid #fff!important;box-shadow:0 5px 0 #14532d,0 8px 22px #22c55e88!important}
 @media (max-height:720px){#home .crew,#home .foot{display:none}#home .menu{gap:8px}#home .minib{padding-top:8px;padding-bottom:8px}#home .logo{zoom:.74}.hmboost{font-size:12px;padding:5px 12px}#home .big{padding-top:11px;padding-bottom:11px}#home .join input{padding-top:8px;padding-bottom:8px}}
+/* v71 : titres, gros défi du mois, menu */
+.hqw{position:relative;display:flex;flex:1;min-width:0}
+#home .hmq .minib{flex:1;max-width:none;white-space:nowrap}
+#home .menu .hq{position:absolute;top:-7px;right:-4px;width:23px;height:23px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;background:#7c3aed;color:#fff;font-weight:900;font-size:13px;line-height:1;z-index:4}
+.lvw{align-self:center;width:100%;max-width:340px;margin:0 auto;flex:none}
+#home .menu .lvmini{display:flex;width:100%;padding:0;border-radius:16px;border:1px solid #fbbf2499;background:#0b0618aa;color:#fff;overflow:hidden}
+.lvmini>span{flex:1;min-width:0;display:flex;flex-direction:column;padding:6px 8px}
+.lvmini>span+span{border-left:1px solid #fbbf2466}
+.lvmini small{font-size:10px;opacity:.85}.lvmini u{text-decoration:none}.lvmini b{font-size:12.5px;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#helpqm{z-index:76}#helpqm .modal,#helpqm p{margin:0}
+#helpqm [data-x].big{background:linear-gradient(180deg,#bef264,#22c55e)!important;color:#052e16!important;border:2px solid #fff!important}
+.genbox{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:16px;background:#ffffff10;text-align:left}.genbox div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.genbox small{font-size:11px}
+.v70sheet .genbox+.big{flex:none}
+.mqbox{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:16px;border:2px solid #fbbf24;background:#92400e40}.mqbox b{color:#fde047}.mqbox span{font-size:13px}.mqbox small{font-size:11.5px}.mqbox.done{border-color:#4ade80;background:#16a34a33}
+.year{display:flex;flex-direction:column;gap:5px;text-align:left}
+.year div{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:14px;background:#ffffff0d;border:2px solid transparent}.year div.cur{border-color:#fde047}
+.year i{font-style:normal;font-size:22px}.year span{display:flex;flex-direction:column}.year small{font-size:11px;opacity:.75}.year em{font-style:normal;font-size:11.5px;color:#fde68a}
+.titabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.titabs button{display:flex;flex-direction:column;align-items:center;padding:9px;border-radius:14px;border:2px solid #a855f7;background:#1e103f;color:#fff;font-weight:900}.titabs button.on{background:linear-gradient(180deg,#9333ea,#6d28d9);border-color:#fde047}.titabs small{font-size:11px;color:#fde68a}
+.obj500{color:#fde047!important;font-weight:800}
+@media (max-height:720px){#home #stats{display:none}#home .logo{zoom:.66}#home .menu{gap:7px}.lvmini>span{padding:4px 8px}}
+#home .lvw{width:calc(100% - 96px)}
+.lvmini small{white-space:nowrap}
+@media (min-height:721px) and (max-height:820px){#home #stats,#home .foot{display:none}#home .logo{zoom:.84}#home .menu{gap:8px}}

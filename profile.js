@@ -6,7 +6,7 @@
     ['bronze', 'Bronze', '100 trophées', (s) => [s.got, 100]], ['argent', 'Argent', '400 trophées', (s) => [s.got, 400]],
     ['neon', 'Néon', '1200 trophées', (s) => [s.got, 1200]], ['legende', 'Légende', '3000 trophées', (s) => [s.got, 3000]]
   ];
-  let H = null, mode = 'main', pendingImport = null;
+  let H = null, mode = 'main', pendingImport = null, tmode = 'normal';
   const root = () => document.getElementById('myprof');
   const frameState = (f) => { const [v, n] = f[3](TPTr.summary()); return { ok: v >= n, v: Math.min(v, n), n }; };
   const shopFrame = (id) => !!(window.TPCos && TPCos.byId[id] && TPCos.byId[id].kind === 'frame');
@@ -62,7 +62,12 @@
     if (kind === 'titles') {
       const T = TPTr.titles(), cur = title(), row = (t) => '<button type="button" data-title="' + H.esc(t.name) + '" class="' + (t.name === cur ? 'on' : '') + (t.ok ? '' : ' locked') + '"><b>' + (t.ok ? '' : '🔒 ') + t.name + '</b><small>' + t.hint + (t.ok ? '' : ' · ' + t.v + ' / ' + t.need) + '</small></button>';
       head = '🎖️ Mes titres';
-      body = '<div class="setlab">⭐ Titres de niveau</div><div class="titl">' + T.filter((t) => !t.x).map(row).join('') + '</div><div class="setlab">🔥 Titres d\'exploit</div><div class="titl x">' + T.filter((t) => t.x).map(row).join('') + '</div>';
+      const nb = (l) => l.filter((t) => t.ok).length + ' / ' + l.length, normal = T.filter((t) => !t.season), season = T.filter((t) => t.season);
+      const tabs = '<div class="titabs"><button type="button" data-tmode="normal" class="' + (tmode === 'normal' ? 'on' : '') + '">⭐ Normal<small>' + nb(normal) + '</small></button><button type="button" data-tmode="season" class="' + (tmode === 'season' ? 'on' : '') + '">🗓️ Saison<small>' + nb(season) + '</small></button></div>';
+      if (tmode === 'season') {
+        const months = Array.from(new Set(season.map((t) => t.season)));
+        body = tabs + '<p class="tdesc">Un mois = un thème. Les titres gagnés restent ; les titres manqués ne reviennent pas.</p>' + months.map((c) => { const i = TPSeason.info(c); return '<div class="setlab">' + i.icon + ' ' + i.name + ' · ' + i.month + '</div><div class="titl x">' + season.filter((t) => t.season === c).map(row).join('') + '</div>'; }).join('');
+      } else body = tabs + '<div class="setlab">⭐ Titres de niveau</div><div class="titl">' + normal.filter((t) => !t.x).map(row).join('') + '</div><div class="setlab">🔥 Titres d\'exploit</div><div class="titl x">' + normal.filter((t) => t.x).sort((a, b) => b.ok - a.ok || b.v / b.need - a.v / a.need).map(row).join('') + '</div>';
     } else if (kind === 'frames') {
       const fr = p.frame || 'none', tile = (id, name, ok, note) => '<button type="button" data-frame="' + id + '" class="' + (fr === id ? 'on' : '') + (ok ? '' : ' locked') + '">' + H.av(p.av, id !== 'none' ? TPCos.classes(id) : '') + '<b>' + name + '</b><small>' + note + '</small></button>';
       const mine = TPCos.KINDS.frame.list.filter((f) => TPCos.owned(f.id));
@@ -126,6 +131,7 @@
     const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, p = H.get();
     if (d.p === 'close') el.classList.add('hidden');
     else if (d.p === 'back') open();
+    else if (d.tmode) { tmode = d.tmode; sub('titles'); }
     else if (d.p === 'shop') TPShop.open();
     else if (d.p === 'book') TPDefis.book();
     else if (d.p === 'cos') TPShop.open('aura');
@@ -144,5 +150,5 @@
     else if (d.p === 'check') { const x = parseCode(el.querySelector('#mp-in').value), m = el.querySelector('#mp-msg'); pendingImport = x; if (!x) { m.textContent = '❌ Code invalide ou incomplet.'; return; } m.innerHTML = '✅ Profil trouvé : <b translate="no">' + H.esc(x.p.name) + '</b> · ' + Object.keys(x.w).length + ' trophées<br>Il remplacera le profil de ce téléphone.<br><button type="button" class="big neon small" data-p="apply">Remplacer mon profil</button>'; }
     else if (d.p === 'apply') { if (pendingImport && apply(pendingImport)) { H.toast('Profil importé'); setTimeout(() => location.reload(), 600); } else H.toast('Import impossible'); }
   });
-  window.TPProfile = { init(h) { H = h; refreshHints(); setTimeout(cleanFrame, 0); }, open: () => open(), unlocked: (c) => { refreshHints(); return unlocked(c); }, title, makeCode, parseCode, FRAMES };
+  window.TPProfile = { titlesPage: () => { if (H.get()) sub('titles'); else H.edit(); }, init(h) { H = h; refreshHints(); setTimeout(cleanFrame, 0); }, open: () => open(), unlocked: (c) => { refreshHints(); return unlocked(c); }, title, makeCode, parseCode, FRAMES };
 })();
