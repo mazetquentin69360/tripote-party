@@ -35,6 +35,26 @@
       lead: [[[2, 79], [8, 76]], [[2, 76], [8, 72]], [[2, 77], [8, 72]], [[2, 79], [8, 74]]]
     }
   };
+
+  /* v51 : une musique par table. tm = timbres (basse, lead, stab, arp), pad = nappe tenue, bells = clochettes sur les temps faibles */
+  const Z = () => new Array(16).fill(0), P = (...a) => { const z = Z(); a.forEach((i) => { z[i] = 1; }); return z; };
+  const THEME_SONG = {
+    haunt: { bpm: 104, sw: .08, roots: [45, 40, 38, 40], chords: [[57, 60, 64], [56, 59, 64], [53, 57, 62], [56, 59, 64]], bass: P(0, 3, 6, 8, 11, 14), kick: P(0, 8), clap: P(12), hat: P(4, 10), stab: P(7, 15), pad: 1,
+      lead: [[[0, 76], [4, 75], [8, 72], [12, 71]], [[0, 71], [4, 68], [8, 71], [12, 75]], [[0, 74], [4, 72], [8, 69], [12, 74]], [[0, 75], [6, 71], [8, 68], [12, 64]]], tm: { bass: 'sawtooth', bassCut: 380, lead: 'sine', leadLen: 4, leadVol: .22, stab: 'triangle', stabVol: .09, stabCut: 900, arp: 0, kick: .6, hat: .1 } },
+    xmas: { bpm: 116, sw: .1, roots: [48, 53, 55, 48], chords: [[60, 64, 67], [60, 65, 69], [59, 62, 67], [60, 64, 67]], bass: P(0, 6, 8, 14), kick: P(0, 8), clap: P(4, 12), hat: P(2, 6, 10, 14), stab: P(4, 12), bells: 1,
+      lead: [[[0, 84], [2, 84], [4, 84], [8, 84], [10, 84], [12, 84]], [[0, 84], [4, 88], [7, 86], [8, 84], [12, 81]], [[0, 83], [2, 83], [4, 83], [8, 83], [10, 83], [12, 83]], [[0, 83], [4, 86], [7, 84], [8, 79], [12, 79]]], tm: { bass: 'triangle', lead: 'sine', leadLen: 1.6, leadVol: .24, stab: 'triangle', stabVol: .1, stabCut: 1500, arp: 0, kick: .55, hat: .1 } },
+    easter: { bpm: 134, sw: .05, roots: [48, 45, 41, 43], chords: [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]], bass: P(0, 4, 8, 12), kick: P(0, 8), clap: P(4, 12), hat: P(2, 6, 10, 14), stab: P(2, 6, 10, 14), arp: 1,
+      lead: [[[0, 79], [2, 81], [4, 84], [6, 81], [8, 79], [12, 76]], [[0, 76], [2, 79], [4, 81], [6, 79], [8, 76], [12, 72]], [[0, 77], [2, 81], [4, 84], [6, 81], [8, 77], [12, 81]], [[0, 79], [2, 83], [4, 86], [6, 83], [8, 79], [12, 79]]], tm: { bass: 'square', bassCut: 600, bassVol: .22, lead: 'square', leadLen: 1, leadVol: .13, stab: 'triangle', stabVol: .1, stabCut: 2000, arp: 'triangle', kick: .6, hat: .12 } },
+    love: { bpm: 90, sw: .14, roots: [41, 40, 38, 36], chords: [[57, 60, 64, 67], [55, 59, 62, 67], [53, 57, 60, 65], [52, 55, 59, 64]], bass: P(0, 7, 10), kick: P(0), clap: Z(), hat: P(8), stab: P(3, 11), pad: 1,
+      lead: [[[0, 81], [6, 79], [10, 76]], [[0, 79], [6, 76], [10, 74]], [[0, 77], [6, 81], [10, 79]], [[0, 76], [8, 79]]], tm: { bass: 'sine', lead: 'triangle', leadLen: 6, leadVol: .2, stab: 'sine', stabVol: .1, stabCut: 1200, arp: 0, kick: .4, hat: .08 } },
+    beach: { bpm: 112, sw: .16, roots: [48, 43, 45, 41], chords: [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65]], bass: P(0, 7, 10), kick: P(0, 10), clap: P(8), hat: P(2, 6, 10, 14), stab: P(2, 6, 10, 14), arp: 0,
+      lead: [[[0, 79], [3, 81], [6, 84], [10, 81]], [[0, 83], [3, 81], [6, 79], [10, 76]], [[0, 81], [3, 84], [6, 88], [10, 84]], [[0, 81], [3, 79], [6, 77], [10, 76]]], tm: { bass: 'triangle', lead: 'triangle', leadLen: 1.6, leadVol: .3, stab: 'sawtooth', stabVol: .06, stabCut: 1800, arp: 0, kick: .6, hat: .1 } },
+    ski: { bpm: 140, sw: 0, roots: [40, 36, 43, 38], chords: [[52, 55, 59], [48, 52, 55], [55, 59, 62], [50, 54, 57]], bass: P(0, 2, 4, 6, 8, 10, 12, 14), kick: P(0, 4, 8, 12), clap: P(4, 12), hat: P(2, 6, 10, 14, 15), stab: P(6, 14), arp: 1,
+      lead: [[[0, 83], [3, 86], [6, 83], [10, 79]], [[0, 79], [3, 83], [6, 79], [10, 76]], [[0, 86], [3, 90], [6, 86], [10, 83]], [[0, 81], [3, 85], [6, 81], [8, 78]]], tm: { bass: 'sawtooth', bassCut: 700, bassVol: .3, lead: 'sawtooth', leadLen: 2, leadVol: .14, stab: 'square', stabVol: .06, stabCut: 2600, arp: 'sawtooth', kick: .9, hat: .15 } },
+    hell: { bpm: 98, sw: 0, roots: [40, 41, 40, 39], chords: [[52, 59, 64], [53, 60, 65], [52, 59, 64], [51, 58, 63]], bass: P(0, 1, 3, 6, 8, 9, 11, 14), kick: P(0, 3, 8, 10, 11), clap: P(4, 12), hat: P(2, 6, 10, 14), stab: P(0, 8), arp: 0,
+      lead: [[[0, 64], [3, 65], [6, 64], [10, 62]], [[0, 65], [3, 64], [6, 61], [10, 64]], [[0, 64], [3, 65], [6, 68], [10, 65]], [[0, 63], [3, 62], [6, 63], [8, 59]]], tm: { bass: 'sawtooth', bassCut: 420, bassVol: .5, lead: 'sawtooth', leadLen: 2.6, leadVol: .2, stab: 'sawtooth', stabVol: .09, stabCut: 800, arp: 0, kick: 1, hat: .1 } }
+  };
+  Object.keys(THEME_SONG).forEach((k) => { SONG['game_' + k] = THEME_SONG[k]; });
   function env(g, t, a, d, vol) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
   function tone(f, t, d, type, vol, cut, dest) {
     const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; env(g, t, .01, d, vol);
@@ -53,18 +73,21 @@
   }
   function sched() {
     if (!ac || mode === 'off') return;
-    const S = SONG[mode], sd = 60 / S.bpm / 4, game = mode === 'game';
+    const S = SONG[mode] || SONG.game, sd = 60 / S.bpm / 4, game = mode.indexOf('game') === 0, T = S.tm || {};
+    const pick = (a, b) => (a === undefined ? b : a);
     while (nextT < ac.currentTime + .4) {
       const bar = Math.floor(step / 16) % 4, k = step % 16, ch = S.chords[bar];
       const t = nextT + ((k % 2) ? sd * S.sw : 0);
-      if (S.kick[k]) kick(t, game ? .85 : .5);
+      if (S.kick[k]) kick(t, pick(T.kick, game ? .85 : .5));
       if (S.clap[k]) noise(t, .12, 1800, .35);
-      if (S.hat[k]) noise(t, .04, 7000, game ? .16 : .12);
-      if (S.bass[k]) tone(N(S.roots[bar]), t, sd * (game ? 2.6 : 3.4), game ? 'sawtooth' : 'triangle', game ? .38 : .5, game ? 520 : 0);
-      if (S.stab[k]) ch.forEach((m) => tone(N(m), t, sd * 2.4, game ? 'square' : 'triangle', game ? .07 : .12, game ? 1700 : 1200));
-      if (k === 0 && !game) ch.forEach((m) => tone(N(m), t, sd * 14, 'sine', .1));
-      S.lead[bar].forEach((n) => { if (n[0] === k) { tone(N(n[1]), t, sd * (game ? 2.4 : 5), game ? 'triangle' : 'sine', game ? .26 : .2); if (game) tone(N(n[1]) * 2.003, t, sd * 1.6, 'sine', .05); } });
-      if (S.arp && k % 2 === 0) tone(N(ch[(k / 2) % 3] + 24), t, sd * 1.4, 'square', .035, 2400);
+      if (S.hat[k]) noise(t, .04, 7000, pick(T.hat, game ? .16 : .12));
+      if (S.bass[k]) tone(N(S.roots[bar]), t, sd * (game ? 2.6 : 3.4), pick(T.bass, game ? 'sawtooth' : 'triangle'), pick(T.bassVol, game ? .38 : .5), pick(T.bassCut, game ? 520 : 0));
+      if (S.stab[k]) ch.forEach((m) => tone(N(m), t, sd * 2.4, pick(T.stab, game ? 'square' : 'triangle'), pick(T.stabVol, game ? .07 : .12), pick(T.stabCut, game ? 1700 : 1200)));
+      if (k === 0 && (!game || S.pad)) ch.forEach((m) => tone(N(m), t, sd * 14, 'sine', .1));
+      if (S.bells && k % 4 === 2) tone(N(ch[0] + 36 + (bar % 2) * 4), t, sd * 2, 'sine', .07);
+      S.lead[bar].forEach((n) => { if (n[0] === k) { tone(N(n[1]), t, sd * (game ? pick(T.leadLen, 2.4) : 5), pick(T.lead, game ? 'triangle' : 'sine'), pick(T.leadVol, game ? .26 : .2)); if (game && !T.leadLen) tone(N(n[1]) * 2.003, t, sd * 1.6, 'sine', .05); } });
+      const ap = pick(T.arp, S.arp ? 'square' : 0);
+      if (ap && k % 2 === 0) tone(N(ch[(k / 2) % 3] + 24), t, sd * 1.4, ap, .035, 2400);
       nextT += sd; step++;
     }
   }
@@ -104,7 +127,7 @@
   }
   const api = {
     sfx,
-    set(m) { if (m === mode) return; mode = m; if (ac) run(); },
+    set(m, th) { const key = m === 'game' && th && SONG['game_' + th] ? 'game_' + th : m; if (key === mode) return; mode = key; if (ac) run(); },
     unlock() { if (!ensure()) return; if (ac.state === 'suspended') ac.resume(); if (!timer && mode !== 'off' && !muted) run(); },
     toggle() { muted = !muted; try { localStorage.setItem('tp_mute', muted ? '1' : '0'); } catch (e) {} if (master) master.gain.value = muted ? 0 : .12; if (muted) { clearInterval(timer); timer = 0; } else { ensure(); run(); } return muted; },
     get muted() { return muted; }

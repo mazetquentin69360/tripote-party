@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '50';
+  const VERSION = '51';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS, XCH = window.XCHARS || [], ALL = CH.concat(XCH);
   const SEATS = {
@@ -44,7 +44,7 @@
   try { if (!sessionStorage.getItem('tp_tok')) { const b = BK.get(); if (b && b.tok && Date.now() - b.ts < 20 * 60 * 1000) { sessionStorage.setItem('tp_tok', b.tok); if (b.tp_sess) sessionStorage.setItem('tp_sess', JSON.stringify(b.tp_sess)); if (b.tp_host) sessionStorage.setItem('tp_host', JSON.stringify(b.tp_host)); } } } catch (e) {}
   let netGen = 0; let myToken = ''; try { myToken = sessionStorage.getItem('tp_tok') || ''; } catch (e) {} if (!myToken) { myToken = Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem('tp_tok', myToken); } catch (e) {} }
   const ssGet = (k) => { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } }, ssSet = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (k === 'tp_sess' || k === 'tp_host') { const b = BK.get() || {}; b.tok = myToken; b.ts = Date.now(); if (v == null) delete b[k]; else b[k] = v; BK.put(b); } };
-  function show(id) { try { LOG.f('écran ' + id + (G ? ' (partie ' + G.phase + ')' : '')); } catch (e) {} if (id === 'home' && window.TPsetTheme && (document.documentElement.dataset.theme || 'neon') !== (function () { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } })()) window.TPsetTheme(function () { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } }(), true); document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('hidden', s.id !== id)); if (window.TPMusic) TPMusic.set(id === 'table' ? 'game' : 'menu'); }
+  function show(id) { try { LOG.f('écran ' + id + (G ? ' (partie ' + G.phase + ')' : '')); } catch (e) {} if (id === 'home' && window.TPsetTheme && (document.documentElement.dataset.theme || 'neon') !== (function () { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } })()) window.TPsetTheme(function () { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } }(), true); document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('hidden', s.id !== id)); if (window.TPMusic) TPMusic.set(id === 'table' ? 'game' : 'menu', curTheme()); }
 
   /* ---------- Profil ---------- */
   function drawChip() {
