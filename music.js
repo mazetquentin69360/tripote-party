@@ -127,6 +127,7 @@
   }
   const api = {
     sfx,
+    addSong(k, d) { SONG['game_' + k] = d; },
     set(m, th) { const key = m === 'game' && th && SONG['game_' + th] ? 'game_' + th : m; if (key === mode) return; mode = key; if (ac) run(); },
     unlock() { if (!ensure()) return; if (ac.state === 'suspended') ac.resume(); if (!timer && mode !== 'off' && !muted) run(); },
     toggle() { muted = !muted; try { localStorage.setItem('tp_mute', muted ? '1' : '0'); } catch (e) {} if (master) master.gain.value = muted ? 0 : .12; if (muted) { clearInterval(timer); timer = 0; } else { ensure(); run(); } return muted; },

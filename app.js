@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '52';
+  const VERSION = '53';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS, XCH = window.XCHARS || [], ALL = CH.concat(XCH);
   const SEATS = {
@@ -130,6 +130,13 @@
       SVG('pines', '0 0 400 110', '<path d="M0 110V96h400v14z" fill="#f1f5f9"/><g fill="#166534"><path d="M16 98l18-44 18 44zM60 98l14-34 14 34zM300 98l16-40 16 40zM350 98l20-48 20 48z"/></g><g fill="#fff"><path d="M26 64l8-10 8 10zM310 68l6-10 6 10zM360 60l10-10 10 10z"/></g>') +
       '<span class="sn2 tree" style="left:42%;bottom:3%;font-size:34px">🏔️</span><span class="sn2 tree" style="right:3%;bottom:3%;font-size:30px">☕</span><span class="sn2 tree" style="left:5%;bottom:3%;font-size:34px">🛷</span>'
   };
+  /* v53 : nouveaux thèmes (éléments qui flottent ; les grands décors viennent de themes3.js) */
+  SCN.jungle = rep(10, (i) => fl('cdy', ['🍃', '🦜', '🍃', '🦋', '🍃', '🐒', '🍃', '🌺', '🍃', '🦎'][i], 'left:' + (4 + i * 10) + '%;top:-6%;animation-delay:' + (-i * 1.9) + 's;animation-duration:' + (10 + (i % 4) * 2) + 's;font-size:' + (20 + (i % 3) * 6) + 'px'));
+  SCN.space = rep(8, (i) => fl('cdy', ['☄️', '🛸', '⭐', '👨‍🚀', '🪐', '✨', '🌠', '🛰️'][i], 'left:' + (4 + i * 12) + '%;top:-6%;animation-delay:' + (-i * 2.3) + 's;animation-duration:' + (12 + (i % 4) * 2) + 's;font-size:' + (20 + (i % 3) * 6) + 'px'));
+  SCN.pirates = rep(8, (i) => fl('cdy', ['🦜', '💰', '🏴‍☠️', '⚓', '🗝️', '🦀', '💎', '🐙'][i], 'left:' + (4 + i * 12) + '%;top:-6%;animation-delay:' + (-i * 2.1) + 's;animation-duration:' + (11 + (i % 4) * 2) + 's;font-size:' + (20 + (i % 3) * 6) + 'px'));
+  SCN.cyber = rep(8, (i) => fl('cdy', ['🤖', '⚡', '💾', '🔮', '👾', '💿', '🛸', '🔋'][i], 'left:' + (4 + i * 12) + '%;top:-6%;animation-delay:' + (-i * 2.2) + 's;animation-duration:' + (10 + (i % 4) * 2) + 's;font-size:' + (18 + (i % 3) * 6) + 'px'));
+  SCN.west = rep(8, (i) => fl('cdy', ['🌵', '🤠', '🐎', '⭐', '🌵', '🦅', '🐍', '🪙'][i], 'left:' + (4 + i * 12) + '%;top:-6%;animation-delay:' + (-i * 2.4) + 's;animation-duration:' + (12 + (i % 4) * 2) + 's;font-size:' + (20 + (i % 3) * 6) + 'px'));
+  SCN.castle = rep(8, (i) => fl('cdy', ['🛡️', '⚔️', '🐉', '👑', '🏰', '🗡️', '🏹', '🔥'][i], 'left:' + (4 + i * 12) + '%;top:-6%;animation-delay:' + (-i * 2.2) + 's;animation-duration:' + (11 + (i % 4) * 2) + 's;font-size:' + (20 + (i % 3) * 6) + 'px'));
   /* v38 : grands décors (themes2.js) + bonbons / œufs en plus */
   if (window.TPSCENES) {
     Object.keys(window.TPSCENES).forEach((k) => { try { SCN[k] = (window.TPBACK && window.TPBACK[k] ? window.TPBACK[k]() : '') + window.TPSCENES[k]() + (window.TPFRONT && window.TPFRONT[k] ? window.TPFRONT[k]() : '') + SCN[k]; } catch (e) { console.log(e); } });
@@ -137,7 +144,7 @@
     SCN.easter += rep(8, (i) => fl('cdy', ['🥚', '🐣', '🌷', '🥚', '🐇', '🥚', '🌸', '🐥'][i], 'left:' + (5 + i * 12) + '%;top:-6%;animation-delay:' + (-i * 2) + 's;animation-duration:' + (11 + (i % 3) * 2) + 's;font-size:' + (20 + (i % 3) * 6) + 'px'));
     SCN.xmas += rep(7, (i) => fl('cdy', ['🔔', '🎁', '⭐', '🍪', '🧦', '🎄', '❄️'][i], 'left:' + (8 + i * 13) + '%;top:-6%;animation-delay:' + (-i * 2.2) + 's;animation-duration:' + (12 + (i % 3) * 2) + 's;font-size:' + (18 + (i % 3) * 5) + 'px'));
   }
-  const THN = { neon: ['🟣', 'Néon'], haunt: ['🎃', 'Maison hantée'], xmas: ['🎄', 'Noël'], easter: ['🐣', 'Pâques'], love: ['💘', 'Saint-Valentin'], beach: ['🏖️', 'Plage'], ski: ['⛷️', 'Ski'], hell: ['🔥', 'Les Enfers'] };
+  const THN = { neon: ['🟣', 'Néon'], haunt: ['🎃', 'Maison hantée'], xmas: ['🎄', 'Noël'], easter: ['🐣', 'Pâques'], love: ['💘', 'Saint-Valentin'], beach: ['🏖️', 'Plage'], ski: ['⛷️', 'Ski'], hell: ['🔥', 'Les Enfers'], jungle: ['🐒', 'Jungle'], space: ['🚀', 'Espace'], pirates: ['🏴‍☠️', 'Pirates'], cyber: ['🤖', 'Cyberpunk'], west: ['🤠', 'Far West'], castle: ['🏰', 'Moyen-Âge'] };
   const curTheme = () => document.documentElement.dataset.theme || 'neon';
   const savedTheme = () => { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } };
   function setTheme(t, temp) {
@@ -150,8 +157,8 @@
     let s2 = document.getElementById('scn2'); if (!s2) { s2 = document.createElement('div'); s2.id = 'scn2'; tb.insertBefore(s2, tb.firstChild.nextSibling); } s2.innerHTML = '';
     sc.querySelectorAll('.fl,.sn2:not(.tree)').forEach((n) => s2.appendChild(n));
     document.querySelectorAll('.ths button').forEach((b) => b.classList.toggle('on', b.dataset.th === t));
-    { const h = $('#home'); if (h) { let d = document.getElementById('mdeco'); if (!d) { d = document.createElement('div'); d.id = 'mdeco'; h.insertBefore(d, h.firstChild); } const E = { neon: '', haunt: '🎃👻🦇🍬🕷️🎃🦇👻', xmas: '❄️🎄⭐❄️🎁❄️⛄❄️', easter: '🥚🐣🌷🥚🐰🌸🥚🐣', love: '💘💖💕💗💘💞💖💕', beach: '🌴☀️🐚🏖️🌊🦀🌴🐚', ski: '❄️⛷️🏔️❄️🎿❄️⛷️❄️', hell: '🔥🌋😈🔥💀🔥👹🔥' }[t] || ''; d.innerHTML = (window.TPHOME && window.TPHOME[t] || '') + Array.from(E).slice(0, window.TPHOME && window.TPHOME[t] ? 4 : 8).map((c, i) => '<i style="left:' + ((i * 13 + 6) % 92) + '%;animation-delay:' + (-i * 1.7) + 's;animation-duration:' + (9 + (i % 4) * 2) + 's">' + c + '</i>').join(''); } }
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { haunt: '#0a0612', xmas: '#0b1a3a', easter: '#a7f3d0', love: '#3b0a24', beach: '#38bdf8', ski: '#1e1b4b', hell: '#1a0303' }[t] || '#0b0618'; const tn = document.getElementById('thname'); if (tn) tn.textContent = THN[t][1];
+    { const h = $('#home'); if (h) { let d = document.getElementById('mdeco'); if (!d) { d = document.createElement('div'); d.id = 'mdeco'; h.insertBefore(d, h.firstChild); } const E = { neon: '', haunt: '🎃👻🦇🍬🕷️🎃🦇👻', xmas: '❄️🎄⭐❄️🎁❄️⛄❄️', easter: '🥚🐣🌷🥚🐰🌸🥚🐣', love: '💘💖💕💗💘💞💖💕', beach: '🌴☀️🐚🏖️🌊🦀🌴🐚', ski: '❄️⛷️🏔️❄️🎿❄️⛷️❄️', hell: '🔥🌋😈🔥💀🔥👹🔥', jungle: '🍃🦜🌴🍃🐒🦋🍃🌺', space: '⭐🚀🪐✨🛸☄️⭐🌙', pirates: '⚓🏴‍☠️💰🦜⚓🗝️🌊💎', cyber: '⚡🤖💾🔮👾⚡💿🛸', west: '🌵🤠🐎⭐🌵🦅🪙🌵', castle: '🏰⚔️🐉👑🛡️🗡️🏹🔥' }[t] || ''; d.innerHTML = (window.TPHOME && window.TPHOME[t] || '') + Array.from(E).slice(0, window.TPHOME && window.TPHOME[t] ? 4 : 8).map((c, i) => '<i style="left:' + ((i * 13 + 6) % 92) + '%;animation-delay:' + (-i * 1.7) + 's;animation-duration:' + (9 + (i % 4) * 2) + 's">' + c + '</i>').join(''); } }
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { haunt: '#0a0612', xmas: '#0b1a3a', easter: '#a7f3d0', love: '#3b0a24', beach: '#38bdf8', ski: '#1e1b4b', hell: '#1a0303', jungle: '#052e16', space: '#050816', pirates: '#082f49', cyber: '#0b0220', west: '#c2410c', castle: '#1e1b4b' }[t] || '#0b0618'; const tn = document.getElementById('thname'); if (tn) tn.textContent = THN[t][1];
   }
   document.addEventListener('click', (e) => { const b = e.target.closest('.ths [data-th]'); if (!b) return; if (room && room.online && room.guest) return; const inRoom = room && room.online && !room.guest && !$('#room').classList.contains('hidden'); setTheme(b.dataset.th, inRoom); if (inRoom) { room.theme = b.dataset.th; broadcastRoom(); } });
   window.TPsetTheme = setTheme;

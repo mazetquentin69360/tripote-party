@@ -1257,3 +1257,57 @@ html[data-theme=easter] #home,html[data-theme=beach] #home{--txt:#f8fafc}
 #away .aw{display:flex;align-items:center;gap:6px;background:#2a1205f2;border:1.5px solid #f59e0b;border-radius:16px;padding:7px 8px 7px 12px;font-size:13px;box-shadow:0 6px 20px #0008}
 #away .aw b{color:#fde68a}
 #away button{background:#ffffff1f;border:1px solid #ffffff44;color:#fff;border-radius:12px;padding:6px 10px;font-size:12px;font-weight:700}
+
+/* ===== v53 : 6 nouveaux thèmes ===== */
+html[data-theme=jungle]{--bk1:#16a34a;--bk2:#052e16;--emb:"🌿";--glow:#4ade80}
+html[data-theme=space]{--bk1:#6366f1;--bk2:#0b1030;--emb:"⭐";--glow:#a5b4fc}
+html[data-theme=pirates]{--bk1:#b45309;--bk2:#0c1a2e;--emb:"🏴‍☠️";--glow:#fbbf24}
+html[data-theme=cyber]{--bk1:#d946ef;--bk2:#12012e;--emb:"⚡";--glow:#22d3ee}
+html[data-theme=west]{--bk1:#c2410c;--bk2:#3a1706;--emb:"🤠";--glow:#fbbf24}
+html[data-theme=castle]{--bk1:#7c3aed;--bk2:#1e1b4b;--emb:"🏰";--glow:#fde047}
+html[data-theme=jungle] #table{background:linear-gradient(180deg,#052e16 0%,#14532d 55%,#064e3b 100%)!important}
+html[data-theme=space] #table{background:radial-gradient(80% 50% at 20% 10%,#4c1d9566,transparent 70%),linear-gradient(180deg,#02030f 0%,#0b1030 60%,#1e1b4b 100%)!important}
+html[data-theme=pirates] #table{background:linear-gradient(180deg,#0f172a 0%,#1e3a5f 52%,#075985 100%)!important}
+html[data-theme=cyber] #table{background:linear-gradient(180deg,#05010f 0%,#1a0536 55%,#3b0764 100%)!important}
+html[data-theme=west] #table{background:linear-gradient(180deg,#7c2d12 0%,#ea580c 45%,#fbbf24 100%)!important}
+html[data-theme=castle] #table{background:linear-gradient(180deg,#1e1b4b 0%,#4c1d95 50%,#be185d 100%)!important}
+html[data-theme=jungle] .felt,html[data-theme=space] .felt,html[data-theme=pirates] .felt,html[data-theme=cyber] .felt,html[data-theme=west] .felt,html[data-theme=castle] .felt{background:rgba(6,6,20,.16)!important}
+html[data-theme=jungle] .felt{box-shadow:0 0 0 3px #4ade80,0 0 0 6px #052e16,0 0 30px 6px #22c55e88,inset 0 0 60px #0008!important}
+html[data-theme=space] .felt{box-shadow:0 0 0 3px #a5b4fc,0 0 0 6px #0b1030,0 0 36px 8px #6366f199,inset 0 0 60px #0008!important}
+html[data-theme=pirates] .felt{box-shadow:0 0 0 3px #fbbf24,0 0 0 6px #3b1d06,0 0 30px 6px #f59e0b66,inset 0 0 60px #0008!important}
+html[data-theme=cyber] .felt{box-shadow:0 0 0 3px #22d3ee,0 0 0 6px #12012e,0 0 40px 10px #d946efaa,inset 0 0 60px #0008!important;animation:cyf 2s ease-in-out infinite alternate}
+@keyframes cyf{from{filter:hue-rotate(0)}to{filter:hue-rotate(40deg)}}
+html[data-theme=west] .felt{box-shadow:0 0 0 3px #fde68a,0 0 0 6px #451a03,0 0 30px 6px #f59e0b88,inset 0 0 60px #0007!important}
+html[data-theme=castle] .felt{box-shadow:0 0 0 3px #fde047,0 0 0 6px #2e1065,0 0 34px 8px #a78bfa88,inset 0 0 60px #0008!important}
+html[data-theme=jungle] .face.cback i{background:radial-gradient(circle at 35% 30%,#bbf7d0,#16a34a 60%,#052e16)!important}
+html[data-theme=space] .face.cback i{background:radial-gradient(circle at 35% 30%,#c7d2fe,#4f46e5 60%,#1e1b4b)!important}
+html[data-theme=pirates] .face.cback i{background:radial-gradient(circle at 35% 30%,#fde68a,#b45309 60%,#451a03)!important}
+html[data-theme=cyber] .face.cback i{background:radial-gradient(circle at 35% 30%,#a5f3fc,#c026d3 60%,#2e0a4a)!important}
+html[data-theme=west] .face.cback i{background:radial-gradient(circle at 35% 30%,#fed7aa,#c2410c 60%,#431407)!important}
+html[data-theme=castle] .face.cback i{background:radial-gradient(circle at 35% 30%,#fef08a,#7c3aed 60%,#2e1065)!important}
+html[data-theme=jungle] #home{background:radial-gradient(70% 40% at 80% 5%,#fde04788,transparent 70%),radial-gradient(80% 50% at 50% 100%,#16a34a88,transparent 70%),#052e16}
+html[data-theme=space] #home{background:radial-gradient(70% 40% at 20% 10%,#7c3aed77,transparent 70%),radial-gradient(70% 50% at 80% 90%,#2563eb66,transparent 70%),#050816}
+html[data-theme=pirates] #home{background:radial-gradient(70% 40% at 15% 8%,#fef3c744,transparent 70%),radial-gradient(80% 50% at 50% 100%,#0ea5e988,transparent 70%),#0c2a4a}
+html[data-theme=cyber] #home{background:radial-gradient(70% 40% at 50% 30%,#f472b677,transparent 70%),radial-gradient(70% 50% at 50% 100%,#7c3aed88,transparent 70%),#0b0220}
+html[data-theme=west] #home{background:radial-gradient(70% 45% at 50% 35%,#fde04799,transparent 70%),radial-gradient(80% 50% at 50% 100%,#ea580c99,transparent 70%),#9a3412}
+html[data-theme=castle] #home{background:radial-gradient(70% 40% at 80% 8%,#fef9c366,transparent 70%),radial-gradient(70% 50% at 50% 100%,#be185d77,transparent 70%),#1e1b4b}
+/* lisibilité du menu sur les décors clairs */
+.sw{animation:swg 3.6s ease-in-out infinite alternate}
+@keyframes swg{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.rkt{animation:rkt 5s ease-in-out infinite alternate;transform-box:fill-box}
+@keyframes rkt{from{transform:translate(0,0)}to{transform:translate(14px,-26px)}}
+.flm3{animation:flick .25s ease-in-out infinite alternate}
+.rock{animation:rck 4s ease-in-out infinite alternate}
+@keyframes rck{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.neonA{animation:flick 1.6s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px #22d3ee)}.neonA.n2{animation-delay:-.7s;filter:drop-shadow(0 0 5px #f472b6)}
+.rn{animation:rnf .9s linear infinite}
+@keyframes rnf{from{transform:translateY(0)}to{transform:translateY(860px)}}
+.tmb{animation:tmb 9s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes tmb{from{transform:translateX(-30px) rotate(0)}to{transform:translateX(440px) rotate(720deg)}}
+.flg{animation:flick .8s ease-in-out infinite alternate}
+.dragon{animation:drg 14s linear infinite}
+@keyframes drg{from{transform:translateX(-120px)}to{transform:translateX(420px)}}
+.brt{animation:flick .3s ease-in-out infinite alternate}
+html.slow .rn,html.slow .tmb,html.slow .dragon{animation:none}
+html.lite .rn:nth-child(n+14){display:none}
+html[data-theme=jungle] #home .menu,html[data-theme=space] #home .menu,html[data-theme=pirates] #home .menu,html[data-theme=cyber] #home .menu,html[data-theme=west] #home .menu,html[data-theme=castle] #home .menu{background:#0a0a1a73}
