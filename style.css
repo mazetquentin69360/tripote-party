@@ -1190,3 +1190,11 @@ html[data-theme=love] #home{background:radial-gradient(70% 40% at 50% 0%,#fb7185
 html[data-theme=beach] #home{background:radial-gradient(70% 40% at 80% 5%,#fde047aa,transparent 70%),radial-gradient(80% 45% at 50% 100%,#0ea5e9aa,transparent 70%),#38bdf8}
 html[data-theme=ski] #home{background:radial-gradient(70% 40% at 50% 0%,#22d3ee66,transparent 70%),radial-gradient(70% 50% at 50% 100%,#e0f2fe55,transparent 70%),#1e1b4b}
 html[data-theme] #home{transition:background .5s}
+/* v45 : décor flottant du menu selon le thème */
+#mdeco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#mdeco i{position:absolute;top:-8%;font-style:normal;font-size:26px;opacity:.55;animation:mfall linear infinite;will-change:transform}
+@keyframes mfall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(112vh) rotate(300deg)}}
+html[data-theme=hell] #mdeco i{top:auto;bottom:-8%;animation-name:mrise}
+@keyframes mrise{from{transform:translateY(0) rotate(-10deg)}to{transform:translateY(-110vh) rotate(20deg)}}
+html:not([data-theme=neon]) #home::before{display:none}
+html.lite #mdeco i:nth-child(n+6){display:none}
