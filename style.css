@@ -1911,3 +1911,34 @@ html.eco .logo *,html.lite .lg-shine{animation:none!important}
 .sc.r-superrare{box-shadow:0 0 8px #2dd4bf44}.sc.r-elite{box-shadow:0 0 12px #fb923c66}
 html.eco .au6 *,html.eco .petx *,html.eco .av.fig.fr.pf::before,html.eco .av .gem,html.lite .au6 *,html.lite .petx .pw,html.lite .av.fig.fr.pf-glow::before{animation:none!important}
 html.lite .av.fig.fr.pf-glow::before{filter:none}
+
+/* v65 : réglages de lisibilité et de confort */
+.swsub{display:flex;flex-direction:column;margin-left:14px;padding-left:8px;border-left:2px solid #a855f766}
+.about{word-break:break-all;margin:0}
+.rstbox{border:1px solid #f87171;border-radius:14px;padding:10px;background:#3b0a1a}
+html.bigtxt .sheet{zoom:1.14;max-height:84vh}
+html.bigtxt .hud{font-size:15px}
+html.bigtxt .meinfo{font-size:16px}
+html.bigtxt .seat .sn span{font-size:14px}
+html.bigtxt .tl{font-size:14px}
+html.bigtxt .card .num{font-size:72cqw}
+html.bigbtn .big,html.bigbtn .big.small,html.bigbtn #home .big.small{min-height:58px;font-size:19px}
+html.bigbtn .pbtn{padding:17px 4px;font-size:15px}
+html.bigbtn .quit,html.bigbtn .chatbtn,html.bigbtn .quit.qg:not(.arm){width:46px;height:46px;font-size:20px}
+html.bigbtn .quit.qg.arm{height:46px}
+html.bigbtn .mutebtn{width:50px;height:50px;font-size:22px}
+html.bigbtn .ths.seg button,html.bigbtn .trtabs button{min-height:46px}
+html.bigbtn .swl{padding:15px 12px}
+#table .tl.big{position:absolute!important;top:calc(env(safe-area-inset-top) + 6px)!important;left:auto!important;right:6px!important;transform:none!important;font-size:28px!important;padding:2px 14px;z-index:32}
+html.noanim *,html.noanim *::before,html.noanim *::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important;transition-delay:0s!important}
+html.hc{--txt:#fff;--mut:#e9e2ff}
+html.hc body{background:#000}
+html.hc #scn,html.hc #scn2,html.hc #mdeco,html.hc .peaks{opacity:.2}
+html.hc .sheet{background:#0a0612!important;border:2px solid #fff}
+html.hc .tdesc,html.hc .swl small,html.hc .sheet li,html.hc .sheet p{color:#fff}
+html.hc .card .face{box-shadow:0 0 0 2px #fff,0 4px 10px #000!important}
+html.hc .card .num{-webkit-text-stroke:5cqw #000}
+html.hc .card .front svg{opacity:.7}
+html.hc .hud,html.hc .meinfo,html.hc .seat .sn{text-shadow:0 0 3px #000,0 0 6px #000}
+#setmore{display:flex;flex-direction:column;gap:14px;width:100%}
+#table.teamsg .tl.big{font-size:18px!important;padding:0 8px}

@@ -1,9 +1,10 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '64';
+  const VERSION = '65';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
-  const vib = (p) => window.TPSet && TPSet.vibrate(p);
+  const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
+  document.documentElement.dataset.ver = VERSION;
   const frc = (id) => (window.TPCos ? TPCos.classes(id) : '');
   const myFr = () => (window.TPCos ? TPCos.pack(profile) : '');
   const CH = window.CARDS, XCH = window.XCHARS || [], ALL = CH.concat(XCH);
@@ -218,7 +219,7 @@
   showStats();
   $('#btn-help').onclick = () => { if (window.TPTuto) TPTuto.open(); else $('#help').classList.remove('hidden'); };
   if ($('#btn-troph')) { $('#btn-troph').onclick = () => { window.TPTr && TPTr.add('trophOpen'); drawTroph(); $('#troph').classList.remove('hidden'); }; $('#troph-ok').onclick = () => { $('#troph').classList.add('hidden'); drawHome(); }; }
-  $('#btn-set').onclick = () => { window.TPSet && TPSet.render(); $('#settings').classList.remove('hidden'); };
+  $('#btn-set').onclick = () => { window.TPSet && (TPSet.closeAsk(), TPSet.render()); $('#settings').classList.remove('hidden'); };
   $('#btn-roomset').onclick = () => $('#roomset').classList.remove('hidden');
   $('#roomset-ok').onclick = () => $('#roomset').classList.add('hidden');
   $('#roomset').addEventListener('click', (e) => { if (e.target.id === 'roomset') e.target.classList.add('hidden'); });
@@ -264,6 +265,8 @@
   function lvUi() { const lt = document.getElementById('lvtag'); if (lt) lt.textContent = '· ' + LVN[botLevel]; document.querySelectorAll('.lvs').forEach((box) => { box.innerHTML = LVS.map((k) => '<button type="button" data-lv="' + k + '" class="' + (k === botLevel ? 'on' : '') + '">' + LVN[k] + '</button>').join(''); }); }
   document.addEventListener('click', (e) => { const b = e.target.closest('.lvs [data-lv]'); if (!b) return; window.TPTr && TPTr.add('setCh'); botLevel = b.dataset.lv; try { localStorage.setItem('tp_lv', botLevel); } catch (x) {} lvUi(); });
   lvUi();
+  window.TPresetLv = () => { botLevel = 'medium'; try { localStorage.removeItem('tp_lv'); } catch (e) {} lvUi(); };
+  window.TPToast = (t) => toast(t);
   function addBot() {
     if (room.players.length >= 6) { toast('6 joueurs maximum'); return; }
     const used = new Set(room.players.map((p) => p.avatar));
@@ -349,14 +352,15 @@
     if (window.TPMusic) { const n = (G && G.players.length || 4) * 6; for (let i = 0; i < Math.min(n, 30); i++) setTimeout(() => TPMusic.sfx('deal'), 120 + i * 75); }
   }
   /* Limite de temps par tour (réglable) : texte fixe en haut, sans compte à rebours */
-  let clk1 = 0, clk2 = 0;
-  function stopClock() { clearTimeout(clk1); clearTimeout(clk2); const t = $('#tl'); if (t) t.classList.add('hidden'); }
+  let clk3 = 0, clk1 = 0, clk2 = 0;
+  function stopClock() { clearTimeout(clk1); clearTimeout(clk2); clearInterval(clk3); const t = $('#tl'); if (t) t.classList.add('hidden'); }
   function startClock() {
     stopClock();
     if (dealing) { clk1 = setTimeout(startClock, 300); return; }
     const t = $('#tl'); if (!t || !G) return;
     const ms = G.opts ? G.opts.turnMs : (G.turnMs === undefined ? 30000 : G.turnMs);
     if (!ms) return;
+    if (PS('bigClock')) { const end = Date.now() + ms, tick = () => { const s = Math.max(0, Math.ceil((end - Date.now()) / 1000)); t.className = 'tl big' + (s <= 10 ? ' warn' : ''); t.textContent = '⏱ ' + s; if (!s) clearInterval(clk3); }; tick(); clk3 = setInterval(tick, 250); return; }
     t.className = 'tl'; t.textContent = '⏱ ' + Math.round(ms / 1000) + ' s pour jouer';
     clk1 = setTimeout(() => { t.className = 'tl warn'; t.textContent = '⚠ Plus que 10 s !'; }, Math.max(2000, ms - 10000));
     clk2 = setTimeout(() => t.classList.add('hidden'), ms + 500);
@@ -421,20 +425,20 @@
     $('#chatbtn').classList.remove('hidden'); $('#chatlog').innerHTML = ''; $('#chatin').classList.add('hidden');
   }
   const H = {
-    turn() { sel = null; render(); botStep(); startClock(); try { const mx = G ? Math.max.apply(null, G.players.map((x) => (G.teams ? G.players.filter((y) => y.team === x.team).reduce((a, y) => a + (y.trios || []).length, 0) : (x.trios || []).length))) : 0; if (window.TPMusic && TPMusic.heat) TPMusic.heat(mx >= 2 ? 1.14 : 1); } catch (e) {} if (G && G.current().id === 'me') { vib(40); if (window.TPMusic) TPMusic.sfx('turn'); } },
+    turn() { sel = null; render(); botStep(); startClock(); try { const mx = G ? Math.max.apply(null, G.players.map((x) => (G.teams ? G.players.filter((y) => y.team === x.team).reduce((a, y) => a + (y.trios || []).length, 0) : (x.trios || []).length))) : 0; if (window.TPMusic && TPMusic.heat) TPMusic.heat(mx >= 2 ? 1.14 : 1); } catch (e) {} if (G && G.current().id === 'me') { vib(40, 'turn'); if (window.TPMusic) TPMusic.sfx('turn'); } },
     reveal() { try { if (G && window.TPEnd) TPEnd.flip(G.current().id); if (G && G.current().id === 'me') { gFlips++; window.TPTr && TPTr.quiet('flips'); } } catch (e) {} const r = G && G.revealed; const n = r ? r.length : 0; if (window.TPMusic) TPMusic.sfx(n >= 2 && r[n - 1].card.num === r[n - 2].card.num ? 'match' : 'flip'); render(); },
-    mismatch() { try { if (G && window.TPEnd) TPEnd.miss(G.current().id); if (G && G.current().id === 'me') { vib([30, 50, 30]); gMiss++; window.TPTr && TPTr.quiet('misses'); } } catch (e) {} sel = null; stopClock(); oops(); if (window.TPMusic) TPMusic.sfx('miss'); render(); },
+    mismatch() { try { if (G && window.TPEnd) TPEnd.miss(G.current().id); if (G && G.current().id === 'me') { vib([30, 50, 30], 'miss'); gMiss++; window.TPTr && TPTr.quiet('misses'); } } catch (e) {} sel = null; stopClock(); oops(); if (window.TPMusic) TPMusic.sfx('miss'); render(); },
     flipback() { render(); },
     show() { if (window.TPMusic) TPMusic.sfx('match'); render(); },
     trio(d) {
       sel = null; stopClock(); render();
       if (window.TPMusic) TPMusic.sfx('stage');
       const who = d.pid === 'me' ? 'Tu' : d.name;
-      vib([80, 40, 160, 40, 80]); noteTrio(d); try { window.TPTeam && TPTeam.trio(d, G); } catch (e) { LOG.f('équipe ' + e.message); }
+      vib([80, 40, 160, 40, 80], 'trio'); noteTrio(d); try { window.TPTeam && TPTeam.trio(d, G); } catch (e) { LOG.f('équipe ' + e.message); }
       LOG.f('trio ' + d.num + ' par ' + who);
       trioStage(d, who, () => { confetti(); window.playTrio(d.num, esc(who), () => { if (role !== 'guest' && G) G.resume(); }, d.count); });
     },
-    win(p) { stopClock(); vib([120, 60, 120, 60, 260]); addStats(p); const fresh = recordGame(p); if (window.TPMusic) TPMusic.sfx('win'); endScreen(p, fresh); }
+    win(p) { stopClock(); vib([120, 60, 120, 60, 260], 'win'); addStats(p); const fresh = recordGame(p); if (window.TPMusic) TPMusic.sfx('win'); endScreen(p, fresh); }
   };
   const backId = (vid, id) => (id === 'me' ? vid : id === 'host' ? 'me' : id);
 
@@ -667,6 +671,7 @@
   /* Écran verrouillé / appli en arrière-plan : on garde l'écran allumé pendant la partie et on se reconnecte tout de suite au retour */
   async function keepAwake(on) {
     try {
+      on = on && PS('wake') !== false;
       if (on && 'wakeLock' in navigator && !document.hidden) { if (!wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } }
       else if (!on && wl) { await wl.release(); wl = null; }
     } catch (e) { wl = null; }
@@ -919,7 +924,7 @@
       (fresh.length ? '<div class="vtro">' + fresh.slice(0, 2).map((t) => '<span>' + TPTr.tiers[t.tier][1] + ' Trophée : <b>' + t.name + '</b></span>').join('') + (fresh.length > 2 ? '<span>🏅 +' + (fresh.length - 2) + ' autres trophées (menu 🏅)</span>' : '') + '</div>' : '') +
       '<div class="vbtn">' + (role === 'guest' ? '<p class="vsub">L\'hôte peut relancer une partie.</p>' : '<button id="e-again" class="big neon" type="button">Rejouer</button>') + '<button id="e-home" class="big ghost" type="button">Accueil</button></div></div>';
     $('#end').classList.remove('hidden');
-    if (window.TPEnd) TPEnd.wire($('#end'), () => { vib([40, 40, 120]); if (window.TPMusic) TPMusic.sfx('match'); confetti(); });
+    if (window.TPEnd) TPEnd.wire($('#end'), () => { vib([40, 40, 120], 'win'); if (window.TPMusic) TPMusic.sfx('match'); confetti(); });
     if (window.TPVic) { try { if (stopBg) stopBg(); stopBg = TPVic.run($('#end .vbg'), curTheme()); } catch (e) {} }
     if ($('#e-again')) $('#e-again').onclick = () => { if (stopBg) { stopBg(); stopBg = null; } $('#end').classList.add('hidden'); startGame(true); };
     $('#e-home').onclick = () => { stopGame(); show('home'); };

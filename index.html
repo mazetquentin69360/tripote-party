@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Tripote Party</title>
-<link rel="stylesheet" href="style.css?v=64">
+<link rel="stylesheet" href="style.css?v=65">
 </head>
 <body>
 <div id="splash"><i class="sp-r"></i><i class="sp-r b"></i><div class="sp-l" translate="no"></div><i class="sp-s"></i></div>
@@ -98,7 +98,7 @@
   <div id="settings" class="modal hidden"><div class="sheet setsheet">
     <h3>⚙️ Réglages</h3>
     <div class="setsec"><div class="setlab">Thème <b id="thname">Néon</b></div><button id="btn-thgal" class="big ghost small" type="button">🎨 Voir et choisir un thème</button><div class="ths tiles"><button type="button" data-th="neon" title="Néon">🟣</button><button type="button" data-th="haunt" title="Maison hantée">🎃</button><button type="button" data-th="xmas" title="Noël">🎄</button><button type="button" data-th="easter" title="Pâques">🐣</button><button type="button" data-th="love" title="Saint-Valentin">💘</button><button type="button" data-th="beach" title="Plage">🏖️</button><button type="button" data-th="ski" title="Ski">⛷️</button><button type="button" data-th="hell" title="Les Enfers">🔥</button><button type="button" data-th="jungle" title="Jungle">🐒</button><button type="button" data-th="space" title="Espace">🚀</button><button type="button" data-th="pirates" title="Pirates">🏴‍☠️</button><button type="button" data-th="cyber" title="Cyberpunk">🤖</button><button type="button" data-th="west" title="Far West">🤠</button><button type="button" data-th="castle" title="Moyen-Âge">🏰</button><button type="button" data-th="ocean" title="Océan">🐠</button><button type="button" data-th="candy" title="Pays des bonbons">🍭</button><button type="button" data-th="egypt" title="Égypte ancienne">🐪</button><button type="button" data-th="dino" title="Dinosaures">🦖</button></div></div>
-    <div class="setsec"><div class="setlab">Niveau des bots</div><div class="lvs"></div></div>
+    <div class="setsec"><div class="setlab">Niveau des bots par défaut</div><div class="lvs"></div></div>
     <div id="setmore"></div>
     <button id="set-ok" class="big neon small" type="button">OK</button>
   </div></div>
@@ -139,6 +139,12 @@
     <details class="hs"><summary>🌐 Jouer en ligne</summary><div><ul><li>« Créer une partie » donne un code. Invite avec le lien, WhatsApp, le QR code ou un ami.</li><li>L'<b>hôte doit garder le jeu ouvert</b> pendant toute la partie.</li><li>Après une coupure, le jeu essaie de te reconnecter tout seul. Si tu es parti trop longtemps, rejoins avec le même code.</li></ul></div></details>
     <details class="hs"><summary>👥 Amis</summary><div><p>Bouton « Amis » : envoie ton code à ton ami, ou entre le sien. Il accepte, et tu peux l'inviter directement. Vous devez avoir tous les deux le jeu ouvert. Pas de compte à créer.</p></div></details>
     <details class="hs"><summary>🎨 Thèmes</summary><div><p>Tu peux <b>voir chaque thème avant de le choisir</b> : image de la table et sa musique. Dans Réglages, ou avec le bouton « Table » du salon.</p></div></details>
+    <details class="hs"><summary>👥 Le mode Équipes en détail</summary><div><ul><li>Bouton « Mode Équipes » : choisis 2 contre 2 ou 2 contre 2 contre 2, ton partenaire et le niveau des bots. Tu peux aussi jouer avec tes potes avec un code.</li><li><b>Passe décisive :</b> un trio réussi avec une carte de la main de ton partenaire (ou l'inverse).</li><li><b>Mission secrète :</b> une par partie. Réussie : +10 points et +4 🪙.</li><li><b>Points de ligue :</b> victoire 30, défaite 8, chacun de tes trios 3, passe décisive 3 (3 maximum). Le total change avec le niveau des bots : plus ils sont forts, plus tu gagnes.</li><li><b>Jetons :</b> victoire 8, défaite 3, plus 1 par passe (3 maximum) et la mission.</li><li><b>Ligues :</b> Bronze, Argent (100 points), Or (250), Platine (450), Diamant (700), Champions (1000). Chaque montée donne des jetons. On ne perd jamais de points.</li></ul></div></details>
+    <details class="hs"><summary>🎁 Coffres et jetons</summary><div><ul><li><b>Trophées :</b> les grands donnent 1, 2, 4 ou 10 🪙.</li><li><b>Trophées du jour et de la semaine :</b> ils donnent aussi des jetons.</li><li><b>Coffres :</b> 3 victoires d'affilée = 10 🪙, et toutes les 10 victoires = 25 🪙. Les deux peuvent tomber en même temps. Une défaite remet la série à zéro.</li><li>À la fin de la partie, touche « Ouvre ton coffre ». La progression vers le prochain coffre est affichée sur cet écran.</li><li><b>Mode Équipes :</b> chaque partie donne des jetons, même perdue.</li></ul></div></details>
+    <details class="hs"><summary>✨ Porter tes objets</summary><div><ul><li>Ouvre la <b>Boutique</b> et choisis un onglet : Persos, Auras, Cadres, Danses ou Compagnons.</li><li>Touche un objet que tu possèdes pour le porter. Touche-le encore pour l'enlever. Pour un personnage, touche-le pour le choisir.</li><li>La danse se voit quand tu gagnes.</li><li>Dans « Mon profil » : boutons Titres, Cadres et Persos secrets pour choisir ce que tu affiches.</li></ul></div></details>
+    <details class="hs"><summary>💾 Garder mon profil</summary><div><ul><li>Ton profil est enregistré <b>sur ce téléphone</b>. Pas de compte.</li><li>Dans « Mon profil » > « Sauvegarde par code » : « Exporter mon code », puis garde ce code.</li><li>Sur un autre téléphone : « Importer un code », colle-le, vérifie, puis « Remplacer mon profil ».</li><li>Le code contient ton profil, tes trophées, tes records et tes réglages. Il ne contient pas ta liste d'amis.</li><li>Si tu effaces les données du navigateur, le profil est perdu : exporte ton code avant.</li></ul></div></details>
+    <details class="hs"><summary>⚙️ Les réglages</summary><div><ul><li><b>Vibration :</b> choisis quand le téléphone vibre (mon tour, trio, raté, fin de partie). Certains téléphones ne vibrent pas.</li><li><b>Texte et cartes plus grands, Gros boutons, Contraste fort :</b> pour mieux lire et mieux viser.</li><li><b>Chrono en gros :</b> les secondes restantes pendant la partie (indicatif si tu as rejoint un ami).</li><li><b>Garder l'écran allumé :</b> le téléphone ne se met pas en veille pendant la partie, s'il le permet.</li><li><b>Sans animations :</b> écrans et cartes presque immobiles.</li><li><b>Niveau des bots par défaut :</b> celui choisi pour tes prochaines parties.</li><li><b>Tout remettre par défaut :</b> demande une confirmation. Ton profil, tes jetons et tes trophées restent.</li></ul></div></details>
+    <details class="hs"><summary>🛠️ Ça ne marche pas ?</summary><div><ul><li><b>« Partie introuvable » :</b> vérifie le code. L'hôte doit garder le jeu ouvert. Sinon, essaie un autre réseau (Wi-Fi ou 4G).</li><li><b>Pas de musique :</b> regarde le bouton 🎵 (🔇 = coupée), puis Réglages > Musique et volume. Touche l'écran une fois.</li><li><b>Changer de nom ou de personnage :</b> « Mon profil » > « Nom et personnage ».</li><li><b>Le jeu rame :</b> active Réglages > Mode économie ou Sans animations.</li><li><b>Ancienne version affichée :</b> ferme le jeu complètement puis rouvre-le avec internet.</li><li><b>Autre problème :</b> touche « Rapport de bug » ci-dessous et envoie le texte copié.</li></ul></div></details>
     <button id="btn-bug" class="big ghost small" style="margin-top:8px">🐞 Rapport de bug (à me coller)</button><textarea id="bug-txt" class="hidden" readonly rows="6" style="width:100%;margin-top:6px;font-size:11px"></textarea>
       <button id="help-ok" class="big neon small" type="button">Compris</button>
   </div></div>
@@ -154,34 +160,34 @@
   <div id="shop" class="modal hidden"></div>
   <div id="toast"></div>
 </div>
-<script src="peerjs.min.js?v=64"></script>
-<script src="cards.js?v=64"></script>
-<script src="chars2.js?v=64"></script>
-<script src="logo.js?v=64"></script>
-<script src="cos.js?v=64"></script>
-<script src="home2.js?v=64"></script>
-<script src="i18n.js?v=64"></script>
-<script src="prefs.js?v=64"></script>
-  <script src="themes2.js?v=64"></script>
-<script src="game.js?v=64"></script>
-<script src="fx.js?v=64"></script>
-<script src="music.js?v=64"></script>
+<script src="peerjs.min.js?v=65"></script>
+<script src="cards.js?v=65"></script>
+<script src="chars2.js?v=65"></script>
+<script src="logo.js?v=65"></script>
+<script src="cos.js?v=65"></script>
+<script src="home2.js?v=65"></script>
+<script src="i18n.js?v=65"></script>
+<script src="prefs.js?v=65"></script>
+  <script src="themes2.js?v=65"></script>
+<script src="game.js?v=65"></script>
+<script src="fx.js?v=65"></script>
+<script src="music.js?v=65"></script>
 <script>window.TPSet && TPSet.apply();</script>
-  <script src="themes3.js?v=64"></script>
-  <script src="themes4.js?v=64"></script>
-  <script src="vic.js?v=64"></script>
-  <script src="ending.js?v=64"></script>
-  <script src="friends.js?v=64"></script>
-<script src="intro.js?v=64"></script>
-<script src="qr.js?v=64"></script>
-  <script src="tuto.js?v=64"></script>
-  <script src="trophies.js?v=64"></script>
-  <script src="profile.js?v=64"></script>
-  <script src="expert.js?v=64"></script>
-  <script src="shop.js?v=64"></script>
-  <script src="team.js?v=64"></script>
-  <script src="net.js?v=64"></script>
-<script src="app.js?v=64"></script>
-<script src="ui61.js?v=64"></script>
+  <script src="themes3.js?v=65"></script>
+  <script src="themes4.js?v=65"></script>
+  <script src="vic.js?v=65"></script>
+  <script src="ending.js?v=65"></script>
+  <script src="friends.js?v=65"></script>
+<script src="intro.js?v=65"></script>
+<script src="qr.js?v=65"></script>
+  <script src="tuto.js?v=65"></script>
+  <script src="trophies.js?v=65"></script>
+  <script src="profile.js?v=65"></script>
+  <script src="expert.js?v=65"></script>
+  <script src="shop.js?v=65"></script>
+  <script src="team.js?v=65"></script>
+  <script src="net.js?v=65"></script>
+<script src="app.js?v=65"></script>
+<script src="ui61.js?v=65"></script>
 </body>
 </html>

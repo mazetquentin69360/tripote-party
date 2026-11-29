@@ -81,7 +81,7 @@
       at(3950, () => {
         for (let i = 0; i < K(16); i++) { const a = (Math.PI * 2 * i) / 16; E('s12-shard', '', box, { left: '22%', top: '86%', '--x': Math.cos(a) * rnd(30, 70) + 'vmin', '--y': Math.sin(a) * rnd(30, 60) + 'vmin', '--r': rnd(-720, 720) + 'deg' }); }
         splash(fx); document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 700);
-        if (navigator.vibrate) navigator.vibrate([120, 30, 200]);
+        if (window.TPSet) TPSet.vibrate([120, 30, 200], 'trio'); else if (navigator.vibrate) navigator.vibrate([120, 30, 200]);
       });
     }
   };
