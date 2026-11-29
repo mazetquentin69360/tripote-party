@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '55';
+  const VERSION = '56';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS, XCH = window.XCHARS || [], ALL = CH.concat(XCH);
   const SEATS = {
@@ -67,7 +67,7 @@
   $('#pf-ok').onclick = () => {
     const name = $('#pf-name').value.trim();
     if (!name) { toast('Choisis un nom'); return; }
-    profile = { name, av: selAv };
+    { const old = profile; profile = { name, av: selAv }; if (old && window.TPTr) { if (old.av !== selAv) TPTr.add('avatars'); if (old.name !== name) TPTr.add('names'); } }
     saveProfile(); drawChip();
     $('#profile').classList.add('hidden');
     if (pendingJoin) { const c = pendingJoin; pendingJoin = ''; joinOnline(c); }
@@ -160,12 +160,12 @@
     { const h = $('#home'); if (h) { let d = document.getElementById('mdeco'); if (!d) { d = document.createElement('div'); d.id = 'mdeco'; h.insertBefore(d, h.firstChild); } const E = { neon: '', haunt: '🎃👻🦇🍬🕷️🎃🦇👻', xmas: '❄️🎄⭐❄️🎁❄️⛄❄️', easter: '🥚🐣🌷🥚🐰🌸🥚🐣', love: '💘💖💕💗💘💞💖💕', beach: '🌴☀️🐚🏖️🌊🦀🌴🐚', ski: '❄️⛷️🏔️❄️🎿❄️⛷️❄️', hell: '🔥🌋😈🔥💀🔥👹🔥', jungle: '🍃🦜🌴🍃🐒🦋🍃🌺', space: '⭐🚀🪐✨🛸☄️⭐🌙', pirates: '⚓🏴‍☠️💰🦜⚓🗝️🌊💎', cyber: '⚡🤖💾🔮👾⚡💿🛸', west: '🌵🤠🐎⭐🌵🦅🪙🌵', castle: '🏰⚔️🐉👑🛡️🗡️🏹🔥' }[t] || ''; d.innerHTML = (window.TPHOME && window.TPHOME[t] || '') + Array.from(E).slice(0, window.TPHOME && window.TPHOME[t] ? 4 : 8).map((c, i) => '<i style="left:' + ((i * 13 + 6) % 92) + '%;animation-delay:' + (-i * 1.7) + 's;animation-duration:' + (9 + (i % 4) * 2) + 's">' + c + '</i>').join(''); } }
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { haunt: '#0a0612', xmas: '#0b1a3a', easter: '#a7f3d0', love: '#3b0a24', beach: '#38bdf8', ski: '#1e1b4b', hell: '#1a0303', jungle: '#052e16', space: '#050816', pirates: '#082f49', cyber: '#0b0220', west: '#c2410c', castle: '#1e1b4b' }[t] || '#0b0618'; const tn = document.getElementById('thname'); if (tn) tn.textContent = THN[t][1];
   }
-  document.addEventListener('click', (e) => { const b = e.target.closest('.ths [data-th]'); if (!b) return; if (room && room.online && room.guest) return; const inRoom = room && room.online && !room.guest && !$('#room').classList.contains('hidden'); setTheme(b.dataset.th, inRoom); if (inRoom) { room.theme = b.dataset.th; broadcastRoom(); } });
+  document.addEventListener('click', (e) => { const b = e.target.closest('.ths [data-th]'); if (!b) return; window.TPTr && TPTr.add('setCh'); if (room && room.online && room.guest) return; const inRoom = room && room.online && !room.guest && !$('#room').classList.contains('hidden'); setTheme(b.dataset.th, inRoom); if (inRoom) { room.theme = b.dataset.th; broadcastRoom(); } });
   window.TPsetTheme = setTheme;
   { let t0 = 'neon'; try { t0 = localStorage.getItem('tp_theme') || 'neon'; } catch (e) {} setTheme(t0); }
   showStats();
   $('#btn-help').onclick = () => { if (window.TPTuto) TPTuto.open(); else $('#help').classList.remove('hidden'); };
-  if ($('#btn-troph')) { $('#btn-troph').onclick = () => { drawTroph(); $('#troph').classList.remove('hidden'); }; $('#troph-ok').onclick = () => $('#troph').classList.add('hidden'); }
+  if ($('#btn-troph')) { $('#btn-troph').onclick = () => { window.TPTr && TPTr.add('trophOpen'); drawTroph(); $('#troph').classList.remove('hidden'); }; $('#troph-ok').onclick = () => $('#troph').classList.add('hidden'); }
   $('#btn-set').onclick = () => $('#settings').classList.remove('hidden');
   $('#btn-roomset').onclick = () => $('#roomset').classList.remove('hidden');
   $('#roomset-ok').onclick = () => $('#roomset').classList.add('hidden');
@@ -173,7 +173,7 @@
   $('#set-ok').onclick = () => $('#settings').classList.add('hidden');
   $('#settings').addEventListener('click', (e) => { if (e.target.id === 'settings') e.target.classList.add('hidden'); });
   $('#help-ok').onclick = () => $('#help').classList.add('hidden');
-  const bugReport = () => { const t = LOG.text(); const box = $('#bug-txt'); box.value = t; box.classList.remove('hidden'); box.select(); try { navigator.clipboard.writeText(t).then(() => toast('Rapport copié : colle-le dans la discussion')).catch(() => toast('Sélectionne le texte et copie-le')); } catch (e) { toast('Sélectionne le texte et copie-le'); } };
+  const bugReport = () => { window.TPTr && TPTr.add('bug'); const t = LOG.text(); const box = $('#bug-txt'); box.value = t; box.classList.remove('hidden'); box.select(); try { navigator.clipboard.writeText(t).then(() => toast('Rapport copié : colle-le dans la discussion')).catch(() => toast('Sélectionne le texte et copie-le')); } catch (e) { toast('Sélectionne le texte et copie-le'); } };
   $('#btn-bug').onclick = bugReport; if ($('#btn-bug2')) $('#btn-bug2').onclick = () => { $('#help').classList.remove('hidden'); bugReport(); };
   $('#help').addEventListener('click', (e) => { if (e.target.id === 'help') $('#help').classList.add('hidden'); });
   document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('button') && window.TPMusic) TPMusic.sfx('tap'); }, true);
@@ -205,7 +205,7 @@
   const LVN = { easy: 'Facile', medium: 'Moyen', hard: 'Difficile' }, LVS = ['easy', 'medium', 'hard'];
   let botLevel = 'medium'; try { const v = localStorage.getItem('tp_lv'); if (LVN[v]) botLevel = v; } catch (e) {}
   function lvUi() { const lt = document.getElementById('lvtag'); if (lt) lt.textContent = '· ' + LVN[botLevel]; document.querySelectorAll('.lvs').forEach((box) => { box.innerHTML = LVS.map((k) => '<button type="button" data-lv="' + k + '" class="' + (k === botLevel ? 'on' : '') + '">' + LVN[k] + '</button>').join(''); }); }
-  document.addEventListener('click', (e) => { const b = e.target.closest('.lvs [data-lv]'); if (!b) return; botLevel = b.dataset.lv; try { localStorage.setItem('tp_lv', botLevel); } catch (x) {} lvUi(); });
+  document.addEventListener('click', (e) => { const b = e.target.closest('.lvs [data-lv]'); if (!b) return; window.TPTr && TPTr.add('setCh'); botLevel = b.dataset.lv; try { localStorage.setItem('tp_lv', botLevel); } catch (x) {} lvUi(); });
   lvUi();
   function addBot() {
     if (room.players.length >= 6) { toast('6 joueurs maximum'); return; }
@@ -236,16 +236,16 @@
   $('#btn-bots').onclick = () => { newRoom(); room.online = false; addBot(); addBot(); addBot(); startGame(); };
   $('#btn-addbot').onclick = () => { addBot(); if (room.mode === 'teams') autoTeams(); drawRoom(); broadcastRoom(); };
   $('#btn-join').onclick = () => joinOnline($('#join-code').value);
-  $('#btn-copy').onclick = () => {
+  $('#btn-copy').onclick = () => { window.TPTr && (TPTr.add('shares'), TPTr.flag('sh_link'));
     const link = location.href.split('?')[0] + '?g=' + room.code;
     if (navigator.share) { navigator.share({ title: 'Tripote Party', text: 'Rejoins ma partie de Tripote Party !', url: link }).catch(() => {}); return; }
     try { navigator.clipboard.writeText(link); } catch (e) {}
     toast('Lien copié : envoie-le à tes potes');
   };
   const inviteLink = () => location.href.split('?')[0] + '?g=' + room.code;
-  $('#btn-wa').onclick = () => { const txt = 'Rejoins ma partie de Tripote Party ! Code : ' + room.code + ' ' + inviteLink(); try { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener'); } catch (e) { toast('Copie le lien et envoie-le'); } };
+  $('#btn-wa').onclick = () => { window.TPTr && (TPTr.add('shares'), TPTr.flag('sh_wa')); const txt = 'Rejoins ma partie de Tripote Party ! Code : ' + room.code + ' ' + inviteLink(); try { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener'); } catch (e) { toast('Copie le lien et envoie-le'); } };
   $('#btn-qr').onclick = () => {
-    const bx = $('#qrbox'); if (!bx.classList.contains('hidden')) { bx.classList.add('hidden'); return; }
+    const bx = $('#qrbox'); if (!bx.classList.contains('hidden')) { bx.classList.add('hidden'); return; } window.TPTr && (TPTr.add('shares'), TPTr.flag('sh_qr'));
     try { const q = qrcode(0, 'M'); q.addData(inviteLink()); q.make(); bx.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }) + '<small>Scanne avec l\'appareil photo</small>'; bx.classList.remove('hidden'); } catch (e) { toast('QR code indisponible'); }
   };
   document.addEventListener('click', (e) => { const b = e.target.closest('#room-mode [data-mode]'); if (!b || !room || room.guest) return; room.mode = b.dataset.mode; if (room.mode === 'teams') autoTeams(); drawRoom(); broadcastRoom(); });
@@ -253,10 +253,10 @@
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) { stopGame(); show(b.dataset.go); } });
   let quitT = 0;
   /* v55 : bouton Quitter toujours au-dessus de tout (même pendant l'écran trio et les grosses animations) */
-  const quitTap = () => { const qs = [$('#btn-quit'), $('#qg')].filter(Boolean); if (qs[0].classList.contains('arm')) { clearTimeout(quitT); qs.forEach((q) => { q.classList.remove('arm'); q.textContent = '✕'; }); stopGame(); show('home'); return; } qs.forEach((q) => { q.classList.add('arm'); q.textContent = 'Quitter ?'; }); clearTimeout(quitT); quitT = setTimeout(() => { qs.forEach((q) => { q.classList.remove('arm'); q.textContent = '✕'; }); }, 3000); };
+  const quitTap = () => { const qs = [$('#btn-quit'), $('#qg')].filter(Boolean); if (qs[0].classList.contains('arm')) { clearTimeout(quitT); qs.forEach((q) => { q.classList.remove('arm'); q.textContent = '✕'; }); try { if (G && G.phase !== 'over' && G.phase !== 'idle' && window.TPTr) TPTr.add('quits'); } catch (e) {} stopGame(); show('home'); return; } qs.forEach((q) => { q.classList.add('arm'); q.textContent = 'Quitter ?'; }); clearTimeout(quitT); quitT = setTimeout(() => { qs.forEach((q) => { q.classList.remove('arm'); q.textContent = '✕'; }); }, 3000); };
   $('#btn-quit').onclick = quitTap;
   { const g = document.createElement('button'); g.id = 'qg'; g.type = 'button'; g.className = 'quit qg hidden'; g.textContent = '✕'; g.setAttribute('aria-label', 'Quitter'); g.addEventListener('click', quitTap); document.body.appendChild(g);
-    setInterval(() => { try { const t = $('#table'), on = !!document.getElementById('lineup') || (!!t && !t.classList.contains('hidden') && $('#end').classList.contains('hidden') && (document.documentElement.classList.contains('fxon') || !$('#stage').classList.contains('hidden') || !$('#fx').classList.contains('hidden'))); g.classList.toggle('hidden', !on); } catch (e) {} }, 150); }
+    setInterval(() => { try { const t = $('#table'), on = !!document.getElementById('lineup') || (!!t && !t.classList.contains('hidden') && $('#end').classList.contains('hidden')); g.classList.toggle('hidden', !on); } catch (e) {} }, 80); }
   const mb = $('#mutebtn'); if (mb) { const ic = () => { mb.textContent = TPMusic.muted ? '🔇' : '🎵'; }; ic(); mb.onclick = () => { TPMusic.toggle(); ic(); }; }
 
   /* ---------- Table ---------- */
@@ -300,67 +300,19 @@
     clk1 = setTimeout(() => { t.className = 'tl warn'; t.textContent = '⚠ Plus que 10 s !'; }, 20000);
     clk2 = setTimeout(() => t.classList.add('hidden'), 30500);
   }
-  /* v54 : trophées (stockés sur ce téléphone : tp_tr = compteurs, tp_trw = date de déblocage) */
-  let gameT0 = 0;
-  const TROPH = [
-    ['first', '🎮', 'Première partie', 'Terminer 1 partie', (s) => s.played >= 1],
-    ['p5', '🎲', 'Habitué', 'Terminer 5 parties', (s) => s.played >= 5],
-    ['p25', '🃏', 'Accro aux cartes', 'Terminer 25 parties', (s) => s.played >= 25],
-    ['p100', '🏟️', 'Légende du salon', 'Terminer 100 parties', (s) => s.played >= 100],
-    ['w1', '🏆', 'Première victoire', 'Gagner 1 partie', (s) => s.wins >= 1],
-    ['w5', '🥇', 'Champion', 'Gagner 5 parties', (s) => s.wins >= 5],
-    ['w25', '👑', 'Roi du Trio', 'Gagner 25 parties', (s) => s.wins >= 25],
-    ['t1', '✨', 'Premier trio', 'Réussir 1 trio', (s) => s.trios >= 1],
-    ['t25', '🔥', 'Chasseur de trios', 'Réussir 25 trios', (s) => s.trios >= 25],
-    ['t100', '💎', 'Machine à trios', 'Réussir 100 trios', (s) => s.trios >= 100],
-    ['seven', '7️⃣', 'Chance du 7', 'Gagner avec le trio de 7', (s) => s.sevens >= 1],
-    ['st3', '⚡', 'Série de 3', '3 victoires d\'affilée', (s) => s.best >= 3],
-    ['st5', '🌟', 'Série de 5', '5 victoires d\'affilée', (s) => s.best >= 5],
-    ['six', '👥', 'Grande tablée', 'Finir une partie à 6 joueurs', (s) => s.six >= 1],
-    ['team', '🤝', 'Esprit d\'équipe', 'Gagner en mode Équipes', (s) => s.teamWins >= 1],
-    ['fast', '🚀', 'Victoire éclair', 'Gagner en moins de 4 minutes', (s) => s.fast >= 1],
-    ['long', '⏳', 'Marathon', 'Finir une partie de plus de 12 minutes', (s) => s.long >= 1],
-    ['online', '🌐', 'Entre potes', 'Finir une partie en ligne', (s) => s.online >= 1],
-    ['host', '🏠', 'Maître du salon', 'Organiser une partie en ligne', (s) => s.hosted >= 1],
-    ['bots', '🤖', 'Casseur de bots', 'Gagner 5 parties contre des bots', (s) => s.botWins >= 5],
-    ['crush', '💪', 'Victoire écrasante', 'Gagner pendant que les autres ont 1 trio ou moins', (s) => s.crush >= 1],
-    ['th3', '🎨', 'Curieux', 'Jouer avec 3 thèmes différents', (s) => (s.themes || []).length >= 3],
-    ['th8', '🌈', 'Collectionneur', 'Jouer avec 8 thèmes différents', (s) => (s.themes || []).length >= 8],
-    ['thall', '🪄', 'Tous les thèmes', 'Jouer avec les 14 thèmes', (s) => (s.themes || []).length >= 14],
-    ['night', '🌙', 'Oiseau de nuit', 'Finir une partie après minuit', (s) => s.night >= 1]
-  ];
-  const trRead = () => { try { return Object.assign({ played: 0, wins: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamWins: 0, fast: 0, long: 0, online: 0, hosted: 0, botWins: 0, crush: 0, night: 0, themes: [] }, JSON.parse(localStorage.getItem('tp_tr'))); } catch (e) { return { played: 0, wins: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamWins: 0, fast: 0, long: 0, online: 0, hosted: 0, botWins: 0, crush: 0, night: 0, themes: [] }; } };
-  const trWon = () => { try { return JSON.parse(localStorage.getItem('tp_trw')) || {}; } catch (e) { return {}; } };
+  /* v56 : trophées → trophies.js (TPTr). Ici : on lui envoie les infos de fin de partie. */
+  let gameT0 = 0, gFlips = 0, gMiss = 0;
   function recordGame(p) {
     try {
-      if (!G) return [];
+      if (!G || !window.TPTr) return [];
       const me = G.player('me'), tw = G.teams && G.teamWin != null ? G.teamWin : null;
       const won = tw != null ? me.team === tw : (p && p.id === 'me');
-      const s = trRead(), dur = gameT0 ? (Date.now() - gameT0) / 1000 : 0;
-      s.played++; s.trios += (me.trios || []).length; if (won) { s.wins++; s.cur++; s.best = Math.max(s.best, s.cur); } else s.cur = 0;
-      if (won && (me.trios || []).includes(7)) s.sevens++;
-      if (G.players.length >= 6) s.six++;
-      if (won && tw != null) s.teamWins++;
-      if (won && dur && dur < 240) s.fast++;
-      if (dur > 720) s.long++;
-      if (role !== 'local') s.online++;
-      if (role === 'host') s.hosted++;
-      if (won && role === 'local') s.botWins++;
-      if (won && tw == null && G.players.every((x) => x.id === me.id || (x.trios || []).length <= 1)) s.crush++;
-      const th = curTheme(); if (!s.themes.includes(th)) s.themes.push(th);
-      const h = new Date().getHours(); if (h >= 0 && h < 5) s.night++;
-      localStorage.setItem('tp_tr', JSON.stringify(s));
-      const w = trWon(), fresh = [];
-      TROPH.forEach((t) => { if (!w[t[0]] && t[4](s)) { w[t[0]] = Date.now(); fresh.push(t); } });
-      localStorage.setItem('tp_trw', JSON.stringify(w));
-      return fresh;
+      const others = G.players.filter((x) => x.id !== me.id && !(tw != null && x.team === me.team));
+      const bot = (room && room.players || []).find((x) => x.bot);
+      return TPTr.game({ won: !!won, team: tw != null, players: G.players.length, dur: gameT0 ? (Date.now() - gameT0) / 1000 : 0, online: role !== 'local', host: role === 'host', theme: curTheme(), lv: role === 'local' ? botLevel : (bot && bot.lvl) || botLevel, myTrios: me.trios || [], oppMax: Math.max.apply(null, [0].concat(others.map((x) => (x.trios || []).length))), flips: gFlips, misses: gMiss });
     } catch (e) { return []; }
   }
-  function drawTroph() {
-    const w = trWon(), el = $('#trgrid'); if (!el) return;
-    const n = TROPH.filter((t) => w[t[0]]).length; $('#trcount').textContent = n + ' / ' + TROPH.length;
-    el.innerHTML = TROPH.map((t) => '<div class="tr' + (w[t[0]] ? ' on' : '') + '"><i>' + (w[t[0]] ? t[1] : '🔒') + '</i><b>' + t[2] + '</b><small>' + t[3] + '</small></div>').join('');
-  }
+  function drawTroph() { try { TPTr.render($('#trgrid')); const s = TPTr.summary(); $('#trcount').textContent = s.got + ' / ' + s.total; } catch (e) {} }
   /* Victoires / parties jouées (parties en ligne uniquement, pas l'essai avec bots) */
   function getStats() { try { return Object.assign({ played: 0, wins: 0 }, JSON.parse(localStorage.getItem('tp_stats'))); } catch (e) { return { played: 0, wins: 0 }; } }
   function addStats(p) {
@@ -388,7 +340,7 @@
     Object.keys(conns).forEach((pid) => { try { conns[pid].send(m); } catch (e) {} });
   }
   function sendChat(text) {
-    text = String(text || '').trim().slice(0, 60); if (!text || Date.now() - lastChat < 700) return; lastChat = Date.now();
+    text = String(text || '').trim().slice(0, 60); if (!text || Date.now() - lastChat < 700) return; lastChat = Date.now(); window.TPTr && TPTr.add('chat');
     if (role === 'guest') { try { net.send({ t: 'chat', text }); } catch (e) {} } else if (role === 'host') relayChat({ name: profile.name, avatar: profile.av }, text); else showChat({ name: profile.name, avatar: profile.av, text });
   }
   function chatUi() {
@@ -396,8 +348,8 @@
   }
   const H = {
     turn() { sel = null; render(); botStep(); startClock(); try { const mx = G ? Math.max.apply(null, G.players.map((x) => (x.trios || []).length)) : 0; if (window.TPMusic && TPMusic.heat) TPMusic.heat(mx >= 2 ? 1.14 : 1); } catch (e) {} if (G && G.current().id === 'me' && window.TPMusic) TPMusic.sfx('turn'); },
-    reveal() { const r = G && G.revealed; const n = r ? r.length : 0; if (window.TPMusic) TPMusic.sfx(n >= 2 && r[n - 1].card.num === r[n - 2].card.num ? 'match' : 'flip'); render(); },
-    mismatch() { sel = null; stopClock(); oops(); if (window.TPMusic) TPMusic.sfx('miss'); render(); },
+    reveal() { try { if (G && G.current().id === 'me') { gFlips++; window.TPTr && TPTr.quiet('flips'); } } catch (e) {} const r = G && G.revealed; const n = r ? r.length : 0; if (window.TPMusic) TPMusic.sfx(n >= 2 && r[n - 1].card.num === r[n - 2].card.num ? 'match' : 'flip'); render(); },
+    mismatch() { try { if (G && G.current().id === 'me') { gMiss++; window.TPTr && TPTr.quiet('misses'); } } catch (e) {} sel = null; stopClock(); oops(); if (window.TPMusic) TPMusic.sfx('miss'); render(); },
     flipback() { render(); },
     show() { if (window.TPMusic) TPMusic.sfx('match'); render(); },
     trio(d) {
@@ -407,7 +359,7 @@
       LOG.f('trio ' + d.num + ' par ' + who);
       trioStage(d, who, () => { confetti(); window.playTrio(d.num, who, () => { if (role !== 'guest' && G) G.resume(); }, d.count); });
     },
-    win(p) { stopClock(); addStats(p); const fresh = recordGame(p); if (fresh.length) setTimeout(() => toast('🏅 Trophée : ' + fresh[0][2] + (fresh.length > 1 ? ' (+' + (fresh.length - 1) + ')' : '')), 2500); if (window.TPMusic) TPMusic.sfx('win'); endScreen(p, fresh); }
+    win(p) { stopClock(); addStats(p); const fresh = recordGame(p); if (window.TPMusic) TPMusic.sfx('win'); endScreen(p, fresh); }
   };
   const backId = (vid, id) => (id === 'me' ? vid : id === 'host' ? 'me' : id);
 
@@ -493,7 +445,7 @@
   /* Invité : applique ce que l'hôte envoie */
   function guestEvent(m) {
     if (m.t === 'start') {
-      gameT0 = Date.now();
+      gameT0 = Date.now(); gFlips = 0; gMiss = 0;
       LOG.f('invité: start' + (m.rj ? ' reprise' : ''));
       if (m.th) setTheme(m.th, true);
       gen++; els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#end').classList.add('hidden'); role = 'guest'; hold = [];
@@ -586,7 +538,7 @@
     netGen++; const mine = netGen;
     if (!retry) { rcTries = 0; toast('Connexion…'); }
     net = window.Net.join(code, {
-      open() { LOG.f('invité: connecté (essai ' + rcTries + ')'); rcTries = 0; rcBan(false); ssSet('tp_sess', { code, ts: Date.now() }); net.send({ t: 'hello', name: profile.name, avatar: profile.av, token: myToken, has: !!G && !!$('#table') && !$('#table').classList.contains('hidden') }); },
+      open() { LOG.f('invité: connecté (essai ' + rcTries + ')'); if (rcTries > 0 && window.TPTr) TPTr.add('reconn'); rcTries = 0; rcBan(false); ssSet('tp_sess', { code, ts: Date.now() }); net.send({ t: 'hello', name: profile.name, avatar: profile.av, token: myToken, has: !!G && !!$('#table') && !$('#table').classList.contains('hidden') }); },
       data(m) {
         if (mine !== netGen) return; lastRx = Date.now(); lastCode = code;
         if (m.t === 'hostbye') { LOG.f('invité: hôte parti'); toast('L\'hôte a quitté la partie'); stopGame(); show('home'); return; }
@@ -854,7 +806,7 @@
         return '<div class="vrank">' + ps.map((x, i) => '<div class="vr' + (x.id === 'me' ? ' mine' : '') + '" style="animation-delay:' + (1.8 + i * .12) + 's"><span class="vm">' + (med[i] || (i + 1)) + '</span><span class="va">' + av(x.id === 'me' ? profile.av : (x.avatar || 1), 'playing') + '</span><b>' + (x.id === 'me' ? 'Toi' : esc(x.name)) + '</b><em>' + (x.trios || []).length + ' trio' + ((x.trios || []).length > 1 ? 's' : '') + ' · ' + x.hand.length + ' carte' + (x.hand.length > 1 ? 's' : '') + '</em></div>').join('') + '</div>' +
           (dur ? '<p class="vstat">⏱ Partie de ' + Math.floor(dur / 60) + ' min ' + (dur % 60) + ' s · ' + G.players.length + ' joueurs</p>' : '');
       } catch (e) { return ''; } })() +
-      (fresh.length ? '<div class="vtro">' + fresh.slice(0, 2).map((t) => '<span>' + t[1] + ' Trophée : <b>' + t[2] + '</b></span>').join('') + (fresh.length > 2 ? '<span>🏅 +' + (fresh.length - 2) + ' autres trophées (menu 🏅)</span>' : '') + '</div>' : '') +
+      (fresh.length ? '<div class="vtro">' + fresh.slice(0, 2).map((t) => '<span>' + TPTr.tiers[t.tier][1] + ' Trophée : <b>' + t.name + '</b></span>').join('') + (fresh.length > 2 ? '<span>🏅 +' + (fresh.length - 2) + ' autres trophées (menu 🏅)</span>' : '') + '</div>' : '') +
       '<div class="vbtn">' + (role === 'guest' ? '<p class="vsub">L\'hôte peut relancer une partie.</p>' : '<button id="e-again" class="big neon" type="button">Rejouer</button>') + '<button id="e-home" class="big ghost" type="button">Accueil</button></div></div>';
     $('#end').classList.remove('hidden');
     if (window.TPVic) { try { if (stopBg) stopBg(); stopBg = TPVic.run($('#end .vbg')); } catch (e) {} }

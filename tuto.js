@@ -38,13 +38,13 @@
       const id = c.dataset.i;
       if (st.step === 0 && id === 'b0') { open[0] = true; st.step = 1; draw('✅ C\'est un 5 ! 2/3 · Même numéro ? Cherche un autre 5 : touche une carte du <b>centre</b>.', open); }
       else if (st.step === 1 && id === 'c0') { open[1] = true; st.step = 2; draw('✅ Un autre 5 ! 3/3 · Dernière : touche ta propre <b>plus petite carte</b>.', open); }
-      else if (st.step === 2 && id === 'm0') { open[2] = true; st.step = 3; draw('🎉 <b>TRIO de 5 !</b> Tu gardes les 3 cartes. Tu sais jouer !', open); root.querySelector('.sheet').insertAdjacentHTML('beforeend', '<button class="big neon small" data-a="x" type="button">Super, merci !</button>'); }
+      else if (st.step === 2 && id === 'm0') { open[2] = true; st.step = 3; draw('🎉 <b>TRIO de 5 !</b> Tu gardes les 3 cartes. Tu sais jouer !', open); window.TPTr && TPTr.add('tutoDone'); root.querySelector('.sheet').insertAdjacentHTML('beforeend', '<button class="big neon small" data-a="x" type="button">Super, merci !</button>'); }
       else { const m = root.querySelector('#tmsg'); if (m) { m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); } }
     };
   }
   window.TPTuto = {
     open() {
-      mk(); i = 0; slide(); root.classList.remove('hidden');
+      window.TPTr && TPTr.add('tuto'); mk(); i = 0; slide(); root.classList.remove('hidden');
       root.onclick = (e) => { const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a; if (k === 'next') { i = Math.min(SL.length - 1, i + 1); slide(); } else if (k === 'prev') { i = Math.max(0, i - 1); slide(); } else if (k === 'play') practice(); else if (k === 'txt') { close(); const h = document.getElementById('help'); if (h) h.classList.remove('hidden'); } else if (k === 'x') close(); };
     }
   };
