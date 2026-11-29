@@ -14,7 +14,7 @@
   class Game {
     constructor(players, opts) {
       this.opts = Object.assign({ handMs: 3200, centerMs: 3200, ownAnytime: false, turnMs: 30000 }, opts || {});
-      this.players = players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, bot: !!p.bot, hand: [], trios: [], team: p.team }));
+      this.players = players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, bot: !!p.bot, hand: [], trios: [], team: p.team, fr: p.fr, ti: p.ti }));
       this.teams = !!this.opts.teams; this.teamWin = null;
       this.listeners = {};
       this.center = [];
@@ -25,7 +25,7 @@
       this.winner = null;
     }
     /* Sauvegarde / reprise (si le téléphone recharge la page en pleine partie) */
-    serialize() { return { players: this.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, bot: p.bot, hand: p.hand, trios: p.trios, team: p.team })), center: this.center, turn: this.turn, winner: this.winner, opts: { turnMs: this.opts.turnMs, teams: this.opts.teams } }; }
+    serialize() { return { players: this.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, bot: p.bot, hand: p.hand, trios: p.trios, team: p.team, fr: p.fr, ti: p.ti })), center: this.center, turn: this.turn, winner: this.winner, opts: { turnMs: this.opts.turnMs, teams: this.opts.teams } }; }
     static restore(j, opts) {
       const g = new Game(j.players, Object.assign({}, opts || {}, j.opts || {}));
       g.players.forEach((p, i) => { p.hand = j.players[i].hand; p.trios = j.players[i].trios; });

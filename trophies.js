@@ -1,10 +1,10 @@
 /* v56 : trophées à 4 niveaux (bronze, argent, or, coupe). Tout est stocké sur ce téléphone (tp_tr = compteurs, tp_trw = déblocages). */
 (function () {
   const TIERS = [['bronze', '🥉', 'Bronze'], ['argent', '🥈', 'Argent'], ['or', '🥇', 'Or'], ['coupe', '🏆', 'Coupe']];
-  const TH = ['neon', 'haunt', 'xmas', 'easter', 'love', 'beach', 'ski', 'hell', 'jungle', 'space', 'pirates', 'cyber', 'west', 'castle'];
-  const THN = { neon: ['🟣', 'Néon'], haunt: ['🎃', 'Maison hantée'], xmas: ['🎄', 'Noël'], easter: ['🐣', 'Pâques'], love: ['💘', 'Saint-Valentin'], beach: ['🏖️', 'Plage'], ski: ['⛷️', 'Ski'], hell: ['🔥', 'Les Enfers'], jungle: ['🐒', 'Jungle'], space: ['🚀', 'Espace'], pirates: ['🏴‍☠️', 'Pirates'], cyber: ['🤖', 'Cyberpunk'], west: ['🤠', 'Far West'], castle: ['🏰', 'Moyen-Âge'] };
+  const TH = ['neon', 'haunt', 'xmas', 'easter', 'love', 'beach', 'ski', 'hell', 'jungle', 'space', 'pirates', 'cyber', 'west', 'castle', 'ocean', 'candy', 'egypt', 'dino'];
+  const THN = { neon: ['🟣', 'Néon'], haunt: ['🎃', 'Maison hantée'], xmas: ['🎄', 'Noël'], easter: ['🐣', 'Pâques'], love: ['💘', 'Saint-Valentin'], beach: ['🏖️', 'Plage'], ski: ['⛷️', 'Ski'], hell: ['🔥', 'Les Enfers'], jungle: ['🐒', 'Jungle'], space: ['🚀', 'Espace'], pirates: ['🏴‍☠️', 'Pirates'], cyber: ['🤖', 'Cyberpunk'], west: ['🤠', 'Far West'], castle: ['🏰', 'Moyen-Âge'], ocean: ['🐠', 'Océan'], candy: ['🍭', 'Pays des bonbons'], egypt: ['🐪', 'Égypte ancienne'], dino: ['🦖', 'Dinosaures'] };
   const NUMI = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟', '🕚', '🕛'];
-  const DEF = () => ({ played: 0, wins: 0, losses: 0, lossCur: 0, lossBest: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamPlayed: 0, teamWins: 0, botWins: 0, online: 0, onlineWins: 0, hosted: 0, fast: 0, long: 0, crush: 0, night: 0, days: [], months: [], dstreak: 0, dbest: 0, today: { d: '', n: 0 }, maxDay: 0, mins: 0, flips: 0, misses: 0, chat: 0, shares: 0, reconn: 0, avatars: 0, names: 0, tuto: 0, tutoDone: 0, bug: 0, quits: 0, trophOpen: 0, themes: [], thW: {}, thP: {}, num: {}, plW: {}, lvW: {}, tW: {}, flags: {}, perfect: 0, noTrio: 0, close: 0, allDiff: 0, big: 0, small: 0, manyMiss: 0, setCh: 0 });
+  const DEF = () => ({ own: {}, tk: 0, lg: 0, lgTop: 0, passes: 0, mvps: 0, missions: 0, fullLog: [], played: 0, wins: 0, losses: 0, lossCur: 0, lossBest: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamPlayed: 0, teamWins: 0, botWins: 0, online: 0, onlineWins: 0, hosted: 0, fast: 0, long: 0, crush: 0, night: 0, days: [], months: [], dstreak: 0, dbest: 0, today: { d: '', n: 0 }, maxDay: 0, mins: 0, flips: 0, misses: 0, chat: 0, shares: 0, reconn: 0, avatars: 0, names: 0, tuto: 0, tutoDone: 0, bug: 0, quits: 0, trophOpen: 0, themes: [], thW: {}, thP: {}, num: {}, plW: {}, lvW: {}, tW: {}, flags: {}, rec: {}, ex: {}, daily: { d: '', c: {}, done: [] }, weekly: { w: '', c: {}, done: [] }, dailyDone: 0, weeklyDone: 0, fullDays: 0, bonusXp: 0, perfect: 0, noTrio: 0, close: 0, allDiff: 0, big: 0, small: 0, manyMiss: 0, setCh: 0 });
   let S = DEF(), W = {};
   const load = () => { try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem('tp_tr'))); } catch (e) { S = DEF(); } try { W = JSON.parse(localStorage.getItem('tp_trw')) || {}; } catch (e) { W = {}; } };
   const save = () => { try { localStorage.setItem('tp_tr', JSON.stringify(S)); localStorage.setItem('tp_trw', JSON.stringify(W)); } catch (e) {} };
@@ -62,10 +62,10 @@
   ser('En ligne', 'reconn', '📡', 'Revenant', 'Te reconnecter {n} fois après une coupure', (s) => s.reconn, [1, 3, 10, 25]);
   ser('En ligne', 'chat', '💬', 'Bavard', 'Envoyer {n} messages dans le chat', (s) => s.chat, [1, 10, 50, 200]);
   /* ── Thèmes ── */
-  ser('Thèmes', 'themes', '🎨', 'Globe-trotter des thèmes', 'Jouer avec {n} thèmes différents', (s) => s.themes.length, [2, 5, 9, 14]);
+  ser('Thèmes', 'themes', '🎨', 'Globe-trotter des thèmes', 'Jouer avec {n} thèmes différents', (s) => s.themes.length, [2, 5, 10, 18]);
   TH.forEach((t) => ser('Thèmes', 'thw_' + t, THN[t][0], 'Maître ' + THN[t][1], 'Gagner {n} parties sur la table ' + THN[t][1], (s) => n0(s.thW, t), [1, 5, 15, 40]));
   TH.forEach((t) => uni('Thèmes', 'thp_' + t, THN[t][0], 'Bienvenue : ' + THN[t][1], 'Jouer une partie sur la table ' + THN[t][1], 0, (s) => n0(s.thP, t) >= 1));
-  uni('Thèmes', 'thw_all', '🌈', 'Tous les thèmes gagnés', 'Gagner au moins une partie sur chacun des 14 thèmes', 3, (s) => TH.every((t) => n0(s.thW, t) >= 1));
+  uni('Thèmes', 'thw_all', '🌈', 'Tous les thèmes gagnés', 'Gagner au moins une partie sur chacun des 18 thèmes', 3, (s) => TH.every((t) => n0(s.thW, t) >= 1));
   /* ── Profil ── */
   ser('Profil', 'avatars', '🎭', 'Caméléon', 'Changer de personnage {n} fois', (s) => s.avatars, [1, 5, 15, 40]);
   ser('Profil', 'tuto', '🎓', 'Élève', 'Ouvrir les règles en images {n} fois', (s) => s.tuto, [1, 3, 8, 20]);
@@ -110,14 +110,101 @@
   uni('Fun', 'legend', '👑', 'Légende du Trio', 'Gagner 500 parties', 3, (s) => s.wins >= 500);
   uni('Fun', 'immortal', '♾️', 'Immortel', 'Gagner 15 parties d\'affilée', 3, (s) => s.best >= 15, true);
   uni('Fun', 'trio3', '🎩', 'Hat-trick express', 'Gagner en moins de 2 minutes', 2, (s) => !!s.flags.hat, true);
+  /* ── v57 : bot Très dur ── */
+  ser('Expert', 'lvexpert', '🧠', 'Dompteur de bots', 'Gagner {n} parties contre des bots Très dur', (s) => n0(s.lvW, 'expert'), [1, 5, 20, 60]);
+  ser('Expert', 'expPlay', '🥊', 'Même pas peur', 'Terminer {n} parties contre des bots Très dur', (s) => n0(s.ex, 'expPlay'), [1, 10, 40, 120]);
+  ser('Expert', 'expTrio', '🔬', 'Plus malin que la machine', 'Réussir {n} trios contre des bots Très dur', (s) => n0(s.ex, 'expTrio'), [1, 10, 50, 200]);
+  uni('Expert', 'exp7', '💎', 'Sept en enfer', 'Battre des bots Très dur avec un trio de 7', 3, (s) => n0(s.ex, 'exp7') >= 1, true);
+  uni('Expert', 'expPerfect', '🗿', 'Intouchable', 'Battre des bots Très dur sans aucun raté', 3, (s) => n0(s.ex, 'expPerfect') >= 1, true);
+  /* ── v57 : exploits ── */
+  ser('Exploits', 'comeback', '🪃', 'Remontada', 'Gagner {n} fois après avoir eu 2 trios de retard', (s) => n0(s.ex, 'comeback'), [1, 3, 10, 25]);
+  ser('Exploits', 'first', '🥇', 'Premier servi', 'Faire le premier trio de la partie {n} fois', (s) => n0(s.ex, 'first'), [1, 10, 40, 150]);
+  ser('Exploits', 'combo', '🔁', 'Coup double', 'Faire deux trios à la suite {n} fois', (s) => n0(s.ex, 'combo'), [1, 5, 20, 60]);
+  ser('Exploits', 'xcenter', '🎯', 'Roi du milieu', 'Faire {n} trios avec seulement des cartes du centre', (s) => n0(s.ex, 'center'), [1, 3, 10, 30]);
+  ser('Exploits', 'xown', '🤲', 'Dans ma poche', 'Faire {n} trios avec 2 cartes de ta main', (s) => n0(s.ex, 'own'), [1, 10, 40, 150]);
+  ser('Exploits', 'steal', '🥷', 'Pickpocket', 'Faire {n} trios avec 3 cartes prises dans les mains', (s) => n0(s.ex, 'steal'), [1, 5, 20, 60]);
+  ser('Exploits', 'spread', '🧩', 'Puzzle', 'Faire {n} trios avec des cartes de 3 endroits différents', (s) => n0(s.ex, 'spread'), [1, 5, 20, 60]);
+  ser('Exploits', 'sansfaute2', '🧊', 'Sang-froid', 'Gagner {n} fois avec 2 ratés ou moins', (s) => n0(s.ex, 'calm'), [1, 5, 15, 40]);
+  /* ── v57 : défis du jour et de la semaine ── */
+  ser('Défis', 'dailyDone', '📌', 'Rendez-vous quotidien', 'Gagner {n} trophées du jour', (s) => s.dailyDone, [1, 10, 40, 150]);
+  ser('Défis', 'fullDays', '🌟', 'Journée parfaite', 'Gagner les 3 trophées du jour {n} fois', (s) => s.fullDays, [1, 5, 20, 60]);
+  ser('Défis', 'weeklyDone', '🗓️', 'Objectif de la semaine', 'Gagner {n} trophées de la semaine', (s) => s.weeklyDone, [1, 4, 12, 40]);
+  /* ── v58 : équipes (ligue, passes, MVP, missions) et personnages ── */
+  ser('Équipes', 'passes', '🎁', 'Passeur', 'Réussir {n} passes décisives en équipe', (s) => s.passes, [1, 10, 40, 120]);
+  ser('Équipes', 'mvps', '🌟', 'Homme du match', 'Être MVP {n} fois en équipe', (s) => s.mvps, [1, 5, 20, 60]);
+  ser('Équipes', 'missions', '🎯', 'Mission accomplie', 'Réussir {n} missions d\'équipe', (s) => s.missions, [1, 10, 30, 90]);
+  ser('Équipes', 'ligue', '🛡️', 'Grimpeur de ligue', 'Atteindre {n} points de ligue', (s) => s.lg, [100, 250, 700, 1000]);
+  ser('Collection', 'buy', '🎭', 'Recruteur', 'Débloquer {n} personnages avec des jetons', (s) => bought(s), [1, 10, 35, 86]);
+  /* ── v57 : prestige ── */
+  ser('Prestige', 'lvl', '⭐', 'Montée en grade', 'Atteindre le niveau {n}', (s) => levelOf(xpOf(s)).n, [5, 10, 20, 35]);
+  ser('Prestige', 'secrets', '🗝️', 'Chasseur de secrets', 'Débloquer {n} personnages secrets', (s) => secretCount(), [1, 3, 5, 7]);
+  uni('Prestige', 'show3', '🪟', 'Vitrine', 'Épingler 3 trophées sur ton profil', 0, (s) => !!s.flags.show3);
+  uni('Prestige', 'title', '🎖️', 'Bien titré', 'Choisir un titre sur ton profil', 0, (s) => !!s.flags.title);
+  uni('Prestige', 'imported', '📥', 'Déménagement', 'Importer un profil avec un code', 1, (s) => !!s.flags.imported);
+  uni('Profil', 'english', '🇬🇧', 'Hello!', 'Jouer en anglais', 0, (s) => !!s.flags.english, true);
   /* ── Méta : nombre de trophées ── */
   ser('Collection', 'meta', '🗃️', 'Collectionneur', 'Débloquer {n} trophées', () => Object.keys(W).filter((k) => k.indexOf('meta_') !== 0).length, [10, 50, 150, 300]);
+
+  /* XP, niveaux et titres */
+  const PTS = [10, 25, 60, 150];
+  const xpOf = (s) => LIST.reduce((a, t) => a + (W[t.id] ? PTS[t.tier] : 0), 0) + (s.played || 0) * 5 + (s.wins || 0) * 10 + (s.bonusXp || 0);
+  const need = (n) => 40 * (n - 1) * (n - 1) + 60 * (n - 1);
+  const TITLES = [[1, 'Apprenti'], [3, 'Retourneur'], [5, 'Chasseur de trios'], [8, 'Fin limier'], [12, 'Pro du trio'], [16, 'Mémoire d\'éléphant'], [20, 'Maître des cartes'], [25, 'Grand Tripoteur'], [30, 'Légende'], [40, 'Mythe vivant'], [50, 'Dieu du Trio']];
+  function levelOf(xp) { let n = 1; while (n < 99 && need(n + 1) <= xp) n++; const t = TITLES.filter((x) => x[0] <= n).pop()[1]; return { n, xp, from: need(n), to: need(n + 1), title: t }; }
+  const level = () => levelOf(xpOf(S));
+  /* Personnages secrets : conditions */
+  const SECRETS = {
+    ghost: ['Gagner 10 parties', (s) => s.wins, 10], dragon: ['Réussir 100 trios', (s) => s.trios, 100], robot: ['Battre des bots Très dur', (s) => n0(s.lvW, 'expert'), 1],
+    unicorn: ['Gagner sur 7 thèmes différents', (s) => Object.keys(s.thW || {}).length, 7], seven: ['Gagner 3 fois avec un trio de 7', (s) => s.sevens, 3],
+    sage: ['Gagner 10 trophées du jour', (s) => s.dailyDone, 10], phoenix: ['Atteindre le niveau 15', (s) => levelOf(xpOf(s)).n, 15]
+  };
+  const secret = (k) => { const c = SECRETS[k]; if (!c) return { ok: false, v: 0, need: 1, hint: '' }; const v = c[1](S) || 0; return { ok: v >= c[2], v: Math.min(v, c[2]), need: c[2], hint: c[0] }; };
+  function secretCount() { let n = 0; Object.keys(SECRETS).forEach((k) => { if (k !== 'phoenix') { if (SECRETS[k][1](S) >= SECRETS[k][2]) n++; } }); if (S.flags.phoenix) n++; return n; }
+
+  /* v58 : mini-jetons (gratuits, gagnés en jouant) et personnages à débloquer */
+  const TK = [1, 2, 4, 10]; /* jetons par trophée : bronze, argent, or, coupe */
+  const bought = (s) => Object.keys(s.own || {}).filter((k) => s.own[k] > 0).length;
+  const earned = () => LIST.reduce((a, t) => a + (W[t.id] ? TK[t.tier] : 0), 0) + (S.tk || 0);
+  const spent = () => Object.keys(S.own || {}).reduce((a, k) => a + (S.own[k] > 0 ? S.own[k] : 0), 0);
+  const tokens = () => Math.max(0, earned() - spent());
+  const owns = (n) => !!S.own && Object.prototype.hasOwnProperty.call(S.own, 'c' + n);
+  function buy(n, price) { if (owns(n)) return true; if (!(price > 0) || tokens() < price) return false; S.own['c' + n] = price; commit(); return true; }
+  function grant(n) { if (!owns(n)) { S.own['c' + n] = 0; save(); } }
+  /* v58 : récompense d'une partie en équipe (ligue, passes, MVP, mission) */
+  function team(r) { S.lg += r.points || 0; S.lgTop = Math.max(S.lgTop, S.lg); S.tk += r.tokens || 0; S.passes += r.passes || 0; if (r.mvp) S.mvps++; if (r.mission) S.missions++; return commit(false, []); }
+
+  /* Trophées du jour : 3 par jour (bronze, argent, or) + 1 de la semaine, choisis d'après la date (les mêmes pour tout le monde) */
+  /* [id, icône, texte, compteur, objectif] — un tableau par niveau */
+  const DAILY = [
+    [['play1', '🎮', 'Termine 1 partie', 'played', 1], ['trio2', '✨', 'Réussis 2 trios', 'trios', 2], ['flip15', '🃏', 'Retourne 15 cartes', 'flips', 15], ['mid', '🎲', 'Réussis un trio de 5 à 8', 'mid', 1], ['low', '🐜', 'Réussis un trio de 1 à 4', 'low', 1], ['team1', '🤝', 'Termine 1 partie en équipe', 'team', 1]],
+    [['play3', '🕹️', 'Termine 3 parties', 'played', 3], ['win1', '🏆', 'Gagne 1 partie', 'wins', 1], ['trio4', '💫', 'Réussis 4 trios', 'trios', 4], ['high', '🐘', 'Réussis un trio de 9 à 12', 'high', 1], ['flip45', '🔄', 'Retourne 45 cartes', 'flips', 45], ['teamwin', '🥳', 'Gagne 1 partie en équipe', 'teamwin', 1]],
+    [['win2', '👑', 'Gagne 2 parties', 'wins', 2], ['trio7', '🌠', 'Réussis 7 trios', 'trios', 7], ['hard', '😈', 'Termine 2 parties contre des bots Difficile ou Très dur', 'hard', 2], ['big', '👥', 'Termine 2 parties à 5 ou 6 joueurs', 'big', 2], ['calm', '🧊', 'Gagne avec 4 ratés ou moins', 'calm', 1], ['team3', '🛡️', 'Termine 3 parties en équipe', 'team', 3]]
+  ];
+  const DR = [{ tk: 3, xp: 30 }, { tk: 5, xp: 40 }, { tk: 8, xp: 60 }], DFULL = { tk: 6, xp: 60 }, WR = { tk: 25, xp: 150 };
+  const WEEKLY = [['wwin', '🏅', 'Gagne 6 parties cette semaine', 'wins', 6], ['wtrio', '🌠', 'Réussis 20 trios cette semaine', 'trios', 20], ['wplay', '🎪', 'Termine 12 parties cette semaine', 'played', 12], ['whard', '🔥', 'Termine 4 parties contre des bots Difficile ou Très dur', 'hard', 4], ['wteam', '🤝', 'Termine 6 parties en équipe cette semaine', 'team', 6]];
+  const hash = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const weekKey = (d) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return dstr(x); };
+  const todays = (ds) => { const out = []; DAILY.forEach((pool, i) => { const p = pool.filter((c) => !out.some((o) => o[3] === c[3])); out.push(p[hash(ds + ':' + i) % p.length]); }); return out; };
+  const weekly = (wk) => WEEKLY[hash(wk) % WEEKLY.length];
+  function roll(d) { const ds = dstr(d), wk = weekKey(d); if (!S.daily || S.daily.d !== ds) S.daily = { d: ds, c: {}, done: [] }; if (!S.weekly || S.weekly.w !== wk) S.weekly = { w: wk, c: {}, done: [] }; }
+  function challenges() { const d = new Date(); roll(d); const f = (c, box, r) => ({ icon: c[1], text: c[2], v: Math.min(box.c[c[3]] || 0, c[4]), need: c[4], done: box.done.includes(c[0]), xp: r.xp, tk: r.tk }); return { daily: todays(S.daily.d).map((c, i) => f(c, S.daily, DR[i])), weekly: f(weekly(S.weekly.w), S.weekly, WR), full: DFULL }; }
+  function progress(g, d) {
+    roll(d); const mt = g.myTrios || [], hard = !g.online && (g.lv === 'hard' || g.lv === 'expert');
+    const inc = { played: 1, wins: g.won ? 1 : 0, trios: mt.length, low: mt.filter((n) => n <= 4).length, mid: mt.filter((n) => n >= 5 && n <= 8).length, high: mt.filter((n) => n >= 9).length, hard: hard ? 1 : 0, big: g.players >= 5 ? 1 : 0, calm: g.won && (g.misses || 0) <= 4 ? 1 : 0, flips: g.flips || 0, team: g.team ? 1 : 0, teamwin: g.team && g.won ? 1 : 0 };
+    [S.daily, S.weekly].forEach((box) => Object.keys(inc).forEach((k) => { box.c[k] = (box.c[k] || 0) + inc[k]; }));
+    const msgs = [];
+    todays(S.daily.d).forEach((c, i) => { if (!S.daily.done.includes(c[0]) && (S.daily.c[c[3]] || 0) >= c[4]) { S.daily.done.push(c[0]); S.dailyDone++; S.bonusXp += DR[i].xp; S.tk += DR[i].tk; msgs.push('📌 Trophée du jour : ' + c[2] + ' · +' + DR[i].tk + ' 🪙'); if (todays(S.daily.d).every((x) => S.daily.done.includes(x[0])) && !S.fullLog.includes(S.daily.d)) { S.fullLog = S.fullLog.concat(S.daily.d).slice(-60); S.fullDays++; S.bonusXp += DFULL.xp; S.tk += DFULL.tk; msgs.push('🌟 Les 3 trophées du jour ! +' + DFULL.tk + ' 🪙'); } } });
+    const w = weekly(S.weekly.w); if (!S.weekly.done.includes(w[0]) && (S.weekly.c[w[3]] || 0) >= w[4]) { S.weekly.done.push(w[0]); S.weeklyDone++; S.bonusXp += WR.xp; S.tk += WR.tk; msgs.push('🗓️ Trophée de la semaine ! +' + WR.tk + ' 🪙'); }
+    return msgs;
+  }
+  /* un trio fait par moi pendant une partie */
+  function trio(i) { const E = S.ex; ['first', 'combo', 'center', 'own', 'steal', 'spread'].forEach((k) => { if (i[k]) E[k] = (E[k] || 0) + 1; }); return commit(); }
 
   const byId = {}; LIST.forEach((t) => { byId[t.id] = t; });
   /* évaluation : renvoie les trophées nouvellement débloqués */
   function evalAll() {
     const fresh = [];
-    for (let pass = 0; pass < 2; pass++) LIST.forEach((t) => { if (!W[t.id] && t.val(S) >= t.need) { W[t.id] = Date.now(); fresh.push(t); } });
+    for (let pass = 0; pass < 3; pass++) { if (levelOf(xpOf(S)).n >= 15) S.flags.phoenix = 1; LIST.forEach((t) => { if (!W[t.id] && t.val(S) >= t.need) { W[t.id] = Date.now(); fresh.push(t); } }); }
     return fresh;
   }
   /* bandeau discret */
@@ -133,7 +220,11 @@
     b.textContent = q.shift(); b.className = 'on';
     setTimeout(() => { b.className = ''; setTimeout(() => { busy = false; next(); }, 350); }, 2600);
   }
-  function commit(silent) { const f = evalAll(); save(); if (!silent) { try { banner(f); } catch (e) {} } return f; }
+  function commit(silent, msgs) {
+    const before = S.lvSeen || 0; const f = evalAll(), now = level().n; S.lvSeen = now; save();
+    if (!silent) { try { (msgs || []).forEach((m) => q.push(m)); if (before && now > before) q.push('⭐ Niveau ' + now + ' atteint !'); banner(f); next(); } catch (e) {} }
+    return f;
+  }
   const dstr = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   /* fin de partie : g = infos de la partie */
   function game(g) {
@@ -152,7 +243,13 @@
     if (g.won) { S.plW[g.players] = (S.plW[g.players] || 0) + 1; if (g.lv) S.lvW[g.lv] = (S.lvW[g.lv] || 0) + 1; }
     if (g.theme) { if (!S.themes.includes(g.theme)) S.themes.push(g.theme); S.thP[g.theme] = (S.thP[g.theme] || 0) + 1; if (g.won) S.thW[g.theme] = (S.thW[g.theme] || 0) + 1; }
     if (h < 5) S.night++;
-    S.flips += 0; /* les flips et ratés sont comptés en direct */
+    /* les flips et ratés sont comptés en direct */
+    { const E = S.ex, up = (k, n) => { E[k] = (E[k] || 0) + (n === undefined ? 1 : n); }, exp = !g.online && g.lv === 'expert';
+      if (exp) { up('expPlay'); up('expTrio', mt.length); if (g.won && mt.includes(7)) up('exp7'); if (g.won && (g.misses || 0) === 0) up('expPerfect'); }
+      if (g.won && g.comeback) up('comeback'); if (g.won && (g.misses || 0) <= 2) up('calm');
+      const R = S.rec; if (g.dur) { if (g.won && (!R.fast || g.dur < R.fast)) R.fast = Math.round(g.dur); R.long = Math.max(R.long || 0, Math.round(g.dur)); }
+      R.trios = Math.max(R.trios || 0, mt.length); R.flips = Math.max(R.flips || 0, g.flips || 0); if (g.won && (R.miss === undefined || (g.misses || 0) < R.miss)) R.miss = g.misses || 0; }
+    const dmsg = progress(g, d);
     if (g.won && (g.misses || 0) === 0 && (g.flips || 0) > 0) S.perfect++;
     if (!g.won && mt.length === 0) S.noTrio++;
     if (!g.won && mt.length === 2) S.close++;
@@ -170,31 +267,51 @@
     if (dow === 0 || dow === 6) F.weekend = 1; if (dow === 1) F.monday = 1; if (dow === 5 && h >= 18) F.friday = 1;
     if (mo === 12 && (da === 24 || da === 25)) F.noel = 1; if (mo === 12 && da === 31) F.nye = 1; if (mo === 1 && da === 1) F.ny = 1; if (mo === 2 && da === 14) F.val = 1; if (mo === 4 && da === 1) F.fish = 1;
     if (mo === 6 && da === 21) F.music = 1; if (mo === 7 && da === 14) F.bast = 1; if (mo === 10 && da === 31) F.hall = 1; if (mo === 9 && da === 1) F.rent = 1;
-    return commit();
+    return commit(false, dmsg);
   }
   /* compteur simple + évaluation */
   function add(k, n) { S[k] = (S[k] || 0) + (n === undefined ? 1 : n); return commit(); }
   function flag(k) { if (S.flags[k]) return []; S.flags[k] = 1; return commit(); }
   function quiet(k, n) { S[k] = (S[k] || 0) + (n === undefined ? 1 : n); save(); } /* flips/ratés : sans évaluation à chaque carte */
   /* page des trophées */
-  const CATS = ['Tous', 'Parties', 'Trios', 'Numéros', 'Séries', 'Équipes', 'En ligne', 'Thèmes', 'Profil', 'Fun', 'Collection'];
-  let curCat = 'Tous', curTier = -1;
+  const CATS = ['Du jour', 'Bientôt', 'Tous', 'Expert', 'Exploits', 'Prestige', 'Parties', 'Trios', 'Numéros', 'Séries', 'Équipes', 'En ligne', 'Thèmes', 'Profil', 'Fun', 'Collection'];
+  let curCat = 'Du jour', curTier = -1;
   function summary() { const c = [0, 0, 0, 0]; LIST.forEach((t) => { if (W[t.id]) c[t.tier]++; }); return { tiers: c, got: c[0] + c[1] + c[2] + c[3], total: LIST.length }; }
+  const bar = (v, max) => '<div class="trp"><s style="width:' + Math.min(100, Math.round(v / (max || 1) * 100)) + '%"></s></div>';
+  function lvHtml() { const L = level(); return '<div class="lvbox"><b class="lvn">' + L.n + '</b><div><strong>' + L.title + '</strong>' + bar(L.xp - L.from, L.to - L.from) + '<small>' + (L.xp - L.from) + ' / ' + (L.to - L.from) + ' XP avant le niveau ' + (L.n + 1) + '</small></div></div>'; }
+  const left = () => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); const min = Math.max(1, Math.ceil((m - n) / 60000)); return min >= 60 ? Math.floor(min / 60) + ' h ' + String(min % 60).padStart(2, '0') : min + ' min'; };
+  const DAYS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+  function weekDots() { let h = ''; for (let k = 6; k >= 0; k--) { const d = new Date(); d.setDate(d.getDate() - k); const ok = (S.fullLog || []).includes(dstr(d)); h += '<span class="' + (ok ? 'on' : '') + (k ? '' : ' now') + '"><i>' + (ok ? '🌟' : '·') + '</i><small translate="no">' + DAYS[d.getDay()] + '</small></span>'; } return '<div class="dweek">' + h + '</div>'; }
+  function chHtml() {
+    const c = challenges(), done = c.daily.filter((x) => x.done).length;
+    const card = (x, i) => '<div class="dtro t' + i + (x.done ? ' on' : '') + '"><i class="dmed">' + (x.done ? TIERS[i][1] : x.icon) + '</i><div class="trt"><small>' + TIERS[i][2] + '</small><b>' + x.text + '</b>' + bar(x.v, x.need) + '<em>' + x.v + ' / ' + x.need + '</em></div><div class="drw">' + (x.done ? '<span class="ok">✅</span>' : '<span>+' + x.tk + ' 🪙</span><small>+' + x.xp + ' XP</small>') + '</div></div>';
+    const w = c.weekly;
+    return '<h4 class="trh">Trophées du jour</h4><p class="tdesc dleft">⏳ Nouveaux trophées dans ' + left() + '</p>' + c.daily.map(card).join('') +
+      '<div class="dchest' + (done === 3 ? ' on' : '') + '"><i>' + (done === 3 ? '🎉' : '🎁') + '</i><div class="trt"><b>Coffre des 3 trophées</b>' + bar(done, 3) + '<em>' + done + ' / 3</em></div><div class="drw">' + (done === 3 ? '<span class="ok">✅</span>' : '<span>+' + c.full.tk + ' 🪙</span><small>+' + c.full.xp + ' XP</small>') + '</div></div>' +
+      '<h4 class="trh">Mes 7 derniers jours</h4>' + weekDots() +
+      '<h4 class="trh">Trophée de la semaine</h4><div class="dtro wk' + (w.done ? ' on' : '') + '"><i class="dmed">' + (w.done ? '🏆' : w.icon) + '</i><div class="trt"><b>' + w.text + '</b>' + bar(w.v, w.need) + '<em>' + w.v + ' / ' + w.need + '</em></div><div class="drw">' + (w.done ? '<span class="ok">✅</span>' : '<span>+' + w.tk + ' 🪙</span><small>+' + w.xp + ' XP</small>') + '</div></div>' +
+      '<p class="tdesc">Les trophées changent chaque jour et chaque lundi.</p>';
+  }
+  const tkHtml = () => '<div class="tkbar"><span><i>🪙</i> <b>' + tokens() + '</b> jetons</span><button type="button" data-shop="1">🎭 Boutique</button></div>';
+  const showcase = (ids) => (ids || []).filter((id) => byId[id] && W[id]).map((id) => byId[id]);
   function render(root) {
     if (!root) return; const sm = summary();
     const rows = [], seen = {};
-    LIST.forEach((t) => {
-      if (curCat !== 'Tous' && t.cat !== curCat) return;
+    let list = LIST;
+    if (curCat === 'Bientôt') { const nx = {}; LIST.forEach((t) => { if (!W[t.id] && !t.secret && !nx[t.ser || t.id]) nx[t.ser || t.id] = t; }); list = Object.keys(nx).map((k) => nx[k]).filter((t) => t.need > 1 && t.val(S) > 0).sort((a, b) => b.val(S) / b.need - a.val(S) / a.need).slice(0, 12); if (!list.length) rows.push('<p class="tdesc">Joue une partie pour voir tes prochains trophées.</p>'); }
+    if (curCat === 'Du jour') { rows.push(chHtml()); list = LIST.filter((t) => t.cat === 'Défis'); }
+    list.forEach((t) => {
+      if (curCat !== 'Tous' && curCat !== 'Bientôt' && t.cat !== (curCat === 'Du jour' ? 'Défis' : curCat)) return;
       if (t.ser) { if (seen[t.ser]) return; seen[t.ser] = 1; const all = LIST.filter((x) => x.ser === t.ser); const got = all.filter((x) => W[x.id]).length; if (curTier >= 0 && !all.some((x) => x.tier === curTier && W[x.id])) return;
         const nx = all.find((x) => !W[x.id]), v = t.val(S), tgt = nx ? nx.need : all[3].need, pc = Math.min(100, Math.round(v / tgt * 100));
         rows.push('<div class="trr' + (got ? ' on' : '') + '"><i class="tri">' + (got ? t.icon : '🔒') + '</i><div class="trt"><b>' + t.name + '</b><small>' + (nx ? nx.desc : 'Tous les niveaux obtenus !') + '</small><div class="trp"><s style="width:' + pc + '%"></s></div><em>' + Math.min(v, tgt) + ' / ' + tgt + '</em></div><div class="trm">' + all.map((x) => '<span class="' + (W[x.id] ? 'g t' + x.tier : '') + '" title="' + TIERS[x.tier][2] + ' · ' + x.need + '">' + (W[x.id] ? TIERS[x.tier][1] : '○') + '</span>').join('') + '</div></div>');
       } else { const got = !!W[t.id]; if (curTier >= 0 && !(got && t.tier === curTier)) return;
         rows.push('<div class="trr' + (got ? ' on' : '') + '"><i class="tri">' + (got ? t.icon : (t.secret ? '❔' : '🔒')) + '</i><div class="trt"><b>' + (!got && t.secret ? 'Trophée secret' : t.name) + '</b><small>' + (!got && t.secret ? 'À toi de le trouver…' : t.desc) + '</small></div><div class="trm"><span class="' + (got ? 'g t' + t.tier : '') + '" title="' + TIERS[t.tier][2] + '">' + (got ? TIERS[t.tier][1] : TIERS[t.tier][1].replace(/./gu, '○')) + '</span></div></div>'); }
     });
-    root.innerHTML = '<div class="trsum">' + TIERS.map((x, i) => '<button type="button" class="' + (curTier === i ? 'on' : '') + '" data-tier="' + i + '">' + x[1] + ' <b>' + sm.tiers[i] + '</b></button>').join('') + '<span>' + sm.got + ' / ' + sm.total + '</span></div><div class="trtabs">' + CATS.map((c) => '<button type="button" class="' + (c === curCat ? 'on' : '') + '" data-cat="' + c + '">' + c + '</button>').join('') + '</div><div class="trlist">' + (rows.join('') || '<p class="tdesc">Rien ici pour l\'instant.</p>') + '</div>';
-    root.onclick = (e) => { const c = e.target.closest('[data-cat]'); if (c) { curCat = c.dataset.cat; render(root); return; } const t = e.target.closest('[data-tier]'); if (t) { const v = +t.dataset.tier; curTier = curTier === v ? -1 : v; render(root); } };
+    root.innerHTML = lvHtml() + tkHtml() + '<div class="trsum">' + TIERS.map((x, i) => '<button type="button" class="' + (curTier === i ? 'on' : '') + '" data-tier="' + i + '">' + x[1] + ' <b>' + sm.tiers[i] + '</b></button>').join('') + '<span>' + sm.got + ' / ' + sm.total + '</span></div><div class="trtabs">' + CATS.map((c) => '<button type="button" class="' + (c === curCat ? 'on' : '') + '" data-cat="' + c + '">' + c + '</button>').join('') + '</div><div class="trlist">' + (rows.join('') || '<p class="tdesc">Rien ici pour l\'instant.</p>') + '</div>';
+    root.onclick = (e) => { if (e.target.closest('[data-shop]')) { window.TPShop && TPShop.open(); return; } const c = e.target.closest('[data-cat]'); if (c) { curCat = c.dataset.cat; render(root); return; } const t = e.target.closest('[data-tier]'); if (t) { const v = +t.dataset.tier; curTier = curTier === v ? -1 : v; render(root); } };
   }
   /* rétro-attribution silencieuse au chargement */
-  { const f = evalAll(); if (f.length) { save(); if (f.length) setTimeout(() => banner(f), 2500); } }
-  window.TPTr = { game, add, flag, quiet, render, summary, list: LIST, tiers: TIERS, get: () => S, won: () => W, byId, THN };
+  { if (!S.lvSeen) S.lvSeen = 0; const f = evalAll(); if (f.length) { save(); if (f.length) setTimeout(() => banner(f), 2500); } }
+  window.TPTr = { tokens, earned, bought: () => bought(S), owns, buy, grant, team, TK, game, add, flag, quiet, trio, render, summary, list: LIST, tiers: TIERS, get: () => S, won: () => W, byId, THN, level, levelOf, TITLES, challenges, secret, showcase, defaults: () => JSON.parse(JSON.stringify(DEF())) };
 })();

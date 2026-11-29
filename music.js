@@ -1,6 +1,6 @@
 /* Musiques générées par le code (aucun fichier, gratuit) : « salon » (chill funky) et « partie » (électro-pop dynamique mais aérée). */
 (function () {
-  let ac = null, master = null, bus = null, mode = 'off', timer = 0, step = 0, nextT = 0, noiseBuf = null;
+  let ac = null, master = null, bus = null, musG = null, sfxG = null, vm = 1, vs = 1, musOn = true, mode = 'off', timer = 0, step = 0, nextT = 0, noiseBuf = null;
   let muted = false; try { muted = localStorage.getItem('tp_mute') === '1'; } catch (e) {}
   const N = (m) => 440 * Math.pow(2, (m - 69) / 12);
   // Chaque mesure = 16 doubles-croches. Progression Am - F - C - G (pop), motif de mélodie accrocheur (gamme pentatonique).
@@ -92,13 +92,14 @@
       nextT += sd; step++;
     }
   }
-  function run() { clearInterval(timer); timer = 0; if (bus) { const ob = bus, n = ac.currentTime; try { ob.gain.cancelScheduledValues(n); ob.gain.setValueAtTime(ob.gain.value, n); ob.gain.linearRampToValueAtTime(0, n + .12); } catch (e) {} setTimeout(() => { try { ob.disconnect(); } catch (e) {} }, 400); bus = null; } if (mode === 'off' || muted || !ac) return; bus = ac.createGain(); bus.gain.value = 1; bus.connect(master); ac.resume && ac.resume(); step = 0; nextT = ac.currentTime + .1; timer = setInterval(sched, 120); sched(); }
+  function run() { clearInterval(timer); timer = 0; if (bus) { const ob = bus, n = ac.currentTime; try { ob.gain.cancelScheduledValues(n); ob.gain.setValueAtTime(ob.gain.value, n); ob.gain.linearRampToValueAtTime(0, n + .12); } catch (e) {} setTimeout(() => { try { ob.disconnect(); } catch (e) {} }, 400); bus = null; } if (mode === 'off' || muted || !musOn || !ac) return; bus = ac.createGain(); bus.gain.value = 1; bus.connect(musG); ac.resume && ac.resume(); step = 0; nextT = ac.currentTime + .1; timer = setInterval(sched, 120); sched(); }
   function ensure() {
     if (ac) return true;
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
     try {
       ac = new A(); master = ac.createGain(); master.gain.value = muted ? 0 : .12;
       const cp = ac.createDynamicsCompressor(); master.connect(cp); cp.connect(ac.destination);
+      musG = ac.createGain(); musG.gain.value = vm; musG.connect(master); sfxG = ac.createGain(); sfxG.gain.value = vs; sfxG.connect(master);
     } catch (e) { ac = null; return false; }
     return true;
   }
@@ -106,11 +107,11 @@
   /* Bruitages (WebAudio, aucun fichier) */
   function sfx(name) {
     if (muted || !ensure()) return; if (ac.state === 'suspended') ac.resume && ac.resume();
-    const t = ac.currentTime + .005, M = master;
+    const t = ac.currentTime + .005, M = sfxG;
     const T = (f, d, ty, v, at, cut) => tone(f, t + (at || 0), d, ty || 'sine', v, cut, M);
     const NZ = (d, hp, v, at) => noise(t + (at || 0), d, hp, v, M);
     const sw = (f0, f1, d, ty, v, at) => { const o = ac.createOscillator(), g = ac.createGain(), s = t + (at || 0); o.type = ty || 'sine'; o.frequency.setValueAtTime(f0, s); o.frequency.exponentialRampToValueAtTime(f1, s + d); env(g, s, .01, d, v); o.connect(g); g.connect(M); o.start(s); o.stop(s + d + .05); };
-    const TY = ({ cyber: 'sawtooth', pirates: 'square', space: 'sine', castle: 'triangle', jungle: 'triangle', west: 'sawtooth', hell: 'sawtooth', haunt: 'sine' })[document.documentElement.dataset.theme] || 'triangle';
+    const TY = ({ ocean: 'sine', egypt: 'sawtooth', dino: 'sawtooth', candy: 'square', cyber: 'sawtooth', pirates: 'square', space: 'sine', castle: 'triangle', jungle: 'triangle', west: 'sawtooth', hell: 'sawtooth', haunt: 'sine' })[document.documentElement.dataset.theme] || 'triangle';
     switch (name) {
       case 'tap': T(900, .06, 'triangle', .25); break;
       case 'deal': NZ(.07, 2500, .5); T(520 + Math.random() * 120, .05, 'triangle', .25); break;
@@ -132,7 +133,10 @@
     heat(x) { heatK = Math.max(.8, Math.min(1.3, x || 1)); },
     addSong(k, d) { SONG['game_' + k] = d; },
     set(m, th) { const key = m === 'game' && th && SONG['game_' + th] ? 'game_' + th : m; if (key === mode) return; mode = key; if (ac) run(); },
-    unlock() { if (!ensure()) return; if (ac.state === 'suspended') ac.resume(); if (!timer && mode !== 'off' && !muted) run(); },
+    unlock() { if (!ensure()) return; if (ac.state === 'suspended') ac.resume(); if (!timer && mode !== 'off' && !muted && musOn) run(); },
+    /* v57 : volumes séparés + musique coupée seule */
+    mix(m, s, on) { vm = m; vs = s; if (musG) musG.gain.value = vm; if (sfxG) sfxG.gain.value = vs; if (on !== musOn) { musOn = on; if (ac) { if (!on) { clearInterval(timer); timer = 0; } run(); } } },
+    get levels() { return { music: vm, sfx: vs, musicOn: musOn, playing: !!timer }; },
     toggle() { muted = !muted; try { localStorage.setItem('tp_mute', muted ? '1' : '0'); } catch (e) {} if (master) master.gain.value = muted ? 0 : .12; if (muted) { clearInterval(timer); timer = 0; } else { ensure(); run(); } return muted; },
     get muted() { return muted; }
   };

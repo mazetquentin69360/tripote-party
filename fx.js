@@ -1,6 +1,6 @@
 /* Animations plein écran quand quelqu'un fait un trio : une petite scène rigolote par personnage. */
 (function () {
-  const LITE = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  const LITE = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (() => { try { return !!JSON.parse(localStorage.getItem('tp_set')).eco; } catch (e) { return false; } })();
   if (LITE) document.documentElement.classList.add('lite');
   const K = (v) => Math.max(3, Math.round(v * (LITE ? .45 : 1)));
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -164,7 +164,7 @@
       const em = Array.from(EMO[num]);
       for (let i = 0; i < (LITE ? 8 : K(18)); i++) { const ang = i / 18 * Math.PI * 2, d = rnd(30, 60); E('fx-burst', em[i % em.length], box, { '--x': Math.cos(ang) * d + 'vw', '--y': Math.sin(ang) * d * .9 + 'vh', fontSize: rnd(26, 46) + 'px', animationDelay: rnd(0, .25) + 's' }); }
     }, 2700));
-    if (navigator.vibrate && num !== 12) navigator.vibrate([80, 40, 160, 40, 80]);
+    
     let finished = false;
     const end = (quiet) => {
       if (finished) return; finished = true;

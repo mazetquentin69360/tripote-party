@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Tripote Party</title>
-<link rel="stylesheet" href="style.css?v=56">
+<link rel="stylesheet" href="style.css?v=58">
 </head>
 <body>
 <div id="splash"><i class="sp-r"></i><i class="sp-r b"></i><div class="sp-l"><span>TRIPOTE</span><b>PARTY</b></div><i class="sp-s"></i></div>
@@ -38,7 +38,9 @@
         <button id="btn-join" class="big ghost" type="button">Rejoindre</button>
       </div>
       <button id="btn-bots" class="big ghost small" type="button">🤖 Jouer contre des bots <small id="lvtag"></small></button>
-      <div class="mini"><button id="btn-set" class="minib" type="button">⚙️ Réglages</button><button id="btn-help" class="minib" type="button">❓ Règles</button><button id="btn-troph" class="minib" type="button">🏅 Trophées</button></div>
+      <button id="btn-team" class="big team" type="button"><span>👥 Mode Équipes</span><small id="hm-lg"></small></button>
+      <div class="mini2"><button id="btn-shop" class="minib" type="button">🎭 Boutique <b>🪙 <span id="hm-tk">0</span></b></button><button id="btn-troph" class="minib" type="button">🏅 Trophées <b id="hm-day">0/3</b></button></div>
+      <div class="mini"><button id="btn-set" class="minib" type="button">⚙️ Réglages</button><button id="btn-help" class="minib" type="button">❓ Règles</button></div>
     </div>
     <div id="crew" class="crew"></div>
     <p class="foot">3 à 6 joueurs · entre potes</p>
@@ -87,13 +89,15 @@
   <!-- Profil -->
   <div id="settings" class="modal hidden"><div class="sheet setsheet">
     <h3>⚙️ Réglages</h3>
-    <div class="setsec"><div class="setlab">Thème <b id="thname">Néon</b></div><div class="ths tiles"><button type="button" data-th="neon" title="Néon">🟣</button><button type="button" data-th="haunt" title="Maison hantée">🎃</button><button type="button" data-th="xmas" title="Noël">🎄</button><button type="button" data-th="easter" title="Pâques">🐣</button><button type="button" data-th="love" title="Saint-Valentin">💘</button><button type="button" data-th="beach" title="Plage">🏖️</button><button type="button" data-th="ski" title="Ski">⛷️</button><button type="button" data-th="hell" title="Les Enfers">🔥</button><button type="button" data-th="jungle" title="Jungle">🐒</button><button type="button" data-th="space" title="Espace">🚀</button><button type="button" data-th="pirates" title="Pirates">🏴‍☠️</button><button type="button" data-th="cyber" title="Cyberpunk">🤖</button><button type="button" data-th="west" title="Far West">🤠</button><button type="button" data-th="castle" title="Moyen-Âge">🏰</button></div></div>
+    <div class="setsec"><div class="setlab">Thème <b id="thname">Néon</b></div><div class="ths tiles"><button type="button" data-th="neon" title="Néon">🟣</button><button type="button" data-th="haunt" title="Maison hantée">🎃</button><button type="button" data-th="xmas" title="Noël">🎄</button><button type="button" data-th="easter" title="Pâques">🐣</button><button type="button" data-th="love" title="Saint-Valentin">💘</button><button type="button" data-th="beach" title="Plage">🏖️</button><button type="button" data-th="ski" title="Ski">⛷️</button><button type="button" data-th="hell" title="Les Enfers">🔥</button><button type="button" data-th="jungle" title="Jungle">🐒</button><button type="button" data-th="space" title="Espace">🚀</button><button type="button" data-th="pirates" title="Pirates">🏴‍☠️</button><button type="button" data-th="cyber" title="Cyberpunk">🤖</button><button type="button" data-th="west" title="Far West">🤠</button><button type="button" data-th="castle" title="Moyen-Âge">🏰</button><button type="button" data-th="ocean" title="Océan">🐠</button><button type="button" data-th="candy" title="Pays des bonbons">🍭</button><button type="button" data-th="egypt" title="Égypte ancienne">🐪</button><button type="button" data-th="dino" title="Dinosaures">🦖</button></div></div>
     <div class="setsec"><div class="setlab">Niveau des bots</div><div class="lvs"></div></div>
+    <div id="setmore"></div>
     <button id="set-ok" class="big neon small" type="button">OK</button>
   </div></div>
   <div id="roomset" class="modal hidden"><div class="sheet setsheet">
     <h3>⚙️ Options du salon</h3>
-    <div class="setsec" id="room-th"><div class="setlab">Table</div><div class="ths tiles"><button type="button" data-th="neon" title="Néon">🟣</button><button type="button" data-th="haunt" title="Maison hantée">🎃</button><button type="button" data-th="xmas" title="Noël">🎄</button><button type="button" data-th="easter" title="Pâques">🐣</button><button type="button" data-th="love" title="Saint-Valentin">💘</button><button type="button" data-th="beach" title="Plage">🏖️</button><button type="button" data-th="ski" title="Ski">⛷️</button><button type="button" data-th="hell" title="Les Enfers">🔥</button><button type="button" data-th="jungle" title="Jungle">🐒</button><button type="button" data-th="space" title="Espace">🚀</button><button type="button" data-th="pirates" title="Pirates">🏴‍☠️</button><button type="button" data-th="cyber" title="Cyberpunk">🤖</button><button type="button" data-th="west" title="Far West">🤠</button><button type="button" data-th="castle" title="Moyen-Âge">🏰</button></div></div>
+    <div class="setsec" id="room-th"><div class="setlab">Table</div><div class="ths tiles"><button type="button" data-th="neon" title="Néon">🟣</button><button type="button" data-th="haunt" title="Maison hantée">🎃</button><button type="button" data-th="xmas" title="Noël">🎄</button><button type="button" data-th="easter" title="Pâques">🐣</button><button type="button" data-th="love" title="Saint-Valentin">💘</button><button type="button" data-th="beach" title="Plage">🏖️</button><button type="button" data-th="ski" title="Ski">⛷️</button><button type="button" data-th="hell" title="Les Enfers">🔥</button><button type="button" data-th="jungle" title="Jungle">🐒</button><button type="button" data-th="space" title="Espace">🚀</button><button type="button" data-th="pirates" title="Pirates">🏴‍☠️</button><button type="button" data-th="cyber" title="Cyberpunk">🤖</button><button type="button" data-th="west" title="Far West">🤠</button><button type="button" data-th="castle" title="Moyen-Âge">🏰</button><button type="button" data-th="ocean" title="Océan">🐠</button><button type="button" data-th="candy" title="Pays des bonbons">🍭</button><button type="button" data-th="egypt" title="Égypte ancienne">🐪</button><button type="button" data-th="dino" title="Dinosaures">🦖</button></div></div>
+    <div class="setsec" id="room-turn"><div class="setlab">Durée du tour</div><div class="ths seg"></div></div>
     <div class="setsec"><div class="setlab">Niveau des bots</div><div class="lvs" id="lvs-room"></div></div>
     <button id="roomset-ok" class="big neon small" type="button">OK</button>
   </div></div>
@@ -102,6 +106,7 @@
       <h3>Ton profil</h3>
       <input id="pf-name" maxlength="14" placeholder="Ton prénom ou pseudo" autocomplete="off">
       <p class="lbl">Choisis ton personnage</p>
+      <div id="pf-count" class="tkbar"></div>
       <div id="pf-avatars" class="avatars"></div>
       <button id="pf-ok" class="big neon" type="button">C'est parti</button>
     </div>
@@ -117,7 +122,7 @@
       <li>Si la carte retournée a le même numéro que la précédente, continue ! Sinon, c'est raté : tout se retourne et c'est au suivant.</li>
       <li>3 cartes identiques retournées = <b>trio gagné</b> : tu gardes les cartes.</li>
       <li>Chaque main est triée du plus petit au plus grand : on ne peut prendre que ses deux bouts. Tes propres cartes identiques comptent aussi.</li>
-      <li>Tu as 30 s par tour. En ligne : un code à partager, 3 à 6 joueurs.</li>
+      <li>Temps par tour : 30 s (réglable : 15, 30, 45, 60 s ou sans limite). En ligne : un code à partager, 3 à 6 joueurs.</li>
     </ul>
     <button id="btn-bug" class="big ghost small" style="margin-top:8px">🐞 Rapport de bug (à me coller)</button><textarea id="bug-txt" class="hidden" readonly rows="6" style="width:100%;margin-top:6px;font-size:11px"></textarea>
       <button id="help-ok" class="big neon small" type="button">Compris</button>
@@ -128,23 +133,34 @@
   <div id="end" class="modal hidden"></div>
   <div id="troph" class="modal hidden"><div class="sheet setsheet trsheet"><h3>🏅 Trophées <small id="trcount"></small></h3><div id="trgrid" class="trgrid"></div><button id="troph-ok" class="big neon small" type="button">OK</button></div></div>
   <button id="mutebtn" class="mutebtn" type="button" aria-label="Musique">🎵</button>
+  <div id="myprof" class="modal hidden"></div>
+  <div id="teamhub" class="modal hidden"></div>
+  <div id="shop" class="modal hidden"></div>
   <div id="toast"></div>
 </div>
-<script src="peerjs.min.js?v=56"></script>
-<script src="cards.js?v=56"></script>
-<script src="chars2.js?v=56"></script>
-<script src="home2.js?v=56"></script>
-  <script src="themes2.js?v=56"></script>
-<script src="game.js?v=56"></script>
-<script src="fx.js?v=56"></script>
-<script src="music.js?v=56"></script>
-  <script src="themes3.js?v=56"></script>
-  <script src="vic.js?v=56"></script>
-<script src="intro.js?v=56"></script>
-<script src="qr.js?v=56"></script>
-  <script src="tuto.js?v=56"></script>
-  <script src="trophies.js?v=56"></script>
-  <script src="net.js?v=56"></script>
-<script src="app.js?v=56"></script>
+<script src="peerjs.min.js?v=58"></script>
+<script src="cards.js?v=58"></script>
+<script src="chars2.js?v=58"></script>
+<script src="home2.js?v=58"></script>
+<script src="i18n.js?v=58"></script>
+<script src="prefs.js?v=58"></script>
+  <script src="themes2.js?v=58"></script>
+<script src="game.js?v=58"></script>
+<script src="fx.js?v=58"></script>
+<script src="music.js?v=58"></script>
+<script>window.TPSet && TPSet.apply();</script>
+  <script src="themes3.js?v=58"></script>
+  <script src="themes4.js?v=58"></script>
+  <script src="vic.js?v=58"></script>
+<script src="intro.js?v=58"></script>
+<script src="qr.js?v=58"></script>
+  <script src="tuto.js?v=58"></script>
+  <script src="trophies.js?v=58"></script>
+  <script src="profile.js?v=58"></script>
+  <script src="expert.js?v=58"></script>
+  <script src="shop.js?v=58"></script>
+  <script src="team.js?v=58"></script>
+  <script src="net.js?v=58"></script>
+<script src="app.js?v=58"></script>
 </body>
 </html>

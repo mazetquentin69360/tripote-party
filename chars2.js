@@ -231,7 +231,21 @@
   ];
   D2.forEach((d) => { if (!d[5].top && d[5].top !== '') d[5].top = ''; D.push(d); });
 
+  /* v57 : personnages secrets, débloqués avec les trophées (condition dans trophies.js) */
+  const halo = (c) => '<ellipse cx="100" cy="30" rx="42" ry="10" fill="none" stroke="' + c + '" stroke-width="6"/>';
+  const horns = (c, c2) => P('M66 62 Q36 44 44 12 Q58 40 84 48Z', c) + P('M134 62 Q164 44 156 12 Q142 40 116 48Z', c) + stroke('M50 24 Q58 40 70 48', c2, 3) + stroke('M150 24 Q142 40 130 48', c2, 3);
+  const SEC = [
+    ['ghost', 'Fantôme Doré', '#fde68a', '#78350f', { skin: '#fcd34d', body: '#f59e0b', head: 'r', top: halo('#fff7c2'), eyes: 'h', mouth: 'op' }],
+    ['dragon', 'Dragon de Cristal', '#a5f3fc', '#164e63', { skin: '#67e8f9', body: '#0891b2', head: 'r', top: horns('#e0f2fe', '#38bdf8'), eyes: 'g', mouth: 'fg' }],
+    ['robot', 'Robot Suprême', '#fca5a5', '#450a0a', { skin: '#cbd5e1', body: '#334155', head: 'r', top: stroke('M100 52 L100 22', '#94a3b8', 6) + '<circle cx="100" cy="18" r="10" fill="#ef4444"/>', eyes: 'v', mouth: 'zz' }],
+    ['unicorn', 'Licorne Disco', '#f5d0fe', '#701a75', { skin: '#fdf4ff', body: '#c026d3', head: 'r', top: P('M100 4 L116 56 L84 56Z', '#fde047') + stroke('M92 38 L110 32 M89 48 L113 42', '#f59e0b', 3) + P('M58 70 Q40 40 76 48 Q66 56 58 70Z', '#22d3ee') + P('M142 70 Q160 40 124 48 Q134 56 142 70Z', '#f472b6'), eyes: 'h', mouth: 'sm' }],
+    ['seven', 'Roi du Sept', '#fef08a', '#3730a3', { skin: '#fcd9b6', body: '#4338ca', head: 'r', top: P('M62 56 L58 18 L80 38 L100 8 L120 38 L142 18 L138 56Z', '#facc15') + stroke('M90 32 L112 32 L98 54', '#7c2d12', 6), eyes: 'n', mouth: 'sm' }],
+    ['sage', 'Grand Sage', '#bbf7d0', '#14532d', { skin: '#e8b98a', body: '#166534', head: 'r', top: P('M100 2 L146 62 L54 62Z', '#15803d') + '<circle cx="100" cy="36" r="7" fill="#fde047"/>', eyes: 's', mouth: 'fl', extra: P('M64 112 Q100 196 136 112 Q100 136 64 112Z', '#f8fafc') }],
+    ['phoenix', 'Phénix', '#fdba74', '#7f1d1d', { skin: '#fb923c', body: '#dc2626', head: 'r', top: P('M64 60 Q52 20 82 40 Q80 4 100 34 Q120 0 118 40 Q150 16 136 60Z', '#facc15') + P('M80 56 Q80 30 100 48 Q116 26 120 56Z', '#ef4444'), eyes: 'o', mouth: 'sm' }]
+  ];
+
   const list = D.map((d, i) => ({ n: 13 + i, name: d[0], a: d[1], b: d[2], hair: d[3], svg: '<svg class="chr" viewBox="0 16 200 280" overflow="visible">' + mk(d[5]) + '</svg>' }));
+  SEC.forEach((d) => list.push({ n: 13 + list.length, name: d[1], secret: d[0], hint: '', a: d[2], b: d[3], hair: d[3], svg: '<svg class="chr" viewBox="0 16 200 280" overflow="visible">' + mk(d[4]) + '</svg>' }));
   window.XCHARS = list;
   window.avatarName = (n) => { const c = list[n - 13]; return c ? c.name : (window.CARDS[n - 1] || {}).name; };
 })();

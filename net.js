@@ -69,8 +69,9 @@
       return { id: c.id, num: 0 };
     };
     return {
-      players: g.players.map((p) => ({ id: map(p.id), name: p.name, avatar: p.avatar, bot: p.bot, trios: p.trios, team: p.team, hand: p.hand.map((c) => show(c, p.id === vid)) })),
+      players: g.players.map((p) => ({ id: map(p.id), name: p.name, avatar: p.avatar, bot: p.bot, trios: p.trios, team: p.team, fr: p.fr, ti: p.ti, hand: p.hand.map((c) => show(c, p.id === vid)) })),
       center: g.center.map((c) => show(c, false)),
+      turnMs: g.opts ? g.opts.turnMs : 30000,
       revealed: g.revealed.map((r) => ({ src: ms(r.src), card: { id: r.card.id, num: r.card.num }, by: map(r.by) })),
       faceIds, teams: !!g.teams, teamWin: g.teamWin == null ? null : g.teamWin, turn: g.turn, phase: g.phase, winner: g.winner ? map(g.winner) : null,
       legal: g.legalMoves(vid).map(ms), _back: null
