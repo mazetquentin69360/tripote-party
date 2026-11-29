@@ -1641,3 +1641,44 @@ html[data-theme=egypt] #home{background:radial-gradient(70% 45% at 30% 30%,#fde0
 html[data-theme=dino] #home{background:radial-gradient(70% 45% at 70% 35%,#fb923c99,transparent 70%),#365314}
 html[data-theme=ocean] #home .menu,html[data-theme=candy] #home .menu,html[data-theme=egypt] #home .menu,html[data-theme=dino] #home .menu{background:#0a0a1a73}
 .ths.tiles button[data-th]{min-width:0}
+
+/* v60 : podium, titres, coffre */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;width:min(100%,360px);margin-top:4px}
+.pj{flex:1;max-width:116px;display:flex;flex-direction:column;align-items:center;min-width:0;animation:prise .7s cubic-bezier(.2,1.3,.4,1) both}
+.pj.p1{animation-delay:.7s}.pj.p2{animation-delay:.4s}.pj.p3{animation-delay:.1s}
+.pj .pface{width:64px;transform-origin:50% 100%}.pj.p1 .pface{width:92px}.pj .pface .av{width:100%}
+.pj b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 14px system-ui;color:#fff}
+.pj em{font:600 12px system-ui;color:#e9d5ff;font-style:normal;margin-bottom:4px}
+.pbase{width:100%;height:30px;display:flex;align-items:center;justify-content:center;border-radius:12px 12px 4px 4px;font:900 24px system-ui;color:#1e1b4b;background:linear-gradient(180deg,#fff,#a5b4fc)}
+.p1 .pbase{height:64px;background:linear-gradient(180deg,#fff3b0,#f5c518);box-shadow:0 0 28px #fde04788}
+.p2 .pbase{height:44px;background:linear-gradient(180deg,#f8fafc,#94a3b8)}
+.p3 .pbase{background:linear-gradient(180deg,#fed7aa,#c2713a)}
+.pj.joy .pface{animation:pjoy 1s ease-in-out 1.4s infinite}
+.pj.meh .pface{animation:pmeh 2.4s ease-in-out 1.4s infinite}
+.pj.sad .pface{animation:psad 1.2s ease 1.6s forwards}
+.pj.party .pface{animation:pjoy .55s ease-in-out infinite;filter:none}
+@keyframes prise{from{transform:translateY(90px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pjoy{0%,100%{transform:none}20%{transform:scale(1.1,.9)}50%{transform:translateY(-14px) rotate(-6deg)}75%{transform:translateY(-6px) rotate(6deg)}}
+@keyframes pmeh{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes psad{to{transform:rotate(-14deg) scale(1,.86);filter:saturate(.5) brightness(.85)}}
+.ptitles{display:flex;flex-direction:column;gap:6px;width:min(92%,340px);margin-top:6px}
+.ptit{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border-radius:12px;background:#0006;border:1px solid #ffffff2a;border-left:5px solid var(--tc);animation:pslide .5s ease both}
+.ptit b{font:900 14px system-ui;color:var(--tc)}.ptit span{font:600 13px system-ui;color:#fff}.ptit i{font-style:normal;font-weight:800}.ptit small{font-size:13px}
+.ptit.t1{--tc:#22d3ee}.ptit.t2{--tc:#f472b6}.ptit.t3{--tc:#4ade80}
+@keyframes pslide{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+.pchest{display:flex;align-items:center;justify-content:center;gap:14px;width:min(92%,340px);min-height:68px;flex:none;margin-top:6px;border-radius:16px;border:2px solid #fde047;background:#3b2a05cc;color:#fde047;font:900 17px system-ui;box-shadow:0 0 22px #fde04755;cursor:pointer}
+.pbox{position:relative;width:46px;height:30px;margin-top:8px;border-radius:4px 4px 8px 8px;background:linear-gradient(#b45309,#78350f);border:2px solid #fde047;animation:pshake 1.4s ease-in-out infinite}
+.pbox::before{content:"";position:absolute;left:-2px;right:-2px;bottom:100%;height:14px;border-radius:14px 14px 2px 2px;background:linear-gradient(#d97706,#92400e);border:2px solid #fde047;transform-origin:0 100%;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.pbox i{position:absolute;left:50%;top:-4px;width:10px;height:12px;margin-left:-5px;border-radius:3px;background:#fde047}
+.pchest.open{background:#a16207cc;color:#fff}.pchest.open .pbox{animation:none}.pchest.open .pbox::before{transform:rotate(-38deg) translateY(-6px)}.pchest.open .pbox i{box-shadow:0 -10px 18px 8px #fef08a}
+@keyframes pshake{0%,70%,100%{transform:none}76%{transform:rotate(-9deg)}82%{transform:rotate(9deg)}88%{transform:rotate(-5deg)}}
+.screen:not(.hidden),.modal:not(.hidden)>.sheet{animation:pfade .32s ease both}
+@keyframes pfade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-height:720px){.pj .pface{width:50px}.pj.p1 .pface{width:68px}.p1 .pbase{height:42px}.p2 .pbase{height:30px}.p3 .pbase{height:22px;font-size:18px}}
+.pj b{white-space:normal;text-align:center;line-height:1.15;font-size:13px}
+.victory.v2 .vcrown{font-size:36px;flex:none}
+.victory.v2 .vbtn{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px;background:#0b0620;border-top:1px solid #ffffff22;padding:10px 0 14px;flex:none;animation:none;opacity:1}
+.victory.v2 .vbtn .big{flex:1;width:auto;min-width:0;margin:0}
+.victory.v2 .vbtn .vsub{flex-basis:100%;margin:0}
+.victory.v2>*{flex-shrink:0}
+@media (max-height:720px){.victory.v2 .vtrios,.victory.v2 .vline{display:none}}

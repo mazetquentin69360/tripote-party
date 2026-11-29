@@ -740,6 +740,10 @@ L'hôte a une autre version : il doit recharger la page|The host has another ver
   rx(/^Bravo, ton équipe (\S+) a gagné !$/, (m, e) => 'Well done, your team ' + e + ' won!');
   rx(/^L'équipe (\S+) (\S+) remporte la partie$/, (m, e, n) => 'Team ' + e + ' ' + t(n) + ' wins the game');
   rx(/^(.+) remporte la partie$/, (m, a) => a + ' wins the game');
+  [['Œil de lynx', 'Eagle eye'], ["Tête en l'air", 'Scatterbrain'], ['Fouineur', 'Snooper'], ['Ouvre ton coffre', 'Open your chest']].forEach((x) => rx(new RegExp('^' + x[0] + '$'), () => x[1]));
+  rx(/^(\d+) ratés?$/, (m, n) => w(n, 'miss', 'misses'));
+  rx(/^(\d+) cartes? retournées?$/, (m, n) => w(n, 'card', 'cards') + ' flipped');
+  rx(/^\+(\d+) jetons?$/, (m, n) => '+' + w(n, 'token', 'tokens'));
   rx(/^⏱ Partie de (\d+) min (\d+) s · (\d) joueurs$/, (m, a, b, n) => '⏱ Game: ' + a + ' min ' + b + ' s · ' + n + ' players');
   rx(/^Trophée : ?(.*)$/, (m, a) => 'Trophy: ' + t(a));
   rx(/^(🥉|🥈|🥇|🏆) Trophée :$/, (m, a) => a + ' Trophy:');

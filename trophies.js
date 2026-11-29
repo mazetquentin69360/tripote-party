@@ -313,5 +313,5 @@
   }
   /* rétro-attribution silencieuse au chargement */
   { if (!S.lvSeen) S.lvSeen = 0; const f = evalAll(); if (f.length) { save(); if (f.length) setTimeout(() => banner(f), 2500); } }
-  window.TPTr = { tokens, earned, bought: () => bought(S), owns, buy, grant, team, TK, game, add, flag, quiet, trio, render, summary, list: LIST, tiers: TIERS, get: () => S, won: () => W, byId, THN, level, levelOf, TITLES, challenges, secret, showcase, defaults: () => JSON.parse(JSON.stringify(DEF())) };
+  window.TPTr = { bonus(n) { S.tk += n; save(); }, tokens, earned, bought: () => bought(S), owns, buy, grant, team, TK, game, add, flag, quiet, trio, render, summary, list: LIST, tiers: TIERS, get: () => S, won: () => W, byId, THN, level, levelOf, TITLES, challenges, secret, showcase, defaults: () => JSON.parse(JSON.stringify(DEF())) };
 })();

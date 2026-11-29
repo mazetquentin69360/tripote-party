@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '59';
+  const VERSION = '60';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p) => window.TPSet && TPSet.vibrate(p);
@@ -367,7 +367,7 @@
       gLast = d.pid;
     } catch (e) {}
   }
-  let teamRes = null;
+  let teamRes = null, chestN = 0;
   function recordGame(p) {
     try {
       if (!G || !window.TPTr) return [];
@@ -377,6 +377,7 @@
       const bot = (room && room.players || []).find((x) => x.bot);
       const res = TPTr.game({ won: !!won, team: tw != null, players: G.players.length, dur: gameT0 ? (Date.now() - gameT0) / 1000 : 0, online: role !== 'local', host: role === 'host', theme: curTheme(), lv: role === 'local' ? botLevel : (bot && bot.lvl) || botLevel, comeback: !!won && gBehind, myTrios: me.trios || [], oppMax: Math.max.apply(null, [0].concat(others.map((x) => (x.trios || []).length))), flips: gFlips, misses: gMiss });
       teamRes = null; try { if (tw != null && window.TPTeam) { teamRes = TPTeam.finish(G, { lv: role === 'local' ? botLevel : (bot && bot.lvl) || botLevel }); if (teamRes) teamRes.fresh.forEach((t) => res.push(t)); } } catch (e) { LOG.f('équipe ' + e.message); }
+      chestN = 0; if (window.TPEnd && TPTr.bonus) { chestN = TPEnd.reward(!!won); TPTr.bonus(chestN); }
       drawChip(); return res;
     } catch (e) { return []; }
   }
@@ -416,8 +417,8 @@
   }
   const H = {
     turn() { sel = null; render(); botStep(); startClock(); try { const mx = G ? Math.max.apply(null, G.players.map((x) => (x.trios || []).length)) : 0; if (window.TPMusic && TPMusic.heat) TPMusic.heat(mx >= 2 ? 1.14 : 1); } catch (e) {} if (G && G.current().id === 'me') { vib(40); if (window.TPMusic) TPMusic.sfx('turn'); } },
-    reveal() { try { if (G && G.current().id === 'me') { gFlips++; window.TPTr && TPTr.quiet('flips'); } } catch (e) {} const r = G && G.revealed; const n = r ? r.length : 0; if (window.TPMusic) TPMusic.sfx(n >= 2 && r[n - 1].card.num === r[n - 2].card.num ? 'match' : 'flip'); render(); },
-    mismatch() { try { if (G && G.current().id === 'me') { vib([30, 50, 30]); gMiss++; window.TPTr && TPTr.quiet('misses'); } } catch (e) {} sel = null; stopClock(); oops(); if (window.TPMusic) TPMusic.sfx('miss'); render(); },
+    reveal() { try { if (G && window.TPEnd) TPEnd.flip(G.current().id); if (G && G.current().id === 'me') { gFlips++; window.TPTr && TPTr.quiet('flips'); } } catch (e) {} const r = G && G.revealed; const n = r ? r.length : 0; if (window.TPMusic) TPMusic.sfx(n >= 2 && r[n - 1].card.num === r[n - 2].card.num ? 'match' : 'flip'); render(); },
+    mismatch() { try { if (G && window.TPEnd) TPEnd.miss(G.current().id); if (G && G.current().id === 'me') { vib([30, 50, 30]); gMiss++; window.TPTr && TPTr.quiet('misses'); } } catch (e) {} sel = null; stopClock(); oops(); if (window.TPMusic) TPMusic.sfx('miss'); render(); },
     flipback() { render(); },
     show() { if (window.TPMusic) TPMusic.sfx('match'); render(); },
     trio(d) {
@@ -479,7 +480,7 @@
     } else go();
   }
   function startGame(skipIntro) {
-    stopGame(true); window.TPTeam && TPTeam.reset(); try { window.TPMusic && TPMusic.heat && TPMusic.heat(1); } catch (e) {} gameT0 = Date.now(); gFlips = 0; gMiss = 0; gLast = null; gBehind = false;
+    stopGame(true); window.TPTeam && TPTeam.reset(); try { window.TPMusic && TPMusic.heat && TPMusic.heat(1); } catch (e) {} gameT0 = Date.now(); window.TPEnd && TPEnd.reset(); gFlips = 0; gMiss = 0; gLast = null; gBehind = false;
     role = room.online ? 'host' : 'local';
     setTheme(role === 'local' ? (PS('botTheme') ? savedTheme() : 'neon') : (room.theme || curTheme()), true);
     if (room.mode === 'teams' && teamsOk()) { const T = room.players.length / 2, ord = []; for (let k = 0; k < 2; k++) for (let t = 0; t < T; t++) ord.push(room.players.filter((p) => p.team === t)[k]); room.players = ord; }
@@ -519,7 +520,7 @@
   /* Invité : applique ce que l'hôte envoie */
   function guestEvent(m) {
     if (m.t === 'start') {
-      gameT0 = Date.now(); gFlips = 0; gMiss = 0; gLast = null; gBehind = false; if (!m.rj) window.TPTeam && TPTeam.reset();
+      gameT0 = Date.now(); window.TPEnd && TPEnd.reset(); gFlips = 0; gMiss = 0; gLast = null; gBehind = false; if (!m.rj) window.TPTeam && TPTeam.reset();
       LOG.f('invité: start' + (m.rj ? ' reprise' : ''));
       if (m.th) setTheme(m.th, true);
       gen++; els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#end').classList.add('hidden'); role = 'guest'; hold = [];
@@ -895,22 +896,25 @@
     const avn = win ? profile.av : (p.avatar || 1), c = ALL[avn - 1] || CH[0];
     const allT = tw != null ? [].concat.apply([], G.players.filter((x) => x.team === tw).map((x) => x.trios || [])) : (p.trios || []);
     const trios = allT.map((t, i) => '<i style="background:' + CH[t - 1].a + ';animation-delay:' + (1.6 + i * .18) + 's">' + t + '</i>').join('');
+    const isW = (x) => (tw != null ? x.team === tw : x.id === p.id), ranked = G.players.slice().sort((x, y) => (isW(y) - isW(x)) || (y.trios || []).length - (x.trios || []).length || x.hand.length - y.hand.length);
+    const rank = (x, i) => (tw != null ? (isW(x) ? 1 : 2) : i + 1), nm = (x) => (x.id === 'me' ? 'Toi' : esc(x.name)), face = (x) => av(x.id === 'me' ? profile.av : (x.avatar || 1), 'playing' + frc(x.id === 'me' ? profile.frame : x.fr));
+    const podHtml = window.TPEnd ? TPEnd.podium(ranked, rank, nm, face) : '', teamChest = window.TPTr && window.TPEnd ? chestN : 0;
     const look2 = (window.TPVic && TPVic.style && TPVic.style(curTheme())) || { crown: '👑', title: 'VICTOIRE', line: '' };
     const tr = (x) => (window.TPI18n ? TPI18n.t(x) : x); const title = tr(look2.title) + (win ? (window.TPI18n && TPI18n.lang === 'en' ? '!' : ' !') : '');
     $('#end').innerHTML = '<div class="victory v2" data-vth="' + curTheme() + '" style="--a:' + c.a + ';--b:' + c.b + '"><canvas class="vbg"></canvas><div class="vshade"></div>' +
-      '<div class="vcrown">' + look2.crown + '</div><div class="vpod"><div class="vfig">' + av(avn, 'playing' + frc(win ? profile.frame : p.fr)) + '</div><div class="vbase"><b>1</b></div></div>' +
+      '<div class="vcrown">' + look2.crown + '</div>' +
       '<div class="vtitle' + (title.length > 11 ? ' long' : '') + '" aria-label="' + title + '">' + title.split(' ').map((w, wi) => '<span class="vw">' + Array.from(w).map((l, i) => '<b style="animation-delay:' + (.5 + (wi * 6 + i) * .06) + 's">' + l + '</b>').join('') + '</span>').join(' ') + '</div>' + (look2.line ? '<p class="vline">' + look2.line + '</p>' : '') +
       '<div class="vname">' + (tw != null ? (win ? 'Bravo, ton équipe ' + TM[tw].e + ' a gagné !' : 'L\'équipe ' + TM[tw].e + ' ' + TM[tw].n + ' remporte la partie') : (win ? 'Bravo, c\'est toi !' : esc(p.name) + ' remporte la partie')) + '</div>' +
-      '<p class="vsub">' + (allT.includes(7) ? 'Trio de 7 : victoire immédiate !' : (tw != null ? '3 trios pour l\'équipe' : '3 trios réussis')) + '</p><div class="vtrios">' + trios + '</div>' + (tw != null && window.TPTeam ? TPTeam.endHtml(teamRes) : '') +
+      '<p class="vsub">' + (allT.includes(7) ? 'Trio de 7 : victoire immédiate !' : (tw != null ? '3 trios pour l\'équipe' : '3 trios réussis')) + '</p><div class="vtrios">' + trios + '</div>' + podHtml + (window.TPEnd ? TPEnd.chest(teamChest) : '') + (tw != null && window.TPTeam ? TPTeam.endHtml(teamRes) : '') +
       (function () { try {
-        const isW = (x) => (tw != null ? x.team === tw : x.id === p.id), ps = G.players.slice().sort((x, y) => (isW(y) - isW(x)) || (y.trios || []).length - (x.trios || []).length);
-        const dur = gameT0 ? Math.round((Date.now() - gameT0) / 1000) : 0, med = ['🥇', '🥈', '🥉'];
-        return '<div class="vrank">' + ps.map((x, i) => '<div class="vr' + (x.id === 'me' ? ' mine' : '') + '" style="animation-delay:' + (1.8 + i * .12) + 's"><span class="vm">' + (med[i] || (i + 1)) + '</span><span class="va">' + av(x.id === 'me' ? profile.av : (x.avatar || 1), 'playing') + '</span><b' + (x.id === 'me' ? '' : ' translate="no"') + '>' + (x.id === 'me' ? 'Toi' : esc(x.name)) + '</b><em>' + (x.trios || []).length + ' trio' + ((x.trios || []).length > 1 ? 's' : '') + ' · ' + x.hand.length + ' carte' + (x.hand.length > 1 ? 's' : '') + '</em></div>').join('') + '</div>' +
+        const dur = gameT0 ? Math.round((Date.now() - gameT0) / 1000) : 0;
+        return (window.TPEnd ? TPEnd.titles(ranked, nm) : '') + (ranked.length > 3 ? '<div class="vrank">' + ranked.slice(3).map((x, i) => '<div class="vr' + (x.id === 'me' ? ' mine' : '') + '" style="animation-delay:' + (1.8 + i * .12) + 's"><span class="vm">' + rank(x, i + 3) + '</span><span class="va">' + face(x) + '</span><b' + (x.id === 'me' ? '' : ' translate="no"') + '>' + nm(x) + '</b><em>' + (x.trios || []).length + ' trio' + ((x.trios || []).length > 1 ? 's' : '') + ' · ' + x.hand.length + ' carte' + (x.hand.length > 1 ? 's' : '') + '</em></div>').join('') + '</div>' : '') +
           (dur ? '<p class="vstat">⏱ Partie de ' + Math.floor(dur / 60) + ' min ' + (dur % 60) + ' s · ' + G.players.length + ' joueurs</p>' : '');
-      } catch (e) { return ''; } })() +
+      } catch (e) { LOG.f('fin ' + e.message); return ''; } })() +
       (fresh.length ? '<div class="vtro">' + fresh.slice(0, 2).map((t) => '<span>' + TPTr.tiers[t.tier][1] + ' Trophée : <b>' + t.name + '</b></span>').join('') + (fresh.length > 2 ? '<span>🏅 +' + (fresh.length - 2) + ' autres trophées (menu 🏅)</span>' : '') + '</div>' : '') +
       '<div class="vbtn">' + (role === 'guest' ? '<p class="vsub">L\'hôte peut relancer une partie.</p>' : '<button id="e-again" class="big neon" type="button">Rejouer</button>') + '<button id="e-home" class="big ghost" type="button">Accueil</button></div></div>';
     $('#end').classList.remove('hidden');
+    if (window.TPEnd) TPEnd.wire($('#end'), () => { vib([40, 40, 120]); if (window.TPMusic) TPMusic.sfx('match'); confetti(); });
     if (window.TPVic) { try { if (stopBg) stopBg(); stopBg = TPVic.run($('#end .vbg'), curTheme()); } catch (e) {} }
     if ($('#e-again')) $('#e-again').onclick = () => { if (stopBg) { stopBg(); stopBg = null; } $('#end').classList.add('hidden'); startGame(true); };
     $('#e-home').onclick = () => { stopGame(); show('home'); };
