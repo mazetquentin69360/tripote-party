@@ -127,6 +127,8 @@
   const emo = (n) => { const e = Array.from(EMO[n]); let h = ''; for (let i = 0; i < K(14); i++) h += '<i class="emo" style="left:' + ((i * 29 + 7) % 92) + '%;top:' + ((i * 47 + 11) % 88) + '%;font-size:' + (22 + (i % 4) * 9) + 'px;animation-delay:' + (-(i % 6) * .7) + 's">' + e[i % e.length] + '</i>'; return h; };
   const bgHtml = (n) => blobs + '<i class="bignum">' + n + '</i>' + (LITE ? '' : (SCENERY[n] || '')) + emo(n) + '<i class="sweep"></i><i class="vig"></i>';
 
+  let curStop = null;
+  window.stopTrio = function () { if (curStop) curStop(true); };
   window.playTrio = function (num, who, done, count) {
     const fx = document.getElementById('fx');
     const c = window.CARDS[num - 1], th = THEME[num];
@@ -164,12 +166,13 @@
     }, 2700));
     if (navigator.vibrate && num !== 12) navigator.vibrate([80, 40, 160, 40, 80]);
     let finished = false;
-    const end = () => {
+    const end = (quiet) => {
       if (finished) return; finished = true;
       later.splice(0).forEach(clearTimeout);
       fx.classList.remove('on'); fx.classList.add('hidden'); fx.innerHTML = ''; document.documentElement.classList.remove('fxon');
-      done && done();
+      curStop = null; if (!quiet) done && done();
     };
+    curStop = end;
     fx.onclick = null; /* pas de saut : l'animation va jusqu'au bout */
     later.push(setTimeout(end, th.dur));
   };

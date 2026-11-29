@@ -1198,3 +1198,29 @@ html[data-theme=hell] #mdeco i{top:auto;bottom:-8%;animation-name:mrise}
 @keyframes mrise{from{transform:translateY(0) rotate(-10deg)}to{transform:translateY(-110vh) rotate(20deg)}}
 html:not([data-theme=neon]) #home::before{display:none}
 html.lite #mdeco i:nth-child(n+6){display:none}
+/* v46 : scènes d'accueil */
+.hz{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hz .tw{animation:hztw 3s ease-in-out infinite}@keyframes hztw{50%{opacity:.25}}
+.hz .bob{animation:hzbob 3.2s ease-in-out infinite}@keyframes hzbob{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.hz .bob2{animation:hzbob2 2.4s ease-in-out infinite}@keyframes hzbob2{50%{transform:translateY(-8px)}}
+.hz .drift{animation:hzdr 26s linear infinite alternate}@keyframes hzdr{to{transform:translateX(90px)}}
+.hz .beat{animation:hzbeat 1.1s ease-in-out infinite}@keyframes hzbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.07)}30%{transform:scale(.99)}45%{transform:scale(1.05)}}
+.hz .glow{animation:hzgl 2.4s ease-in-out infinite}@keyframes hzgl{50%{opacity:.6}}
+.hz .lava{animation:hzlv 1.8s ease-in-out infinite alternate}@keyframes hzlv{to{opacity:.65}}
+.hz .erupt circle{animation:hzer 2.4s ease-out infinite;transform-box:fill-box}@keyframes hzer{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),-210px);opacity:0}}
+.hz .fly{animation:hzfly 7s ease-in-out infinite alternate;transform-box:fill-box}@keyframes hzfly{to{translate:60px -26px}}
+.hz .sway{animation:hzsw 4s ease-in-out infinite alternate}@keyframes hzsw{to{transform:rotate(5deg)}}
+.hz .spin{animation:hzsp 30s linear infinite;transform-origin:300px 150px}@keyframes hzsp{to{transform:rotate(360deg)}}
+.hz .wave{animation:hzwv 5s ease-in-out infinite alternate}.hz .wave2{animation:hzwv 4s ease-in-out infinite alternate-reverse}@keyframes hzwv{to{transform:translateX(-40px)}}
+.hz .sail{animation:hzsl 14s linear infinite alternate}@keyframes hzsl{to{translate:170px 0}}
+.hz .up{animation:hzup linear infinite;transform-box:fill-box}@keyframes hzup{from{translate:0 0;opacity:.9}to{translate:20px -820px;opacity:0}}
+.hz .lift{animation:hzlf 12s linear infinite}@keyframes hzlf{from{transform:translate(40px,360px)}to{transform:translate(350px,150px)}}
+.hz .skier{animation:hzsk 6s ease-in infinite}@keyframes hzsk{from{transform:translate(200px,215px);opacity:0}8%{opacity:1}to{transform:translate(70px,740px);opacity:1}}
+#home .hz+i,#home .hz~i{opacity:.4}
+html.lite .hz .erupt,html.lite .hz .up:nth-child(n+6){display:none}
+html[data-theme=easter] #home,html[data-theme=beach] #home{--txt:#1f2937}
+html[data-theme=easter] #home .menu button,html[data-theme=beach] #home .menu button{backdrop-filter:none}
+html:not([data-theme=neon]) #home .peaks{display:none}
+html:not([data-theme=neon]) #home .menu{background:#0b061880;border-radius:22px;padding:12px 12px 14px;margin:0 8px}
+html[data-theme=easter] #home .menu,html[data-theme=beach] #home .menu{background:#1e1b4b73}
+html[data-theme=easter] #home,html[data-theme=beach] #home{--txt:#f8fafc}
