@@ -62,7 +62,7 @@
     env(g, t, .002, d, vol); s.connect(f); f.connect(g); g.connect(dest || bus || master); s.start(t); s.stop(t + d + .05);
   }
   /* ── moteur musical v61 : instruments, écho, réverbération, ambiances ── */
-  let heatK = 1, cur = null, GR = null, theme = 'neon';
+  let heatK = 1, cur = null, theme = 'neon';
   function rig(ctx, out, song, lite) {
     const G = { ctx, song, in: ctx.createGain() };
     G.in.connect(out);
@@ -210,24 +210,64 @@
       /* coup de cymbale au début de chaque nouvelle partie */
       if (k === 0 && bar === 0 && FORM[(idx + FORM.length - 1) % FORM.length] !== sec) nz(G, t, 1.4, 'highpass', 5000, .16, { rev: .5 });
     }
+    /* v64 : couche « club » en partie — claps, charleston ouvert, montée avant chaque partie, impact et contre-chant */
+    if (!calm && sec !== 'p') {
+      const b4 = s.n / 4;
+      if (sec === 'b' && (k === b4 || k === b4 * 3)) drum(G, t, 'c', .7);
+      if (k % 4 === 2) drum(G, t2, 'o', sec === 'b' ? .75 : .45);
+      if (sec === 'b' && k % 4 === 0 && s.k[k] !== 'x') drum(G, t, 'x', .55);
+      if (sec === 'b' && k % 2 === 0) play(G, t2, dg(s, root + [0, 4, 7, 4, 2, 7, 4, 9][(k / 2) % 8]) + 12, sd * 1.1, INS.pluck, { v: .045, pan: k % 4 ? .55 : -.55, dly: .4 });
+      if (k % 4 === 2 && sec === 'b') play(G, t2, dg(s, root) - 12, sd * 1.4, BASS.synth, { v: .12 });
+      if (lastBar && k === 0) nz(G, t, sd * s.n, 'bandpass', 300, .13, { a: sd * s.n * .95, to: 7000, q: 1.5, rev: .4 });
+    }
+    if (!calm && k === 0 && bar === 0 && sec === 'b') { drum(G, t, 'T', 1); nz(G, t, 1.6, 'highpass', 4000, .2, { rev: .6 }); }
     if (s.horn && k === 0 && sec === 'b' && bar % 2 === 0) [0, 4].forEach((i) => play(G, t, dg(s, root + i), sd * 12, INS.brass, { v: .06 }));
     if (k === 0 && s.amb.length && (barN % 2 === 0 || sec === 'p')) ambient(G, t + sd * (sec === 'p' ? 0 : 6), s.amb[(barN >> 1) % s.amb.length], sd * s.n * 1.6);
   }
   const tempo = (s, calm) => 60 / (s.bpm * (calm ? .82 : heatK * 1.05)) / 4;
+  /* v64 : chaque bloc de 2 mesures est calculé à l'avance puis rejoué ; si le téléphone est en retard, on rejoue le dernier bloc au lieu de couper */
+  const CH = 2, TAIL = 2.2, SR = 32000, cache = new Map();
+  let token = 0, pos = 0, busy = false, queue = [], lastItem = null, lite = false;
+  function render(th, ci, calm, hk) {
+    const key = [th, ci, calm ? 1 : 0, calm ? 0 : hk, lite ? 1 : 0].join(':');
+    if (cache.has(key)) return cache.get(key);
+    const song = SONG[th], sd = tempo(song, calm), dur = CH * song.n * sd;
+    const A = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = new A(2, Math.ceil(SR * (dur + TAIL)), SR);
+    const out = c.createGain(), lo = c.createBiquadFilter(), hi = c.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 150; lo.gain.value = 3; hi.type = 'highshelf'; hi.frequency.value = 5500; hi.gain.value = 2.5;
+    out.gain.setValueAtTime(1, dur + TAIL - .3); out.gain.linearRampToValueAtTime(0, dur + TAIL - .01); out.connect(lo); lo.connect(hi); hi.connect(c.destination);
+    const G = rig(c, out, song, lite); G.name = th;
+    for (let i = 0; i < CH * song.n; i++) stepAt(G, ci * CH * song.n + i, i * sd, sd, calm);
+    const p = new Promise((ok, ko) => { c.oncomplete = (e) => ok({ buf: e.renderedBuffer, dur }); const r = c.startRendering(); if (r && r.catch) r.catch(ko); });
+    p.catch(() => cache.delete(key)); cache.set(key, p);
+    while (cache.size > 30) cache.delete(cache.keys().next().value);
+    return p;
+  }
+  function put(item, ci) {
+    const src = ac.createBufferSource(), at = Math.max(nextT, ac.currentTime + .05); src.buffer = item.buf; src.connect(bus); src.start(at);
+    nextT = at + item.dur; lastItem = item; queue = queue.filter((q) => q.at + q.dur + TAIL > ac.currentTime); queue.push({ src, at, dur: item.dur, ci });
+  }
   function sched() {
-    if (!ac || mode === 'off' || !GR) return;
-    const calm = mode === 'menu';
-    if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
-    while (nextT < ac.currentTime + .4) { const sd = tempo(GR.song, calm); stepAt(GR, step, nextT, sd, calm); nextT += sd; step++; }
+    if (!ac || mode === 'off' || !bus) return;
+    const calm = mode === 'menu', left = nextT - ac.currentTime;
+    if (busy) { if (lastItem && left < .15) put(lastItem, pos); return; }
+    if (lastItem && left > lastItem.dur + .6) return;
+    busy = true; const my = token, ci = pos;
+    render(theme, ci, calm, heatK).then((item) => { if (my !== token) return; busy = false; put(item, ci); pos = (ci + 1) % (FORM.length / CH); sched(); }, () => { if (my === token) busy = false; });
   }
   function run() {
-    clearInterval(timer); timer = 0;
-    if (bus) { const ob = bus, n = ac.currentTime; try { ob.gain.cancelScheduledValues(n); ob.gain.setValueAtTime(ob.gain.value, n); ob.gain.linearRampToValueAtTime(0, n + .25); } catch (e) {} setTimeout(() => { try { ob.disconnect(); } catch (e) {} }, 2000); bus = null; GR = null; }
+    clearInterval(timer); timer = 0; token++; busy = false; queue = []; lastItem = null;
+    if (bus) { const ob = bus, n = ac.currentTime; try { ob.gain.cancelScheduledValues(n); ob.gain.setValueAtTime(ob.gain.value, n); ob.gain.linearRampToValueAtTime(0, n + .25); } catch (e) {} setTimeout(() => { try { ob.disconnect(); } catch (e) {} }, 2000); bus = null; }
     if (mode === 'off' || muted || !musOn || !ac) return;
-    bus = ac.createGain(); bus.gain.setValueAtTime(0, ac.currentTime); bus.gain.linearRampToValueAtTime(.85, ac.currentTime + .6); bus.connect(musG || master);
-    const lite = document.documentElement.classList.contains('lite');
-    GR = rig(ac, bus, SONG[theme] || SONG.neon, lite); GR.name = SONG[theme] ? theme : 'neon';
-    step = 0; nextT = ac.currentTime + .08; sched(); timer = setInterval(sched, 90);
+    bus = ac.createGain(); bus.gain.setValueAtTime(0, ac.currentTime); bus.gain.linearRampToValueAtTime(.8, ac.currentTime + .6); bus.connect(musG || master);
+    lite = document.documentElement.classList.contains('lite');
+    pos = 0; nextT = ac.currentTime + .05; sched(); timer = setInterval(sched, 120);
+  }
+  /* accélération en direct : on remplace les blocs pas encore commencés */
+  function retime() {
+    if (!ac || !bus || mode !== 'game') return;
+    const later = queue.filter((q) => q.at > ac.currentTime + .1);
+    if (later.length) { later.forEach((q) => { try { q.src.stop(); } catch (e) {} }); nextT = later[0].at; pos = later[0].ci; queue = queue.filter((q) => later.indexOf(q) < 0); }
+    token++; busy = false; sched();
   }
   /* rendu hors ligne d'un extrait (tests et écoute) */
   function preview(th, secs, calm, from) {
@@ -272,7 +312,8 @@
   }
   const api = {
     sfx,
-    heat(x) { heatK = Math.max(.8, Math.min(1.3, x || 1)); },
+    heat(x) { const v = Math.max(.8, Math.min(1.3, x || 1)); if (v === heatK) return; heatK = v; retime(); },
+    get tempoFactor() { return heatK; },
     addSong() {}, preview, songs: () => Object.keys(SONG),
     set(m, th) { const nt = th && SONG[th] ? th : theme; if (m === mode && nt === theme) return; mode = m; theme = nt; heatK = m === 'menu' ? 1 : heatK; if (ac) run(); },
     unlock() { if (!ensure()) return; if (ac.state === 'suspended') ac.resume(); if (!timer && mode !== 'off' && !muted && musOn) run(); },

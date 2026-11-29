@@ -23,7 +23,17 @@
   const chest = (n) => (n ? '<button type="button" class="pchest" data-n="' + n + '"><span class="pbox"><i></i></span><span class="ptxt">Ouvre ton coffre</span></button>' : '');
   function wire(root, onOpen) {
     const c = root.querySelector('.pchest'); if (!c) return;
-    c.onclick = () => { if (c.classList.contains('open')) return; c.classList.add('open'); c.querySelector('.ptxt').textContent = '+' + c.dataset.n + (c.dataset.n > 1 ? ' jetons' : ' jeton'); root.querySelectorAll('.pj').forEach((p) => { p.classList.add('party'); }); onOpen(); };
+    c.onclick = () => { if (c.classList.contains('open')) return; c.classList.add('open'); c.querySelector('.ptxt').textContent = '+' + c.dataset.n + (c.dataset.n > 1 ? ' jetons' : ' jeton'); root.querySelectorAll('.pj').forEach((p) => { p.classList.add('party'); });  onOpen(); };
   }
-  window.TPEnd = { reset() { S = {}; }, flip(id) { get(id).flips++; }, miss(id) { get(id).miss++; }, podium, titles, chest, wire, reward: (won) => (won ? 3 : 1) };
+  /* v64 : coffres rares — tous les 3 succès d'affilée (10 jetons) et toutes les 10 victoires (25 jetons) */
+  const reward = (won, cur, wins) => (won ? (cur > 0 && cur % 3 === 0 ? 10 : 0) + (wins > 0 && wins % 10 === 0 ? 25 : 0) : 0);
+  const progress = (cur, wins) => '<p class="pchp">🎁 Prochain coffre : série <b>' + (cur % 3) + ' / 3</b> victoires d\'affilée · ou <b>' + (wins % 10) + ' / 10</b> victoires</p>';
+  /* v64 : en équipes, seule l'équipe gagnante est montrée, avec tous ses membres et leurs chiffres */
+  function teamWin(team, members, name, face) {
+    const sum = (f) => members.reduce((a, x) => a + f(x), 0), nb = (x) => (x.trios || []).length;
+    return '<div class="twin"><div class="twh"><i>' + team[0] + '</i><b>' + team[1] + '</b><small>Équipe gagnante</small></div>' +
+      '<div class="podium team n' + members.length + '">' + members.map((x) => '<div class="pj joy"><div class="pface">' + face(x) + '</div><b' + (x.id === 'me' ? '' : ' translate="no"') + '>' + name(x) + '</b><div class="pstats"><span><b>' + nb(x) + '</b><small>' + (nb(x) > 1 ? 'trios' : 'trio') + '</small></span><span><b>' + get(x.id).flips + '</b><small>cartes</small></span><span><b>' + get(x.id).miss + '</b><small>' + (get(x.id).miss > 1 ? 'ratés' : 'raté') + '</small></span></div></div>').join('') + '</div>' +
+      '<div class="twsum"><span>✨ <b>' + sum(nb) + '</b> trios</span><span>🃏 <b>' + sum((x) => get(x.id).flips) + '</b> cartes retournées</span><span>🎯 <b>' + Math.round(100 * (1 - sum((x) => get(x.id).miss) / Math.max(1, sum((x) => get(x.id).miss) + sum(nb)))) + ' %</b> de réussite</span></div></div>';
+  }
+  window.TPEnd = { reset() { S = {}; }, flip(id) { get(id).flips++; }, miss(id) { get(id).miss++; }, podium, titles, chest, wire, reward, progress, teamWin };
 })();

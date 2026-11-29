@@ -114,5 +114,5 @@
     return { _c: () => conn, send(d) { conn && conn.send(d); }, close() { dead = true; clearTimeout(to); try { peer.destroy(); } catch (e) {} } };
   }
 
-  window.Net = { host, join, View, snapshot };
+  window.Net = { host, join, View, snapshot, peer: (id) => new (P())(id, ICE) };
 })();

@@ -1,12 +1,15 @@
-/* v58 : boutique de personnages. Les mini-jetons se gagnent en jouant (trophées, équipes) : aucun argent réel. */
+/* v64 : boutique (personnages, auras, cadres, danses, compagnons). Les mini-jetons se gagnent en jouant (trophées, équipes) : aucun argent réel. */
 (function () {
   /* clé, nom, prix de base, personnages */
   const RAR = [
     ['free', 'Offert', 0, [13, 17, 22, 25, 27, 28, 39, 44, 45, 64, 65, 67]],
     ['commun', 'Commun', 40, []],
+    ['peucommun', 'Peu commun', 75, []],
     ['atypique', 'Atypique', 120, []],
     ['rare', 'Rare', 350, [16, 20, 24, 29, 30, 36, 37, 38, 40, 46, 48, 49, 52, 56, 60, 63, 69, 72, 73, 79, 88, 93, 99, 101, 102, 104, 105, 109]],
+    ['superrare', 'Super rare', 550, []],
     ['epique', 'Épique', 800, [18, 19, 32, 33, 34, 47, 53, 54, 58, 59, 84, 85, 86, 87, 103, 106, 107, 108]],
+    ['elite', 'Élite', 1150, []],
     ['ultra', 'Ultra rare', 1600, []],
     ['legendaire', 'Légendaire', 3000, [35, 51, 55, 80, 81, 82, 83, 95, 96, 110]]
   ];
@@ -21,7 +24,18 @@
   const owned = (n) => { const c = char(n); if (!c) return true; if (c.secret) return !!(window.TPProfile && TPProfile.unlocked(c)); return rarIdx(n) === 0 || TPTr.owns(n); };
   const price = (n) => Math.round(RAR[rarIdx(n)][2] * (1 + STEP * TPTr.bought()));
   const count = () => { const l = chars(); return { got: l.filter((c) => owned(c.n)).length, total: l.length }; };
-  let H = null, filter = 'all', ask = 0, onChange = null;
+  let H = null, filter = 'all', ask = 0, onChange = null, kind = 'char';
+  const C = () => window.TPCos;
+  const TABS = () => [['char', '🎭', 'Persos']].concat(Object.keys(C().KINDS).map((k) => [k, C().KINDS[k].icon, C().KINDS[k].name]));
+  const kindBar = () => '<div class="shkinds">' + TABS().map((t) => '<button type="button" class="' + (kind === t[0] ? 'on' : '') + '" data-kind="' + t[0] + '"><i>' + t[1] + '</i><small>' + t[2] + '</small></button>').join('') + '</div>';
+  const RN = { ultra: 'Ultra rare', legendaire: 'Légendaire' };
+  /* aperçu : mon personnage avec l'objet porté */
+  const look = (it, extra) => { const p = H.get() || { av: 13 }, o = Object.assign({}, p); o[C().KINDS[it.kind].field] = it.id; return H.av(p.av, (extra || '') + C().classes(C().pack({ frame: it.kind === 'frame' ? it.id : o.frame, aura: o.aura, dance: it.kind === 'dance' ? it.id : '', pet: o.pet }))); };
+  const worn = (it) => { const p = H.get(); return !!p && p[C().KINDS[it.kind].field] === it.id; };
+  function cosTile(it) {
+    const ok = C().owned(it.id), on = ok && worn(it);
+    return '<button type="button" class="sc cs r-' + it.rar + (ok ? ' own' : '') + (on ? ' on' : '') + '" data-it="' + it.id + '"><em>' + RN[it.rar] + '</em>' + look(it) + '<b>' + it.name + '</b><small>' + (ok ? (on ? '✅ Porté' : 'À toi') : '🔒 ' + it.price + ' 🪙') + '</small></button>';
+  }
   const root = () => document.getElementById('shop');
   function tile(c) {
     const ok = owned(c.n), r = rarity(c), p = !ok && !c.secret ? price(c.n) : 0, cur = H.get() && H.get().av === c.n;
@@ -29,7 +43,25 @@
   }
   function draw(keep) {
     const el = root(); if (!el) return; const sc = keep && el.querySelector('.sheet') ? el.querySelector('.sheet').scrollTop : 0;
-    const n = count(), tk = TPTr.tokens();
+    const tk = TPTr.tokens();
+    if (kind !== 'char') {
+      const K = C().KINDS[kind];
+      let items = K.list; if (filter === 'mine') items = items.filter((x) => C().owned(x.id)); else if (RN[filter]) items = items.filter((x) => x.rar === filter);
+      let box = '';
+      if (ask) {
+        const it = C().byId[ask], miss = it.price - tk;
+        box = '<div class="scask"><div class="scbox cs dprev r-' + it.rar + '"><em>' + RN[it.rar] + '</em>' + look(it) + '<b>' + it.name + '</b>' +
+          (miss > 0 ? '<p>Il te manque <b>' + miss + ' 🪙</b>.</p><button type="button" class="big neon small" data-s="troph">🏅 Voir les trophées du jour</button>' : '<p>Prix : <b>' + it.price + ' 🪙</b> · il te restera ' + (tk - it.price) + ' 🪙</p><button type="button" class="big neon small" data-s="buyit">Débloquer</button>') +
+          '<button type="button" class="big ghost small" data-s="no">Retour</button></div></div>';
+      }
+      el.innerHTML = '<div class="sheet setsheet shsheet"><h3>🛍️ Boutique</h3>' + kindBar() +
+        '<div class="tkbar"><span><i>🪙</i> <b>' + tk + '</b> jetons</span><span class="shn">' + K.list.filter((x) => C().owned(x.id)).length + ' / ' + K.list.length + ' débloqués</span></div>' +
+        '<p class="tdesc">' + ({ aura: 'Une lueur derrière ton personnage.', frame: 'Un cadre autour de ton personnage.', dance: 'Ton personnage danse quand tu gagnes. Touche une danse pour la voir.', pet: 'Un petit compagnon à côté de toi, tout content quand tu gagnes.' })[kind] + ' Touche un objet à toi pour le porter ou l\'enlever.</p>' +
+        '<div class="trtabs shtabs">' + [['all', 'Tous'], ['mine', 'À moi'], ['ultra', 'Ultra rare'], ['legendaire', 'Légendaire']].map((t) => '<button type="button" class="' + (filter === t[0] ? 'on' : '') + '" data-f="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+        '<div class="scgrid">' + (items.length ? items.map(cosTile).join('') : '<p class="tdesc">Rien ici pour l\'instant.</p>') + '</div><button type="button" class="big neon small" data-s="close">OK</button></div>' + box;
+      el.classList.remove('hidden'); if (el.querySelector('.sheet')) el.querySelector('.sheet').scrollTop = sc; return;
+    }
+    const n = count();
     const order = (c) => (c.secret ? 99 : rarIdx(c.n));
     let list = chars().slice().sort((a, b) => order(a) - order(b) || a.n - b.n);
     if (filter === 'mine') list = list.filter((c) => owned(c.n)); else if (filter !== 'all') list = list.filter((c) => rarity(c)[0] === filter);
@@ -37,26 +69,31 @@
     let box = '';
     if (ask) {
       const c = char(ask), p = price(ask), miss = p - tk;
-      box = '<div class="scask"><div class="scbox r-' + rarity(c)[0] + '"><em>' + rarity(c)[1] + '</em>' + H.av(c.n, 'playing') + '<b translate="no">' + c.name + '</b>' +
+      box = '<div class="scask"><div class="scbox r-' + rarity(c)[0] + '"><em>' + rarity(c)[1] + '</em>' + H.av(c.n) + '<b translate="no">' + c.name + '</b>' +
         (miss > 0 ? '<p>Il te manque <b>' + miss + ' 🪙</b>.<br>Gagne des trophées pour avoir plus de jetons.</p><button type="button" class="big neon small" data-s="troph">🏅 Voir les trophées du jour</button>' : '<p>Prix : <b>' + p + ' 🪙</b> · il te restera ' + (tk - p) + ' 🪙</p><button type="button" class="big neon small" data-s="buy">Débloquer</button>') +
         '<button type="button" class="big ghost small" data-s="no">Retour</button></div></div>';
     }
-    el.innerHTML = '<div class="sheet setsheet shsheet"><h3>🎭 Boutique des personnages</h3>' +
+    el.innerHTML = '<div class="sheet setsheet shsheet"><h3>🛍️ Boutique</h3>' + kindBar() +
       '<div class="tkbar"><span><i>🪙</i> <b>' + tk + '</b> jetons</span><span class="shn">' + n.got + ' / ' + n.total + ' débloqués</span></div>' +
-      '<p class="tdesc">Les grands trophées rapportent des jetons : 🥉 1 · 🥈 2 · 🥇 4 · 🏆 10. Les trophées du jour, le coffre de fin de partie et le mode Équipes en donnent aussi. Plus tu débloques de personnages, plus les prix montent un peu. 100 % gratuit.</p>' +
+      '<p class="tdesc">Les grands trophées rapportent des jetons : 🥉 1 · 🥈 2 · 🥇 4 · 🏆 10. Les trophées du jour, les coffres de victoire et le mode Équipes en donnent aussi. Plus tu débloques de personnages, plus les prix montent un peu. 100 % gratuit.</p>' +
       '<div class="trtabs shtabs">' + tabs.map((t) => '<button type="button" class="' + (filter === t[0] ? 'on' : '') + '" data-f="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
       '<div class="scgrid">' + list.map(tile).join('') + '</div><button type="button" class="big neon small" data-s="close">OK</button></div>' + box;
     el.classList.remove('hidden');
     if (el.querySelector('.sheet')) el.querySelector('.sheet').scrollTop = sc;
   }
-  function open(n) { ask = n && !owned(n) && !char(n).secret ? n : 0; if (n) filter = rarity(char(n))[0]; draw(false); }
+  function open(n) {
+    if (typeof n === 'string' && C().KINDS[n]) { kind = n; filter = 'all'; ask = 0; draw(false); return; }
+    kind = 'char'; filter = 'all'; ask = n && !owned(n) && !char(n).secret ? n : 0; if (n) filter = rarity(char(n))[0]; draw(false); }
   function close() { ask = 0; const el = root(); if (el) el.classList.add('hidden'); if (onChange) onChange(); }
   document.addEventListener('click', (e) => {
     const el = root(); if (!el || !e.target.closest || !e.target.closest('#shop')) return;
     if (e.target === el) { close(); return; }
     if (e.target.classList.contains('scask')) { ask = 0; draw(true); return; }
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.f) { filter = d.f; draw(false); }
+    if (d.kind) { kind = d.kind; filter = 'all'; ask = 0; draw(false); }
+    else if (d.it) { const it = C().byId[d.it]; if (C().owned(it.id)) { if (!H.get()) { H.toast('Crée d\'abord ton profil'); return; } const off = worn(it); H.equip(C().KINDS[it.kind].field, off ? '' : it.id); H.toast(off ? 'Enlevé' : 'Porté : ' + it.name); if (!off && it.kind === 'dance') ask = 0; draw(true); } else { ask = it.id; draw(true); } }
+    else if (d.s === 'buyit') { const it = C().byId[ask]; if (TPTr.buy(it.id, it.price)) { ask = 0; if (H.get()) H.equip(C().KINDS[it.kind].field, it.id); H.toast('🎉 Débloqué : ' + it.name); if (window.TPMusic) TPMusic.sfx('chest'); } else H.toast('Pas assez de jetons'); draw(true); if (onChange) onChange(); }
+    else if (d.f) { filter = d.f; draw(false); }
     else if (d.sc) { const c = char(+d.sc); if (owned(c.n)) { H.pick(c.n); H.toast('Personnage choisi'); draw(true); if (onChange) onChange(); } else if (c.secret) H.toast('🔒 ' + TPTr.secret(c.secret).hint); else { ask = c.n; draw(true); } }
     else if (d.s === 'close') close();
     else if (d.s === 'no') { ask = 0; draw(true); }
