@@ -45,6 +45,7 @@
       '<div class="lvbox"><b class="lvn">' + lv.n + '</b><div><strong>Niveau ' + lv.n + '</strong><div class="trp"><s style="width:' + Math.round((lv.xp - lv.from) / (lv.to - lv.from) * 100) + '%"></s></div><small>' + (lv.xp - lv.from) + ' / ' + (lv.to - lv.from) + ' XP avant le niveau ' + (lv.n + 1) + '</small></div></div>' +
       '<div class="tkbar"><span><i>🪙</i> <b>' + TPTr.tokens() + '</b> jetons</span><button type="button" data-p="shop">🎭 Boutique ' + TPShop.count().got + ' / ' + TPShop.count().total + '</button></div>' +
       '<div class="setsec"><div class="setlab">💭 Mon statut</div><div class="stin"><input id="mp-status" maxlength="40" placeholder="Ex. : Roi du trio de 7" value="' + H.esc(p.status || '') + '"><button type="button" data-p="status">OK</button></div></div>' +
+      '<button type="button" class="pfbook" data-p="book"><i>📒</i><b>Livret des 100 objets</b><small>' + (window.TPDefis ? TPDefis.objects() : 0) + ' / 100</small></button>' +
       '<div class="pfbtns"><button type="button" data-p="titles"><i>🎖️</i><b>Titres</b><small>' + nT + ' / ' + T.length + '</small></button><button type="button" data-p="frames"><i>🖼️</i><b>Cadres</b><small>' + nF + ' / ' + (FRAMES.length - 1 + TPCos.KINDS.frame.list.length) + '</small></button><button type="button" data-p="secrets"><i>🗝️</i><b>Persos secrets</b><small>' + nS + ' / ' + secrets().length + '</small></button><button type="button" data-p="cos"><i>✨</i><b>Auras, danses, compagnons</b><small>Boutique</small></button></div>' +
       '<div class="setsec"><div class="setlab">📊 Mes chiffres</div><div class="recs"><div><i>🎮</i><b>' + s.played + '</b><small>Parties</small></div><div><i>🏆</i><b>' + s.wins + '</b><small>Victoires</small></div><div><i>📈</i><b>' + rate + ' %</b><small>Réussite</small></div><div><i>🏅</i><b>' + sm.got + '</b><small>Trophées sur ' + sm.total + '</small></div></div></div>' +
       '<div class="setsec"><div class="setlab">❤️ Mon trio préféré</div>' + favHtml(s) + '</div>' +
@@ -126,6 +127,7 @@
     if (d.p === 'close') el.classList.add('hidden');
     else if (d.p === 'back') open();
     else if (d.p === 'shop') TPShop.open();
+    else if (d.p === 'book') TPDefis.book();
     else if (d.p === 'cos') TPShop.open('aura');
     else if (d.p === 'shopfr') TPShop.open('frame');
     else if (d.p === 'titles' || d.p === 'frames' || d.p === 'secrets') sub(d.p);

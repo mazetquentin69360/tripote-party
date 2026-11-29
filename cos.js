@@ -87,11 +87,11 @@
 
   /* le « look » complet voyage dans le même champ que l'ancien cadre : « cadre~au01~dn02~pt03 » */
   const pack = (p) => (p ? [p.frame, p.aura, p.dance, p.pet].filter((x) => x && x !== 'none').join('~') : '');
-  const classes = (s) => String(s || '').split('~').map((t) => (!/^[a-z0-9]{2,12}$/.test(t) || t === 'none' ? '' : /^(au|dn|pt)\d\d$/.test(t) ? ' x-' + t : ' fr fr-' + t)).join('');
+  const classes = (s) => String(s || '').split('~').map((t) => (!/^[a-z0-9]{2,12}$/.test(t) || t === 'none' ? '' : /^(au|dn|pt)\d{2,4}$/.test(t) ? ' x-' + t : ' fr fr-' + t)).join('');
   /* morceaux à ajouter dans un avatar, d'après ses classes */
   function parts(cls) {
     const out = { before: '', after: '', style: '', cls: '' };
-    const au = /x-(au\d\d)/.exec(cls), pt = /x-(pt\d\d)/.exec(cls), dn = /x-(dn\d\d)/.exec(cls), fr = /fr-(f\d\d)/.exec(cls);
+    const au = /x-(au\d+)/.exec(cls), pt = /x-(pt\d+)/.exec(cls), dn = /x-(dn\d+)/.exec(cls), fr = /fr-(f\d+)/.exec(cls);
     if (au && byId[au[1]]) out.before = '<i class="au6 ' + (byId[au[1]].rar === L ? 'lg' : '') + '">' + art(byId[au[1]]) + '</i>';
     if (pt && byId[pt[1]]) out.after = '<i class="petx">' + art(byId[pt[1]]) + '</i>';
     if (fr && byId[fr[1]]) { const f = byId[fr[1]]; out.style = ';--f1:' + f.c[0] + ';--f2:' + f.c[1] + ';--f3:' + f.c[2]; out.cls += ' pf ' + f.style.split(' ').map((x) => 'pf-' + x).join(' '); if (/gems/.test(f.style)) out.after += '<i class="gem"></i>'; if (f.orn) out.after += '<i class="orn">' + f.orn + '</i>'; }

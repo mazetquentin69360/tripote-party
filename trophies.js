@@ -4,7 +4,7 @@
   const TH = ['neon', 'haunt', 'xmas', 'easter', 'love', 'beach', 'ski', 'hell', 'jungle', 'space', 'pirates', 'cyber', 'west', 'castle', 'ocean', 'candy', 'egypt', 'dino'];
   const THN = { neon: ['🟣', 'Néon'], haunt: ['🎃', 'Maison hantée'], xmas: ['🎄', 'Noël'], easter: ['🐣', 'Pâques'], love: ['💘', 'Saint-Valentin'], beach: ['🏖️', 'Plage'], ski: ['⛷️', 'Ski'], hell: ['🔥', 'Les Enfers'], jungle: ['🐒', 'Jungle'], space: ['🚀', 'Espace'], pirates: ['🏴‍☠️', 'Pirates'], cyber: ['🤖', 'Cyberpunk'], west: ['🤠', 'Far West'], castle: ['🏰', 'Moyen-Âge'], ocean: ['🐠', 'Océan'], candy: ['🍭', 'Pays des bonbons'], egypt: ['🐪', 'Égypte ancienne'], dino: ['🦖', 'Dinosaures'] };
   const NUMI = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟', '🕚', '🕛'];
-  const DEF = () => ({ own: {}, tk: 0, lg: 0, lgTop: 0, passes: 0, quests: 0, mvps: 0, missions: 0, fullLog: [], played: 0, wins: 0, losses: 0, lossCur: 0, lossBest: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamPlayed: 0, teamWins: 0, botWins: 0, online: 0, onlineWins: 0, hosted: 0, fast: 0, long: 0, crush: 0, night: 0, days: [], months: [], dstreak: 0, dbest: 0, today: { d: '', n: 0 }, maxDay: 0, mins: 0, flips: 0, misses: 0, chat: 0, shares: 0, reconn: 0, avatars: 0, names: 0, tuto: 0, tutoDone: 0, bug: 0, quits: 0, trophOpen: 0, themes: [], thW: {}, thP: {}, num: {}, plW: {}, lvW: {}, tW: {}, flags: {}, rec: {}, ex: {}, daily: { d: '', c: {}, done: [] }, weekly: { w: '', c: {}, done: [] }, dailyDone: 0, weeklyDone: 0, fullDays: 0, bonusXp: 0, perfect: 0, noTrio: 0, close: 0, allDiff: 0, big: 0, small: 0, manyMiss: 0, setCh: 0, chests: 0 });
+  const DEF = () => ({ own: {}, tk: 0, lg: 0, lgTop: 0, passes: 0, quests: 0, mvps: 0, missions: 0, fullLog: [], played: 0, wins: 0, losses: 0, lossCur: 0, lossBest: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamPlayed: 0, teamWins: 0, botWins: 0, online: 0, onlineWins: 0, hosted: 0, fast: 0, long: 0, crush: 0, night: 0, days: [], months: [], dstreak: 0, dbest: 0, today: { d: '', n: 0 }, maxDay: 0, mins: 0, flips: 0, misses: 0, chat: 0, shares: 0, reconn: 0, avatars: 0, names: 0, tuto: 0, tutoDone: 0, bug: 0, quits: 0, trophOpen: 0, themes: [], thW: {}, thP: {}, num: {}, plW: {}, lvW: {}, tW: {}, flags: {}, rec: {}, ex: {}, daily: { d: '', c: {}, done: [] }, weekly: { w: '', c: {}, done: [] }, dailyDone: 0, weeklyDone: 0, fullDays: 0, bonusXp: 0, perfect: 0, noTrio: 0, close: 0, allDiff: 0, big: 0, small: 0, manyMiss: 0, setCh: 0, chests: 0, logDay: 0, logN: 0, logRow: 0, logBest: 0, logTotal: 0, seaId: 0, seaPts: 0, seaBest: 0, seaDay: 0, seaDayPts: 0, dk: {}, dc: {}, dkMin: 0, obj: {}, objDay: 0, objPin: 0 });
   let S = DEF(), W = {};
   const load = () => { try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem('tp_tr'))); } catch (e) { S = DEF(); } try { W = JSON.parse(localStorage.getItem('tp_trw')) || {}; } catch (e) { W = {}; } };
   const save = () => { try { localStorage.setItem('tp_tr', JSON.stringify(S)); localStorage.setItem('tp_trw', JSON.stringify(W)); } catch (e) {} };
@@ -251,7 +251,8 @@
     ['Maître des 12', 'Réussir 50 trios de chaque numéro', (s) => NUMI.filter((x, i) => n0(s.num, i + 1) >= 50).length, 12], ['Héros du quotidien', 'Faire 50 journées parfaites', (s) => s.fullDays, 50], ['Maître des quêtes', 'Réussir 300 quêtes bonus', (s) => s.quests || 0, 300],
     ['Collectionneur fou', 'Débloquer 100 cosmétiques', (s) => cosCount(s), 100], ['Richissime', 'Débloquer 150 personnages', (s) => bought(s), 150]
   ];
-  const titles = () => TITLES.map((t) => ({ name: t[1], hint: 'Niveau ' + t[0], ok: level().n >= t[0], v: Math.min(level().n, t[0]), need: t[0], x: false })).concat(XTITLES.map((t) => { const v = t[2](S) || 0; return { name: t[0], hint: t[1], ok: v >= t[3], v: Math.min(v, t[3]), need: t[3], x: true }; }));
+  const seaTitles = () => (window.TPSeason ? TPSeason.titles() : []);
+  const titles = () => seaTitles().concat(TITLES.map((t) => ({ name: t[1], hint: 'Niveau ' + t[0], ok: level().n >= t[0], v: Math.min(level().n, t[0]), need: t[0], x: false })).concat(XTITLES.map((t) => { const v = t[2](S) || 0; return { name: t[0], hint: t[1], ok: v >= t[3], v: Math.min(v, t[3]), need: t[3], x: true }; })));
   function levelOf(xp) { let n = 1; while (n < 99 && need(n + 1) <= xp) n++; const t = TITLES.filter((x) => x[0] <= n).pop()[1]; return { n, xp, from: need(n), to: need(n + 1), title: t }; }
   const level = () => levelOf(xpOf(S));
   /* Personnages secrets : conditions */
@@ -274,8 +275,11 @@
   const owns = (n) => !!S.own && Object.prototype.hasOwnProperty.call(S.own, okey(n));
   function buy(n, price) { if (owns(n)) return true; if (!(price > 0) || tokens() < price) return false; S.own[okey(n)] = price; commit(); return true; }
   function grant(n) { if (!owns(n)) { S.own['c' + n] = 0; save(); } }
+  /* v70 : un jour par semaine, au hasard mais le même pour tout le monde : jetons gagnés × 1,5 (arrondi en dessous) */
+  const boosted = (d) => { const x = d || new Date(); return hash('boost:' + weekKey(x)) % 7 === (x.getDay() + 6) % 7; };
+  const gain = (n) => (boosted() ? Math.floor(n * 1.5) : n);
   /* v58 : récompense d'une partie en équipe (ligue, passes, MVP, mission) */
-  function team(r) { S.lg += r.points || 0; S.lgTop = Math.max(S.lgTop, S.lg); S.tk += r.tokens || 0; S.passes += r.passes || 0; if (r.mvp) S.mvps++; if (r.mission) S.missions++; return commit(false, []); }
+  function team(r) { r.tokens = gain(r.tokens || 0); S.lg += r.points || 0; S.lgTop = Math.max(S.lgTop, S.lg); S.tk += r.tokens; S.passes += r.passes || 0; if (r.mvp) S.mvps++; if (r.mission) S.missions++; const m = window.TPDefis ? TPDefis.team(S, r) : []; return commit(false, m); }
 
   /* Trophées du jour : 3 par jour (bronze, argent, or) + 1 de la semaine, choisis d'après la date (les mêmes pour tout le monde) */
   /* [id, icône, texte, compteur, objectif] — un tableau par niveau */
@@ -301,15 +305,15 @@
   const XDR = { tk: 0, xp: 20 }, XWR = { tk: 0, xp: 80 };
   const pick = (pool, key, count) => pool.map((c) => [hash(key + ':' + c[0]), c]).sort((a, b) => a[0] - b[0]).slice(0, count).map((x) => x[1]);
   function roll(d) { const ds = dstr(d), wk = weekKey(d); if (!S.daily || S.daily.d !== ds) S.daily = { d: ds, c: {}, done: [] }; if (!S.weekly || S.weekly.w !== wk) S.weekly = { w: wk, c: {}, done: [] }; }
-  function challenges() { const d = new Date(); roll(d); const f = (c, box, r) => ({ icon: c[1], text: c[2], v: Math.min(box.c[c[3]] || 0, c[4]), need: c[4], done: box.done.includes(c[0]), xp: r.xp, tk: r.tk }); return { daily: todays(S.daily.d).map((c, i) => f(c, S.daily, DR[i])), weekly: f(weekly(S.weekly.w), S.weekly, WR), extra: pick(XD, S.daily.d, 10).map((c) => f(c, S.daily, c[5] ? { tk: 0, xp: c[5] } : XDR)), wextra: pick(XW, S.weekly.w, 8).map((c) => f(c, S.weekly, c[5] ? { tk: 0, xp: c[5] } : XWR)), full: DFULL }; }
+  function challenges() { const d = new Date(); roll(d); const f = (c, box, r) => ({ icon: c[1], text: c[2], v: Math.min(box.c[c[3]] || 0, c[4]), need: c[4], done: box.done.includes(c[0]), xp: r.xp, tk: gain(r.tk) }); return { daily: todays(S.daily.d).map((c, i) => f(c, S.daily, DR[i])), weekly: f(weekly(S.weekly.w), S.weekly, WR), extra: pick(XD, S.daily.d, 10).map((c) => f(c, S.daily, c[5] ? { tk: 0, xp: c[5] } : XDR)), wextra: pick(XW, S.weekly.w, 8).map((c) => f(c, S.weekly, c[5] ? { tk: 0, xp: c[5] } : XWR)), full: DFULL }; }
   function progress(g, d) {
     roll(d); const mt = g.myTrios || [], hard = !g.online && (g.lv === 'hard' || g.lv === 'expert');
     const inc = { played: 1, wins: g.won ? 1 : 0, trios: mt.length, low: mt.filter((n) => n <= 4).length, mid: mt.filter((n) => n >= 5 && n <= 8).length, high: mt.filter((n) => n >= 9).length, hard: hard ? 1 : 0, big: g.players >= 5 ? 1 : 0, calm: g.won && (g.misses || 0) <= 4 ? 1 : 0, flips: g.flips || 0, online: g.online ? 1 : 0, onlinewin: g.online && g.won ? 1 : 0, seven: mt.filter((n) => n === 7).length, expwin: g.won && !g.online && g.lv === 'expert' ? 1 : 0, quick: g.won && g.dur && g.dur < 240 ? 1 : 0, team: g.team ? 1 : 0, teamwin: g.team && g.won ? 1 : 0, hardwin: g.won && hard ? 1 : 0, nomiss: g.won && !(g.misses || 0) && (g.flips || 0) > 0 ? 1 : 0, streak3: g.won && S.cur > 0 && S.cur % 3 === 0 ? 1 : 0, win6: g.won && g.players >= 6 ? 1 : 0 };
     [S.daily, S.weekly].forEach((box) => Object.keys(inc).forEach((k) => { box.c[k] = (box.c[k] || 0) + inc[k]; }));
     const msgs = [];
-    todays(S.daily.d).forEach((c, i) => { if (!S.daily.done.includes(c[0]) && (S.daily.c[c[3]] || 0) >= c[4]) { S.daily.done.push(c[0]); S.dailyDone++; S.bonusXp += DR[i].xp; S.tk += DR[i].tk; msgs.push('📌 Trophée du jour : ' + c[2] + ' · +' + DR[i].tk + ' 🪙'); if (todays(S.daily.d).every((x) => S.daily.done.includes(x[0])) && !S.fullLog.includes(S.daily.d)) { S.fullLog = S.fullLog.concat(S.daily.d).slice(-60); S.fullDays++; S.bonusXp += DFULL.xp; S.tk += DFULL.tk; msgs.push('🌟 Les 3 trophées du jour ! +' + DFULL.tk + ' 🪙'); } } });
-    const w = weekly(S.weekly.w); if (!S.weekly.done.includes(w[0]) && (S.weekly.c[w[3]] || 0) >= w[4]) { S.weekly.done.push(w[0]); S.weeklyDone++; S.bonusXp += WR.xp; S.tk += WR.tk; msgs.push('🗓️ Trophée de la semaine ! +' + WR.tk + ' 🪙'); }
-    [[S.daily, pick(XD, S.daily.d, 10), XDR], [S.weekly, pick(XW, S.weekly.w, 8), XWR]].forEach((q) => q[1].forEach((c) => { const box = q[0]; if (!box.done.includes(c[0]) && (box.c[c[3]] || 0) >= c[4]) { box.done.push(c[0]); S.quests = (S.quests || 0) + 1; const xp = c[5] || q[2].xp; S.bonusXp += xp; S.tk += q[2].tk; msgs.push('🧭 Quête réussie : ' + c[2] + ' · +' + xp + ' XP'); } }));
+    todays(S.daily.d).forEach((c, i) => { if (!S.daily.done.includes(c[0]) && (S.daily.c[c[3]] || 0) >= c[4]) { S.daily.done.push(c[0]); S.dailyDone++; S.bonusXp += DR[i].xp; S.tk += gain(DR[i].tk); msgs.push('📌 Trophée du jour : ' + c[2] + ' · +' + gain(DR[i].tk) + ' 🪙'); if (todays(S.daily.d).every((x) => S.daily.done.includes(x[0])) && !S.fullLog.includes(S.daily.d)) { S.fullLog = S.fullLog.concat(S.daily.d).slice(-60); S.fullDays++; S.bonusXp += DFULL.xp; S.tk += gain(DFULL.tk); msgs.push('🌟 Les 3 trophées du jour ! +' + gain(DFULL.tk) + ' 🪙'); } } });
+    const w = weekly(S.weekly.w); if (!S.weekly.done.includes(w[0]) && (S.weekly.c[w[3]] || 0) >= w[4]) { S.weekly.done.push(w[0]); S.weeklyDone++; S.bonusXp += WR.xp; S.tk += gain(WR.tk); msgs.push('🗓️ Trophée de la semaine ! +' + gain(WR.tk) + ' 🪙'); }
+    [[S.daily, pick(XD, S.daily.d, 10), XDR], [S.weekly, pick(XW, S.weekly.w, 8), XWR]].forEach((q) => q[1].forEach((c) => { const box = q[0]; if (!box.done.includes(c[0]) && (box.c[c[3]] || 0) >= c[4]) { box.done.push(c[0]); S.quests = (S.quests || 0) + 1; const xp = c[5] || q[2].xp; S.bonusXp += xp; S.tk += gain(q[2].tk); msgs.push('🧭 Quête réussie : ' + c[2] + ' · +' + xp + ' XP'); } }));
     return msgs;
   }
   /* un trio fait par moi pendant une partie */
@@ -336,7 +340,9 @@
     setTimeout(() => { b.className = ''; setTimeout(() => { busy = false; next(); }, 350); }, 2600);
   }
   function commit(silent, msgs) {
-    const before = S.lvSeen || 0; const f = evalAll(), now = level().n; S.lvSeen = now; save();
+    const before = S.lvSeen || 0; const f = evalAll();
+    if (boosted()) f.forEach((t) => { if (!t.g) S.tk += gain(TK[t.tier]) - TK[t.tier]; });
+    const now = level().n; S.lvSeen = now; save();
     if (!silent) { try { (msgs || []).forEach((m) => q.push(m)); if (before && now > before) q.push('⭐ Niveau ' + now + ' atteint !'); banner(f); next(); } catch (e) {} }
     return f;
   }
@@ -387,7 +393,10 @@
     if (mo === 12 && (da === 24 || da === 25)) F.noel = 1; if (mo === 12 && da === 31) F.nye = 1; if (mo === 1 && da === 1) F.ny = 1; if (mo === 2 && da === 14) F.val = 1; if (mo === 4 && da === 1) F.fish = 1;
     if (mo === 6 && da === 21) F.music = 1; if (mo === 7 && da === 14) F.bast = 1; if (mo === 10 && da === 31) F.hall = 1; if (mo === 9 && da === 1) F.rent = 1;
     combos(g, mt, dow);
-    return commit(false, dmsg);
+    /* v70 : points de saison, défis et objets */
+    let more = [];
+    try { if (window.TPSeason) more = more.concat(TPSeason.add(TPSeason.gamePoints(g))); if (window.TPDefis) more = more.concat(TPDefis.game(S, g)); } catch (e) {}
+    return commit(false, dmsg.concat(more));
   }
   /* compteur simple + évaluation */
   function add(k, n) { S[k] = (S[k] || 0) + (n === undefined ? 1 : n); return commit(); }
@@ -451,5 +460,5 @@
   }
   /* rétro-attribution silencieuse au chargement */
   { if (!S.lvSeen) S.lvSeen = 0; const f = evalAll(); if (f.length) { save(); if (f.length) setTimeout(() => banner(f), 2500); } }
-  window.TPTr = { lastXp: () => lastXp, bonus(n) { S.tk += n; save(); }, tokens, earned, bought: () => bought(S), owns, buy, grant, team, TK, game, add, flag, quiet, trio, render, summary, list: LIST, tiers: TIERS, get: () => S, won: () => W, byId, THN, level, levelOf, TITLES, XTITLES, titles, challenges, secret, showcase, defaults: () => JSON.parse(JSON.stringify(DEF())) };
+  window.TPTr = { lastXp: () => lastXp, bonus(n) { n = gain(n); S.tk += n; save(); return n; }, gain, boosted, save, commit: () => commit(), say(m) { q.push(m); next(); }, tokens, earned, bought: () => bought(S), owns, buy, grant, team, TK, game, add, flag, quiet, trio, render, summary, list: LIST, tiers: TIERS, get: () => S, won: () => W, byId, THN, level, levelOf, TITLES, XTITLES, titles, challenges, secret, showcase, defaults: () => JSON.parse(JSON.stringify(DEF())) };
 })();

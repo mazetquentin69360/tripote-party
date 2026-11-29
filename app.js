@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '69';
+  const VERSION = '70';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
@@ -57,6 +57,7 @@
     $('#chip').innerHTML = av(profile.av, frc(myFr())) + '<span><em translate="no">' + esc(profile.name) + '</em><small>' + (lv ? 'Niv. ' + lv.n + ' · Mon profil' : 'Mon profil') + '</small></span>';
     drawHome();
   }
+  window.TPApp = { refresh: () => { if (profile) drawChip(); else drawHome(); } };
   /* v58 : jetons, trophées du jour et ligue affichés sur l'accueil */
   function drawHome() {
     try {
@@ -64,6 +65,7 @@
       const t = $('#hm-tk'); if (t) t.textContent = TPTr.tokens();
       const d = $('#hm-day'); if (d) { const c = TPTr.challenges().daily, n = c.filter((x) => x.done).length; d.textContent = n + '/3'; d.classList.toggle('full', n === 3); }
       const l = $('#hm-lg'); if (l && window.TPTeam) l.textContent = TPTeam.label();
+      if (window.TPSeason) TPSeason.home();
     } catch (e) {}
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -407,13 +409,15 @@
     clk2 = setTimeout(() => t.classList.add('hidden'), ms + 500);
   }
   /* v56 : trophées → trophies.js (TPTr). Ici : on lui envoie les infos de fin de partie. */
-  let gameT0 = 0, gFlips = 0, gMiss = 0, gLast = null, gBehind = false;
+  let gameT0 = 0, gFlips = 0, gMiss = 0, gLast = null, gBehind = false, gEx = {};
+  /* v70 : où en est le tournoi, vu par moi (pour les défis) */
+  function tourInfo(p, tw) { const t = p && p.tour; if (!t) return null; const me = G.player('me'); return { n: t.n, kind: t.kind, over: !!t.over, mine: !!t.over && (t.champ === 'me' || (tw != null && t.champ === 'T' + me.team)) }; }
   /* v57 : exploits calculés à chaque trio (pour les trophées) */
   function noteTrio(d) {
     try {
       const mine = d.pid === 'me', me = G.player('me'), total = G.players.reduce((s, x) => s + (x.trios || []).length, 0);
       if (!mine && !(G.teams && G.player(d.pid).team === me.team) && (G.player(d.pid).trios || []).length >= 2 && !(me.trios || []).length) gBehind = true;
-      if (mine && window.TPTr && TPTr.trio) { const P = d.parts || []; TPTr.trio({ num: d.num, first: total <= 1, combo: gLast === 'me', center: P.length === 3 && P.every((x) => x.from === 'center'), own: P.filter((x) => x.from === 'own').length >= 2, steal: P.length === 3 && P.every((x) => x.from === 'hand'), spread: new Set(P.map((x) => x.from + ':' + (x.pid || ''))).size >= 3 }); }
+      if (mine && window.TPTr && TPTr.trio) { const P = d.parts || []; const q = { num: d.num, first: total <= 1, combo: gLast === 'me', center: P.length === 3 && P.every((x) => x.from === 'center'), own: P.filter((x) => x.from === 'own').length >= 2, steal: P.length === 3 && P.every((x) => x.from === 'hand'), spread: new Set(P.map((x) => x.from + ':' + (x.pid || ''))).size >= 3 }; Object.keys(q).forEach((k) => { if (k !== 'num' && q[k]) gEx[k] = (gEx[k] || 0) + 1; }); TPTr.trio(q); }
       gLast = d.pid;
     } catch (e) {}
   }
@@ -425,9 +429,9 @@
       const won = tw != null ? me.team === tw : (p && p.id === 'me');
       const others = G.players.filter((x) => x.id !== me.id && !(tw != null && x.team === me.team));
       const bot = (room && room.players || []).find((x) => x.bot);
-      const res = TPTr.game({ won: !!won, team: tw != null, players: G.players.length, dur: gameT0 ? (Date.now() - gameT0) / 1000 : 0, online: role !== 'local', host: role === 'host', theme: curTheme(), lv: role === 'local' ? botLevel : (bot && bot.lvl) || botLevel, comeback: !!won && gBehind, myTrios: me.trios || [], oppMax: Math.max.apply(null, [0].concat(others.map((x) => (x.trios || []).length))), flips: gFlips, misses: gMiss });
+      const res = TPTr.game({ won: !!won, team: tw != null, players: G.players.length, dur: gameT0 ? (Date.now() - gameT0) / 1000 : 0, online: role !== 'local', host: role === 'host', theme: curTheme(), lv: role === 'local' ? botLevel : (bot && bot.lvl) || botLevel, comeback: !!won && gBehind, myTrios: me.trios || [], oppMax: Math.max.apply(null, [0].concat(others.map((x) => (x.trios || []).length))), flips: gFlips, misses: gMiss, exp: gEx, tour: tourInfo(p, tw) });
       teamRes = null; try { if (tw != null && window.TPTeam) { teamRes = TPTeam.finish(G, { lv: role === 'local' ? botLevel : (bot && bot.lvl) || botLevel }); if (teamRes) teamRes.fresh.forEach((t) => res.push(t)); } } catch (e) { LOG.f('équipe ' + e.message); }
-      chestN = 0; if (window.TPEnd && TPTr.bonus) { const st = TPTr.get(); chestN = TPEnd.reward(!!won, st.cur, st.wins); if (chestN) TPTr.bonus(chestN); }
+      chestN = 0; if (window.TPEnd && TPTr.bonus) { const st = TPTr.get(); chestN = TPEnd.reward(!!won, st.cur, st.wins); if (chestN) chestN = TPTr.bonus(chestN); }
       drawChip(); return res;
     } catch (e) { return []; }
   }
@@ -531,7 +535,7 @@
     } else go();
   }
   function startGame(skipIntro) {
-    stopGame(true); window.TPTeam && TPTeam.reset(); try { window.TPMusic && TPMusic.heat && TPMusic.heat(1); } catch (e) {} gameT0 = Date.now(); window.TPEnd && TPEnd.reset(); gFlips = 0; gMiss = 0; gLast = null; gBehind = false;
+    stopGame(true); window.TPTeam && TPTeam.reset(); try { window.TPMusic && TPMusic.heat && TPMusic.heat(1); } catch (e) {} gameT0 = Date.now(); window.TPEnd && TPEnd.reset(); gFlips = 0; gMiss = 0; gLast = null; gBehind = false; gEx = {};
     role = room.online ? 'host' : 'local';
     setTheme(role === 'local' ? (PS('botTheme') ? savedTheme() : 'neon') : (room.theme || curTheme()), true);
     if (room.mode === 'teams' && teamsOk()) { const T = room.players.length / 2, ord = []; for (let k = 0; k < 2; k++) for (let t = 0; t < T; t++) ord.push(room.players.filter((p) => p.team === t)[k]); room.players = ord; }
@@ -574,7 +578,7 @@
   /* Invité : applique ce que l'hôte envoie */
   function guestEvent(m) {
     if (m.t === 'start') {
-      gameT0 = Date.now(); window.TPEnd && TPEnd.reset(); gFlips = 0; gMiss = 0; gLast = null; gBehind = false; if (!m.rj) window.TPTeam && TPTeam.reset();
+      gameT0 = Date.now(); window.TPEnd && TPEnd.reset(); gFlips = 0; gMiss = 0; gLast = null; gBehind = false; gEx = {}; if (!m.rj) window.TPTeam && TPTeam.reset();
       LOG.f('invité: start' + (m.rj ? ' reprise' : ''));
       if (m.th) setTheme(m.th, true);
       TPTour.tag(m.tour || null); if (window.TPTeam) TPTeam.setAnimals(m.an);
