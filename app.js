@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '51';
+  const VERSION = '52';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS, XCH = window.XCHARS || [], ALL = CH.concat(XCH);
   const SEATS = {
@@ -240,7 +240,7 @@
   const mb = $('#mutebtn'); if (mb) { const ic = () => { mb.textContent = TPMusic.muted ? '🔇' : '🎵'; }; ic(); mb.onclick = () => { TPMusic.toggle(); ic(); }; }
 
   /* ---------- Table ---------- */
-  function stopGame(keepNet) { try { LOG.f('stopGame' + (keepNet ? ' (garde réseau)' : '')); } catch (e) {} sel = null; hold = null; clearTimeout(stageT); try { const st = $('#stage'); if (st) { st.classList.remove('on'); st.classList.add('hidden'); st.innerHTML = ''; } if (window.stopTrio) window.stopTrio(); } catch (e) {} netGen++; if (!keepNet) { ssSet('tp_sess', null); ssSet('tp_host', null); } if (stopBg) { stopBg(); stopBg = null; } stopClock(); gen++; G = null; clearTimeout(botTimer); if (!keepNet && net) { const nn = net; if (role === 'guest') { try { nn.send({ t: 'bye' }); } catch (e) {} setTimeout(() => { try { nn.close(); } catch (e) {} }, 500); } else { if (role === 'host') { Object.keys(conns).forEach((pid) => { try { conns[pid].send({ t: 'hostbye' }); } catch (e) {} }); setTimeout(() => { try { nn.close(); } catch (e) {} }, 500); } else nn.close(); } net = null; conns = {}; role = 'local'; } els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
+  function stopGame(keepNet) { try { LOG.f('stopGame' + (keepNet ? ' (garde réseau)' : '')); } catch (e) {} sel = null; hold = null; clearTimeout(stageT); try { away.clear(); drawAway(); } catch (e) {} try { const st = $('#stage'); if (st) { st.classList.remove('on'); st.classList.add('hidden'); st.innerHTML = ''; } if (window.stopTrio) window.stopTrio(); } catch (e) {} netGen++; if (!keepNet) { ssSet('tp_sess', null); ssSet('tp_host', null); } if (stopBg) { stopBg(); stopBg = null; } stopClock(); gen++; G = null; clearTimeout(botTimer); if (!keepNet && net) { const nn = net; if (role === 'guest') { try { nn.send({ t: 'bye' }); } catch (e) {} setTimeout(() => { try { nn.close(); } catch (e) {} }, 500); } else { if (role === 'host') { Object.keys(conns).forEach((pid) => { try { conns[pid].send({ t: 'hostbye' }); } catch (e) {} }); setTimeout(() => { try { nn.close(); } catch (e) {} }, 500); } else nn.close(); } net = null; conns = {}; role = 'local'; } els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
 
   /* role : 'local' (bots seuls), 'host' (partie en ligne, c'est moi qui fais tourner), 'guest' (invité) */
   let role = 'local', net = null, myId = null, conns = {};
@@ -351,7 +351,20 @@
     g.on('reveal', (d) => remember(d));
   }
   /* Reprise après un rechargement de la page (téléphone qui a fermé l'onglet) */
-  function awayTimer(p) { clearTimeout(p.__t); p.__t = setTimeout(() => { if (conns[p.id]) return; p.bot = true; const gp = G && G.player(p.id); if (gp) gp.bot = true; toast(p.name + ' est parti : un bot le remplace'); botStep(); }, 90000); }
+  /* Joueur absent : l'hôte choisit (attendre ou remplacer par un bot). Sans choix, bot après 90 s. */
+  const away = new Map();
+  function toBot(p) { if (!p || conns[p.id]) return; clearTimeout(p.__t); away.delete(p.id); drawAway(); p.bot = true; const gp = G && G.player(p.id); if (gp) gp.bot = true; toast(p.name + ' est parti : un bot le remplace'); botStep(); }
+  function drawAway() {
+    let d = $('#away'); if (!d) { d = document.createElement('div'); d.id = 'away'; $('#table').appendChild(d); }
+    if (!away.size || role !== 'host') { d.className = 'hidden'; d.innerHTML = ''; return; }
+    d.className = ''; d.innerHTML = Array.from(away.entries()).map(([id, nm]) => '<div class="aw"><span>⚠️ <b>' + esc(nm) + '</b> a perdu la connexion</span><button type="button" data-aw="bot" data-id="' + id + '">🤖 Bot</button><button type="button" data-aw="wait" data-id="' + id + '">⏳ Attendre</button></div>').join('');
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('#away [data-aw]'); if (!b) return;
+    const p = room && room.players.find((x) => x.id === b.dataset.id); if (!p) return;
+    if (b.dataset.aw === 'bot') toBot(p); else { clearTimeout(p.__t); away.delete(p.id); drawAway(); toast('On attend ' + p.name + '…'); }
+  });
+  function awayTimer(p) { clearTimeout(p.__t); away.set(p.id, p.name); drawAway(); p.__t = setTimeout(() => toBot(p), 90000); }
   function resumeHost(sv) {
     room = { code: sv.code, online: sv.role === 'host', players: sv.players, you: 0 }; guestN = sv.guestN || 0; conns = {};
     role = sv.role; gen++; const my = gen;
@@ -424,12 +437,13 @@
     });
   }
   function hostData(c, d) {
+          c.__rx = Date.now();
           if (d.t === 'hello') {
             let ex = d.token && room.players.find((x) => x.tok === d.token);
             if (!ex && G && G.phase !== 'idle' && G.phase !== 'over') ex = room.players.find((x) => x.tok && x.id !== 'me' && x.name === String(d.name || 'Joueur').slice(0, 14) && (!conns[x.id] || !conns[x.id].open));
             LOG.f('hôte: hello de ' + d.name + (ex ? ' (reprise)' : ' (nouveau)'));
             if (ex) {
-              const old = conns[ex.id]; conns[ex.id] = c; c.__id = ex.id; clearTimeout(ex.__t); ex.bot = false;
+              const old = conns[ex.id]; conns[ex.id] = c; c.__id = ex.id; clearTimeout(ex.__t); ex.bot = false; away.delete(ex.id); drawAway();
               if (old && old !== c) { try { old.close(); } catch (e) {} }
               if (G && G.phase !== 'idle' && G.phase !== 'over') {
                 const gp = G.player(ex.id); if (gp) gp.bot = false;
@@ -444,7 +458,7 @@
             room.players.push({ id, tok: d.token || '', name: String(d.name || 'Joueur').slice(0, 14), avatar: ALL[(d.avatar | 0) - 1] ? d.avatar | 0 : 13, bot: false });
             conns[id] = c; c.__id = id; if (room.mode === 'teams') autoTeams(); drawRoom(); broadcastRoom();
           } else if (d.t === 'bye' && c.__id) {
-            const id = c.__id, p = room.players.find((x) => x.id === id); delete conns[id]; c.__id = null; LOG.f('hôte: ' + (p && p.name) + ' a quitté');
+            const id = c.__id, p = room.players.find((x) => x.id === id); delete conns[id]; c.__id = null; away.delete(id); drawAway(); LOG.f('hôte: ' + (p && p.name) + ' a quitté');
             if (G && G.phase !== 'idle' && G.phase !== 'over') { if (p) { clearTimeout(p.__t); p.bot = true; const gp = G.player(id); if (gp) gp.bot = true; toast(p.name + ' est parti : un bot le remplace'); botStep(); } }
             else { room.players = room.players.filter((x) => x.id !== id); if (room.mode === 'teams') autoTeams(); drawRoom(); broadcastRoom(); }
             try { c.close(); } catch (e) {}
@@ -537,7 +551,7 @@
   window.addEventListener('pageshow', (e) => { if (e.persisted && role === 'guest') revive('pageshow'); });
   window.addEventListener('online', () => { if (role === 'guest') revive('online'); });
   setInterval(() => { keepAwake(inGame()); if (role === 'guest' && inGame() && !document.hidden && Date.now() - lastRx > 13000) { lastRx = Date.now(); revive('silence'); } }, 4000);
-  setInterval(() => { try { if (role === 'host') Object.keys(conns).forEach((k) => { try { conns[k].send({ t: 'p' }); } catch (e) {} }); else if (role === 'guest' && net) net.send({ t: 'p' }); } catch (e) {} }, 5000);
+  setInterval(() => { try { if (role === 'host') Object.keys(conns).forEach((k) => { try { const cc = conns[k]; if (G && G.phase !== 'idle' && G.phase !== 'over' && cc.__rx && Date.now() - cc.__rx > 16000) { LOG.f('hôte: ' + k + ' muet depuis 16 s'); hostClose(cc); try { cc.close(); } catch (e) {} return; } cc.send({ t: 'p' }); } catch (e) {} }); else if (role === 'guest' && net) net.send({ t: 'p' }); } catch (e) {} }, 5000);
 
   /* Avant l'animation : on montre les 3 cartes du trio, zoomées, avec leur origine (2,8 s) */
   let stageT = 0;
