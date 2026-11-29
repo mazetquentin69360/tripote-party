@@ -50,6 +50,7 @@
         let ok = true, pairs = 0;
         for (let i = 0; i < n && ok; i++) { const c = {}; let hp = 0; for (const k of deck.slice(i * per, (i + 1) * per)) { c[k.num] = (c[k.num] || 0) + 1; if (c[k.num] > 2) { ok = false; break; } if (c[k.num] === 2) hp++; } if (hp > 1) pairs += 5; pairs += hp; }
         if (!ok) continue;
+        if (new Set(Array.from({ length: n }, (_, i) => deck.slice(i * per, (i + 1) * per).map((k) => k.num).sort((a, b) => a - b).join())).size < n) continue; /* jamais deux mains identiques */
         if (pairs < bestScore) { bestScore = pairs; best = deck.slice(); }
         if (pairs <= maxPairs) break;
       }

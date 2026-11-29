@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '67';
+  const VERSION = '68';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
@@ -103,23 +103,22 @@
     if (!profile) { selAv = n; drawPicker(); return; }
     if (profile.av !== n) { profile = Object.assign({}, profile, { av: n }); selAv = n; saveProfile(); window.TPTr && TPTr.add('avatars'); drawChip(); }
   };
-  if (window.TPFriends) TPFriends.init({ av: (n, x) => av(n, x), esc, toast, get: () => profile, edit: openProfile, busy: () => !!(G && G.phase !== 'over' && G.phase !== 'idle'), room: () => (net && room && room.online && !$('#room').classList.contains('hidden') ? room.code : ''), create: () => $('#btn-online').click(), join: (c) => { stopGame(); joinOnline(c); } });
+  if (window.TPFriends) TPFriends.init({ av: (n, x) => av(n, x), esc, toast, get: () => profile, edit: openProfile, busy: () => !!(G && G.phase !== 'over' && G.phase !== 'idle'), room: () => (net && room && room.online && !$('#room').classList.contains('hidden') ? room.code : ''), create: () => $('#btn-online').click(), join: (c) => { document.querySelectorAll('.modal:not(.hidden)').forEach((m) => m.classList.add('hidden')); stopGame(); joinOnline(c); }, here: (c) => !!(net && room && room.code === c && (G || !$('#room').classList.contains('hidden'))) });
   if ($('#btn-friends')) $('#btn-friends').onclick = () => TPFriends.open();
-  if ($('#btn-friend')) $('#btn-friend').onclick = () => TPFriends.open('invite');
   if ($('#btn-invfr')) $('#btn-invfr').onclick = () => TPFriends.open('invite');
   if (window.TPShop) TPShop.init({ equip: (f, v) => { profile = Object.assign({}, profile, { [f]: v }); saveProfile(); drawChip(); }, av: (n, x) => av(n, x), toast, get: () => profile, pick: pickAv, trophies: () => $('#btn-troph').click(), changed: () => { drawHome(); if (!$('#profile').classList.contains('hidden')) drawPicker(); if (!$('#myprof').classList.contains('hidden') && window.TPProfile) TPProfile.open(); if (!$('#troph').classList.contains('hidden')) drawTroph(); } });
   if ($('#btn-shop')) $('#btn-shop').onclick = () => TPShop.open('');
   if (window.TPTeam) {
     TPTeam.init({ av: (n, x) => av(n, x), esc, get: () => profile, edit: openProfile, lvUi: () => lvUi(),
       /* partie rapide en équipe contre des bots : moi + un partenaire choisi, contre 1 ou 2 duos */
-      play: (size, mate) => {
-        newRoom(); room.online = false; room.mode = 'teams'; room.players[0].team = 0;
+      play: (size, mate, an) => {
+        newRoom(); room.online = false; room.mode = 'teams'; room.players[0].team = 0; room.animals = TPTeam.animals([an]);
         const c = CH[mate - 1]; room.players.push({ id: 'bot' + c.n, name: c.name, avatar: c.n, bot: true, lvl: botLevel, team: 0 });
         while (room.players.length < size) addBot();
         room.players.slice(2).forEach((p, i) => { p.team = 1 + (size === 6 ? Math.floor(i / 2) : 0); });
         startGame();
       },
-      online: () => { if (!window.Peer && !window.TP_LOOP) { toast('Réseau indisponible'); return; } createOnline('teams'); toast('Création du salon…'); }
+      online: (an) => { if (!window.Peer && !window.TP_LOOP) { toast('Réseau indisponible'); return; } createOnline('teams'); room.animals = TPTeam.animals([an]); toast('Création du salon…'); }
     });
     $('#btn-team').onclick = () => TPTeam.open();
   }
@@ -290,18 +289,39 @@
     room.players.push({ id: 'bot' + c.n, name: c.name, avatar: c.n, bot: true, lvl: botLevel });
   }
   function drawRoom() {
+    drawAnimals();
+    { const h2 = $('#room h2'); if (h2) h2.textContent = !room.tour ? 'Salon' : room.mode === 'teams' ? '🏆 Tournoi en équipe' : '🏆 Tournoi solo'; const ro = $('.roomopts'); if (ro) ro.classList.toggle('three', !!room.tour); }
     $('#room-code').textContent = room.code;
     const g = !!room.guest;
     $('#room-players').innerHTML = room.players.map((p, i) =>
       '<li>' + av(p.avatar, frc(p.fr)) + '<span>' + esc(p.name) + (p.ti ? '<em class="pti">' + esc(p.ti) + '</em>' : '') + (p.st ? '<em class="pst">« ' + esc(p.st) + ' »</em>' : '') + '</span>' + (room.mode === 'teams' && TM[p.team] ? '<button class="tmb" style="--c:' + TM[p.team].c + '" data-tm="' + i + '" type="button"' + (g ? ' disabled' : '') + '>' + TM[p.team].e + ' ' + TM[p.team].n + '</button>' : '') + (p.bot && !g ? '<button class="lvb" data-lvi="' + i + '" type="button">' + LVN[p.lvl || 'medium'] + '</button><button data-rm="' + i + '" type="button">Retirer</button>' : (i === (g ? room.you : 0) ? '<small>toi</small>' : (p.bot ? '<small>bot ' + (LVN[p.lvl || 'medium'] || '').toLowerCase() + '</small>' : ''))) + '</li>').join('');
     const n = room.players.length; $('#lvs-room').classList.toggle('hidden', g);
-    { const rm = $('#room-mode'); if (rm) { rm.classList.toggle('hidden', g && false); rm.querySelectorAll('[data-mode]').forEach((b) => { b.classList.toggle('on', b.dataset.mode === (room.mode || 'classic')); b.disabled = g; }); } }
+    { const rm = $('#room-mode'); if (rm) { rm.classList.toggle('hidden', !!room.tour); rm.querySelectorAll('[data-mode]').forEach((b) => { b.classList.toggle('on', b.dataset.mode === (room.mode || 'classic')); b.disabled = g; }); } }
     ['#btn-addbot', '#btn-start', '#btn-copy', '#btn-roomset', '#btn-table'].forEach((q) => $(q).classList.toggle('hidden', g && q !== '#btn-copy' ? true : (g && q === '#btn-copy')));
     { const rt = $('#room-th'); if (rt) rt.classList.toggle('hidden', g); }
-    { const tb2 = $('#room-turn'); if (tb2 && window.TPSet) { tb2.classList.toggle('hidden', g); tb2.querySelector('.ths').innerHTML = TPSet.turnBtns(room.turn === undefined ? 30 : room.turn, 'rturn'); } } { const tb = $('#btn-tour'); if (tb) { tb.classList.toggle('hidden', g); tb.querySelector('small').textContent = room.tour ? TPTour.label(room.tour) : 'Non'; tb.classList.toggle('on', !!room.tour); } } $('#room-note').textContent = g ? 'En attente de l\'hôte… (' + n + '/6)' : (room.mode === 'teams' ? (teamsOk() ? '👥 Équipes prêtes (' + n + '/6)' : 'Équipes : 4 ou 6 joueurs, 2 par équipe (' + n + '/6) — touche une équipe pour changer') : (n < 3 ? 'Il faut au moins 3 joueurs (' + n + '/6)' : n + '/6 joueurs'));
+    { const tb2 = $('#room-turn'); if (tb2 && window.TPSet) { tb2.classList.toggle('hidden', g); tb2.querySelector('.ths').innerHTML = TPSet.turnBtns(room.turn === undefined ? 30 : room.turn, 'rturn'); } } { const tb = $('#btn-tour'); if (tb) { tb.classList.toggle('hidden', g || !room.tour); tb.querySelector('small').textContent = room.tour ? TPTour.label(room.tour) : 'Non'; tb.classList.toggle('on', !!room.tour); } } $('#room-note').textContent = g ? 'En attente de l\'hôte… (' + n + '/6)' : (room.mode === 'teams' ? (teamsOk() ? '👥 Équipes prêtes (' + n + '/6)' : 'Équipes : 4 ou 6 joueurs, 2 par équipe (' + n + '/6) — touche une équipe pour changer') : (n < 3 ? 'Il faut au moins 3 joueurs (' + n + '/6)' : n + '/6 joueurs'));
     $('#btn-start').style.opacity = (room.mode === 'teams' ? !teamsOk() : n < 3) ? .4 : 1;
     try { const th = THN[room.theme || curTheme()] || THN.neon, nb = room.players.filter((p) => p.bot).length; $('#room-info').textContent = 'Table : ' + th[0] + ' ' + th[1] + ' · ' + (room.mode === 'teams' ? '👥 Équipes' : 'Classique') + (room.tour ? ' · 🏆 Tournoi (' + TPTour.label(room.tour) + ')' : '') + ' · ' + (room.turn === 0 ? 'sans limite de temps' : (room.turn || 30) + ' s par tour') + ' · ' + (n - nb) + ' joueur' + (n - nb > 1 ? 's' : '') + (nb ? ' + ' + nb + ' bot' + (nb > 1 ? 's' : '') + ' (' + LVN[botLevel] + ')' : ''); $('#invrow').classList.toggle('hidden', !room.online); if (!room.online) $('#qrbox').classList.add('hidden'); } catch (e) {}
   }
+  /* animal de chaque équipe : l'hôte choisit pour toutes, un invité pour la sienne */
+  function drawAnimals() {
+    const box = $('#room-animals'); if (!box || !window.TPTeam) return;
+    const on = room.mode === 'teams'; box.classList.toggle('hidden', !on); if (!on) return;
+    room.animals = TPTeam.animals(room.animals); TPTeam.setAnimals(room.animals);
+    const T = nTeams(room.players.length), mine = room.guest ? (room.players[room.you] || {}).team : null;
+    let h = '<small>Animal des équipes</small><div>'; for (let t = 0; t < T; t++) h += '<button type="button" data-team="' + t + '" style="--c:' + TM[t].c + '"' + (room.guest && mine !== t ? ' disabled' : '') + '><i>' + TPTeam.NAMES[t][0] + '</i><b>' + TPTeam.NAMES[t][1] + '</b><small>' + TM[t].e + ' ' + TM[t].n + '</small></button>';
+    box.innerHTML = h + '</div>';
+  }
+  function setAnimal(t, a) {
+    const l = TPTeam.animals(room.animals); if (!TPTeam.ANIMALS[a] || !(t >= 0 && t < 3)) return;
+    const o = l.indexOf(a); if (o >= 0 && o !== t) { if (o < nTeams(room.players.length)) return; l[o] = l[t]; }
+    l[t] = a; room.animals = l; drawRoom(); broadcastRoom();
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('#room-animals [data-team]'); if (!b || !room) return;
+    const t = +b.dataset.team, l = TPTeam.animals(room.animals), n = nTeams(room.players.length);
+    TPTeam.pick(l[t], l.slice(0, n).filter((_, i) => i !== t), (a) => { if (!room) return; if (room.guest) { try { net.send({ t: 'animal', team: t, a }); } catch (x) {} } else setAnimal(t, a); });
+  });
   $('#room-players').addEventListener('click', (e) => {
     const lb = e.target.closest('[data-lvi]'); if (lb) { const p = room.players[+lb.dataset.lvi]; if (p) { p.lvl = LVS[(LVS.indexOf(p.lvl || 'medium') + 1) % LVS.length]; drawRoom(); broadcastRoom(); } return; }
     const tb = e.target.closest('[data-tm]'); if (tb) { if (room.guest) return; const p = room.players[+tb.dataset.tm]; if (p) { const T = room.players.length / 2 >= 3 ? 3 : 2; p.team = ((p.team || 0) + 1) % Math.max(2, Math.min(3, Math.round(room.players.length / 2))); drawRoom(); broadcastRoom(); } return; }
@@ -311,9 +331,8 @@
   $('#btn-online').onclick = () => { if (!window.Peer && !window.TP_LOOP) { toast('Réseau indisponible'); return; } createOnline(); toast('Création du salon…'); };
   $('#btn-bots').onclick = () => { newRoom(); room.online = false; addBot(); addBot(); addBot(); startGame(); };
   { const bt = $('#btn-tourney'); if (bt) bt.onclick = () => TPTour.open(null, false, (v, t) => {
-    if (v === 'bots') { newRoom(); room.online = false; addBot(); addBot(); addBot(); room.tour = t; $('#create').classList.add('hidden'); startGame(); return; }
     if (!window.Peer && !window.TP_LOOP) { toast('Réseau indisponible'); return; }
-    $('#create').classList.add('hidden'); createOnline(); room.tour = t; toast('Création du salon…');
+    $('#create').classList.add('hidden'); createOnline(v === 'team' ? 'teams' : undefined); room.tour = t; toast('Création du salon…');
   }); }
   { const br = $('#btn-tour'); if (br) br.onclick = () => { if (!room || room.guest) return; TPTour.open(room.tour, true, (v, t) => { room.tour = t; drawRoom(); broadcastRoom(); }); }; }
   $('#btn-addbot').onclick = () => { addBot(); if (room.mode === 'teams') autoTeams(); drawRoom(); broadcastRoom(); };
@@ -474,7 +493,7 @@
   }
 
   function saveHost() {
-    if (role === 'local' || role === 'host') { if (!G || G.phase === 'over' || G.winner) { ssSet('tp_host', null); return; } ssSet('tp_host', { role, code: room && room.code, players: room.players.map((p) => ({ id: p.id, tok: p.tok, name: p.name, avatar: p.avatar, bot: p.bot, lvl: p.lvl, fr: p.fr, ti: p.ti, st: p.st })), turn: room.turn, tour: room.tour, mode: room.mode, game: G.serialize(), guestN, ts: Date.now() }); }
+    if (role === 'local' || role === 'host') { if (!G || G.phase === 'over' || G.winner) { ssSet('tp_host', null); return; } ssSet('tp_host', { role, code: room && room.code, players: room.players.map((p) => ({ id: p.id, tok: p.tok, name: p.name, avatar: p.avatar, bot: p.bot, lvl: p.lvl, fr: p.fr, ti: p.ti, st: p.st })), turn: room.turn, tour: room.tour, mode: room.mode, animals: room.animals, game: G.serialize(), guestN, ts: Date.now() }); }
   }
   function wireGame(g, my) {
     const on = (ev, fn, adapt) => g.on(ev, (d) => { if (G !== g || gen !== my) return; const dd = adapt ? adapt(d) : d; fn(dd); sendAll(ev, dd); saveHost(); });
@@ -499,7 +518,8 @@
   });
   function awayTimer(p) { clearTimeout(p.__t); away.set(p.id, p.name); drawAway(); p.__t = setTimeout(() => toBot(p), 90000); }
   function resumeHost(sv) {
-    room = { code: sv.code, online: sv.role === 'host', players: sv.players, turn: sv.turn, you: 0, tour: sv.tour || null, mode: sv.mode || 'classic' }; guestN = sv.guestN || 0; conns = {};
+    room = { code: sv.code, online: sv.role === 'host', players: sv.players, turn: sv.turn, you: 0, tour: sv.tour || null, mode: sv.mode || 'classic', animals: sv.animals };
+    window.TPTeam && TPTeam.setAnimals(room.animals); guestN = sv.guestN || 0; conns = {};
     role = sv.role; gen++; const my = gen;
     const g = window.Game.restore(sv.game, { trioMs: 1500 }); G = g; wireGame(g, my); botMem.clear();
     const go = () => { show('table'); TPTour.tag(room.tour ? TPTour.info(room.tour) : null); chatUi(); render(); g.arm(); if (g.current().bot) botStep(); startClock(); toast('Partie reprise'); };
@@ -517,12 +537,13 @@
     const turn = role === 'local' ? PS('turn') : room.turn;
     const g = new window.Game(room.players, { trioMs: 1500, teams: room.mode === 'teams' && teamsOk(), turnMs: (turn === undefined ? 30 : turn) * 1000 });
     G = g;
+    window.TPTeam && TPTeam.setAnimals(room.animals);
     const my = gen;
     wireGame(g, my);
     botMem.clear();
     if (room.tour) TPTour.next(room.tour);
     room.lastTour = null; const ti = room.tour ? TPTour.info(room.tour) : null; TPTour.tag(ti);
-    if (role === 'host') Object.keys(conns).forEach((pid) => { try { conns[pid].send({ t: 'start', ni: !!skipIntro, th: curTheme(), tour: ti }); } catch (e) {} });
+    if (role === 'host') Object.keys(conns).forEach((pid) => { try { conns[pid].send({ t: 'start', ni: !!skipIntro, th: curTheme(), an: room.animals, tour: ti }); } catch (e) {} });
     playGameIntro(skipIntro, () => { if (G !== g || gen !== my) return; show('table'); startDeal(); chatUi(); g.start(); saveHost(); });
   }
   /* Mini animation de début de partie (5 s) puis on lance */
@@ -555,7 +576,7 @@
       gameT0 = Date.now(); window.TPEnd && TPEnd.reset(); gFlips = 0; gMiss = 0; gLast = null; gBehind = false; if (!m.rj) window.TPTeam && TPTeam.reset();
       LOG.f('invité: start' + (m.rj ? ' reprise' : ''));
       if (m.th) setTheme(m.th, true);
-      TPTour.tag(m.tour || null);
+      TPTour.tag(m.tour || null); if (window.TPTeam) TPTeam.setAnimals(m.an);
       gen++; els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#end').classList.add('hidden'); role = 'guest'; hold = [];
       const my = gen;
       playGameIntro(m.ni, () => { if (gen !== my) return; show('table'); if (!m.rj) startDeal(); chatUi(); const q = hold || []; hold = null; q.forEach((x) => guestEvent(x)); });
@@ -576,7 +597,7 @@
     const list = room.players.map((p) => ({ name: p.name, avatar: p.avatar, bot: p.bot, lvl: p.lvl, team: p.team, fr: p.fr, ti: p.ti, st: p.st }));
     Object.keys(conns).forEach((pid, i) => {
       const idx = room.players.findIndex((p) => p.id === pid);
-      try { conns[pid].send({ t: 'room', v: VERSION, code: room.code, players: list, you: idx, th: room.theme || curTheme(), mode: room.mode || 'classic', turn: room.turn, tour: TPTour.clean(room.tour) }); } catch (e) {}
+      try { conns[pid].send({ t: 'room', v: VERSION, code: room.code, players: list, you: idx, th: room.theme || curTheme(), mode: room.mode || 'classic', turn: room.turn, tour: TPTour.clean(room.tour), an: room.animals }); } catch (e) {}
     });
   }
   /* tournoi commencé et pas encore fini */
@@ -593,7 +614,7 @@
               if (old && old !== c) { try { old.close(); } catch (e) {} }
               if (G && G.phase !== 'idle' && G.phase !== 'over') {
                 const gp = G.player(ex.id); if (gp) gp.bot = false;
-                try { if (!d.has) c.send({ t: 'start', ni: true, rj: true, th: curTheme(), tour: room.tour ? TPTour.info(room.tour) : null }); c.send({ t: 'ev', ev: 'sync', d: {}, s: window.Net.snapshot(G, ex.id) }); } catch (e) {}
+                try { if (!d.has) c.send({ t: 'start', ni: true, rj: true, th: curTheme(), an: room.animals, tour: room.tour ? TPTour.info(room.tour) : null }); c.send({ t: 'ev', ev: 'sync', d: {}, s: window.Net.snapshot(G, ex.id) }); } catch (e) {}
                 toast(ex.name + ' est revenu');
               } else if (G && G.phase === 'over' && G.winner && d.has) {
                 /* la partie s'est finie pendant la coupure : on lui envoie le résultat */
@@ -619,6 +640,8 @@
           } else if (d.t === 'chat' && c.__id) {
             const now = Date.now(); if (now - (c.__chat || 0) < 700) return; c.__chat = now;
             const p = room.players.find((x) => x.id === c.__id); if (p) relayChat(p, d.text);
+          } else if (d.t === 'animal' && c.__id) {
+            const p = room.players.find((x) => x.id === c.__id); if (p && room.mode === 'teams' && p.team === d.team && !(G && G.phase !== 'over' && G.phase !== 'idle')) setAnimal(d.team, d.a);
           } else if (d.t === 'act' && G && c.__id) {
             const src = d.src.type === 'hand' ? { type: 'hand', pid: backId(c.__id, d.src.pid), pos: d.src.pos } : d.src;
             if (dealing) return;
@@ -667,7 +690,7 @@
         if (m.t === 'full') { LOG.f('refusé: ' + m.why); toast(m.why); netGen++; net.close(); return; }
         if (m.t === 'chat') { showChat(m); return; }
         if (m.t === 'room' && m.v !== VERSION) versionGap(code);
-        if (m.t === 'room') { if (m.th) setTheme(m.th, true); if (G && m.t === 'room' && !$('#table').classList.contains('hidden')) return; room = { code: m.code, online: true, guest: true, players: m.players.map((p, i) => Object.assign({ id: 'r' + i, name: p.name, avatar: p.avatar, bot: p.bot, lvl: p.lvl, team: p.team }, look(p))), turn: m.turn, you: m.you, mode: m.mode || 'classic', tour: TPTour.clean(m.tour) }; drawRoom(); show('room'); return; }
+        if (m.t === 'room') { if (m.th) setTheme(m.th, true); if (G && m.t === 'room' && !$('#table').classList.contains('hidden')) return; room = { code: m.code, online: true, guest: true, players: m.players.map((p, i) => Object.assign({ id: 'r' + i, name: p.name, avatar: p.avatar, bot: p.bot, lvl: p.lvl, team: p.team }, look(p))), turn: m.turn, you: m.you, mode: m.mode || 'classic', tour: TPTour.clean(m.tour), animals: TPTeam.animals(m.an) }; drawRoom(); show('room'); return; }
         guestEvent(m);
       },
       close() {

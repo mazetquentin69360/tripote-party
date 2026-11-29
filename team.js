@@ -1,7 +1,19 @@
 /* v58 : mode Équipes « grand format » — salle d'équipe, ligue, missions, passes décisives, jauge, MVP.
    Les cartes et les règles ne changent pas : tout ceci est de l'habillage et des récompenses. */
 (function () {
-  const NAMES = [['🦈', 'Les Requins'], ['🐉', 'Les Dragons'], ['🦁', 'Les Lions']];
+  const ANIMALS = [['🦈', 'Les Requins'], ['🐉', 'Les Dragons'], ['🦁', 'Les Lions'], ['🐺', 'Les Loups'], ['🦅', 'Les Aigles'], ['🐯', 'Les Tigres'], ['🦊', 'Les Renards'], ['🐻', 'Les Ours'], ['🦄', 'Les Licornes'], ['🐍', 'Les Serpents'], ['🐼', 'Les Pandas'], ['🦂', 'Les Scorpions']];
+  const NAMES = ANIMALS.slice(0, 3);
+  /* 3 animaux différents, un par équipe */
+  function animals(a) { const r = []; for (let t = 0; t < 3; t++) { let v = a && Number.isInteger(a[t]) && ANIMALS[a[t]] ? a[t] : -1; if (v < 0 || r.indexOf(v) >= 0) { v = 0; while (r.indexOf(v) >= 0 || (a && a.indexOf(v) > t)) v++; } r.push(v); } return r; }
+  function setAnimals(a) { animals(a).forEach((v, t) => { NAMES[t] = ANIMALS[v]; }); }
+  /* choix dans une fenêtre : cur = animal actuel, taken = pris par les autres équipes */
+  function pick(cur, taken, done) {
+    const old = document.getElementById('anpick'); if (old) old.remove();
+    const d = document.createElement('div'); d.id = 'anpick'; d.className = 'modal';
+    d.innerHTML = '<div class="sheet setsheet"><h3>Choisis l\'animal</h3><div class="angrid">' + ANIMALS.map((x, i) => '<button type="button" data-an="' + i + '" class="' + (i === cur ? 'on' : '') + '"' + (taken.indexOf(i) >= 0 ? ' disabled' : '') + '><i>' + x[0] + '</i><small>' + x[1] + '</small></button>').join('') + '</div><button type="button" class="big ghost small" data-an="x">Retour</button></div>';
+    d.onclick = (e) => { const b = e.target.closest('[data-an]'); if (!b && e.target !== d) return; d.remove(); if (b && b.dataset.an !== 'x') done(+b.dataset.an); };
+    document.body.appendChild(d);
+  }
   /* nom, icône, points nécessaires, jetons offerts à la montée */
   const LEAGUES = [['Bronze', '🥉', 0, 0], ['Argent', '🥈', 100, 15], ['Or', '🥇', 250, 25], ['Platine', '💠', 450, 40], ['Diamant', '💎', 700, 60], ['Champions', '👑', 1000, 100]];
   const MISSIONS = [
@@ -13,9 +25,9 @@
     ['partner', '🙌', 'Ton partenaire marque un trio', (c) => c.partner >= 1]
   ];
   const PTS = { win: 30, loss: 8, trio: 3, pass: 3, mission: 10 }, MULT = { easy: .6, medium: 1, hard: 1.3, expert: 1.6 };
-  let H = null, st = null, size = 4, mate = 1;
-  try { const v = JSON.parse(localStorage.getItem('tp_team') || 'null'); if (v) { if (v.size === 6) size = 6; if (v.mate >= 1 && v.mate <= 12) mate = v.mate | 0; } } catch (e) {}
-  const keep = () => { try { localStorage.setItem('tp_team', JSON.stringify({ size, mate })); } catch (e) {} };
+  let H = null, st = null, size = 4, mate = 1, animal = 0;
+  try { const v = JSON.parse(localStorage.getItem('tp_team') || 'null'); if (v) { if (v.size === 6) size = 6; if (v.mate >= 1 && v.mate <= 12) mate = v.mate | 0; if (Number.isInteger(v.animal) && ANIMALS[v.animal]) animal = v.animal; } } catch (e) {}
+  const keep = () => { try { localStorage.setItem('tp_team', JSON.stringify({ size, mate, animal })); } catch (e) {} };
   const pts = () => (window.TPTr ? TPTr.get().lg || 0 : 0);
   const leagueIdx = (p) => { let i = 0; LEAGUES.forEach((l, k) => { if (p >= l[2]) i = k; }); return i; };
   const label = () => { const p = pts(), l = LEAGUES[leagueIdx(p)]; return l[1] + ' Ligue ' + l[0] + ' · ' + p + ' pts'; };
@@ -34,10 +46,11 @@
       '<div class="lgsteps">' + LEAGUES.map((l, i) => '<span class="' + (i <= leagueIdx(pts()) ? 'on' : '') + '"><i>' + l[1] + '</i><small>' + l[0] + '</small></span>').join('') + '</div>' +
       '<div class="setsec"><div class="setlab">Format</div><div class="ths seg"><button type="button" data-size="4" class="' + (size === 4 ? 'on' : '') + '">2 contre 2</button><button type="button" data-size="6" class="' + (size === 6 ? 'on' : '') + '">2 contre 2 contre 2</button></div></div>' +
       '<div class="setsec"><div class="setlab">Mon partenaire <b translate="no">' + cards[mate - 1].name + '</b></div><div class="mates">' + cards.map((c, i) => '<button type="button" data-mate="' + (i + 1) + '" class="' + (mate === i + 1 ? 'on' : '') + '" aria-label="' + c.name + '">' + H.av(i + 1) + '</button>').join('') + '</div></div>' +
+      '<div class="setsec"><div class="setlab">Animal de mon équipe</div><button type="button" class="big ghost small anbtn" data-t="animal">' + ANIMALS[animal][0] + ' ' + ANIMALS[animal][1] + ' · changer</button></div>' +
       '<div class="setsec"><div class="setlab">Niveau des bots</div><div class="lvs"></div></div>' +
       '<div class="duo"><div class="duo-a">' + H.av(p.av, 'playing') + '<b translate="no">' + H.esc(p.name) + '</b></div><i>🤝</i><div class="duo-a">' + H.av(mate, 'playing') + '<b translate="no">' + cards[mate - 1].name + '</b></div></div>' +
       '<button type="button" class="big neon" data-t="play">⚔️ Jouer maintenant</button>' +
-      '<button type="button" class="big ghost small" data-t="online">🌐 Avec mes potes (code)</button>' +
+      '<button type="button" class="big withfriend" data-t="online">👥 Jouer avec un ami<small>Un salon avec un code à partager</small></button>' +
       '<div class="setsec"><div class="setlab">Ce que tu gagnes</div><ul class="tgain"><li>🏆 Victoire : +30 pts et +8 🪙</li><li>💪 Défaite : +8 pts et +3 🪙 (on ne perd jamais de points)</li><li>✨ Chacun de tes trios : +3 pts</li><li>🎁 Passe décisive (trio avec une carte de la main de ton partenaire, ou l\'inverse) : +3 pts et +1 🪙</li><li>🎯 Mission secrète réussie : +10 pts et +4 🪙</li><li>🤖 Bots plus forts = plus de points</li></ul></div>' +
       '<button type="button" class="big ghost small" data-t="close">Retour</button></div>';
     el.classList.remove('hidden'); H.lvUi(); el.querySelector('.sheet').scrollTop = sc;
@@ -49,8 +62,9 @@
     if (d.size) { size = +d.size; keep(); open(); }
     else if (d.mate) { mate = +d.mate; keep(); open(); }
     else if (d.t === 'close') el.classList.add('hidden');
-    else if (d.t === 'play') { el.classList.add('hidden'); H.play(size, mate); }
-    else if (d.t === 'online') { el.classList.add('hidden'); H.online(); }
+    else if (d.t === 'play') { el.classList.add('hidden'); H.play(size, mate, animal); }
+    else if (d.t === 'online') { el.classList.add('hidden'); H.online(animal); }
+    else if (d.t === 'animal') pick(animal, [], (v) => { animal = v; keep(); open(); });
   });
   /* ---------- Pendant la partie ---------- */
   function reset() { st = null; document.querySelectorAll('.tban').forEach((n) => n.remove()); }
@@ -122,5 +136,5 @@
       '<p class="tmvp">🌟 MVP : ' + (r.mvp ? '<b>Toi !</b>' : '<b translate="no">' + H.esc(r.mvpName) + '</b>') + '</p>' +
       leagueHtml(r.total) + '</div>';
   }
-  window.TPTeam = { init(h) { H = h; }, open, label, reset, mission, trio, hud, vs, finish, endHtml, NAMES, LEAGUES };
+  window.TPTeam = { init(h) { H = h; }, open, label, reset, mission, trio, hud, vs, finish, endHtml, NAMES, LEAGUES, ANIMALS, animals, setAnimals, pick };
 })();

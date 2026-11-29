@@ -56,14 +56,14 @@
     else if (d.t === 'inv' && known) {
       const room = clean(d.room); if (!/^[A-Z0-9]{4,6}$/.test(room)) return;
       put(d.from, { name: w.name, av: w.av, ok: true });
-      if (H.busy()) { H.toast(w.name + ' t\'invite · code ' + room); return; }
+      if (H.here(room)) return;
       if (Date.now() - (last['i' + d.from] || 0) < 6000) return; last['i' + d.from] = Date.now();
-      popup(w, 't\'invite à jouer', 'Rejoindre', () => { close(); H.join(room); });
+      popup(w, 't\'invite à jouer' + (H.busy() ? ' (tu quitteras ta partie)' : ''), 'Rejoindre', () => { close(); H.join(room); });
     }
   }
   function popup(w, text, yes, fn) {
     if (popOpen) return; popOpen = true;
-    const b = document.createElement('div'); b.id = 'frpop';
+    const b = document.createElement('div'); b.id = 'frpop'; if (H.busy()) b.className = 'mini'; /* en partie : bandeau en haut, le jeu reste jouable */
     b.innerHTML = '<div class="frbox">' + H.av(w.av) + '<p><b translate="no">' + H.esc(w.name) + '</b> ' + text + '</p><div><button type="button" class="big ghost small" data-r="0">Non</button><button type="button" class="big neon small" data-r="1">' + yes + '</button></div></div>';
     const shut = () => { popOpen = false; b.remove(); };
     b.onclick = (e) => { const x = e.target.closest('[data-r]'); if (!x) return; shut(); if (x.dataset.r === '1') fn(); };
