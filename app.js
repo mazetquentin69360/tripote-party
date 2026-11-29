@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '58';
+  const VERSION = '59';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p) => window.TPSet && TPSet.vibrate(p);
@@ -530,7 +530,8 @@
     if (m.t !== 'ev') return;
     if (hold) { hold.push(m); return; }
     G = new window.Net.View(m.s);
-    if (m.ev === 'sync') { role = 'guest'; if ($('#table').classList.contains('hidden')) show('table'); render(); return; }
+    if (m.ev === 'win' && !$('#end').classList.contains('hidden')) return; /* résultat déjà affiché */
+    if (m.ev === 'sync') { role = 'guest'; if (G.phase !== 'over') { if (stopBg) { stopBg(); stopBg = null; } $('#end').classList.add('hidden'); } if ($('#table').classList.contains('hidden')) show('table'); render(); return; }
     const d = m.d;
     if (m.ev === 'win') d.trios = d.trios || [];
     H[m.ev] && H[m.ev](d);
@@ -541,7 +542,7 @@
     const list = room.players.map((p) => ({ name: p.name, avatar: p.avatar, bot: p.bot, lvl: p.lvl, team: p.team, fr: p.fr, ti: p.ti, st: p.st }));
     Object.keys(conns).forEach((pid, i) => {
       const idx = room.players.findIndex((p) => p.id === pid);
-      try { conns[pid].send({ t: 'room', code: room.code, players: list, you: idx, th: room.theme || curTheme(), mode: room.mode || 'classic', turn: room.turn }); } catch (e) {}
+      try { conns[pid].send({ t: 'room', v: VERSION, code: room.code, players: list, you: idx, th: room.theme || curTheme(), mode: room.mode || 'classic', turn: room.turn }); } catch (e) {}
     });
   }
   function hostData(c, d) {
@@ -550,6 +551,7 @@
             let ex = d.token && room.players.find((x) => x.tok === d.token);
             if (!ex && G && G.phase !== 'idle' && G.phase !== 'over') ex = room.players.find((x) => x.tok && x.id !== 'me' && x.name === String(d.name || 'Joueur').slice(0, 14) && (!conns[x.id] || !conns[x.id].open));
             LOG.f('hôte: hello de ' + d.name + (ex ? ' (reprise)' : ' (nouveau)'));
+            if (d.v !== VERSION) toast(String(d.name || 'Joueur').slice(0, 14) + ' a une autre version : recharger la page');
             if (ex) {
               const old = conns[ex.id]; conns[ex.id] = c; c.__id = ex.id; clearTimeout(ex.__t); ex.bot = false; away.delete(ex.id); drawAway();
               if (old && old !== c) { try { old.close(); } catch (e) {} }
@@ -557,6 +559,10 @@
                 const gp = G.player(ex.id); if (gp) gp.bot = false;
                 try { if (!d.has) c.send({ t: 'start', ni: true, rj: true, th: curTheme() }); c.send({ t: 'ev', ev: 'sync', d: {}, s: window.Net.snapshot(G, ex.id) }); } catch (e) {}
                 toast(ex.name + ' est revenu');
+              } else if (G && G.phase === 'over' && G.winner && d.has) {
+                /* la partie s'est finie pendant la coupure : on lui envoie le résultat */
+                const w = G.player(G.winner), wid = G.winner === ex.id ? 'me' : G.winner === 'me' ? 'host' : G.winner;
+                try { c.send({ t: 'ev', ev: 'win', d: { id: wid, name: w.name, trios: w.trios, avatar: w.avatar }, s: window.Net.snapshot(G, ex.id) }); } catch (e) {}
               } else { drawRoom(); broadcastRoom(); }
               return;
             }
@@ -612,13 +618,15 @@
     if (net) net.close();
     netGen++; const mine = netGen;
     if (!retry) { rcTries = 0; toast('Connexion…'); }
+    joinAt = Date.now();
     net = window.Net.join(code, {
-      open() { LOG.f('invité: connecté (essai ' + rcTries + ')'); if (rcTries > 0 && window.TPTr) TPTr.add('reconn'); rcTries = 0; rcBan(false); ssSet('tp_sess', { code, ts: Date.now() }); net.send({ t: 'hello', name: profile.name, avatar: profile.av, look: myLook(), token: myToken, has: !!G && !!$('#table') && !$('#table').classList.contains('hidden') }); },
+      open() { joinAt = 0; LOG.f('invité: connecté (essai ' + rcTries + ')'); if (rcTries > 0 && window.TPTr) TPTr.add('reconn'); rcTries = 0; rcBan(false); ssSet('tp_sess', { code, ts: Date.now() }); net.send({ t: 'hello', v: VERSION, name: profile.name, avatar: profile.av, look: myLook(), token: myToken, has: !!G && !!$('#table') && !$('#table').classList.contains('hidden') }); },
       data(m) {
         if (mine !== netGen) return; lastRx = Date.now(); lastCode = code;
         if (m.t === 'hostbye') { LOG.f('invité: hôte parti'); toast('L\'hôte a quitté la partie'); stopGame(); show('home'); return; }
         if (m.t === 'full') { LOG.f('refusé: ' + m.why); toast(m.why); netGen++; net.close(); return; }
         if (m.t === 'chat') { showChat(m); return; }
+        if (m.t === 'room' && m.v !== VERSION) versionGap(code);
         if (m.t === 'room') { if (m.th) setTheme(m.th, true); if (G && m.t === 'room' && !$('#table').classList.contains('hidden')) return; room = { code: m.code, online: true, guest: true, players: m.players.map((p, i) => Object.assign({ id: 'r' + i, name: p.name, avatar: p.avatar, bot: p.bot, lvl: p.lvl, team: p.team }, look(p))), turn: m.turn, you: m.you, mode: m.mode || 'classic' }; drawRoom(); show('room'); return; }
         guestEvent(m);
       },
@@ -633,14 +641,23 @@
       error(e) {
         LOG.f('invité: erreur ' + (e && e.type));
         if (mine !== netGen) return;
+        joinAt = 0;
         if (retry && rcTries < 40) { rcTries++; setTimeout(() => { if (mine === netGen) joinOnline(code, true); }, rcTries < 6 ? 2000 : 3500); return; }
-        toast('Partie introuvable (code ou connexion bloquée)');
+        toast('Partie introuvable : l\'hôte doit garder le jeu ouvert (sinon code ou réseau bloqué)');
       }
     });
     role = 'guest';
   }
+  /* Deux téléphones avec des versions différentes : celui qui est en retard se recharge et revient dans le salon */
+  function versionGap(code) {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => {
+      let done = ''; try { done = sessionStorage.getItem('tp_vr') || ''; } catch (e) {}
+      if (j.v !== VERSION && done !== j.v) { try { sessionStorage.setItem('tp_vr', j.v); } catch (e) {} location.replace(location.pathname + '?g=' + code); }
+      else toast('L\'hôte a une autre version : il doit recharger la page');
+    }).catch(() => {});
+  }
   function rcBan(on) { try { const b = $('#rcb'); if (b) b.classList.toggle('hidden', !on); } catch (e) {} }
-  let rcTries = 0, lastRx = Date.now(), lastCode = '', wl = null, hiddenAt = 0;
+  let rcTries = 0, lastRx = Date.now(), lastCode = '', wl = null, hiddenAt = 0, joinAt = 0, lastBeat = Date.now();
   /* Écran verrouillé / appli en arrière-plan : on garde l'écran allumé pendant la partie et on se reconnecte tout de suite au retour */
   async function keepAwake(on) {
     try {
@@ -649,19 +666,24 @@
     } catch (e) { wl = null; }
   }
   const inGame = () => !!G && !!$('#table') && !$('#table').classList.contains('hidden');
+  const inLobby = () => !!(room && room.guest) && !!$('#room') && !$('#room').classList.contains('hidden');
   function revive(why) {
-    if (!(role === 'guest' || (room && room.guest)) || !lastCode || !inGame()) return;
+    if (!(role === 'guest' || (room && room.guest)) || !lastCode || !(inGame() || inLobby())) return;
+    if (joinAt && Date.now() - joinAt < 24000) return; /* une connexion est déjà en cours : la laisser finir */
     toast('Reconnexion…'); rcBan(true); rcTries = 0; joinOnline(lastCode, true);
   }
+  /* L'hôte revient après une mise en veille : personne n'est « muet » à cause de sa propre absence */
+  function hostWake() { if (role !== 'host') return; Object.keys(conns).forEach((k) => { if (conns[k].__rx) conns[k].__rx = Date.now(); }); if (net && net.wake) net.wake(); }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { hiddenAt = Date.now(); return; }
     keepAwake(inGame());
-    if (role === 'guest' && inGame() && (Date.now() - hiddenAt > 3000 || Date.now() - lastRx > 7000)) revive('retour');
+    hostWake();
+    if (role === 'guest' && (inGame() || inLobby()) && (Date.now() - hiddenAt > 3000 || Date.now() - lastRx > 7000)) revive('retour');
   });
   window.addEventListener('pageshow', (e) => { if (e.persisted && role === 'guest') revive('pageshow'); });
   window.addEventListener('online', () => { if (role === 'guest') revive('online'); });
-  setInterval(() => { keepAwake(inGame()); if (role === 'guest' && inGame() && !document.hidden && Date.now() - lastRx > 13000) { lastRx = Date.now(); revive('silence'); } }, 4000);
-  setInterval(() => { try { if (role === 'host') Object.keys(conns).forEach((k) => { try { const cc = conns[k]; if (G && G.phase !== 'idle' && G.phase !== 'over' && cc.__rx && Date.now() - cc.__rx > 16000) { LOG.f('hôte: ' + k + ' muet depuis 16 s'); hostClose(cc); try { cc.close(); } catch (e) {} return; } cc.send({ t: 'p' }); } catch (e) {} }); else if (role === 'guest' && net) net.send({ t: 'p' }); } catch (e) {} }, 5000);
+  setInterval(() => { keepAwake(inGame()); if (role === 'guest' && (inGame() || inLobby()) && !document.hidden && Date.now() - lastRx > 13000) { lastRx = Date.now(); revive('silence'); } }, 4000);
+  setInterval(() => { try { if (Date.now() - lastBeat > 9000) hostWake(); lastBeat = Date.now(); if (role === 'host') Object.keys(conns).forEach((k) => { try { const cc = conns[k]; if (G && G.phase !== 'idle' && G.phase !== 'over' && cc.__rx && Date.now() - cc.__rx > 16000) { LOG.f('hôte: ' + k + ' muet depuis 16 s'); hostClose(cc); try { cc.close(); } catch (e) {} return; } cc.send({ t: 'p' }); } catch (e) {} }); else if (role === 'guest' && net) net.send({ t: 'p' }); } catch (e) {} }, 5000);
 
   /* Avant l'animation : on montre les 3 cartes du trio, zoomées, avec leur origine (2,8 s) */
   let stageT = 0;

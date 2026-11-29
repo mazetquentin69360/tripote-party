@@ -90,12 +90,13 @@
       c.on('close', () => h.close && h.close(c));
       c.on('error', () => {});
     });
-    return { close() { try { peer.destroy(); } catch (e) {} } };
+    /* au retour sur le jeu : on redevient joignable tout de suite */
+    return { wake() { if (peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (e) {} } }, close() { try { peer.destroy(); } catch (e) {} } };
   }
 
   function join(code, h) {
     let peer = null, conn = null, done = false, tries = 0, dead = false;
-    const fail = (e) => { if (!done && !dead) { done = true; clearTimeout(to); h.error && h.error(e); } };
+    const fail = (e) => { if (!done && !dead) { done = true; clearTimeout(to); try { peer.destroy(); } catch (x) {} h.error && h.error(e); } };
     const to = setTimeout(() => fail({ type: 'timeout' }), 22000);
     const start = () => {
       peer = new (P())(undefined, Object.assign({}, ICE, window.TP_PEEROPTS || {}));
@@ -107,7 +108,7 @@
         conn.on('close', () => { if (!dead) h.close && h.close(); });
         conn.on('error', fail);
       });
-      peer.on('error', (e) => { if (!done && e && e.type === 'peer-unavailable' && tries++ < 3 && !dead) { try { peer.destroy(); } catch (x) {} setTimeout(start, 1500); } else if (!done) fail(e); });
+      peer.on('error', (e) => { if (!done && e && e.type === 'peer-unavailable' && tries++ < 10 && !dead) { try { peer.destroy(); } catch (x) {} setTimeout(start, 1500); } else if (!done) fail(e); });
     };
     start();
     return { _c: () => conn, send(d) { conn && conn.send(d); }, close() { dead = true; clearTimeout(to); try { peer.destroy(); } catch (e) {} } };

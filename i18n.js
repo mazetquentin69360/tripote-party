@@ -604,7 +604,12 @@ Termine 3 parties en équipe|Finish 3 team games
 Termine 6 parties en équipe cette semaine|Finish 6 team games this week
 Gagner 10 trophées du jour|Win 10 daily trophies
 `);
+  add(`
+Partie introuvable : l'hôte doit garder le jeu ouvert (sinon code ou réseau bloqué)|Game not found: the host must keep the game open (or wrong code / blocked network)
+L'hôte a une autre version : il doit recharger la page|The host has another version: they need to reload the page
+`);
   const rx = (r, f) => P.push([r, f]);
+  rx(/^(.+) a une autre version : recharger la page$/, (m, n) => n + ' has another version: reload the page');
   rx(/^(✅ Mission réussie|❌ Mission ratée) · (.+)$/, (m, a, b) => t(a) + ' · ' + t(b));
   /* v58 */
   const LG = { Bronze: 'Bronze', Argent: 'Silver', Or: 'Gold', Platine: 'Platinum', Diamant: 'Diamond', Champions: 'Champions' };
