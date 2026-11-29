@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png?v=66">
-<link rel="apple-touch-icon" href="icon-192.png?v=66">
+<link rel="icon" type="image/png" href="icon-192.png?v=67">
+<link rel="apple-touch-icon" href="icon-192.png?v=67">
 <title>Tripote Party</title>
-<link rel="stylesheet" href="style.css?v=66">
+<link rel="stylesheet" href="style.css?v=67">
 </head>
 <body>
 <div id="splash"><i class="sp-r"></i><i class="sp-r b"></i><div class="sp-l" translate="no"></div><i class="sp-s"></i></div>
@@ -57,7 +57,7 @@
     <div id="qrbox" class="qrbox hidden"></div>
     <p id="room-info" class="note"></p>
     <div class="botrow" id="room-mode"><span>Mode</span><div class="ths"><button type="button" data-mode="classic" class="on">Classique</button><button type="button" data-mode="teams">👥 Équipes</button></div></div>
-    <div class="roomopts"><button id="btn-table" type="button"><i>🎨</i><b>Table</b><small>Voir toutes les tables</small></button><button id="btn-roomset" type="button"><i>🤖</i><b>Bots et temps</b><small>Niveau et durée du tour</small></button></div>
+    <div class="roomopts"><button id="btn-table" type="button"><i>🎨</i><b>Table</b><small>Voir toutes les tables</small></button><button id="btn-roomset" type="button"><i>🤖</i><b>Bots et temps</b><small>Niveau et durée du tour</small></button><button id="btn-tour" type="button"><i>🏆</i><b>Tournoi</b><small>Non</small></button></div>
     <ul id="room-players" class="plist"></ul>
     <div class="row">
       <button id="btn-addbot" class="big ghost small" type="button">+ Ajouter un bot</button>
@@ -93,6 +93,7 @@
     <button id="btn-online" class="big neon" type="button">🌐 Créer une partie</button>
       <button id="btn-friend" class="big friend" type="button">👥 Jouer avec un ami</button>
       <button id="btn-team" class="big team" type="button"><span>👥 Mode Équipes</span><small id="hm-lg"></small></button>
+      <button id="btn-tourney" class="big tourney" type="button">🏆 Tournoi</button>
       <button id="btn-bots" class="big ghost" type="button">🤖 Jouer contre des bots <small id="lvtag"></small></button>
     <button id="cr-close" class="big ghost small" type="button">Retour</button>
   </div></div>
@@ -102,6 +103,17 @@
     <div class="setsec"><div class="setlab">Niveau des bots par défaut</div><div class="lvs"></div></div>
     <div id="setmore"></div>
     <button id="set-ok" class="big neon small" type="button">OK</button>
+  </div></div>
+  <div id="tourm" class="modal hidden"><div class="sheet toursheet">
+    <h3>🏆 Mode Tournoi</h3>
+    <p class="tl2">Combien de manches ?</p>
+    <div class="tch four"><button type="button" data-tn="3">3</button><button type="button" data-tn="5">5</button><button type="button" data-tn="7">7</button><button type="button" data-tn="10">10</button></div>
+    <p class="tl2">Comment on gagne ?</p>
+    <div class="tch"><button type="button" data-tk="most">Le plus de victoires</button><button type="button" data-tk="first">Manches gagnantes</button></div>
+    <p id="tour-expl" class="note"></p>
+    <div id="tour-new" class="tact"><button type="button" class="big neon small" data-ta="online">👥 Avec des amis</button><button type="button" class="big ghost small" data-ta="bots">🤖 Contre des bots</button></div>
+    <div id="tour-room" class="tact hidden"><button type="button" class="big neon small" data-ta="on">✅ Activer le tournoi</button><button type="button" class="big ghost small" data-ta="off">Sans tournoi</button></div>
+    <button type="button" class="big ghost small" data-ta="close">Retour</button>
   </div></div>
   <div id="roomset" class="modal hidden"><div class="sheet setsheet">
     <h3>🤖 Bots et temps</h3>
@@ -137,7 +149,8 @@
     <details class="hs"><summary>👀 Un exemple concret</summary><div><p>Ta main : <span class="hc">2</span><span class="hc">2</span><span class="hc">5</span><span class="hc">9</span><span class="hc">11</span>. C'est ton tour.</p><ol><li>Tu retournes ta plus petite carte : <span class="hc">2</span>.</li><li>Tu retournes ta nouvelle plus petite : encore <span class="hc">2</span>. Même numéro, tu continues.</li><li>Tu demandes la plus petite carte de Léa : <span class="hc">2</span>. <b>Trio de 2 gagné !</b></li></ol><p>Un raté : tu retournes une carte du centre, <span class="hc">5</span>, puis la plus grande carte de Tom, <span class="hc">12</span>. Ce n'est pas le même numéro : tout se retourne et c'est au suivant. Retiens où elles étaient !</p></div></details>
     <details class="hs"><summary>👥 Le mode Équipes en détail</summary><div><ul><li>Bouton « Mode Équipes » : choisis 2 contre 2 ou 2 contre 2 contre 2, ton partenaire et le niveau des bots. Tu peux aussi jouer avec tes potes avec un code.</li><li><b>Passe décisive :</b> un trio réussi avec une carte de la main de ton partenaire (ou l'inverse).</li><li><b>Mission secrète :</b> une par partie. Réussie : +10 points et +4 🪙.</li><li><b>Points de ligue :</b> victoire 30, défaite 8, chacun de tes trios 3, passe décisive 3 (3 maximum). Le total change avec le niveau des bots : plus ils sont forts, plus tu gagnes.</li><li><b>Jetons :</b> victoire 8, défaite 3, plus 1 par passe (3 maximum) et la mission.</li><li><b>Ligues :</b> Bronze, Argent (100 points), Or (250), Platine (450), Diamant (700), Champions (1000). Chaque montée donne des jetons. On ne perd jamais de points.</li></ul></div></details>
     <details class="hs"><summary>🤖 Niveaux des bots</summary><div><ul><li><b>Facile</b> : se souvient mal des cartes et joue souvent au hasard.</li><li><b>Moyen</b> : retient une bonne partie des cartes.</li><li><b>Difficile</b> : retient toutes les cartes vues et joue vite.</li><li><b>Très dur</b> : retient tout et réfléchit à ses coups.</li></ul></div></details>
-    <h4 class="hcat">🌐 Jouer avec les amis</h4>
+    <details class="hs"><summary>🏆 Mode Tournoi</summary><div><p>Choisis 3, 5, 7 ou 10 manches dans « Créer une partie » (ou dans le salon). <b>Le plus de victoires</b> : on joue toutes les manches, le meilleur gagne ; en cas d'égalité, une manche décisive est jouée. <b>Manches gagnantes</b> : le premier qui gagne ce nombre de manches remporte le tournoi.</p><p>Après chaque manche, l'hôte touche « Manche suivante ». S'il quitte, le tournoi s'arrête.</p></div></details>
+      <h4 class="hcat">🌐 Jouer avec les amis</h4>
     <details class="hs"><summary>🌐 Jouer en ligne</summary><div><ul><li>« Créer une partie » donne un code. Invite avec le lien, WhatsApp, le QR code ou un ami.</li><li>L'<b>hôte doit garder le jeu ouvert</b> pendant toute la partie.</li><li>Après une coupure, le jeu essaie de te reconnecter tout seul. Si tu es parti trop longtemps, rejoins avec le même code.</li></ul></div></details>
     <details class="hs"><summary>👥 Amis</summary><div><p>Bouton « Amis » puis « Ajouter un ami » : envoie ton code à ton ami, ou entre le sien. Il accepte, et tu peux l'inviter directement. Vous devez avoir tous les deux le jeu ouvert. Pas de compte à créer.</p></div></details>
     <h4 class="hcat">🏆 Gagner et débloquer</h4>
@@ -176,34 +189,35 @@
   <div id="shop" class="modal hidden"></div>
   <div id="toast"></div>
 </div>
-<script src="peerjs.min.js?v=66"></script>
-<script src="cards.js?v=66"></script>
-<script src="chars2.js?v=66"></script>
-<script src="logo.js?v=66"></script>
-<script src="cos.js?v=66"></script>
-<script src="home2.js?v=66"></script>
-<script src="i18n.js?v=66"></script>
-<script src="prefs.js?v=66"></script>
-  <script src="themes2.js?v=66"></script>
-<script src="game.js?v=66"></script>
-<script src="fx.js?v=66"></script>
-<script src="music.js?v=66"></script>
+<script src="peerjs.min.js?v=67"></script>
+<script src="cards.js?v=67"></script>
+<script src="chars2.js?v=67"></script>
+<script src="logo.js?v=67"></script>
+<script src="cos.js?v=67"></script>
+<script src="home2.js?v=67"></script>
+<script src="i18n.js?v=67"></script>
+<script src="prefs.js?v=67"></script>
+  <script src="themes2.js?v=67"></script>
+<script src="game.js?v=67"></script>
+<script src="fx.js?v=67"></script>
+<script src="music.js?v=67"></script>
 <script>window.TPSet && TPSet.apply();</script>
-  <script src="themes3.js?v=66"></script>
-  <script src="themes4.js?v=66"></script>
-  <script src="vic.js?v=66"></script>
-  <script src="ending.js?v=66"></script>
-  <script src="friends.js?v=66"></script>
-<script src="intro.js?v=66"></script>
-<script src="qr.js?v=66"></script>
-  <script src="tuto.js?v=66"></script>
-  <script src="trophies.js?v=66"></script>
-  <script src="profile.js?v=66"></script>
-  <script src="expert.js?v=66"></script>
-  <script src="shop.js?v=66"></script>
-  <script src="team.js?v=66"></script>
-  <script src="net.js?v=66"></script>
-<script src="app.js?v=66"></script>
-<script src="ui61.js?v=66"></script>
+  <script src="themes3.js?v=67"></script>
+  <script src="themes4.js?v=67"></script>
+  <script src="vic.js?v=67"></script>
+  <script src="ending.js?v=67"></script>
+  <script src="friends.js?v=67"></script>
+<script src="intro.js?v=67"></script>
+<script src="qr.js?v=67"></script>
+  <script src="tuto.js?v=67"></script>
+  <script src="trophies.js?v=67"></script>
+  <script src="profile.js?v=67"></script>
+  <script src="expert.js?v=67"></script>
+  <script src="shop.js?v=67"></script>
+  <script src="team.js?v=67"></script>
+  <script src="tour.js?v=67"></script>
+  <script src="net.js?v=67"></script>
+<script src="app.js?v=67"></script>
+<script src="ui61.js?v=67"></script>
 </body>
 </html>

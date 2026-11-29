@@ -1965,3 +1965,35 @@ html.bigbtn #home .bugq{width:46px;height:46px;font-size:21px}
 #home .gearq{position:absolute!important;margin:0;left:56px;top:calc(env(safe-area-inset-top) + 10px);width:34px;height:34px;border-radius:50%;background:#ffffff0d;border:1px solid #ffffff22;font-size:16px;opacity:.65;z-index:5}
 html.bigbtn #home .gearq{left:68px;width:46px;height:46px;font-size:20px}
 #home .mini #btn-friends{max-width:none}
+
+/* v67 : écran Créer + mode Tournoi */
+.crsheet{gap:11px;max-height:92vh;overflow-y:auto}
+.crsheet .big{min-height:58px}
+.crsheet #btn-online{min-height:98px;font-size:23px;border-radius:24px}
+.crsheet #btn-bots{width:72%;align-self:center;min-height:42px;font-size:13.5px;padding:7px 8px}
+.crsheet #btn-bots small{font-size:11px}
+.crsheet #cr-close{min-height:40px}
+.big.tourney{background:linear-gradient(180deg,#fcd34d,#d97706)!important;color:#2a1500!important;border:2px solid #fde68a!important;box-shadow:0 5px 0 #92400e,0 8px 18px #f59e0b55!important;text-shadow:none!important}
+.roomopts{grid-template-columns:1fr 1fr 1fr}
+.roomopts #btn-tour{border-color:#facc15;background:linear-gradient(180deg,#a1620755,#241a02)}
+.roomopts #btn-tour.on{box-shadow:0 0 0 2px #facc15,0 0 14px #facc1599}
+.toursheet{display:flex;flex-direction:column;gap:10px;width:min(100%,350px);max-height:92vh;overflow-y:auto}
+.toursheet .tl2{margin:4px 0 0;font-weight:800;font-size:14px}
+.tch{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tch.four{grid-template-columns:repeat(4,1fr)}
+.tch button{padding:12px 4px;border-radius:14px;border:2px solid #ffffff2e;background:#ffffff10;color:#fff;font:800 15px inherit;font-family:inherit}
+.tch.four button{font-size:22px}
+.tch button.on{border-color:#facc15;background:linear-gradient(180deg,#fcd34d,#d97706);color:#2a1500;box-shadow:0 0 14px #facc1577}
+.toursheet .note{margin:0;min-height:48px;line-height:1.35}
+.tact{display:flex;flex-direction:column;gap:10px}.tact.hidden{display:none}
+.toursheet .big{width:100%;margin:0;flex:none}
+.tourbox{position:relative;width:min(92%,340px);display:flex;flex-direction:column;gap:5px;padding:10px;border-radius:18px;background:#0b0620e8;border:2px solid #facc15;box-shadow:0 0 18px #facc1555;color:#fff}
+.tourbox .th{font-size:15.5px;color:#fde047}.tourbox small{color:#cbd5e1;font-size:12px}
+.tourbox .tqr{display:flex;align-items:center;gap:8px;padding:5px 9px;border-radius:10px;background:#ffffff10;font-size:14px;text-align:left}
+.tourbox .tqr i{font-style:normal;opacity:.6;width:14px}.tourbox .tqr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.tourbox .tqr em{font-style:normal;font-weight:800;white-space:nowrap}
+.tourbox .tqr.mine{background:#38bdf833}.tourbox .tqr.champ{background:linear-gradient(90deg,#f59e0b88,#f59e0b22)}
+#tourtag{position:absolute;z-index:6;right:56px;top:2px;padding:2px 8px;border-radius:99px;background:#0b0620e6;border:1.5px solid #facc15;color:#fde047;font:800 11px system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+#tourtag.dec{background:#b45309;color:#fff}#tourtag.hidden{display:none}
+.crsheet .big.team{flex-direction:column;justify-content:center;align-items:center;gap:2px;line-height:1.15}
+#create .crsheet button#btn-team{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:2px;line-height:1.15}
+#create .crsheet button#btn-team>span,#create .crsheet button#btn-team>small{display:block;width:100%;margin:0;text-align:center}
