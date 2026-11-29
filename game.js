@@ -14,7 +14,8 @@
   class Game {
     constructor(players, opts) {
       this.opts = Object.assign({ handMs: 3200, centerMs: 3200, ownAnytime: false, turnMs: 30000 }, opts || {});
-      this.players = players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, bot: !!p.bot, hand: [], trios: [] }));
+      this.players = players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, bot: !!p.bot, hand: [], trios: [], team: p.team }));
+      this.teams = !!this.opts.teams; this.teamWin = null;
       this.listeners = {};
       this.center = [];
       this.revealed = [];
@@ -24,7 +25,7 @@
       this.winner = null;
     }
     /* Sauvegarde / reprise (si le téléphone recharge la page en pleine partie) */
-    serialize() { return { players: this.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, bot: p.bot, hand: p.hand, trios: p.trios })), center: this.center, turn: this.turn, winner: this.winner, opts: { turnMs: this.opts.turnMs } }; }
+    serialize() { return { players: this.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, bot: p.bot, hand: p.hand, trios: p.trios, team: p.team })), center: this.center, turn: this.turn, winner: this.winner, opts: { turnMs: this.opts.turnMs, teams: this.opts.teams } }; }
     static restore(j, opts) {
       const g = new Game(j.players, Object.assign({}, opts || {}, j.opts || {}));
       g.players.forEach((p, i) => { p.hand = j.players[i].hand; p.trios = j.players[i].trios; });
@@ -62,7 +63,7 @@
       this.locked.clear();
       this.turn = Math.floor(Math.random() * n);
       this.phase = 'play';
-      this.winner = null;
+      this.winner = null; this.teamWin = null;
       this.emit('start');
       this.arm();
       this.emit('turn', this.current());
@@ -184,7 +185,8 @@
       this.revealed = [];
       p.trios.push(num);
       this.phase = 'fx';
-      if (num === 7 || p.trios.length >= 3) this.winner = p.id;
+      if (this.teams) { const tot = this.players.filter((x) => x.team === p.team).reduce((s, x) => s + x.trios.length, 0); if (num === 7 || tot >= 3) { this.winner = p.id; this.teamWin = p.team; } }
+      else if (num === 7 || p.trios.length >= 3) this.winner = p.id;
       this.emit('trio', { pid: p.id, num, cards: same.map((r) => r.card).concat(own), parts: same.map((r) => ({ num: r.card.num, from: r.src.type === 'center' ? 'center' : 'hand', pid: r.src.pid, side: r.src.type === 'hand' ? r.src.pos : undefined })).concat(own.map((c) => ({ num: c.num, from: 'own', pid: p.id }))) });
     }
 

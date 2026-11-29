@@ -1224,3 +1224,14 @@ html:not([data-theme=neon]) #home .peaks{display:none}
 html:not([data-theme=neon]) #home .menu{background:#0b061880;border-radius:22px;padding:12px 12px 14px;margin:0 8px}
 html[data-theme=easter] #home .menu,html[data-theme=beach] #home .menu{background:#1e1b4b73}
 html[data-theme=easter] #home,html[data-theme=beach] #home{--txt:#f8fafc}
+/* v48 : mode Équipes */
+.tmb{border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);color:#fff;border-radius:999px;padding:4px 10px;font-weight:700;font-size:12px;margin-left:auto}
+.tmb:disabled{opacity:.9}
+#room-mode .ths button{width:auto;padding:0 12px;font-size:13px}
+#tsc{position:absolute;top:8px;right:10px;display:flex;gap:5px;z-index:6;pointer-events:none}
+#tsc.hidden{display:none}
+#tsc span{background:#0b0618aa;border:1.5px solid var(--c);border-radius:999px;padding:2px 7px;font-weight:800;font-size:11px;color:#fff}
+#tsc span.mine{background:color-mix(in srgb,var(--c) 35%,#0b0618);box-shadow:0 0 12px var(--c)}
+.seat.tm .sh{outline:2px solid var(--tc);outline-offset:3px;border-radius:14px}
+#room-players li{flex-wrap:wrap}
+.tmb{padding:3px 8px;font-size:11px}
