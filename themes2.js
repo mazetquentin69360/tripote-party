@@ -142,5 +142,66 @@
     '<g class="ball"><circle cx="300" cy="760" r="22" fill="#fff"/><path d="M300 738 A22 22 0 0 1 322 760 L300 760Z" fill="#ef4444"/><path d="M278 760 A22 22 0 0 1 300 738 L300 760Z" fill="#facc15"/><path d="M300 782 A22 22 0 0 1 278 760 L300 760Z" fill="#3b82f6"/></g>' +
     '<g fill="#f472b6"><path d="M60 790 l14 -22 l8 14 l10 -8 l-6 22z"/></g>');
 
+
+  /* ───────── Couches en plus (v39) : arrière-plan « back » et avant-plan « front » ───────── */
+  const GL = (id, a, b) => '<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient>';
+  const back = {
+    hell: () => S(
+      '<path d="M-10 640 L60 470 L110 560 L170 420 L230 540 L290 450 L350 560 L400 500 V700 H-10Z" fill="#1a0306"/><path d="M60 470 l-8 24 l14 -6z M170 420 l-10 30 l18 -8z M290 450 l-9 26 l16 -8z" fill="#ff4d1a" opacity=".7"/>' +
+      '<g class="cr" stroke="#ff7a1a" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"><path d="M20 760 L70 724 L58 700 L110 668"/><path d="M200 800 L236 742 L222 716 L268 684 L260 650"/><path d="M340 780 L310 730 L330 700"/><path d="M130 820 L150 770 L128 750"/></g>'),
+    haunt: () => S(
+      '<path d="M0 0 L120 0 Q60 40 0 90Z M390 0 H270 Q330 40 390 90Z" fill="none"/>' +
+      '<g stroke="#e5e7eb" stroke-width="1.4" fill="none" opacity=".55"><path d="M0 0 L120 40 M0 0 L90 90 M0 0 L40 120 M0 30 Q40 40 36 64 M0 60 Q60 66 64 100 M390 0 L270 40 M390 0 L300 90 M390 0 L350 120 M390 30 Q350 40 354 64 M390 60 Q330 66 326 100"/></g>' +
+      '<path d="M20 700 V520 L2 500 M20 580 L60 540 M20 610 L-2 590 M20 640 L50 620" stroke="#0a0414" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M372 700 V500 L390 480 M372 560 L336 520 M372 600 L396 584 M372 650 L346 630" stroke="#0a0414" stroke-width="12" fill="none" stroke-linecap="round"/>' +
+      '<g class="eyes2" fill="#ef4444"><circle cx="352" cy="520" r="3.4"/><circle cx="362" cy="520" r="3.4"/></g>'),
+    xmas: () => S(
+      '<path d="M-10 640 L40 520 L70 580 L110 470 L150 590 L400 640Z" fill="#0b2a52" opacity=".8"/>' +
+      '<path d="M0 60 Q100 120 195 70 T390 60" fill="none" stroke="#334155" stroke-width="3"/>' + R(13, (i) => { const x = i * 31 + 6, y = 64 + Math.sin(i / 2.1) * 26 + (i > 6 ? 0 : 0); return '<circle class="lt" cx="' + x + '" cy="' + (y + 6) + '" r="5" fill="' + ['#ef4444', '#facc15', '#60a5fa', '#4ade80'][i % 4] + '" style="animation-delay:' + (-i * .27) + 's"/>'; }) +
+      '<g><path d="M8 140 q-6 -30 18 -34 q16 2 14 18" stroke="#fff" stroke-width="7" fill="none"/><path d="M8 140 v-40" stroke="#ef4444" stroke-width="7" stroke-dasharray="6 6"/></g>'),
+    ski: () => S(
+      '<path class="aur" d="M-20 150 Q100 60 190 130 T410 90 V160 Q300 200 200 160 T-20 210Z" fill="#34d399" opacity=".18"/><path class="aur a2" d="M-20 200 Q120 120 220 190 T410 150 V210 Q300 250 200 220 T-20 260Z" fill="#a78bfa" opacity=".16"/>' +
+      '<path d="M-10 640 L80 440 L140 520 L200 400 L260 520 L330 420 L400 560 V700 H-10Z" fill="#162a63" opacity=".9"/>' +
+      '<g><rect x="270" y="610" width="64" height="40" fill="#5a3416"/><path d="M262 612 L302 580 L342 612Z" fill="#e5eefb"/><rect x="284" y="624" width="12" height="14" fill="#fde047"/><rect x="308" y="624" width="12" height="14" fill="#fde047"/></g>' +
+      '<polygon points="60,60 63,68 71,68 65,73 67,81 60,76 53,81 55,73 49,68 57,68" fill="#fff" opacity=".8"/>'),
+    easter: () => S(
+      '<g fill="none" stroke-linecap="round" opacity=".6"><path d="M-30 520 Q195 150 420 520" stroke="#ef4444" stroke-width="12"/><path d="M-30 520 Q195 168 420 520" stroke="#fb923c" stroke-width="12"/><path d="M-30 520 Q195 186 420 520" stroke="#fde047" stroke-width="12"/><path d="M-30 520 Q195 204 420 520" stroke="#4ade80" stroke-width="12"/><path d="M-30 520 Q195 222 420 520" stroke="#38bdf8" stroke-width="12"/><path d="M-30 520 Q195 240 420 520" stroke="#a78bfa" stroke-width="12"/></g>' +
+      '<g class="cld" fill="#fff"><ellipse cx="40" cy="520" rx="52" ry="20"/><ellipse cx="350" cy="520" rx="56" ry="22"/></g>'),
+    love: () => S(
+      R(26, (i) => '<circle class="lt" cx="' + (sr(i, 11) * 390) + '" cy="' + (sr(i, 12) * 844) + '" r="' + (6 + sr(i, 13) * 18) + '" fill="' + ['#f472b6', '#fb7185', '#c084fc', '#fda4af'][i % 4] + '" opacity=".2" style="animation-delay:' + (-i * .4) + 's;animation-duration:' + (2.5 + sr(i, 14) * 3) + 's"/>')),
+    beach: () => S(
+      '<g class="cld" fill="#fff" opacity=".9"><ellipse cx="70" cy="90" rx="50" ry="16"/><ellipse cx="104" cy="80" rx="32" ry="14"/><ellipse cx="320" cy="150" rx="56" ry="16"/><ellipse cx="350" cy="140" rx="30" ry="13"/></g>')
+  };
+  const front = {
+    hell: () => S(
+      /* fleuves de lave sur les côtés */
+      '<path class="lflow" d="M-6 150 C30 240 -10 330 34 430 C70 520 10 600 50 720 C70 780 40 820 60 860" fill="none" stroke="#ff4d1a" stroke-width="22" stroke-linecap="round"/><path class="lflow l2" d="M-6 150 C30 240 -10 330 34 430 C70 520 10 600 50 720 C70 780 40 820 60 860" fill="none" stroke="#fde047" stroke-width="7" stroke-linecap="round"/>' +
+      '<path class="lflow" d="M396 120 C360 230 400 330 360 440 C326 530 392 610 346 730 C330 790 360 830 340 862" fill="none" stroke="#ff4d1a" stroke-width="22" stroke-linecap="round"/><path class="lflow l2" d="M396 120 C360 230 400 330 360 440 C326 530 392 610 346 730 C330 790 360 830 340 862" fill="none" stroke="#fde047" stroke-width="7" stroke-linecap="round"/>' +
+      /* lac de lave */
+      '<path d="M0 790 Q100 762 200 786 T390 776 V844 H0Z" fill="#ff4d1a"/><path d="M0 806 Q120 786 220 806 T390 800 V844 H0Z" fill="#fb923c"/><path d="M0 824 Q130 812 240 826 T390 822 V844 H0Z" fill="#fde047"/>' +
+      R(14, (i) => '<circle class="bub" cx="' + (14 + i * 28 + sr(i, 21) * 10) + '" cy="' + (806 + sr(i, 22) * 30) + '" r="' + (3 + sr(i, 23) * 6) + '" fill="#fde047" style="animation-delay:' + (-sr(i, 24) * 3) + 's"/>')),
+    haunt: () => S(
+      '<g fill="#0a0414"><path d="M0 844 V796 Q40 770 80 796 Q120 760 170 790 Q230 764 290 792 Q340 770 390 796 V844Z"/></g>' +
+      '<g stroke="#0a0414" stroke-width="7" stroke-linecap="round"><path d="M50 800 q-6 -26 4 -40 M62 800 q0 -30 10 -36 M74 800 q8 -22 18 -26"/></g>' +
+      '<g class="jk" fill="#f97316"><ellipse cx="318" cy="796" rx="22" ry="18"/><path d="M308 784 l4 8 l4 -8 M322 784 l4 8 l4 -8" fill="#fde047"/><path d="M306 804 q12 8 24 0" stroke="#fde047" stroke-width="3" fill="none"/></g>' +
+      '<path d="M120 800 V776 M108 784 H132" stroke="#3b3550" stroke-width="7"/>'),
+    xmas: () => S(
+      '<g><circle cx="318" cy="716" r="34" fill="#fff"/><circle cx="318" cy="668" r="24" fill="#fff"/><circle cx="318" cy="636" r="16" fill="#fff"/><path d="M318 640 l18 4 l-18 4z" fill="#fb923c"/><rect x="304" y="614" width="28" height="6" fill="#111827"/><rect x="310" y="596" width="16" height="20" fill="#111827"/><circle cx="312" cy="634" r="2" fill="#111827"/><circle cx="324" cy="634" r="2" fill="#111827"/></g>' +
+      '<g><path d="M60 760 q-8 -34 10 -44 q16 6 12 22" stroke="#fff" stroke-width="7" fill="none"/><path d="M60 760 v-46" stroke="#ef4444" stroke-width="7" stroke-dasharray="6 6"/></g>'),
+    ski: () => S(
+      R(10, (i) => '<circle class="snf" cx="' + (sr(i, 31) * 390) + '" cy="-10" r="' + (1.6 + sr(i, 32) * 2.2) + '" fill="#fff" style="animation-delay:' + (-sr(i, 33) * 7) + 's;animation-duration:' + (6 + sr(i, 34) * 5) + 's"/>') +
+      '<path d="M0 800 Q100 776 200 796 T390 788 V844 H0Z" fill="#fff"/>'),
+    easter: () => S(
+      R(12, (i) => '<g transform="translate(' + (12 + i * 33) + ' ' + (796 + (i % 2) * 14) + ')"><path d="M0 0 V-22" stroke="#3a9d3a" stroke-width="3"/><circle cy="-26" r="7" fill="' + ['#f472b6', '#fde047', '#fff', '#a78bfa'][i % 4] + '"/><circle cy="-26" r="3" fill="#f59e0b"/></g>') +
+      '<g><ellipse cx="320" cy="790" rx="16" ry="12" fill="#fde047"/><circle cx="326" cy="774" r="9" fill="#fde047"/><path d="M334 774 l8 2 l-8 3z" fill="#fb923c"/><circle cx="328" cy="772" r="1.8" fill="#1b1530"/></g>'),
+    love: () => S(
+      R(10, (i) => '<path class="hrt" d="' + heart(30 + i * 36, 820, .5 + sr(i, 41) * .4) + '" fill="#e11d48" opacity=".5" style="animation-delay:' + (-sr(i, 42) * 8) + 's;animation-duration:' + (9 + sr(i, 43) * 5) + 's"/>') +
+      '<g><path d="M300 770 q-12 -30 8 -40 q10 6 6 22" fill="none" stroke="#be123c" stroke-width="3"/><circle cx="304" cy="726" r="12" fill="#e11d48"/><circle cx="312" cy="732" r="9" fill="#fb7185"/><circle cx="298" cy="732" r="9" fill="#f43f5e"/></g>'),
+    beach: () => S(
+      '<g class="gull" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M40 200 q12 -12 24 0 q12 -12 24 0"/></g><g class="gull g2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M270 250 q10 -10 20 0 q10 -10 20 0"/></g>' +
+      '<g><path d="M220 790 l10 -34 l10 34Z" fill="#fde047"/><rect x="214" y="790" width="32" height="18" fill="#f5deb3" stroke="#d6b27a" stroke-width="2"/><path d="M214 790 h32" stroke="#d6b27a"/></g><g fill="#fb923c"><polygon points="150,812 153,820 161,820 155,825 157,833 150,828 143,833 145,825 139,820 147,820"/></g>' +
+      '<path d="M0 800 Q60 786 120 800 T240 800 T390 796 V844 H0Z" fill="#fff" opacity=".35"/>')
+  };
+
   window.TPSCENES = { hell, haunt, xmas, ski, easter, love, beach };
+  window.TPBACK = back; window.TPFRONT = front;
 })();

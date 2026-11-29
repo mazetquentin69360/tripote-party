@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '38';
+  const VERSION = '39';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS, XCH = window.XCHARS || [], ALL = CH.concat(XCH);
   const SEATS = {
@@ -26,7 +26,7 @@
   }
   let netGen = 0; let myToken = ''; try { myToken = sessionStorage.getItem('tp_tok') || ''; } catch (e) {} if (!myToken) { myToken = Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem('tp_tok', myToken); } catch (e) {} }
   const ssGet = (k) => { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } }, ssSet = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  function show(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('hidden', s.id !== id)); if (window.TPMusic) TPMusic.set(id === 'table' ? 'game' : 'menu'); }
+  function show(id) { if (id === 'home' && window.TPsetTheme && (document.documentElement.dataset.theme || 'neon') !== (function () { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } })()) window.TPsetTheme(function () { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } }(), true); document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('hidden', s.id !== id)); if (window.TPMusic) TPMusic.set(id === 'table' ? 'game' : 'menu'); }
 
   /* ---------- Profil ---------- */
   function drawChip() {
@@ -114,15 +114,17 @@
   };
   /* v38 : grands décors (themes2.js) + bonbons / œufs en plus */
   if (window.TPSCENES) {
-    Object.keys(window.TPSCENES).forEach((k) => { try { SCN[k] = window.TPSCENES[k]() + SCN[k]; } catch (e) {} });
+    Object.keys(window.TPSCENES).forEach((k) => { try { SCN[k] = (window.TPBACK && window.TPBACK[k] ? window.TPBACK[k]() : '') + window.TPSCENES[k]() + (window.TPFRONT && window.TPFRONT[k] ? window.TPFRONT[k]() : '') + SCN[k]; } catch (e) { console.log(e); } });
     SCN.haunt += rep(9, (i) => fl('cdy', ['🍬', '🍭', '🍫', '🍬', '🍭', '🍫', '🧁', '🍬', '🍭'][i], 'left:' + (6 + i * 10.5) + '%;top:-6%;animation-delay:' + (-i * 1.7) + 's;animation-duration:' + (9 + (i % 4) * 2) + 's;font-size:' + (20 + (i % 3) * 6) + 'px')) + '<span class="pk2" style="left:20%;bottom:5%">🍬</span><span class="pk2 p2" style="right:22%;bottom:5%">🍭</span>';
     SCN.easter += rep(8, (i) => fl('cdy', ['🥚', '🐣', '🌷', '🥚', '🐇', '🥚', '🌸', '🐥'][i], 'left:' + (5 + i * 12) + '%;top:-6%;animation-delay:' + (-i * 2) + 's;animation-duration:' + (11 + (i % 3) * 2) + 's;font-size:' + (20 + (i % 3) * 6) + 'px'));
     SCN.xmas += rep(7, (i) => fl('cdy', ['🔔', '🎁', '⭐', '🍪', '🧦', '🎄', '❄️'][i], 'left:' + (8 + i * 13) + '%;top:-6%;animation-delay:' + (-i * 2.2) + 's;animation-duration:' + (12 + (i % 3) * 2) + 's;font-size:' + (18 + (i % 3) * 5) + 'px'));
   }
   const THN = { neon: ['🟣', 'Néon'], haunt: ['🎃', 'Maison hantée'], xmas: ['🎄', 'Noël'], easter: ['🐣', 'Pâques'], love: ['💘', 'Saint-Valentin'], beach: ['🏖️', 'Plage'], ski: ['⛷️', 'Ski'], hell: ['🔥', 'Les Enfers'] };
-  function setTheme(t) {
+  const curTheme = () => document.documentElement.dataset.theme || 'neon';
+  const savedTheme = () => { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } };
+  function setTheme(t, temp) {
     if (!SCN.hasOwnProperty(t)) t = 'neon';
-    try { localStorage.setItem('tp_theme', t); } catch (e) {}
+    if (!temp) { try { localStorage.setItem('tp_theme', t); } catch (e) {} }
     document.documentElement.dataset.theme = t;
     let sc = document.getElementById('scn'); const tb = $('#table');
     if (!sc) { sc = document.createElement('div'); sc.id = 'scn'; tb.insertBefore(sc, tb.firstChild); }
@@ -132,7 +134,8 @@
     document.querySelectorAll('.ths button').forEach((b) => b.classList.toggle('on', b.dataset.th === t));
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { haunt: '#0a0612', xmas: '#0b1a3a', easter: '#a7f3d0', love: '#3b0a24', beach: '#38bdf8', ski: '#1e1b4b', hell: '#1a0303' }[t] || '#0b0618'; const tn = document.getElementById('thname'); if (tn) tn.textContent = THN[t][1];
   }
-  document.addEventListener('click', (e) => { const b = e.target.closest('.ths [data-th]'); if (b) setTheme(b.dataset.th); });
+  document.addEventListener('click', (e) => { const b = e.target.closest('.ths [data-th]'); if (!b) return; if (room && room.online && room.guest) return; setTheme(b.dataset.th); if (room && room.online && !room.guest && !$('#room').classList.contains('hidden')) { room.theme = b.dataset.th; broadcastRoom(); } });
+  window.TPsetTheme = setTheme;
   { let t0 = 'neon'; try { t0 = localStorage.getItem('tp_theme') || 'neon'; } catch (e) {} setTheme(t0); }
   showStats();
   $('#btn-help').onclick = () => $('#help').classList.remove('hidden');
@@ -158,7 +161,7 @@
   /* ---------- Salon ---------- */
   const mkCode = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
   function newRoom() {
-    room = { code: mkCode(), players: [{ id: 'me', name: profile.name, avatar: profile.av, bot: false }] };
+    room = { code: mkCode(), theme: (document.documentElement.dataset.theme || 'neon'), players: [{ id: 'me', name: profile.name, avatar: profile.av, bot: false }] };
   }
   const LVN = { easy: 'Facile', medium: 'Moyen', hard: 'Difficile' }, LVS = ['easy', 'medium', 'hard'];
   let botLevel = 'medium'; try { const v = localStorage.getItem('tp_lv'); if (LVN[v]) botLevel = v; } catch (e) {}
@@ -179,7 +182,7 @@
       '<li>' + av(p.avatar) + '<span>' + esc(p.name) + '</span>' + (p.bot && !g ? '<button class="lvb" data-lvi="' + i + '" type="button">' + LVN[p.lvl || 'medium'] + '</button><button data-rm="' + i + '" type="button">Retirer</button>' : (i === (g ? room.you : 0) ? '<small>toi</small>' : (p.bot ? '<small>bot ' + (LVN[p.lvl || 'medium'] || '').toLowerCase() + '</small>' : ''))) + '</li>').join('');
     const n = room.players.length; $('#lvs-room').classList.toggle('hidden', g);
     ['#btn-addbot', '#btn-start', '#btn-copy'].forEach((q) => $(q).classList.toggle('hidden', g && q !== '#btn-copy' ? true : (g && q === '#btn-copy')));
-    $('#room-note').textContent = g ? 'En attente de l\'hôte… (' + n + '/6)' : (n < 3 ? 'Il faut au moins 3 joueurs (' + n + '/6)' : n + '/6 joueurs');
+    { const rt = $('#room-th'); if (rt) rt.classList.toggle('hidden', g); } $('#room-note').textContent = g ? 'En attente de l\'hôte… (' + n + '/6)' : (n < 3 ? 'Il faut au moins 3 joueurs (' + n + '/6)' : n + '/6 joueurs');
     $('#btn-start').style.opacity = n < 3 ? .4 : 1;
   }
   $('#room-players').addEventListener('click', (e) => {
@@ -334,7 +337,7 @@
     const my = gen;
     wireGame(g, my);
     botMem.clear();
-    if (role === 'host') Object.keys(conns).forEach((pid) => { try { conns[pid].send({ t: 'start', ni: !!skipIntro }); } catch (e) {} });
+    if (role === 'host') Object.keys(conns).forEach((pid) => { try { conns[pid].send({ t: 'start', ni: !!skipIntro, th: curTheme() }); } catch (e) {} });
     playGameIntro(skipIntro, () => { if (G !== g || gen !== my) return; show('table'); startDeal(); chatUi(); g.start(); saveHost(); });
   }
   /* Mini animation de début de partie (5 s) puis on lance */
@@ -351,8 +354,8 @@
   function playGameIntro(skip, go) {
     let done = false; const once = () => { if (done) return; done = true; go(); };
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (skip || reduce || !window.TPIntro || !TPIntro.mini) { once(); return; }
-    try { TPIntro.mini(() => lineup(once)); } catch (e) { once(); }
+    if (skip || reduce) { once(); return; }
+    try { lineup(once); } catch (e) { once(); }
     setTimeout(once, 12000);
   }
 
@@ -360,6 +363,7 @@
   /* Invité : applique ce que l'hôte envoie */
   function guestEvent(m) {
     if (m.t === 'start') {
+      if (m.th) setTheme(m.th, true);
       gen++; els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#end').classList.add('hidden'); role = 'guest'; hold = [];
       const my = gen;
       playGameIntro(m.ni, () => { if (gen !== my) return; show('table'); startDeal(); chatUi(); const q = hold || []; hold = null; q.forEach((x) => guestEvent(x)); });
@@ -379,7 +383,7 @@
     const list = room.players.map((p) => ({ name: p.name, avatar: p.avatar, bot: p.bot, lvl: p.lvl }));
     Object.keys(conns).forEach((pid, i) => {
       const idx = room.players.findIndex((p) => p.id === pid);
-      try { conns[pid].send({ t: 'room', code: room.code, players: list, you: idx }); } catch (e) {}
+      try { conns[pid].send({ t: 'room', code: room.code, players: list, you: idx, th: room.theme || curTheme() }); } catch (e) {}
     });
   }
   function hostData(c, d) {
@@ -390,7 +394,7 @@
               if (old && old !== c) { try { old.close(); } catch (e) {} }
               if (G && G.phase !== 'idle' && G.phase !== 'over') {
                 const gp = G.player(ex.id); if (gp) gp.bot = false;
-                try { if (!d.has) c.send({ t: 'start', ni: true }); c.send({ t: 'ev', ev: 'sync', d: {}, s: window.Net.snapshot(G, ex.id) }); } catch (e) {}
+                try { if (!d.has) c.send({ t: 'start', ni: true, th: curTheme() }); c.send({ t: 'ev', ev: 'sync', d: {}, s: window.Net.snapshot(G, ex.id) }); } catch (e) {}
                 toast(ex.name + ' est revenu');
               } else { drawRoom(); broadcastRoom(); }
               return;
@@ -446,7 +450,7 @@
         if (mine !== netGen) return; lastRx = Date.now(); lastCode = code;
         if (m.t === 'full') { toast(m.why); netGen++; net.close(); return; }
         if (m.t === 'chat') { showChat(m); return; }
-        if (m.t === 'room') { if (G && m.t === 'room' && !$('#table').classList.contains('hidden')) return; room = { code: m.code, online: true, guest: true, players: m.players.map((p, i) => ({ id: 'r' + i, name: p.name, avatar: p.avatar, bot: p.bot, lvl: p.lvl })), you: m.you }; drawRoom(); show('room'); return; }
+        if (m.t === 'room') { if (m.th) setTheme(m.th, true); if (G && m.t === 'room' && !$('#table').classList.contains('hidden')) return; room = { code: m.code, online: true, guest: true, players: m.players.map((p, i) => ({ id: 'r' + i, name: p.name, avatar: p.avatar, bot: p.bot, lvl: p.lvl })), you: m.you }; drawRoom(); show('room'); return; }
         guestEvent(m);
       },
       close() {

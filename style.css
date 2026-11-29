@@ -1161,3 +1161,20 @@ html.slow .chair,html.slow .lvr{display:none}
 html[data-theme=hell] .felt,html[data-theme=haunt] .felt,html[data-theme=xmas] .felt,html[data-theme=ski] .felt,html[data-theme=easter] .felt,html[data-theme=love] .felt,html[data-theme=beach] .felt{background:rgba(10,4,20,.16)!important}
 html[data-theme=easter] .felt,html[data-theme=beach] .felt{background:rgba(255,255,255,.06)!important}
 .bd{opacity:.95}
+
+/* v39 : décors en plus */
+.lflow{stroke-dasharray:26 14;animation:lfl 1.4s linear infinite;filter:drop-shadow(0 0 6px #ff4d1a)}.lflow.l2{animation-duration:1s;filter:none}
+@keyframes lfl{to{stroke-dashoffset:-80}}
+.bub{animation:bbl 2.2s ease-in-out infinite;transform-box:fill-box}
+@keyframes bbl{0%{transform:translateY(0) scale(.6);opacity:0}40%{opacity:1}100%{transform:translateY(-14px) scale(1.2);opacity:0}}
+.cr{animation:ltb 2.6s ease-in-out infinite alternate}
+.aur{animation:aur 7s ease-in-out infinite alternate}.aur.a2{animation-duration:9s}
+@keyframes aur{from{transform:translateX(-14px);opacity:.1}to{transform:translateX(14px);opacity:.28}}
+.cld{animation:cldm 18s ease-in-out infinite alternate}
+@keyframes cldm{from{transform:translateX(-18px)}to{transform:translateX(18px)}}
+.snf{animation:snfl linear infinite}
+@keyframes snfl{to{transform:translateY(860px)}}
+.gull{animation:gl 12s linear infinite}.gull.g2{animation-duration:16s;animation-delay:-6s}
+@keyframes gl{from{transform:translateX(-80px)}to{transform:translateX(420px)}}
+.jk{animation:flick 1.4s ease-in-out infinite alternate}
+html.slow .lflow,html.slow .aur,html.slow .cld,html.slow .gull{animation:none}
