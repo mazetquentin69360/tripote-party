@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '33';
+  const VERSION = '34';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS;
   const SEATS = {
@@ -223,6 +223,7 @@
   function stopClock() { clearTimeout(clk1); clearTimeout(clk2); const t = $('#tl'); if (t) t.classList.add('hidden'); }
   function startClock() {
     stopClock();
+    if (dealing) { clk1 = setTimeout(startClock, 300); return; }
     const t = $('#tl'); if (!t) return;
     t.className = 'tl'; t.textContent = '⏱ 30 s pour jouer';
     clk1 = setTimeout(() => { t.className = 'tl warn'; t.textContent = '⚠ Plus que 10 s !'; }, 20000);
@@ -270,7 +271,7 @@
       sel = null; stopClock(); render();
       if (window.TPMusic) TPMusic.sfx('stage');
       const who = d.pid === 'me' ? 'Tu' : d.name;
-      trioStage(d, who, () => { confetti(); window.playTrio(d.num, who, () => { const fin = () => { if (role !== 'guest' && G) G.resume(); }; if (d.count === 2 && window.playDouble) window.playDouble(who, fin); else fin(); }, d.count); });
+      trioStage(d, who, () => { confetti(); window.playTrio(d.num, who, () => { if (role !== 'guest' && G) G.resume(); }, d.count); });
     },
     win(p) { stopClock(); addStats(p); if (window.TPMusic) TPMusic.sfx('win'); endScreen(p); }
   };
@@ -388,6 +389,7 @@
             const p = room.players.find((x) => x.id === c.__id); if (p) relayChat(p, d.text);
           } else if (d.t === 'act' && G && c.__id) {
             const src = d.src.type === 'hand' ? { type: 'hand', pid: backId(c.__id, d.src.pid), pos: d.src.pos } : d.src;
+            if (dealing) return;
             G.reveal(c.__id, src);
           }
         }
@@ -407,7 +409,7 @@
       if (net) net.close();
       net = window.Net.host(room.code, {
         open() { opened = true; drawRoom(); show('room'); },
-        error(e) { if (e && e.type === 'unavailable-id' && tries++ < 5) { room.code = mkCode(); open(); } else if (!opened) toast('Connexion impossible pour l\'instant'); },
+        error(e) { if (opened) return; if (e && e.type === 'unavailable-id' && tries++ < 5) { room.code = mkCode(); open(); } else toast('Connexion impossible pour l\'instant'); },
         conn(c) { c.__pending = true; },
         data: hostData,
         close: hostClose
@@ -602,12 +604,13 @@
     const pb = e.target.closest('.pbtn');
     if (pb && sel && !pb.disabled) {
       const src = G.legalMoves('me').find((m) => m.type === 'hand' && m.pid === sel && m.pos === pb.dataset.pos);
+      if (dealing) return;
       if (src && G.phase === 'play' && G.current().id === 'me') { if (role === 'guest') net.send({ t: 'act', src }); else G.reveal('me', src); }
       return;
     }
     const c = e.target.closest('.card.pick'); if (!c) return;
     const src = pickMap.get(c.dataset.id);
-    if (!src || G.phase !== 'play' || G.current().id !== 'me') return;
+    if (dealing || !src || G.phase !== 'play' || G.current().id !== 'me') return;
     if (role === 'guest') net.send({ t: 'act', src }); else G.reveal('me', src);
   });
 
@@ -642,6 +645,7 @@
   }
   function botStep() {
     clearTimeout(botTimer);
+    if (dealing) { botTimer = setTimeout(botStep, 300); return; }
     if (!G || role === 'guest' || G.phase !== 'play') return;
     const g = G, p = g.current();
     if (!p.bot) return;

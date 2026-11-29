@@ -41,12 +41,18 @@
       for (let num = 1; num <= 12; num++) for (let k = 0; k < 3; k++) deck.push({ id: 'c' + (id++), num });
       const per = DEAL[n];
       /* Jamais 3 cartes identiques dans la même main : on remélange jusqu'à ce que ce soit bon. */
-      for (let tries = 0; tries < 2000; tries++) {
+      /* Paires rares : au plus 1 paire par main, et peu de paires en tout (parfois un peu plus, pour que ce reste possible). */
+      const maxPairs = Math.floor(n / 3) + (Math.random() < .3 ? 1 : 0);
+      let best = null, bestScore = 1e9;
+      for (let tries = 0; tries < 3000; tries++) {
         shuffle(deck);
-        let ok = true;
-        for (let i = 0; i < n && ok; i++) { const c = {}; for (const k of deck.slice(i * per, (i + 1) * per)) { c[k.num] = (c[k.num] || 0) + 1; if (c[k.num] > 2) { ok = false; break; } } }
-        if (ok) break;
+        let ok = true, pairs = 0;
+        for (let i = 0; i < n && ok; i++) { const c = {}; let hp = 0; for (const k of deck.slice(i * per, (i + 1) * per)) { c[k.num] = (c[k.num] || 0) + 1; if (c[k.num] > 2) { ok = false; break; } if (c[k.num] === 2) hp++; } if (hp > 1) pairs += 5; pairs += hp; }
+        if (!ok) continue;
+        if (pairs < bestScore) { bestScore = pairs; best = deck.slice(); }
+        if (pairs <= maxPairs) break;
       }
+      if (best) { deck.length = 0; best.forEach((x) => deck.push(x)); }
       this.players.forEach((p) => {
         p.hand = deck.splice(0, per).sort((a, b) => a.num - b.num || a.id.localeCompare(b.id));
         p.trios = [];
