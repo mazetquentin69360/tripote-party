@@ -3,17 +3,20 @@
   /* clé, nom, prix de base, personnages */
   const RAR = [
     ['free', 'Offert', 0, [13, 17, 22, 25, 27, 28, 39, 44, 45, 64, 65, 67]],
-    ['atypique', 'Atypique', 60, []],
-    ['rare', 'Rare', 150, [16, 20, 24, 29, 30, 36, 37, 38, 40, 46, 48, 49, 52, 56, 60, 63, 69, 72, 73, 79, 88, 93, 99, 101, 102, 104, 105, 109]],
-    ['epique', 'Épique', 400, [18, 19, 32, 33, 34, 47, 53, 54, 58, 59, 84, 85, 86, 87, 103, 106, 107, 108]],
-    ['legendaire', 'Légendaire', 1000, [35, 51, 55, 80, 81, 82, 83, 95, 96, 110]]
+    ['commun', 'Commun', 40, []],
+    ['atypique', 'Atypique', 120, []],
+    ['rare', 'Rare', 350, [16, 20, 24, 29, 30, 36, 37, 38, 40, 46, 48, 49, 52, 56, 60, 63, 69, 72, 73, 79, 88, 93, 99, 101, 102, 104, 105, 109]],
+    ['epique', 'Épique', 800, [18, 19, 32, 33, 34, 47, 53, 54, 58, 59, 84, 85, 86, 87, 103, 106, 107, 108]],
+    ['ultra', 'Ultra rare', 1600, []],
+    ['legendaire', 'Légendaire', 3000, [35, 51, 55, 80, 81, 82, 83, 95, 96, 110]]
   ];
   const SECRET = ['mythique', 'Secret'];
   const STEP = .05; /* chaque personnage acheté fait monter les prix de 5 % */
   const byN = {}; RAR.forEach((r, i) => r[3].forEach((n) => { byN[n] = i; }));
   const chars = () => window.XCHARS || [];
   const char = (n) => chars()[n - 13];
-  const rarIdx = (n) => (byN[n] === undefined ? 1 : byN[n]);
+  const IDX = (k) => RAR.findIndex((r) => r[0] === k);
+  const rarIdx = (n) => { if (byN[n] !== undefined) return byN[n]; const c = (window.XCHARS || [])[n - 13]; return IDX((c && c.rar) || 'atypique'); };
   const rarity = (c) => (c.secret ? SECRET : RAR[rarIdx(c.n)]);
   const owned = (n) => { const c = char(n); if (!c) return true; if (c.secret) return !!(window.TPProfile && TPProfile.unlocked(c)); return rarIdx(n) === 0 || TPTr.owns(n); };
   const price = (n) => Math.round(RAR[rarIdx(n)][2] * (1 + STEP * TPTr.bought()));
@@ -27,7 +30,7 @@
   function draw(keep) {
     const el = root(); if (!el) return; const sc = keep && el.querySelector('.sheet') ? el.querySelector('.sheet').scrollTop : 0;
     const n = count(), tk = TPTr.tokens();
-    const order = (c) => (c.secret ? 5 : rarIdx(c.n));
+    const order = (c) => (c.secret ? 99 : rarIdx(c.n));
     let list = chars().slice().sort((a, b) => order(a) - order(b) || a.n - b.n);
     if (filter === 'mine') list = list.filter((c) => owned(c.n)); else if (filter !== 'all') list = list.filter((c) => rarity(c)[0] === filter);
     const tabs = [['all', 'Tous'], ['mine', 'À moi']].concat(RAR.slice(1).map((r) => [r[0], r[1]]), [SECRET]);

@@ -87,8 +87,8 @@
   };
 
   const THEME = {
-    1: { dur: 6200 }, 2: { dur: 6200 }, 3: { dur: 6200 }, 4: { dur: 6200 }, 5: { dur: 6400 }, 6: { dur: 6200 },
-    7: { dur: 6600 }, 8: { dur: 6200 }, 9: { dur: 6600 }, 10: { dur: 6200 }, 11: { dur: 6200 }, 12: { dur: 7200 }
+    1: { dur: 4300 }, 2: { dur: 4300 }, 3: { dur: 4300 }, 4: { dur: 4300 }, 5: { dur: 4500 }, 6: { dur: 4300 },
+    7: { dur: 4700 }, 8: { dur: 4300 }, 9: { dur: 4700 }, 10: { dur: 4300 }, 11: { dur: 4300 }, 12: { dur: 5300 }
   };
 
   function splash(box) {
@@ -147,7 +147,7 @@
     const mq = (c.name.toUpperCase() + ' · ').repeat(9);
     for (let i = 0; i < (LITE ? 0 : 5); i++) E('fx-mq r' + (i % 2), mq, fx, { top: (4 + i * 20) + '%', animationDuration: (14 + i * 3) + 's' });
     E('fx-wipe a', '', fx); E('fx-wipe b', '', fx);
-    if (!LITE) { E('fx-streak', '', fx); later.push(setTimeout(() => E('fx-streak two', '', fx), 2700)); }
+    if (!LITE) { E('fx-streak', '', fx); later.push(setTimeout(() => E('fx-streak two', '', fx), 2100)); }
     if (window.TPMusic) TPMusic.sfx('trio');
     (LITE ? [] : ['#e879f9', '#22d3ee', '#fde047', '#4ade80']).forEach((col, i) => E('fx-nr', '', fx, { '--c': col, animationDelay: (i * .14) + 's' }));
     for (let i = 0; i < (LITE ? 10 : K(28)); i++) E('fx-spark', '', fx, { '--c': ['#e879f9', '#22d3ee', '#fde047', '#fff'][i % 4], '--r': (i * 360 / K(28)) + 'deg', animationDelay: (i % 4) * .06 + 's' });
@@ -163,7 +163,7 @@
       if (window.TPMusic) TPMusic.sfx('boom'); ['#22d3ee', '#fde047', '#e879f9'].forEach((col, i) => E('fx-nr', '', fx, { '--c': col, animationDelay: (i * .15) + 's' })); document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 600);
       const em = Array.from(EMO[num]);
       for (let i = 0; i < (LITE ? 8 : K(18)); i++) { const ang = i / 18 * Math.PI * 2, d = rnd(30, 60); E('fx-burst', em[i % em.length], box, { '--x': Math.cos(ang) * d + 'vw', '--y': Math.sin(ang) * d * .9 + 'vh', fontSize: rnd(26, 46) + 'px', animationDelay: rnd(0, .25) + 's' }); }
-    }, 2700));
+    }, 2100));
     
     let finished = false;
     const end = (quiet) => {

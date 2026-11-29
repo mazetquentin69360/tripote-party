@@ -4,7 +4,7 @@
   const TH = ['neon', 'haunt', 'xmas', 'easter', 'love', 'beach', 'ski', 'hell', 'jungle', 'space', 'pirates', 'cyber', 'west', 'castle', 'ocean', 'candy', 'egypt', 'dino'];
   const THN = { neon: ['🟣', 'Néon'], haunt: ['🎃', 'Maison hantée'], xmas: ['🎄', 'Noël'], easter: ['🐣', 'Pâques'], love: ['💘', 'Saint-Valentin'], beach: ['🏖️', 'Plage'], ski: ['⛷️', 'Ski'], hell: ['🔥', 'Les Enfers'], jungle: ['🐒', 'Jungle'], space: ['🚀', 'Espace'], pirates: ['🏴‍☠️', 'Pirates'], cyber: ['🤖', 'Cyberpunk'], west: ['🤠', 'Far West'], castle: ['🏰', 'Moyen-Âge'], ocean: ['🐠', 'Océan'], candy: ['🍭', 'Pays des bonbons'], egypt: ['🐪', 'Égypte ancienne'], dino: ['🦖', 'Dinosaures'] };
   const NUMI = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟', '🕚', '🕛'];
-  const DEF = () => ({ own: {}, tk: 0, lg: 0, lgTop: 0, passes: 0, mvps: 0, missions: 0, fullLog: [], played: 0, wins: 0, losses: 0, lossCur: 0, lossBest: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamPlayed: 0, teamWins: 0, botWins: 0, online: 0, onlineWins: 0, hosted: 0, fast: 0, long: 0, crush: 0, night: 0, days: [], months: [], dstreak: 0, dbest: 0, today: { d: '', n: 0 }, maxDay: 0, mins: 0, flips: 0, misses: 0, chat: 0, shares: 0, reconn: 0, avatars: 0, names: 0, tuto: 0, tutoDone: 0, bug: 0, quits: 0, trophOpen: 0, themes: [], thW: {}, thP: {}, num: {}, plW: {}, lvW: {}, tW: {}, flags: {}, rec: {}, ex: {}, daily: { d: '', c: {}, done: [] }, weekly: { w: '', c: {}, done: [] }, dailyDone: 0, weeklyDone: 0, fullDays: 0, bonusXp: 0, perfect: 0, noTrio: 0, close: 0, allDiff: 0, big: 0, small: 0, manyMiss: 0, setCh: 0 });
+  const DEF = () => ({ own: {}, tk: 0, lg: 0, lgTop: 0, passes: 0, quests: 0, mvps: 0, missions: 0, fullLog: [], played: 0, wins: 0, losses: 0, lossCur: 0, lossBest: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamPlayed: 0, teamWins: 0, botWins: 0, online: 0, onlineWins: 0, hosted: 0, fast: 0, long: 0, crush: 0, night: 0, days: [], months: [], dstreak: 0, dbest: 0, today: { d: '', n: 0 }, maxDay: 0, mins: 0, flips: 0, misses: 0, chat: 0, shares: 0, reconn: 0, avatars: 0, names: 0, tuto: 0, tutoDone: 0, bug: 0, quits: 0, trophOpen: 0, themes: [], thW: {}, thP: {}, num: {}, plW: {}, lvW: {}, tW: {}, flags: {}, rec: {}, ex: {}, daily: { d: '', c: {}, done: [] }, weekly: { w: '', c: {}, done: [] }, dailyDone: 0, weeklyDone: 0, fullDays: 0, bonusXp: 0, perfect: 0, noTrio: 0, close: 0, allDiff: 0, big: 0, small: 0, manyMiss: 0, setCh: 0 });
   let S = DEF(), W = {};
   const load = () => { try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem('tp_tr'))); } catch (e) { S = DEF(); } try { W = JSON.parse(localStorage.getItem('tp_trw')) || {}; } catch (e) { W = {}; } };
   const save = () => { try { localStorage.setItem('tp_tr', JSON.stringify(S)); localStorage.setItem('tp_trw', JSON.stringify(W)); } catch (e) {} };
@@ -13,7 +13,11 @@
   const LIST = [];
   const sing = (d, n) => (n === 1 ? d.replace(/\b1 (parties|trios|jours|minutes|cartes|messages|trophées|réglages|thèmes|fois)\b/, (m, w) => '1 ' + (w === 'fois' ? w : w.slice(0, -1))) : d);
   /* série à 4 paliers */
+  /* v62 : objectifs beaucoup plus hauts (les trophées déjà gagnés restent) */
+  const HARD = { days: [5, 30, 100, 365], dstreak: [3, 7, 21, 45], maxDay: [5, 10, 20, 40], months: [2, 4, 8, 12], themes: [4, 9, 14, 18], streak: [3, 5, 8, 12], lossBest: [3, 5, 8, 12], weeklyDone: [3, 12, 40, 100], lvl: [10, 20, 35, 60], secrets: [1, 3, 5, 7], buy: [3, 25, 70, 130], meta: [30, 120, 350, 700], meta2: [1000, 1600, 2200, 2800], quits: [1, 5, 20, 50], tuto: [1, 3, 8, 20], reconn: [1, 3, 10, 25] };
+  const MULT = [5, 6, 6, 8];
   function ser(cat, id, icon, name, desc, val, th) {
+    th = HARD[id] || th.map((n, i) => n * MULT[i]);
     th.forEach((n, i) => LIST.push({ id: id + '_' + i, ser: id, cat, icon, name, desc: sing(desc.replace('{n}', n), n), tier: i, need: n, val }));
   }
   /* trophée unique */
@@ -129,6 +133,7 @@
   ser('Défis', 'dailyDone', '📌', 'Rendez-vous quotidien', 'Gagner {n} trophées du jour', (s) => s.dailyDone, [1, 10, 40, 150]);
   ser('Défis', 'fullDays', '🌟', 'Journée parfaite', 'Gagner les 3 trophées du jour {n} fois', (s) => s.fullDays, [1, 5, 20, 60]);
   ser('Défis', 'weeklyDone', '🗓️', 'Objectif de la semaine', 'Gagner {n} trophées de la semaine', (s) => s.weeklyDone, [1, 4, 12, 40]);
+  ser('Défis', 'quests', '🧭', 'Aventurier des quêtes', 'Réussir {n} quêtes bonus', (s) => s.quests || 0, [1, 8, 30, 100]);
   /* ── v58 : équipes (ligue, passes, MVP, missions) et personnages ── */
   ser('Équipes', 'passes', '🎁', 'Passeur', 'Réussir {n} passes décisives en équipe', (s) => s.passes, [1, 10, 40, 120]);
   ser('Équipes', 'mvps', '🌟', 'Homme du match', 'Être MVP {n} fois en équipe', (s) => s.mvps, [1, 5, 20, 60]);
@@ -224,15 +229,21 @@
   const weekKey = (d) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return dstr(x); };
   const todays = (ds) => { const out = []; DAILY.forEach((pool, i) => { const p = pool.filter((c) => !out.some((o) => o[3] === c[3])); out.push(p[hash(ds + ':' + i) % p.length]); }); return out; };
   const weekly = (wk) => WEEKLY[hash(wk) % WEEKLY.length];
+  /* v62 : quêtes bonus (surtout des points de niveau, peu de jetons) : 6 par jour, 4 par semaine */
+  const XD = [['xp2', '🎮', 'Termine 2 parties', 'played', 2], ['xp5', '🎲', 'Termine 5 parties', 'played', 5], ['xt3', '✨', 'Réussis 3 trios', 'trios', 3], ['xt6', '💫', 'Réussis 6 trios', 'trios', 6], ['xf30', '🃏', 'Retourne 30 cartes', 'flips', 30], ['xf80', '🔄', 'Retourne 80 cartes', 'flips', 80], ['xl2', '🐜', 'Réussis 2 trios de 1 à 4', 'low', 2], ['xm2', '🎯', 'Réussis 2 trios de 5 à 8', 'mid', 2], ['xh2', '🐘', 'Réussis 2 trios de 9 à 12', 'high', 2], ['xbig', '👥', 'Termine 1 partie à 5 ou 6 joueurs', 'big', 1], ['xhard', '😈', 'Termine 1 partie contre des bots Difficile ou Très dur', 'hard', 1], ['xon', '🌐', 'Termine 1 partie en ligne', 'online', 1], ['xonw', '🌍', 'Gagne 1 partie en ligne', 'onlinewin', 1], ['x7', '7️⃣', 'Réussis un trio de 7', 'seven', 1], ['xexp', '🧠', 'Gagne contre des bots Très dur', 'expwin', 1], ['xfast', '🚀', 'Gagne en moins de 4 minutes', 'quick', 1], ['xw3', '👑', 'Gagne 3 parties', 'wins', 3]];
+  const XW = [['yp25', '🎪', 'Termine 25 parties', 'played', 25], ['yw12', '🏅', 'Gagne 12 parties', 'wins', 12], ['yt45', '🌠', 'Réussis 45 trios', 'trios', 45], ['yf400', '🔄', 'Retourne 400 cartes', 'flips', 400], ['yon8', '🌐', 'Termine 8 parties en ligne', 'online', 8], ['yh10', '🔥', 'Termine 10 parties contre des bots Difficile ou Très dur', 'hard', 10], ['y77', '7️⃣', 'Réussis 5 trios de 7', 'seven', 5], ['ybig8', '👥', 'Termine 8 parties à 5 ou 6 joueurs', 'big', 8]];
+  const XDR = { tk: 0, xp: 20 }, XWR = { tk: 0, xp: 80 };
+  const pick = (pool, key, count) => pool.map((c) => [hash(key + ':' + c[0]), c]).sort((a, b) => a[0] - b[0]).slice(0, count).map((x) => x[1]);
   function roll(d) { const ds = dstr(d), wk = weekKey(d); if (!S.daily || S.daily.d !== ds) S.daily = { d: ds, c: {}, done: [] }; if (!S.weekly || S.weekly.w !== wk) S.weekly = { w: wk, c: {}, done: [] }; }
-  function challenges() { const d = new Date(); roll(d); const f = (c, box, r) => ({ icon: c[1], text: c[2], v: Math.min(box.c[c[3]] || 0, c[4]), need: c[4], done: box.done.includes(c[0]), xp: r.xp, tk: r.tk }); return { daily: todays(S.daily.d).map((c, i) => f(c, S.daily, DR[i])), weekly: f(weekly(S.weekly.w), S.weekly, WR), full: DFULL }; }
+  function challenges() { const d = new Date(); roll(d); const f = (c, box, r) => ({ icon: c[1], text: c[2], v: Math.min(box.c[c[3]] || 0, c[4]), need: c[4], done: box.done.includes(c[0]), xp: r.xp, tk: r.tk }); return { daily: todays(S.daily.d).map((c, i) => f(c, S.daily, DR[i])), weekly: f(weekly(S.weekly.w), S.weekly, WR), extra: pick(XD, S.daily.d, 6).map((c) => f(c, S.daily, XDR)), wextra: pick(XW, S.weekly.w, 4).map((c) => f(c, S.weekly, XWR)), full: DFULL }; }
   function progress(g, d) {
     roll(d); const mt = g.myTrios || [], hard = !g.online && (g.lv === 'hard' || g.lv === 'expert');
-    const inc = { played: 1, wins: g.won ? 1 : 0, trios: mt.length, low: mt.filter((n) => n <= 4).length, mid: mt.filter((n) => n >= 5 && n <= 8).length, high: mt.filter((n) => n >= 9).length, hard: hard ? 1 : 0, big: g.players >= 5 ? 1 : 0, calm: g.won && (g.misses || 0) <= 4 ? 1 : 0, flips: g.flips || 0, team: g.team ? 1 : 0, teamwin: g.team && g.won ? 1 : 0 };
+    const inc = { played: 1, wins: g.won ? 1 : 0, trios: mt.length, low: mt.filter((n) => n <= 4).length, mid: mt.filter((n) => n >= 5 && n <= 8).length, high: mt.filter((n) => n >= 9).length, hard: hard ? 1 : 0, big: g.players >= 5 ? 1 : 0, calm: g.won && (g.misses || 0) <= 4 ? 1 : 0, flips: g.flips || 0, online: g.online ? 1 : 0, onlinewin: g.online && g.won ? 1 : 0, seven: mt.filter((n) => n === 7).length, expwin: g.won && !g.online && g.lv === 'expert' ? 1 : 0, quick: g.won && g.dur && g.dur < 240 ? 1 : 0, team: g.team ? 1 : 0, teamwin: g.team && g.won ? 1 : 0 };
     [S.daily, S.weekly].forEach((box) => Object.keys(inc).forEach((k) => { box.c[k] = (box.c[k] || 0) + inc[k]; }));
     const msgs = [];
     todays(S.daily.d).forEach((c, i) => { if (!S.daily.done.includes(c[0]) && (S.daily.c[c[3]] || 0) >= c[4]) { S.daily.done.push(c[0]); S.dailyDone++; S.bonusXp += DR[i].xp; S.tk += DR[i].tk; msgs.push('📌 Trophée du jour : ' + c[2] + ' · +' + DR[i].tk + ' 🪙'); if (todays(S.daily.d).every((x) => S.daily.done.includes(x[0])) && !S.fullLog.includes(S.daily.d)) { S.fullLog = S.fullLog.concat(S.daily.d).slice(-60); S.fullDays++; S.bonusXp += DFULL.xp; S.tk += DFULL.tk; msgs.push('🌟 Les 3 trophées du jour ! +' + DFULL.tk + ' 🪙'); } } });
     const w = weekly(S.weekly.w); if (!S.weekly.done.includes(w[0]) && (S.weekly.c[w[3]] || 0) >= w[4]) { S.weekly.done.push(w[0]); S.weeklyDone++; S.bonusXp += WR.xp; S.tk += WR.tk; msgs.push('🗓️ Trophée de la semaine ! +' + WR.tk + ' 🪙'); }
+    [[S.daily, pick(XD, S.daily.d, 6), XDR], [S.weekly, pick(XW, S.weekly.w, 4), XWR]].forEach((q) => q[1].forEach((c) => { const box = q[0]; if (!box.done.includes(c[0]) && (box.c[c[3]] || 0) >= c[4]) { box.done.push(c[0]); S.quests = (S.quests || 0) + 1; S.bonusXp += q[2].xp; S.tk += q[2].tk; msgs.push('🧭 Quête réussie : ' + c[2] + ' · +' + q[2].xp + ' XP'); } }));
     return msgs;
   }
   /* un trio fait par moi pendant une partie */
@@ -329,8 +340,11 @@
     const c = challenges(), done = c.daily.filter((x) => x.done).length;
     const card = (x, i) => '<div class="dtro t' + i + (x.done ? ' on' : '') + '"><i class="dmed">' + (x.done ? TIERS[i][1] : x.icon) + '</i><div class="trt"><small>' + TIERS[i][2] + '</small><b>' + x.text + '</b>' + bar(x.v, x.need) + '<em>' + x.v + ' / ' + x.need + '</em></div><div class="drw">' + (x.done ? '<span class="ok">✅</span>' : '<span>+' + x.tk + ' 🪙</span><small>+' + x.xp + ' XP</small>') + '</div></div>';
     const w = c.weekly;
+    const quest = (x) => '<div class="dtro qst' + (x.done ? ' on' : '') + '"><i class="dmed">' + (x.done ? '✅' : x.icon) + '</i><div class="trt"><b>' + x.text + '</b>' + bar(x.v, x.need) + '<em>' + x.v + ' / ' + x.need + '</em></div><div class="drw">' + (x.done ? '<span class="ok">✅</span>' : '<span>+' + x.xp + ' XP</span>') + '</div></div>';
     return '<h4 class="trh">Trophées du jour</h4><p class="tdesc dleft">⏳ Nouveaux trophées dans ' + left() + '</p>' + c.daily.map(card).join('') +
       '<div class="dchest' + (done === 3 ? ' on' : '') + '"><i>' + (done === 3 ? '🎉' : '🎁') + '</i><div class="trt"><b>Coffre des 3 trophées</b>' + bar(done, 3) + '<em>' + done + ' / 3</em></div><div class="drw">' + (done === 3 ? '<span class="ok">✅</span>' : '<span>+' + c.full.tk + ' 🪙</span><small>+' + c.full.xp + ' XP</small>') + '</div></div>' +
+      '<h4 class="trh">🧭 Quêtes bonus du jour</h4>' + c.extra.map(quest).join('') +
+      '<h4 class="trh">🗺️ Grandes quêtes de la semaine</h4>' + c.wextra.map(quest).join('') +
       '<h4 class="trh">Mes 7 derniers jours</h4>' + weekDots() +
       '<h4 class="trh">Trophée de la semaine</h4><div class="dtro wk' + (w.done ? ' on' : '') + '"><i class="dmed">' + (w.done ? '🏆' : w.icon) + '</i><div class="trt"><b>' + w.text + '</b>' + bar(w.v, w.need) + '<em>' + w.v + ' / ' + w.need + '</em></div><div class="drw">' + (w.done ? '<span class="ok">✅</span>' : '<span>+' + w.tk + ' 🪙</span><small>+' + w.xp + ' XP</small>') + '</div></div>' +
       '<p class="tdesc">Les trophées changent chaque jour et chaque lundi.</p>';

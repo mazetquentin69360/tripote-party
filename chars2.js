@@ -246,6 +246,86 @@
 
   const list = D.map((d, i) => ({ n: 13 + i, name: d[0], a: d[1], b: d[2], hair: d[3], svg: '<svg class="chr" viewBox="0 16 200 280" overflow="visible">' + mk(d[5]) + '</svg>' }));
   SEC.forEach((d) => list.push({ n: 13 + list.length, name: d[1], secret: d[0], hint: '', a: d[2], b: d[3], hair: d[3], svg: '<svg class="chr" viewBox="0 16 200 280" overflow="visible">' + mk(d[4]) + '</svg>' }));
+  /* v62 : 60 personnages de plus (après les secrets, pour ne changer aucun ancien numéro) */
+  {
+    const dots = (c) => '<g fill="' + c + '"><circle cx="72" cy="66" r="5"/><circle cx="128" cy="72" r="6"/><circle cx="100" cy="56" r="4"/><circle cx="68" cy="118" r="3"/></g>';
+    const stars = (c) => [[28, 60], [172, 52], [20, 150], [182, 138], [100, 2]].map((p) => '<path d="M' + p[0] + ' ' + (p[1] - 11) + 'l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="' + c + '"/>').join('');
+    const aura = (c) => '<circle cx="100" cy="108" r="96" fill="' + c + '" opacity=".22"/><circle cx="100" cy="108" r="74" fill="' + c + '" opacity=".25"/>' + stars(c);
+    const tuft = (c) => P('M84 60 Q86 24 104 30 Q100 40 108 42 Q122 22 126 40 Q112 44 118 60Z', c);
+    const bun = (c) => '<circle cx="100" cy="44" r="22" fill="' + c + '"/>' + P('M54 86 Q54 46 100 46 Q146 46 146 86 Q126 62 100 66 Q74 62 54 86Z', c);
+    const chef = () => '<path d="M60 62 Q36 26 74 26 Q82 0 108 14 Q146 4 142 34 Q166 52 140 62Q100 52 60 62Z" fill="#fff"/>';
+    const cap = (c) => P('M56 66 Q60 24 100 24 Q140 24 144 66Q100 50 56 66Z', c) + P('M100 54 Q150 46 178 66 Q140 62 108 64Z', c);
+    const ant2 = (c) => stroke('M80 56 L66 22 M120 56 L134 22', '#475569', 4) + '<circle cx="66" cy="20" r="8" fill="' + c + '"/><circle cx="134" cy="20" r="8" fill="' + c + '"/>';
+    const NEW = [
+      /* communs */
+      ['commun', 'Patate Joyeuse', '#d6a373', '#78350f', { skin: '#d9a566', body: '#a16207', head: 'w', top: tuft('#4d7c0f'), eyes: 'd', extra: dots('#a16207') }],
+      ['commun', 'Tomate Timide', '#f87171', '#7f1d1d', { skin: '#ef4444', body: '#166534', head: 'w', top: STEM(), eyes: 'd', mouth: 'fl', extra: BLUSH('#fecaca') }],
+      ['commun', 'Navet Navré', '#e9d5ff', '#6b21a8', { skin: '#f5f3ff', body: '#9333ea', head: 't', top: tuft('#22c55e'), eyes: 's', mouth: 'fl' }],
+      ['commun', 'Facteur Léon', '#fde047', '#1e3a8a', { skin: '#f4c9a0', body: '#1d4ed8', top: cap('#facc15'), extra: MUST('#78350f') }],
+      ['commun', 'Mamie Chignon', '#fbcfe8', '#831843', { skin: '#fcd9b6', body: '#be185d', top: bun('#e5e7eb'), eyes: 's', extra: BLUSH() }],
+      ['commun', 'Papi Moustache', '#cbd5e1', '#334155', { skin: '#e8b98a', body: '#475569', eyes: 's', mouth: 'none', extra: MUST('#f8fafc') + BEARD('#e5e7eb') }],
+      ['commun', 'Chef Louche', '#fdba74', '#9a3412', { skin: '#f4c9a0', body: '#fff', top: chef(), mouth: 'op' }],
+      ['commun', 'Skateur Tom', '#4ade80', '#14532d', { skin: '#d9a77f', body: '#16a34a', top: cap('#ef4444') }],
+      ['commun', 'Coiffeuse Lola', '#f472b6', '#701a75', { skin: '#fde4c8', body: '#a21caf', top: bun('#db2777'), extra: BLUSH() }],
+      ['commun', 'Jardinier Marcel', '#86efac', '#365314', { skin: '#f0b98a', body: '#4d7c0f', top: COWBOY('#d9a441'), extra: MUST('#451a03') }],
+      ['commun', 'Souris Grise', '#d1d5db', '#374151', { skin: '#b8bfca', body: '#6b7280', ears: EARR('#b8bfca', '#f9a8d4', 58, 22), eyes: 'd', nose: NOSE('#f472b6', 6) }],
+      ['commun', 'Chat Pantoufle', '#fcd34d', '#92400e', { skin: '#fbbf24', body: '#b45309', ears: EARCAT('#fbbf24', '#fff1c2'), eyes: 's', mouth: 'cat', nose: NOSE('#7c2d12', 5) }],
+      ['commun', 'Toutou Biscuit', '#e7c9a0', '#6b4423', { skin: '#e7c9a0', body: '#8a5a2b', ears: P('M62 64 Q24 60 32 124 Q54 122 64 94Z M138 64 Q176 60 168 124 Q146 122 136 94Z', '#8a5a2b'), eyes: 'd', mouth: 'op', nose: NOSE('#1f2937', 8) }],
+      ['commun', 'Canard Coin', '#fef08a', '#a16207', { skin: '#fff7c2', body: '#fde047', head: 'w', top: tuft('#fde047'), eyes: 'd', mouth: 'none', nose: BEAK('#fb923c') }],
+      ['commun', 'Mouton Frisé', '#f1f5f9', '#475569', { skin: '#e8d5c4', body: '#f8fafc', top: [0, 1, 2, 3, 4].map((i) => '<circle cx="' + (66 + i * 17) + '" cy="' + (60 - (i % 2) * 8) + '" r="16" fill="#fff"/>').join(''), eyes: 'd' }],
+      ['commun', 'Escargot Tranquille', '#bef264', '#3f6212', { skin: '#bef264', body: '#a16207', head: 't', top: ant2('#bef264'), eyes: 's' }],
+      ['commun', 'Abeille Bizz', '#fde047', '#1f2937', { skin: '#fde047', body: '#1f2937', bodyX: '<rect x="44" y="220" width="112" height="18" fill="#fde047"/>', back: WINGS('#e0f2fe99'), top: ant2('#1f2937'), eyes: 'd' }],
+      ['commun', 'Glaçon Frisquet', '#a5f3fc', '#155e75', { skin: '#cffafe', body: '#67e8f9', head: 's', eyes: 'k', mouth: 'zz' }],
+      ['commun', 'Champi Rigolo', '#fca5a5', '#7f1d1d', { skin: '#fde8d0', body: '#e7c9a0', top: P('M30 70 Q40 -6 100 -4 Q160 -6 170 70 Q100 44 30 70Z', '#dc2626') + '<g fill="#fff"><circle cx="70" cy="34" r="9"/><circle cx="112" cy="18" r="8"/><circle cx="138" cy="44" r="7"/></g>', extra: BLUSH() }],
+      ['commun', 'Chaussette Perdue', '#c4b5fd', '#4c1d95', { skin: '#c4b5fd', body: '#7c3aed', head: 't', bodyX: '<path d="M48 226 H152 M44 252 H156" stroke="#fde047" stroke-width="10"/>', eyes: 'x', mouth: 'O' }],
+      /* atypiques */
+      ['atypique', 'Banane Ninja', '#fde047', '#713f12', { skin: '#fde047', body: '#1f2937', head: 't', top: BAND('#111827') + tuft('#713f12'), eyes: 'a', mouth: 'fl' }],
+      ['atypique', 'Pingouin DJ', '#7dd3fc', '#0f172a', { skin: '#1e293b', body: '#0f172a', face: '<ellipse cx="100" cy="104" rx="36" ry="32" fill="#fff"/>', top: stroke('M52 84 Q60 24 100 26 Q140 24 148 84', '#f43f5e', 9) + '<circle cx="52" cy="90" r="14" fill="#f43f5e"/><circle cx="148" cy="90" r="14" fill="#f43f5e"/>', nose: BEAK('#fb923c'), mouth: 'none' }],
+      ['atypique', 'Crabe Pince', '#fb7185', '#881337', { skin: '#f43f5e', body: '#be123c', head: 'w', back: P('M42 190 Q-8 150 18 100 L30 128 L46 104 Q60 150 62 180Z M158 190 Q208 150 182 100 L170 128 L154 104 Q140 150 138 180Z', '#f43f5e'), top: ant2('#fff') }],
+      ['atypique', 'Mime Marcel', '#e5e7eb', '#111827', { skin: '#f8fafc', body: '#111827', bodyX: '<path d="M46 214 H154 M42 240 H158 M40 266 H160" stroke="#fff" stroke-width="8"/>', top: cap('#111827'), eyes: 'k', mouth: 'O', extra: BLUSH('#ef4444aa') }],
+      ['atypique', 'Sushi Samouraï', '#fda4af', '#14532d', { skin: '#f8fafc', body: '#14532d', head: 's', top: P('M54 74 Q60 30 100 32 Q140 30 146 74 Q100 54 54 74Z', '#fb7185'), eyes: 'a', mouth: 'fl' }],
+      ['atypique', 'Hérisson Piquant', '#d6a373', '#422006', { skin: '#e7c9a0', body: '#713f12', back: MANE('#713f12'), eyes: 'd', nose: NOSE('#1f2937', 8) }],
+      ['atypique', 'Plongeur Bulle', '#22d3ee', '#164e63', { skin: '#f4c9a0', body: '#0e7490', top: GLOBE(), mouth: 'O' }],
+      ['atypique', 'Raton Chapardeur', '#9ca3af', '#111827', { skin: '#9ca3af', body: '#4b5563', ears: EARCAT('#9ca3af', '#111827'), face: MASK('#111827'), eyes: 'n', nose: NOSE('#111827', 7) }],
+      ['atypique', 'Rockeuse Riff', '#fb7185', '#3b0764', { skin: '#fcd9b6', body: '#111827', top: PUNK(), eyes: 'a', mouth: 'op' }],
+      ['atypique', 'Paresseux Dodo', '#d6c3a5', '#57534e', { skin: '#cbb492', body: '#8d7455', face: '<path d="M58 90 Q80 70 96 96 Q76 112 58 90Z M142 90 Q120 70 104 96 Q124 112 142 90Z" fill="#6b4f35"/>', eyes: 's', nose: NOSE('#3b2a1a', 7) }],
+      /* rares */
+      ['rare', 'Kraken Câlin', '#f0abfc', '#4a044e', { skin: '#d946ef', body: '#a21caf', head: 't', back: TENT('#c026d3'), eyes: 'c', extra: dots('#f5d0fe') }],
+      ['rare', 'Vampire Dandy', '#fca5a5', '#450a0a', { skin: '#e5e7eb', body: '#111827', back: BATW('#7f1d1d'), top: TOPHAT('#111827'), eyes: 'g', ec: '#ef4444', mouth: 'fg' }],
+      ['rare', 'Loup-Garou', '#a8a29e', '#1c1917', { skin: '#78716c', body: '#44403c', back: MANE('#57534e'), ears: EARCAT('#78716c', '#a8a29e'), eyes: 'g', mouth: 'zz', nose: SNOUTL('#a8a29e', '#1c1917') }],
+      ['rare', 'Cyclope Costaud', '#86efac', '#14532d', { skin: '#65a30d', body: '#365314', head: 's', top: HORNC('#fef3c7'), eyes: 'c', mouth: 'tk' }],
+      ['rare', 'Génie Lampe', '#67e8f9', '#1e3a8a', { skin: '#38bdf8', body: '#1d4ed8', top: bun('#111827'), ears: EARP('#38bdf8', '#bae6fd', 98), extra: BEARD('#1e1b4b') }],
+      ['rare', 'Minotaure', '#fdba74', '#431407', { skin: '#92400e', body: '#57210a', top: HORNC('#fef3c7'), ears: EARBIG('#92400e', '#fdba74'), eyes: 'a', nose: SNOUTL('#d6a373', '#431407') }],
+      ['rare', 'Fée Toxique', '#a3e635', '#365314', { skin: '#d9f99d', body: '#4d7c0f', back: WINGS('#a3e63588'), top: ant2('#a3e635'), eyes: 'g', ec: '#facc15' }],
+      ['rare', 'Pirate Fantôme', '#99f6e4', '#134e4a', { skin: '#ccfbf1', body: '#0f766e', top: PIRATE('#134e4a'), eyes: 'h', mouth: 'zz' }],
+      ['rare', 'Golem de Lave', '#fb923c', '#1c1917', { skin: '#44403c', body: '#292524', head: 's', bodyX: stroke('M70 200 L90 230 L76 262 M130 206 L116 244 L138 270', '#fb923c', 6), eyes: 'o', mouth: 'zz', extra: stroke('M70 62 L84 78 L76 92 M138 70 L124 84', '#fb923c', 4) }],
+      ['rare', 'Samouraï Sakura', '#f9a8d4', '#4c0519', { skin: '#f4c9a0', body: '#9f1239', top: BAND('#fde047') + CROWN('#fde047'), eyes: 'a', mouth: 'fl' }],
+      /* épiques */
+      ['epique', 'Dragon Braise', '#f87171', '#450a0a', { skin: '#dc2626', body: '#7f1d1d', back: BATW('#b91c1c'), top: HORNC('#fbbf24'), eyes: 'g', mouth: 'zz', nose: SNOUTL('#f87171', '#450a0a') }],
+      ['epique', 'Yéti Royal', '#bfdbfe', '#1e3a8a', { skin: '#eff6ff', body: '#93c5fd', head: 'w', top: FUR('#eff6ff') + CROWN('#60a5fa'), eyes: 'a', mouth: 'tk' }],
+      ['epique', 'Mage des Glaces', '#a5f3fc', '#0c4a6e', { skin: '#e0f2fe', body: '#0369a1', top: STARHAT('#0ea5e9'), eyes: 'g', ec: '#38bdf8', extra: BEARD('#f0f9ff') }],
+      ['epique', 'Mécha Tigre', '#fdba74', '#1f2937', { skin: '#f97316', body: '#334155', head: 's', ears: EARCAT('#f97316', '#94a3b8'), face: STRIPES('#1f2937'), eyes: 'v', mouth: 'zz' }],
+      ['epique', 'Reine Abyssale', '#818cf8', '#1e1b4b', { skin: '#6366f1', body: '#312e81', back: TENT('#4338ca'), ears: FINS('#22d3ee'), top: CROWN('#22d3ee'), eyes: 'g', ec: '#a5f3fc' }],
+      ['epique', 'Chevalier Dragon', '#4ade80', '#14532d', { skin: '#cbd5e1', body: '#166534', back: BATW('#14532d'), top: KNIGHT('#16a34a'), eyes: 'none', mouth: 'none' }],
+      /* ultra rares */
+      ['ultra', 'Panda Galaxie', '#c084fc', '#1e1b4b', { skin: '#ede9fe', body: '#312e81', back: aura('#c084fc'), ears: EARR('#4c1d95', '#c084fc', 60, 16), face: '<ellipse cx="80" cy="94" rx="14" ry="17" fill="#4c1d95"/><ellipse cx="120" cy="94" rx="14" ry="17" fill="#4c1d95"/>', eyes: 'g', ec: '#fde047', nose: NOSE('#1e1b4b', 7) }],
+      ['ultra', 'Phénix de Glace', '#7dd3fc', '#082f49', { skin: '#38bdf8', body: '#0369a1', back: aura('#7dd3fc') + WINGS('#bae6fd'), top: tuft('#e0f2fe'), eyes: 'g', ec: '#fff', mouth: 'none', nose: BEAK('#fde047') }],
+      ['ultra', 'Démon Néon', '#f0abfc', '#2e0249', { skin: '#1e1b4b', body: '#0f0a1e', back: aura('#ff3df2') + BATW('#c026d3'), top: HORNC('#22d3ee'), eyes: 'g', ec: '#22d3ee', mouth: 'fg' }],
+      ['ultra', 'Ange Mécanique', '#fde68a', '#334155', { skin: '#e2e8f0', body: '#64748b', back: aura('#fde047') + WINGS('#cbd5e1'), top: HALO(), eyes: 'v' }],
+      ['ultra', 'Kitsune Céleste', '#fda4af', '#4c0519', { skin: '#fff7ed', body: '#e11d48', back: aura('#fb7185') + WINGS('#fecdd3'), ears: EARCAT('#fff7ed', '#e11d48'), eyes: 'g', ec: '#f59e0b', mouth: 'cat', extra: stroke('M62 112 L80 108 M138 112 L120 108', '#e11d48', 4) }],
+      ['ultra', 'Sorcière Comète', '#a78bfa', '#14052e', { skin: '#bbf7d0', body: '#4c1d95', back: aura('#a78bfa'), top: STARHAT('#2e1065'), eyes: 'g', ec: '#fde047' }],
+      ['ultra', 'Requin Plasma', '#22d3ee', '#042f2e', { skin: '#0891b2', body: '#164e63', head: 'w', back: aura('#22d3ee'), top: SHARKF(), eyes: 'v', mouth: 'zz' }],
+      ['ultra', 'Titan Solaire', '#fde047', '#7c2d12', { skin: '#facc15', body: '#ea580c', head: 's', back: aura('#fde047') + MANE('#f97316'), eyes: 'o', mouth: 'fl' }],
+      ['ultra', 'Licorne Ténèbres', '#d8b4fe', '#0f0a1e', { skin: '#3b0764', body: '#1e1b4b', back: aura('#d8b4fe'), ears: EARCAT('#3b0764', '#d8b4fe'), top: P('M100 -2 L114 56 L86 56Z', '#e879f9'), eyes: 'g', ec: '#f0abfc' }],
+      ['ultra', 'Astro Dino', '#86efac', '#052e16', { skin: '#4ade80', body: '#e2e8f0', back: aura('#4ade80'), top: GLOBE(), eyes: 'a', mouth: 'zz' }],
+      /* légendaires */
+      ['legendaire', 'Empereur Pastèque', '#fbbf24', '#14532d', { skin: '#f43f5e', body: '#15803d', back: aura('#fbbf24') + WINGS('#fde047'), top: CROWN('#fde047'), eyes: 'a', mouth: 'tk', extra: dots('#450a0a') }],
+      ['legendaire', 'Dragon Arc-en-Ciel', '#f9a8d4', '#312e81', { skin: '#a78bfa', body: '#22d3ee', back: aura('#f472b6') + BATW('#facc15'), top: HORNC('#4ade80') + CROWN('#fb7185'), eyes: 'g', ec: '#fff', mouth: 'fg' }],
+      ['legendaire', 'Dieu des Cartes', '#fef08a', '#581c87', { skin: '#fde68a', body: '#7e22ce', back: aura('#fde047') + WINGS('#fff7c2'), top: HALO() + CROWN('#f59e0b'), eyes: 'g', ec: '#fff', mouth: 'none', extra: BEARD('#fff') }],
+      ['legendaire', 'Spectre Suprême', '#67e8f9', '#020617', { skin: '#0f172a', body: '#020617', back: aura('#22d3ee') + TENT('#0891b2'), top: HORNC('#a5f3fc'), eyes: 'o', mouth: 'zz' }]
+    ];
+    NEW.forEach((d) => list.push({ n: 13 + list.length, name: d[1], rar: d[0], a: d[2], b: d[3], hair: d[3], svg: '<svg class="chr" viewBox="0 16 200 280" overflow="visible">' + mk(d[4]) + '</svg>' }));
+  }
   window.XCHARS = list;
   window.avatarName = (n) => { const c = list[n - 13]; return c ? c.name : (window.CARDS[n - 1] || {}).name; };
 })();

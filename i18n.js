@@ -520,7 +520,9 @@ Boutique des personnages|Character shop
 Trophées|Trophies
 jetons|tokens
 Offert|Free
+Commun|Common
 Atypique|Uncommon
+Ultra rare|Ultra rare
 Rare|Rare
 Épique|Epic
 Légendaire|Legendary
