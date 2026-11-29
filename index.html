@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Tripote Party</title>
-<link rel="stylesheet" href="style.css?v=53">
+<link rel="stylesheet" href="style.css?v=54">
 </head>
 <body>
 <div id="splash"><i class="sp-r"></i><i class="sp-r b"></i><div class="sp-l"><span>TRIPOTE</span><b>PARTY</b></div><i class="sp-s"></i></div>
@@ -38,10 +38,11 @@
         <button id="btn-join" class="big ghost" type="button">Rejoindre</button>
       </div>
       <button id="btn-bots" class="big ghost small" type="button">🤖 Jouer contre des bots <small id="lvtag"></small></button>
-      <div class="mini"><button id="btn-set" class="minib" type="button">⚙️ Réglages</button><button id="btn-help" class="minib" type="button">❓ Règles</button></div>
+      <div class="mini"><button id="btn-set" class="minib" type="button">⚙️ Réglages</button><button id="btn-help" class="minib" type="button">❓ Règles</button><button id="btn-troph" class="minib" type="button">🏅 Trophées</button></div>
     </div>
     <div id="crew" class="crew"></div>
     <p class="foot">3 à 6 joueurs · entre potes</p>
+    <button id="btn-bug2" class="bugl" type="button">🐞 Un bug ? Signale-le</button>
   </section>
 
   <!-- Salon -->
@@ -49,7 +50,9 @@
     <button class="back" data-go="home" type="button">‹ Retour</button>
     <h2>Salon</h2>
     <div class="code-box"><small>CODE DE LA PARTIE</small><strong id="room-code">----</strong></div>
-    <button id="btn-copy" class="big ghost small" type="button">Inviter (lien)</button>
+    <div class="row" id="invrow"><button id="btn-copy" class="big ghost small" type="button">🔗 Lien</button><button id="btn-wa" class="big ghost small" type="button">💬 WhatsApp</button><button id="btn-qr" class="big ghost small" type="button">📷 QR code</button></div>
+    <div id="qrbox" class="qrbox hidden"></div>
+    <p id="room-info" class="note"></p>
     <div class="botrow" id="room-mode"><span>Mode</span><div class="ths"><button type="button" data-mode="classic" class="on">Classique</button><button type="button" data-mode="teams">👥 Équipes</button></div></div>
     <button id="btn-roomset" class="big ghost small" type="button">⚙️ Options · table et bots</button>
     <ul id="room-players" class="plist"></ul>
@@ -121,22 +124,26 @@
   </div></div>
   <div id="fx" class="hidden"></div>
   <div id="stage" class="hidden"></div>
+  <div id="rcb" class="rcb hidden">📡 Connexion perdue… reconnexion en cours</div>
   <div id="end" class="modal hidden"></div>
+  <div id="troph" class="modal hidden"><div class="sheet setsheet"><h3>🏅 Trophées <small id="trcount"></small></h3><div id="trgrid" class="trgrid"></div><button id="troph-ok" class="big neon small" type="button">OK</button></div></div>
   <button id="mutebtn" class="mutebtn" type="button" aria-label="Musique">🎵</button>
   <div id="toast"></div>
 </div>
-<script src="peerjs.min.js?v=53"></script>
-<script src="cards.js?v=53"></script>
-<script src="chars2.js?v=53"></script>
-<script src="home2.js?v=53"></script>
-  <script src="themes2.js?v=53"></script>
-<script src="game.js?v=53"></script>
-<script src="fx.js?v=53"></script>
-<script src="music.js?v=53"></script>
-  <script src="themes3.js?v=53"></script>
-  <script src="vic.js?v=53"></script>
-<script src="intro.js?v=53"></script>
-<script src="net.js?v=53"></script>
-<script src="app.js?v=53"></script>
+<script src="peerjs.min.js?v=54"></script>
+<script src="cards.js?v=54"></script>
+<script src="chars2.js?v=54"></script>
+<script src="home2.js?v=54"></script>
+  <script src="themes2.js?v=54"></script>
+<script src="game.js?v=54"></script>
+<script src="fx.js?v=54"></script>
+<script src="music.js?v=54"></script>
+  <script src="themes3.js?v=54"></script>
+  <script src="vic.js?v=54"></script>
+<script src="intro.js?v=54"></script>
+<script src="qr.js?v=54"></script>
+  <script src="tuto.js?v=54"></script>
+  <script src="net.js?v=54"></script>
+<script src="app.js?v=54"></script>
 </body>
 </html>

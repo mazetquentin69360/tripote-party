@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '53';
+  const VERSION = '54';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS, XCH = window.XCHARS || [], ALL = CH.concat(XCH);
   const SEATS = {
@@ -164,7 +164,8 @@
   window.TPsetTheme = setTheme;
   { let t0 = 'neon'; try { t0 = localStorage.getItem('tp_theme') || 'neon'; } catch (e) {} setTheme(t0); }
   showStats();
-  $('#btn-help').onclick = () => $('#help').classList.remove('hidden');
+  $('#btn-help').onclick = () => { if (window.TPTuto) TPTuto.open(); else $('#help').classList.remove('hidden'); };
+  if ($('#btn-troph')) { $('#btn-troph').onclick = () => { drawTroph(); $('#troph').classList.remove('hidden'); }; $('#troph-ok').onclick = () => $('#troph').classList.add('hidden'); }
   $('#btn-set').onclick = () => $('#settings').classList.remove('hidden');
   $('#btn-roomset').onclick = () => $('#roomset').classList.remove('hidden');
   $('#roomset-ok').onclick = () => $('#roomset').classList.add('hidden');
@@ -172,7 +173,8 @@
   $('#set-ok').onclick = () => $('#settings').classList.add('hidden');
   $('#settings').addEventListener('click', (e) => { if (e.target.id === 'settings') e.target.classList.add('hidden'); });
   $('#help-ok').onclick = () => $('#help').classList.add('hidden');
-  $('#btn-bug').onclick = () => { const t = LOG.text(); const box = $('#bug-txt'); box.value = t; box.classList.remove('hidden'); box.select(); try { navigator.clipboard.writeText(t).then(() => toast('Rapport copié : colle-le dans la discussion')); } catch (e) { toast('Sélectionne le texte et copie-le'); } };
+  const bugReport = () => { const t = LOG.text(); const box = $('#bug-txt'); box.value = t; box.classList.remove('hidden'); box.select(); try { navigator.clipboard.writeText(t).then(() => toast('Rapport copié : colle-le dans la discussion')).catch(() => toast('Sélectionne le texte et copie-le')); } catch (e) { toast('Sélectionne le texte et copie-le'); } };
+  $('#btn-bug').onclick = bugReport; if ($('#btn-bug2')) $('#btn-bug2').onclick = () => { $('#help').classList.remove('hidden'); bugReport(); };
   $('#help').addEventListener('click', (e) => { if (e.target.id === 'help') $('#help').classList.add('hidden'); });
   document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('button') && window.TPMusic) TPMusic.sfx('tap'); }, true);
   /* Intro cinématique : montagne enneigée, on fonce dans une grotte de glace, impact, titre + personnages */
@@ -222,6 +224,7 @@
     ['#btn-addbot', '#btn-start', '#btn-copy', '#btn-roomset'].forEach((q) => $(q).classList.toggle('hidden', g && q !== '#btn-copy' ? true : (g && q === '#btn-copy')));
     { const rt = $('#room-th'); if (rt) rt.classList.toggle('hidden', g); } $('#room-note').textContent = g ? 'En attente de l\'hôte… (' + n + '/6)' : (room.mode === 'teams' ? (teamsOk() ? '👥 Équipes prêtes (' + n + '/6)' : 'Équipes : 4 ou 6 joueurs, 2 par équipe (' + n + '/6) — touche une équipe pour changer') : (n < 3 ? 'Il faut au moins 3 joueurs (' + n + '/6)' : n + '/6 joueurs'));
     $('#btn-start').style.opacity = (room.mode === 'teams' ? !teamsOk() : n < 3) ? .4 : 1;
+    try { const th = THN[room.theme || curTheme()] || THN.neon, nb = room.players.filter((p) => p.bot).length; $('#room-info').textContent = 'Table : ' + th[0] + ' ' + th[1] + ' · ' + (room.mode === 'teams' ? '👥 Équipes' : 'Classique') + ' · ' + (n - nb) + ' joueur' + (n - nb > 1 ? 's' : '') + (nb ? ' + ' + nb + ' bot' + (nb > 1 ? 's' : '') + ' (' + LVN[botLevel] + ')' : ''); $('#invrow').classList.toggle('hidden', !room.online); if (!room.online) $('#qrbox').classList.add('hidden'); } catch (e) {}
   }
   $('#room-players').addEventListener('click', (e) => {
     const lb = e.target.closest('[data-lvi]'); if (lb) { const p = room.players[+lb.dataset.lvi]; if (p) { p.lvl = LVS[(LVS.indexOf(p.lvl || 'medium') + 1) % 3]; drawRoom(); broadcastRoom(); } return; }
@@ -239,6 +242,12 @@
     try { navigator.clipboard.writeText(link); } catch (e) {}
     toast('Lien copié : envoie-le à tes potes');
   };
+  const inviteLink = () => location.href.split('?')[0] + '?g=' + room.code;
+  $('#btn-wa').onclick = () => { const txt = 'Rejoins ma partie de Tripote Party ! Code : ' + room.code + ' ' + inviteLink(); try { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener'); } catch (e) { toast('Copie le lien et envoie-le'); } };
+  $('#btn-qr').onclick = () => {
+    const bx = $('#qrbox'); if (!bx.classList.contains('hidden')) { bx.classList.add('hidden'); return; }
+    try { const q = qrcode(0, 'M'); q.addData(inviteLink()); q.make(); bx.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }) + '<small>Scanne avec l\'appareil photo</small>'; bx.classList.remove('hidden'); } catch (e) { toast('QR code indisponible'); }
+  };
   document.addEventListener('click', (e) => { const b = e.target.closest('#room-mode [data-mode]'); if (!b || !room || room.guest) return; room.mode = b.dataset.mode; if (room.mode === 'teams') autoTeams(); drawRoom(); broadcastRoom(); });
   $('#btn-start').onclick = () => { if (room.mode === 'teams') { if (!teamsOk()) { toast('Équipes : 4 ou 6 joueurs, 2 par équipe'); return; } } else if (room.players.length < 3) { toast('Il faut 3 joueurs minimum'); return; } startGame(); };
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) { stopGame(); show(b.dataset.go); } });
@@ -247,7 +256,7 @@
   const mb = $('#mutebtn'); if (mb) { const ic = () => { mb.textContent = TPMusic.muted ? '🔇' : '🎵'; }; ic(); mb.onclick = () => { TPMusic.toggle(); ic(); }; }
 
   /* ---------- Table ---------- */
-  function stopGame(keepNet) { try { LOG.f('stopGame' + (keepNet ? ' (garde réseau)' : '')); } catch (e) {} sel = null; hold = null; clearTimeout(stageT); try { away.clear(); drawAway(); } catch (e) {} try { const st = $('#stage'); if (st) { st.classList.remove('on'); st.classList.add('hidden'); st.innerHTML = ''; } if (window.stopTrio) window.stopTrio(); } catch (e) {} netGen++; if (!keepNet) { ssSet('tp_sess', null); ssSet('tp_host', null); } if (stopBg) { stopBg(); stopBg = null; } stopClock(); gen++; G = null; clearTimeout(botTimer); if (!keepNet && net) { const nn = net; if (role === 'guest') { try { nn.send({ t: 'bye' }); } catch (e) {} setTimeout(() => { try { nn.close(); } catch (e) {} }, 500); } else { if (role === 'host') { Object.keys(conns).forEach((pid) => { try { conns[pid].send({ t: 'hostbye' }); } catch (e) {} }); setTimeout(() => { try { nn.close(); } catch (e) {} }, 500); } else nn.close(); } net = null; conns = {}; role = 'local'; } els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
+  function stopGame(keepNet) { try { LOG.f('stopGame' + (keepNet ? ' (garde réseau)' : '')); } catch (e) {} try { $('#rcb').classList.add('hidden'); } catch (e) {} sel = null; hold = null; clearTimeout(stageT); try { away.clear(); drawAway(); } catch (e) {} try { const st = $('#stage'); if (st) { st.classList.remove('on'); st.classList.add('hidden'); st.innerHTML = ''; } if (window.stopTrio) window.stopTrio(); } catch (e) {} netGen++; if (!keepNet) { ssSet('tp_sess', null); ssSet('tp_host', null); } if (stopBg) { stopBg(); stopBg = null; } stopClock(); gen++; G = null; clearTimeout(botTimer); if (!keepNet && net) { const nn = net; if (role === 'guest') { try { nn.send({ t: 'bye' }); } catch (e) {} setTimeout(() => { try { nn.close(); } catch (e) {} }, 500); } else { if (role === 'host') { Object.keys(conns).forEach((pid) => { try { conns[pid].send({ t: 'hostbye' }); } catch (e) {} }); setTimeout(() => { try { nn.close(); } catch (e) {} }, 500); } else nn.close(); } net = null; conns = {}; role = 'local'; } els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
 
   /* role : 'local' (bots seuls), 'host' (partie en ligne, c'est moi qui fais tourner), 'guest' (invité) */
   let role = 'local', net = null, myId = null, conns = {};
@@ -287,6 +296,67 @@
     clk1 = setTimeout(() => { t.className = 'tl warn'; t.textContent = '⚠ Plus que 10 s !'; }, 20000);
     clk2 = setTimeout(() => t.classList.add('hidden'), 30500);
   }
+  /* v54 : trophées (stockés sur ce téléphone : tp_tr = compteurs, tp_trw = date de déblocage) */
+  let gameT0 = 0;
+  const TROPH = [
+    ['first', '🎮', 'Première partie', 'Terminer 1 partie', (s) => s.played >= 1],
+    ['p5', '🎲', 'Habitué', 'Terminer 5 parties', (s) => s.played >= 5],
+    ['p25', '🃏', 'Accro aux cartes', 'Terminer 25 parties', (s) => s.played >= 25],
+    ['p100', '🏟️', 'Légende du salon', 'Terminer 100 parties', (s) => s.played >= 100],
+    ['w1', '🏆', 'Première victoire', 'Gagner 1 partie', (s) => s.wins >= 1],
+    ['w5', '🥇', 'Champion', 'Gagner 5 parties', (s) => s.wins >= 5],
+    ['w25', '👑', 'Roi du Trio', 'Gagner 25 parties', (s) => s.wins >= 25],
+    ['t1', '✨', 'Premier trio', 'Réussir 1 trio', (s) => s.trios >= 1],
+    ['t25', '🔥', 'Chasseur de trios', 'Réussir 25 trios', (s) => s.trios >= 25],
+    ['t100', '💎', 'Machine à trios', 'Réussir 100 trios', (s) => s.trios >= 100],
+    ['seven', '7️⃣', 'Chance du 7', 'Gagner avec le trio de 7', (s) => s.sevens >= 1],
+    ['st3', '⚡', 'Série de 3', '3 victoires d\'affilée', (s) => s.best >= 3],
+    ['st5', '🌟', 'Série de 5', '5 victoires d\'affilée', (s) => s.best >= 5],
+    ['six', '👥', 'Grande tablée', 'Finir une partie à 6 joueurs', (s) => s.six >= 1],
+    ['team', '🤝', 'Esprit d\'équipe', 'Gagner en mode Équipes', (s) => s.teamWins >= 1],
+    ['fast', '🚀', 'Victoire éclair', 'Gagner en moins de 4 minutes', (s) => s.fast >= 1],
+    ['long', '⏳', 'Marathon', 'Finir une partie de plus de 12 minutes', (s) => s.long >= 1],
+    ['online', '🌐', 'Entre potes', 'Finir une partie en ligne', (s) => s.online >= 1],
+    ['host', '🏠', 'Maître du salon', 'Organiser une partie en ligne', (s) => s.hosted >= 1],
+    ['bots', '🤖', 'Casseur de bots', 'Gagner 5 parties contre des bots', (s) => s.botWins >= 5],
+    ['crush', '💪', 'Victoire écrasante', 'Gagner pendant que les autres ont 1 trio ou moins', (s) => s.crush >= 1],
+    ['th3', '🎨', 'Curieux', 'Jouer avec 3 thèmes différents', (s) => (s.themes || []).length >= 3],
+    ['th8', '🌈', 'Collectionneur', 'Jouer avec 8 thèmes différents', (s) => (s.themes || []).length >= 8],
+    ['thall', '🪄', 'Tous les thèmes', 'Jouer avec les 14 thèmes', (s) => (s.themes || []).length >= 14],
+    ['night', '🌙', 'Oiseau de nuit', 'Finir une partie après minuit', (s) => s.night >= 1]
+  ];
+  const trRead = () => { try { return Object.assign({ played: 0, wins: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamWins: 0, fast: 0, long: 0, online: 0, hosted: 0, botWins: 0, crush: 0, night: 0, themes: [] }, JSON.parse(localStorage.getItem('tp_tr'))); } catch (e) { return { played: 0, wins: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamWins: 0, fast: 0, long: 0, online: 0, hosted: 0, botWins: 0, crush: 0, night: 0, themes: [] }; } };
+  const trWon = () => { try { return JSON.parse(localStorage.getItem('tp_trw')) || {}; } catch (e) { return {}; } };
+  function recordGame(p) {
+    try {
+      if (!G) return [];
+      const me = G.player('me'), tw = G.teams && G.teamWin != null ? G.teamWin : null;
+      const won = tw != null ? me.team === tw : (p && p.id === 'me');
+      const s = trRead(), dur = gameT0 ? (Date.now() - gameT0) / 1000 : 0;
+      s.played++; s.trios += (me.trios || []).length; if (won) { s.wins++; s.cur++; s.best = Math.max(s.best, s.cur); } else s.cur = 0;
+      if (won && (me.trios || []).includes(7)) s.sevens++;
+      if (G.players.length >= 6) s.six++;
+      if (won && tw != null) s.teamWins++;
+      if (won && dur && dur < 240) s.fast++;
+      if (dur > 720) s.long++;
+      if (role !== 'local') s.online++;
+      if (role === 'host') s.hosted++;
+      if (won && role === 'local') s.botWins++;
+      if (won && tw == null && G.players.every((x) => x.id === me.id || (x.trios || []).length <= 1)) s.crush++;
+      const th = curTheme(); if (!s.themes.includes(th)) s.themes.push(th);
+      const h = new Date().getHours(); if (h >= 0 && h < 5) s.night++;
+      localStorage.setItem('tp_tr', JSON.stringify(s));
+      const w = trWon(), fresh = [];
+      TROPH.forEach((t) => { if (!w[t[0]] && t[4](s)) { w[t[0]] = Date.now(); fresh.push(t); } });
+      localStorage.setItem('tp_trw', JSON.stringify(w));
+      return fresh;
+    } catch (e) { return []; }
+  }
+  function drawTroph() {
+    const w = trWon(), el = $('#trgrid'); if (!el) return;
+    const n = TROPH.filter((t) => w[t[0]]).length; $('#trcount').textContent = n + ' / ' + TROPH.length;
+    el.innerHTML = TROPH.map((t) => '<div class="tr' + (w[t[0]] ? ' on' : '') + '"><i>' + (w[t[0]] ? t[1] : '🔒') + '</i><b>' + t[2] + '</b><small>' + t[3] + '</small></div>').join('');
+  }
   /* Victoires / parties jouées (parties en ligne uniquement, pas l'essai avec bots) */
   function getStats() { try { return Object.assign({ played: 0, wins: 0 }, JSON.parse(localStorage.getItem('tp_stats'))); } catch (e) { return { played: 0, wins: 0 }; } }
   function addStats(p) {
@@ -321,7 +391,7 @@
     $('#chatbtn').classList.remove('hidden'); $('#chatlog').innerHTML = ''; $('#chatin').classList.add('hidden');
   }
   const H = {
-    turn() { sel = null; render(); botStep(); startClock(); if (G && G.current().id === 'me' && window.TPMusic) TPMusic.sfx('turn'); },
+    turn() { sel = null; render(); botStep(); startClock(); try { const mx = G ? Math.max.apply(null, G.players.map((x) => (x.trios || []).length)) : 0; if (window.TPMusic && TPMusic.heat) TPMusic.heat(mx >= 2 ? 1.14 : 1); } catch (e) {} if (G && G.current().id === 'me' && window.TPMusic) TPMusic.sfx('turn'); },
     reveal() { const r = G && G.revealed; const n = r ? r.length : 0; if (window.TPMusic) TPMusic.sfx(n >= 2 && r[n - 1].card.num === r[n - 2].card.num ? 'match' : 'flip'); render(); },
     mismatch() { sel = null; stopClock(); oops(); if (window.TPMusic) TPMusic.sfx('miss'); render(); },
     flipback() { render(); },
@@ -333,7 +403,7 @@
       LOG.f('trio ' + d.num + ' par ' + who);
       trioStage(d, who, () => { confetti(); window.playTrio(d.num, who, () => { if (role !== 'guest' && G) G.resume(); }, d.count); });
     },
-    win(p) { stopClock(); addStats(p); if (window.TPMusic) TPMusic.sfx('win'); endScreen(p); }
+    win(p) { stopClock(); addStats(p); const fresh = recordGame(p); if (fresh.length) setTimeout(() => toast('🏅 Trophée : ' + fresh[0][2] + (fresh.length > 1 ? ' (+' + (fresh.length - 1) + ')' : '')), 2500); if (window.TPMusic) TPMusic.sfx('win'); endScreen(p, fresh); }
   };
   const backId = (vid, id) => (id === 'me' ? vid : id === 'host' ? 'me' : id);
 
@@ -384,7 +454,7 @@
     } else go();
   }
   function startGame(skipIntro) {
-    stopGame(true);
+    stopGame(true); try { window.TPMusic && TPMusic.heat && TPMusic.heat(1); } catch (e) {} gameT0 = Date.now();
     role = room.online ? 'host' : 'local';
     setTheme(role === 'local' ? 'neon' : (room.theme || curTheme()), true);
     if (room.mode === 'teams' && teamsOk()) { const T = room.players.length / 2, ord = []; for (let k = 0; k < 2; k++) for (let t = 0; t < T; t++) ord.push(room.players.filter((p) => p.team === t)[k]); room.players = ord; }
@@ -419,6 +489,7 @@
   /* Invité : applique ce que l'hôte envoie */
   function guestEvent(m) {
     if (m.t === 'start') {
+      gameT0 = Date.now();
       LOG.f('invité: start' + (m.rj ? ' reprise' : ''));
       if (m.th) setTheme(m.th, true);
       gen++; els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#end').classList.add('hidden'); role = 'guest'; hold = [];
@@ -511,7 +582,7 @@
     netGen++; const mine = netGen;
     if (!retry) { rcTries = 0; toast('Connexion…'); }
     net = window.Net.join(code, {
-      open() { LOG.f('invité: connecté (essai ' + rcTries + ')'); rcTries = 0; ssSet('tp_sess', { code, ts: Date.now() }); net.send({ t: 'hello', name: profile.name, avatar: profile.av, token: myToken, has: !!G && !!$('#table') && !$('#table').classList.contains('hidden') }); },
+      open() { LOG.f('invité: connecté (essai ' + rcTries + ')'); rcTries = 0; rcBan(false); ssSet('tp_sess', { code, ts: Date.now() }); net.send({ t: 'hello', name: profile.name, avatar: profile.av, token: myToken, has: !!G && !!$('#table') && !$('#table').classList.contains('hidden') }); },
       data(m) {
         if (mine !== netGen) return; lastRx = Date.now(); lastCode = code;
         if (m.t === 'hostbye') { LOG.f('invité: hôte parti'); toast('L\'hôte a quitté la partie'); stopGame(); show('home'); return; }
@@ -525,7 +596,7 @@
         if (mine !== netGen) return;
         if (!(role === 'guest' || (room && room.guest))) return;
         if (rcTries >= 40) { toast('Connexion perdue : touche ✕ pour quitter'); return; }
-        if (rcTries === 0) toast('Connexion perdue… je me reconnecte');
+        if (rcTries === 0) toast('Connexion perdue… je me reconnecte'); rcBan(true);
         rcTries++; setTimeout(() => { if (mine === netGen) joinOnline(code, true); }, rcTries < 6 ? 1500 : 3500);
       },
       error(e) {
@@ -537,6 +608,7 @@
     });
     role = 'guest';
   }
+  function rcBan(on) { try { const b = $('#rcb'); if (b) b.classList.toggle('hidden', !on); } catch (e) {} }
   let rcTries = 0, lastRx = Date.now(), lastCode = '', wl = null, hiddenAt = 0;
   /* Écran verrouillé / appli en arrière-plan : on garde l'écran allumé pendant la partie et on se reconnecte tout de suite au retour */
   async function keepAwake(on) {
@@ -548,7 +620,7 @@
   const inGame = () => !!G && !!$('#table') && !$('#table').classList.contains('hidden');
   function revive(why) {
     if (!(role === 'guest' || (room && room.guest)) || !lastCode || !inGame()) return;
-    toast('Reconnexion…'); rcTries = 0; joinOnline(lastCode, true);
+    toast('Reconnexion…'); rcBan(true); rcTries = 0; joinOnline(lastCode, true);
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { hiddenAt = Date.now(); return; }
@@ -759,7 +831,8 @@
       document.body.appendChild(d); setTimeout(() => d.remove(), 3000);
     }
   }
-  function endScreen(p) {
+  function endScreen(p, fresh) {
+    fresh = fresh || [];
     const tw = G && G.teams && G.teamWin != null ? G.teamWin : null;
     const win = tw != null ? G.player('me').team === tw : p.id === 'me';
     const avn = win ? profile.av : (p.avatar || 1), c = ALL[avn - 1] || CH[0];
@@ -771,6 +844,13 @@
       '<div class="vtitle">' + Array.from(title).map((l, i) => '<b style="animation-delay:' + (.5 + i * .07) + 's">' + l + '</b>').join('') + '</div>' +
       '<div class="vname">' + (tw != null ? (win ? 'Bravo, ton équipe ' + TM[tw].e + ' a gagné !' : 'L\'équipe ' + TM[tw].e + ' ' + TM[tw].n + ' remporte la partie') : (win ? 'Bravo, c\'est toi !' : esc(p.name) + ' remporte la partie')) + '</div>' +
       '<p class="vsub">' + (allT.includes(7) ? 'Trio de 7 : victoire immédiate !' : (tw != null ? '3 trios pour l\'équipe' : '3 trios réussis')) + '</p><div class="vtrios">' + trios + '</div>' +
+      (function () { try {
+        const isW = (x) => (tw != null ? x.team === tw : x.id === p.id), ps = G.players.slice().sort((x, y) => (isW(y) - isW(x)) || (y.trios || []).length - (x.trios || []).length);
+        const dur = gameT0 ? Math.round((Date.now() - gameT0) / 1000) : 0, med = ['🥇', '🥈', '🥉'];
+        return '<div class="vrank">' + ps.map((x, i) => '<div class="vr' + (x.id === 'me' ? ' mine' : '') + '" style="animation-delay:' + (1.8 + i * .12) + 's"><span class="vm">' + (med[i] || (i + 1)) + '</span><span class="va">' + av(x.id === 'me' ? profile.av : (x.avatar || 1), 'playing') + '</span><b>' + (x.id === 'me' ? 'Toi' : esc(x.name)) + '</b><em>' + (x.trios || []).length + ' trio' + ((x.trios || []).length > 1 ? 's' : '') + ' · ' + x.hand.length + ' carte' + (x.hand.length > 1 ? 's' : '') + '</em></div>').join('') + '</div>' +
+          (dur ? '<p class="vstat">⏱ Partie de ' + Math.floor(dur / 60) + ' min ' + (dur % 60) + ' s · ' + G.players.length + ' joueurs</p>' : '');
+      } catch (e) { return ''; } })() +
+      (fresh.length ? '<div class="vtro">' + fresh.slice(0, 2).map((t) => '<span>' + t[1] + ' Trophée : <b>' + t[2] + '</b></span>').join('') + (fresh.length > 2 ? '<span>🏅 +' + (fresh.length - 2) + ' autres trophées (menu 🏅)</span>' : '') + '</div>' : '') +
       '<div class="vbtn">' + (role === 'guest' ? '<p class="vsub">L\'hôte peut relancer une partie.</p>' : '<button id="e-again" class="big neon" type="button">Rejouer</button>') + '<button id="e-home" class="big ghost" type="button">Accueil</button></div></div>';
     $('#end').classList.remove('hidden');
     if (window.TPVic) { try { if (stopBg) stopBg(); stopBg = TPVic.run($('#end .vbg')); } catch (e) {} }

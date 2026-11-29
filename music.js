@@ -71,9 +71,10 @@
     const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; s.buffer = noiseBuf;
     env(g, t, .002, d, vol); s.connect(f); f.connect(g); g.connect(dest || bus || master); s.start(t); s.stop(t + d + .05);
   }
+  let heatK = 1;
   function sched() {
     if (!ac || mode === 'off') return;
-    const S = SONG[mode] || SONG.game, sd = 60 / S.bpm / 4, game = mode.indexOf('game') === 0, T = S.tm || {};
+    const S = SONG[mode] || SONG.game, sd = 60 / (S.bpm * heatK) / 4, game = mode.indexOf('game') === 0, T = S.tm || {};
     const pick = (a, b) => (a === undefined ? b : a);
     while (nextT < ac.currentTime + .4) {
       const bar = Math.floor(step / 16) % 4, k = step % 16, ch = S.chords[bar];
@@ -109,24 +110,26 @@
     const T = (f, d, ty, v, at, cut) => tone(f, t + (at || 0), d, ty || 'sine', v, cut, M);
     const NZ = (d, hp, v, at) => noise(t + (at || 0), d, hp, v, M);
     const sw = (f0, f1, d, ty, v, at) => { const o = ac.createOscillator(), g = ac.createGain(), s = t + (at || 0); o.type = ty || 'sine'; o.frequency.setValueAtTime(f0, s); o.frequency.exponentialRampToValueAtTime(f1, s + d); env(g, s, .01, d, v); o.connect(g); g.connect(M); o.start(s); o.stop(s + d + .05); };
+    const TY = ({ cyber: 'sawtooth', pirates: 'square', space: 'sine', castle: 'triangle', jungle: 'triangle', west: 'sawtooth', hell: 'sawtooth', haunt: 'sine' })[document.documentElement.dataset.theme] || 'triangle';
     switch (name) {
       case 'tap': T(900, .06, 'triangle', .25); break;
       case 'deal': NZ(.07, 2500, .5); T(520 + Math.random() * 120, .05, 'triangle', .25); break;
-      case 'flip': NZ(.12, 3000, .45); sw(300, 800, .14, 'triangle', .3); T(1200, .08, 'sine', .15, .12); break;
-      case 'match': sw(500, 900, .12, 'triangle', .35); T(880, .18, 'sine', .3, .1); T(1320, .22, 'sine', .25, .16); break;
-      case 'miss': sw(420, 140, .35, 'sawtooth', .3, 0); T(110, .3, 'square', .18, .05, 500); break;
+      case 'flip': NZ(.12, 3000, .55); sw(180, 60, .1, 'sine', .5); sw(300, 800, .14, TY, .3); T(1200, .08, 'sine', .15, .12); break;
+      case 'match': sw(500, 900, .12, TY, .4); T(880, .2, 'sine', .35, .1); T(1320, .24, 'sine', .3, .16); T(1760, .3, 'sine', .18, .24); break;
+      case 'miss': sw(420, 140, .4, 'sawtooth', .35, 0); sw(260, 80, .5, 'triangle', .3, .12); T(110, .3, 'square', .18, .05, 500); break;
       case 'turn': T(660, .12, 'sine', .3); T(990, .18, 'sine', .25, .09); break;
       case 'stage': sw(200, 1200, .5, 'sawtooth', .18); NZ(.5, 1500, .25); break;
       case 'whoosh': NZ(.45, 900, .4); sw(150, 900, .45, 'sine', .25); break;
       case 'boom': sw(160, 38, .5, 'sine', .9); NZ(.35, 200, .5); break;
       case 'chest': for (let i = 0; i < 6; i++) T(N(72 + [0, 4, 7, 12, 16, 19][i]), .6, 'triangle', .22, i * .07); NZ(.5, 5000, .25); break;
-      case 'trio': sw(120, 40, .4, 'sine', .8); [0, 4, 7, 12, 16].forEach((m, i) => T(N(67 + m), .55, 'triangle', .35, .08 + i * .09)); NZ(.4, 4000, .35, .05); break;
+      case 'trio': sw(120, 40, .4, 'sine', .8); [0, 4, 7, 12, 16].forEach((m, i) => T(N(67 + m), .55, TY, .38, .08 + i * .09)); NZ(.4, 4000, .35, .05); break;
       case 'double': sw(140, 40, .5, 'sine', .9); [0, 5, 9, 12, 17, 21].forEach((m, i) => T(N(72 + m), .6, 'square', .15, .05 + i * .07, 2600)); [0, 4, 7].forEach((m) => T(N(84 + m), 1, 'sine', .2, .45)); NZ(.5, 3000, .4); break;
-      case 'win': sw(130, 38, .6, 'sine', 1); [0, 4, 7, 12, 7, 12, 16, 19, 24].forEach((m, i) => T(N(67 + m), .5, 'triangle', .35, .1 + i * .11)); [0, 4, 7, 12].forEach((m) => T(N(79 + m), 1.6, 'sine', .2, 1.1)); for (let i = 0; i < 8; i++) NZ(.08, 6000, .25, 1.2 + i * .13); break;
+      case 'win': sw(130, 38, .6, 'sine', 1); [0, 4, 7, 12, 7, 12, 16, 19, 24].forEach((m, i) => T(N(67 + m), .5, TY, .38, .1 + i * .11)); [0, 4, 7, 12].forEach((m) => T(N(79 + m), 1.6, 'sine', .2, 1.1)); for (let i = 0; i < 8; i++) NZ(.08, 6000, .25, 1.2 + i * .13); break;
     }
   }
   const api = {
     sfx,
+    heat(x) { heatK = Math.max(.8, Math.min(1.3, x || 1)); },
     addSong(k, d) { SONG['game_' + k] = d; },
     set(m, th) { const key = m === 'game' && th && SONG['game_' + th] ? 'game_' + th : m; if (key === mode) return; mode = key; if (ac) run(); },
     unlock() { if (!ensure()) return; if (ac.state === 'suspended') ac.resume(); if (!timer && mode !== 'off' && !muted) run(); },

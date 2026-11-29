@@ -1311,3 +1311,76 @@ html[data-theme=castle] #home{background:radial-gradient(70% 40% at 80% 8%,#fef9
 html.slow .rn,html.slow .tmb,html.slow .dragon{animation:none}
 html.lite .rn:nth-child(n+14){display:none}
 html[data-theme=jungle] #home .menu,html[data-theme=space] #home .menu,html[data-theme=pirates] #home .menu,html[data-theme=cyber] #home .menu,html[data-theme=west] #home .menu,html[data-theme=castle] #home .menu{background:#0a0a1a73}
+
+/* ===== v54 : classement, trophées ===== */
+.vrank{display:flex;flex-direction:column;gap:5px;width:min(92%,340px);margin-top:8px}
+.vr{display:flex;align-items:center;gap:8px;background:#ffffff14;border:1px solid #ffffff2a;border-radius:12px;padding:4px 10px;animation:vsub .5s both;backdrop-filter:blur(3px)}
+.vr.mine{background:#fde04733;border-color:#fde047aa}
+.vr .vm{font-size:20px;width:26px;text-align:center}
+.vr .va{width:34px;flex:none}.vr .va .av{width:100%}
+.vr b{flex:1;text-align:left;font:800 14px system-ui;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vr em{font:600 12px system-ui;color:#e9d5ff;font-style:normal;white-space:nowrap}
+.vstat{font:700 12px system-ui;color:#ddd6fe;margin:6px 0 0;animation:vsub .5s 2.2s both}
+.vtro{display:flex;flex-direction:column;gap:4px;margin-top:8px;animation:vsub .5s 2.4s both}
+.vtro span{background:linear-gradient(90deg,#f59e0b55,#fde04733);border:1px solid #fde047;border-radius:12px;padding:5px 12px;font:700 13px system-ui;color:#fff}
+.victory.v2{overflow-y:auto;justify-content:flex-start;padding-bottom:20px}
+.trgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:56vh;overflow:auto;margin:8px 0 12px}
+.tr{background:#ffffff0d;border:1px solid #ffffff22;border-radius:14px;padding:8px 6px;text-align:center;opacity:.5}
+.tr.on{opacity:1;background:linear-gradient(160deg,#f59e0b33,#a855f722);border-color:#fde047aa}
+.tr i{display:block;font-style:normal;font-size:26px}.tr b{display:block;font:800 13px system-ui;margin-top:2px}.tr small{display:block;font:500 11px system-ui;opacity:.8;margin-top:2px}
+#trcount{font-size:13px;opacity:.7;margin-left:6px}
+.victory.v2 .vbg,.victory.v2 .vshade{position:fixed}
+@media (max-height:720px){.v2 .vfig{width:96px}.vbase{height:38px}.vcrown{font-size:38px}.vtitle b{font-size:30px}}
+.vr{height:42px;overflow:hidden}
+.vr .va{width:40px;height:38px;overflow:hidden;position:relative;flex:none}
+.vr .va .av{position:absolute;left:50%;top:-2px;width:54px;transform:translateX(-50%)}
+.victory.v2 .vbtn{position:sticky;bottom:-20px;width:100%;padding:12px 0 14px;margin-top:auto;background:linear-gradient(180deg,transparent,#0b0620 40%);z-index:5}
+.vtro span{display:block}
+
+/* v54 : retournement de carte plus spectaculaire (soulève, grossit, brille) */
+.card.up .inner{animation:flipx .8s cubic-bezier(.3,1.1,.5,1) both}
+@keyframes flipx{0%{transform:rotateY(0) scale(1)}45%{transform:rotateY(100deg) scale(1.3) translateZ(30px)}100%{transform:rotateY(180deg) scale(1)}}
+.card.up .face.front{animation:flipglow .9s ease-out}
+@keyframes flipglow{0%{box-shadow:0 0 0 0 #fde68a00}40%{box-shadow:0 0 0 4px #fde68a,0 0 30px 10px #fbbf24aa}100%{box-shadow:0 3px 0 #0006,0 8px 14px #000a,inset 0 0 0 1px #fff3}}
+html.lite .card.up .inner,html.slow .card.up .inner{animation:none}
+html.lite .card.up .face.front,html.slow .card.up .face.front{animation:none}
+
+/* ===== v54 : règles en images + tutoriel ===== */
+#tuto{z-index:80}
+.tsheet{text-align:center;max-width:420px}
+.tdots{display:flex;gap:6px;justify-content:center;margin-bottom:6px}.tdots i{width:8px;height:8px;border-radius:50%;background:#ffffff33}.tdots i.on{background:#fde047;box-shadow:0 0 8px #fde047}
+.tpic{background:#00000040;border-radius:16px;padding:12px 8px;margin:8px 0}
+.trow{display:flex;gap:8px;justify-content:center;align-items:center;margin:6px 0}
+.tc{width:46px;aspect-ratio:5/7;border-radius:8px;border:2px solid #fff9;display:grid;place-items:center;font:900 24px system-ui;color:#fff;-webkit-text-stroke:2px #1a0d36;paint-order:stroke fill;box-shadow:0 3px 8px #0008;transition:transform .2s}
+.trow.big .tc{width:56px;font-size:30px}
+.tc.bk{background:repeating-linear-gradient(45deg,#2b1259 0 6px,#1d0c40 6px 12px);border-color:#6d3fd1}.tc.bk i{font:900 16px system-ui;font-style:normal;color:#fde047;-webkit-text-stroke:0}
+.tc.hl{box-shadow:0 0 0 3px #fde68a,0 0 14px 3px #fbbf24;animation:tpulse 1s ease-in-out infinite alternate;cursor:pointer}
+@keyframes tpulse{to{transform:translateY(-4px) scale(1.06)}}
+.tc.ok{box-shadow:0 0 0 3px #4ade80,0 0 14px #4ade80}.tc.ko{box-shadow:0 0 0 3px #f87171,0 0 14px #f87171;opacity:.85}
+.tarr{font-size:20px;color:#fde047}
+.tcap{font:600 12px system-ui;color:#e9d5ff;margin:2px 0 8px}.tlab{font:700 12px system-ui;color:#c4b5fd;margin-top:6px}
+.tdesc{font:500 14px/1.35 system-ui;margin:6px 0 10px}
+.tbig{font:900 20px system-ui;background:#ffffff14;border:1px solid #ffffff30;border-radius:14px;padding:10px 14px}
+.trowb{display:flex;gap:8px;justify-content:center}.tlink{display:block;margin:8px auto 0;background:none;border:0;color:#c4b5fd;margin-top:8px;font:600 13px system-ui;text-decoration:underline}
+.tdesc.shake{animation:tshk .4s}@keyframes tshk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tsheet .big{margin-top:6px}
+.qrbox{background:#fff;border-radius:16px;padding:10px;width:170px;margin:8px auto;text-align:center;color:#111}.qrbox svg{width:100%;height:auto;display:block}.qrbox small{font:600 11px system-ui}
+#invrow{display:flex;gap:6px;justify-content:center}#invrow .big{flex:1;padding:10px 4px;font-size:13px}
+.bugl{display:block;margin:6px auto 0;background:none;border:0;color:#ffffffaa;font:600 12px system-ui;text-decoration:underline;padding:6px}
+.rcb{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:120;background:#7c2d12;border:2px solid #fb923c;color:#fff;border-radius:14px;padding:8px 14px;font:700 13px system-ui;box-shadow:0 6px 20px #0008;animation:rcp 1.2s ease-in-out infinite alternate}
+@keyframes rcp{to{box-shadow:0 0 0 4px #fb923c66,0 6px 20px #0008}}
+
+/* ===== v54 : boutons ronds et brillants, transitions, accueil plus vivant ===== */
+.big{border-radius:999px!important;position:relative;overflow:hidden;box-shadow:0 4px 0 #0005,0 8px 18px #0006,inset 0 1px 0 #ffffff55}
+.big.small{border-radius:999px!important}
+.big::after{content:"";position:absolute;left:6%;right:6%;top:5%;height:46%;border-radius:999px;background:linear-gradient(180deg,#ffffff55,#ffffff00);pointer-events:none}
+.big.neon::before{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);transform:skewX(-20deg);animation:bshine 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes bshine{0%,55%{left:-60%}100%{left:130%}}
+#home .minib{border-radius:999px;box-shadow:0 3px 0 #0004,inset 0 1px 0 #ffffff44}
+#home:not(.hidden),#room:not(.hidden){animation:scrin .4s cubic-bezier(.2,.9,.3,1) both}
+@keyframes scrin{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+#home:not(.hidden) .menu>*{animation:mnin .5s cubic-bezier(.2,1.2,.4,1) both}
+#home:not(.hidden) .menu>*:nth-child(1){animation-delay:.05s}#home:not(.hidden) .menu>*:nth-child(2){animation-delay:.12s}#home:not(.hidden) .menu>*:nth-child(3){animation-delay:.19s}#home:not(.hidden) .menu>*:nth-child(4){animation-delay:.26s}#home:not(.hidden) .menu>*:nth-child(5){animation-delay:.33s}
+@keyframes mnin{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}
+html.lite .big.neon::before,html.slow .big.neon::before{animation:none;display:none}
+@media (prefers-reduced-motion:reduce){#home:not(.hidden),#room:not(.hidden),#home:not(.hidden) .menu>*,.big.neon::before{animation:none}}
