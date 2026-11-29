@@ -78,7 +78,7 @@
   }
 
   function host(code, h) {
-    const peer = new (P())(PREFIX + code, ICE);
+    const peer = new (P())(PREFIX + code, Object.assign({}, ICE, window.TP_PEEROPTS || {}));
     peer.on('open', () => h.open && h.open());
     peer.on('error', (e) => h.error && h.error(e));
     /* Si le serveur d'annuaire nous perd (téléphone qui dort, réseau instable), on se reconnecte : sinon le code ne marche plus pour les autres. */
@@ -97,8 +97,9 @@
     const fail = (e) => { if (!done && !dead) { done = true; clearTimeout(to); h.error && h.error(e); } };
     const to = setTimeout(() => fail({ type: 'timeout' }), 22000);
     const start = () => {
-      peer = new (P())(undefined, ICE);
+      peer = new (P())(undefined, Object.assign({}, ICE, window.TP_PEEROPTS || {}));
       peer.on('open', () => {
+        if (conn) return; /* l'annuaire peut se reconnecter : ne pas ouvrir une 2e liaison */
         conn = peer.connect(PREFIX + code, { reliable: true });
         conn.on('open', () => { done = true; clearTimeout(to); h.open && h.open(); });
         conn.on('data', (d) => h.data && h.data(d));
