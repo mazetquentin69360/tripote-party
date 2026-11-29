@@ -744,6 +744,8 @@ L'hôte a une autre version : il doit recharger la page|The host has another ver
   rx(/^(\d+) ratés?$/, (m, n) => w(n, 'miss', 'misses'));
   rx(/^(\d+) cartes? retournées?$/, (m, n) => w(n, 'card', 'cards') + ' flipped');
   rx(/^\+(\d+) jetons?$/, (m, n) => '+' + w(n, 'token', 'tokens'));
+  rx(/^([+−])(\d+) points de niveau$/, (m, a, n) => a + n + ' level points');
+  rx(/^Voir plus$/, () => 'Show more'); rx(/^🌐 Créer une partie$/, () => '🌐 Create a game'); rx(/^🎮 Créer une partie$/, () => '🎮 Create a game');
   rx(/^⏱ Partie de (\d+) min (\d+) s · (\d) joueurs$/, (m, a, b, n) => '⏱ Game: ' + a + ' min ' + b + ' s · ' + n + ' players');
   rx(/^Trophée : ?(.*)$/, (m, a) => 'Trophy: ' + t(a));
   rx(/^(🥉|🥈|🥇|🏆) Trophée :$/, (m, a) => a + ' Trophy:');

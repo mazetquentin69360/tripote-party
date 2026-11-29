@@ -3,13 +3,13 @@
   /* clé, nom, prix de base, personnages */
   const RAR = [
     ['free', 'Offert', 0, [13, 17, 22, 25, 27, 28, 39, 44, 45, 64, 65, 67]],
-    ['atypique', 'Atypique', 8, []],
-    ['rare', 'Rare', 20, [16, 20, 24, 29, 30, 36, 37, 38, 40, 46, 48, 49, 52, 56, 60, 63, 69, 72, 73, 79, 88, 93, 99, 101, 102, 104, 105, 109]],
-    ['epique', 'Épique', 45, [18, 19, 32, 33, 34, 47, 53, 54, 58, 59, 84, 85, 86, 87, 103, 106, 107, 108]],
-    ['legendaire', 'Légendaire', 90, [35, 51, 55, 80, 81, 82, 83, 95, 96, 110]]
+    ['atypique', 'Atypique', 60, []],
+    ['rare', 'Rare', 150, [16, 20, 24, 29, 30, 36, 37, 38, 40, 46, 48, 49, 52, 56, 60, 63, 69, 72, 73, 79, 88, 93, 99, 101, 102, 104, 105, 109]],
+    ['epique', 'Épique', 400, [18, 19, 32, 33, 34, 47, 53, 54, 58, 59, 84, 85, 86, 87, 103, 106, 107, 108]],
+    ['legendaire', 'Légendaire', 1000, [35, 51, 55, 80, 81, 82, 83, 95, 96, 110]]
   ];
   const SECRET = ['mythique', 'Secret'];
-  const STEP = .03; /* chaque personnage acheté fait monter les prix de 3 % */
+  const STEP = .05; /* chaque personnage acheté fait monter les prix de 5 % */
   const byN = {}; RAR.forEach((r, i) => r[3].forEach((n) => { byN[n] = i; }));
   const chars = () => window.XCHARS || [];
   const char = (n) => chars()[n - 13];
@@ -40,7 +40,7 @@
     }
     el.innerHTML = '<div class="sheet setsheet shsheet"><h3>🎭 Boutique des personnages</h3>' +
       '<div class="tkbar"><span><i>🪙</i> <b>' + tk + '</b> jetons</span><span class="shn">' + n.got + ' / ' + n.total + ' débloqués</span></div>' +
-      '<p class="tdesc">Chaque trophée rapporte des jetons : 🥉 1 · 🥈 2 · 🥇 4 · 🏆 10. Les trophées du jour et le mode Équipes en donnent aussi. Plus tu débloques de personnages, plus les prix montent un peu. 100 % gratuit.</p>' +
+      '<p class="tdesc">Les grands trophées rapportent des jetons : 🥉 1 · 🥈 2 · 🥇 4 · 🏆 10. Les trophées du jour, le coffre de fin de partie et le mode Équipes en donnent aussi. Plus tu débloques de personnages, plus les prix montent un peu. 100 % gratuit.</p>' +
       '<div class="trtabs shtabs">' + tabs.map((t) => '<button type="button" class="' + (filter === t[0] ? 'on' : '') + '" data-f="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
       '<div class="scgrid">' + list.map(tile).join('') + '</div><button type="button" class="big neon small" data-s="close">OK</button></div>' + box;
     el.classList.remove('hidden');

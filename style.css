@@ -1682,3 +1682,26 @@ html[data-theme=ocean] #home .menu,html[data-theme=candy] #home .menu,html[data-
 .victory.v2 .vbtn .vsub{flex-basis:100%;margin:0}
 .victory.v2>*{flex-shrink:0}
 @media (max-height:720px){.victory.v2 .vtrios,.victory.v2 .vline{display:none}}
+
+/* v61 : croix rouge, OK bien visibles, menu Créer, ? des règles, boutons */
+.xrow{position:sticky;top:0;z-index:20;height:0;align-self:stretch;width:100%;display:flex;justify-content:flex-end;flex:none;grid-column:1/-1}
+.xclose{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fff;background:linear-gradient(180deg,#ff5a5f,#d11a2a);box-shadow:0 4px 0 #7f0d18,0 6px 14px #0008;cursor:pointer;padding:0;transform:translate(8px,-8px)}
+.xclose:active{transform:translate(8px,-5px);box-shadow:0 1px 0 #7f0d18}
+.sheet h3{padding:0 40px}
+#set-ok,#roomset-ok,#help-ok,#troph-ok,#shop [data-s=close],#myprof [data-p=close],#teamhub [data-t=close],#pf-ok{background:linear-gradient(180deg,#bef264,#22c55e)!important;color:#052e16!important;border:2px solid #fff!important;box-shadow:0 5px 0 #14532d,0 8px 22px #22c55e88!important;font-weight:900!important;font-size:19px!important;min-height:52px;width:100%;flex:none;text-shadow:none!important;opacity:1!important}
+.big{position:relative;border-radius:18px!important;font-weight:900;letter-spacing:.02em;transition:transform .08s,filter .15s;text-shadow:0 1px 2px #0006}
+.big.neon{background:linear-gradient(180deg,#ffffff55,#fff0 45%),linear-gradient(90deg,#7c3aed,#db2777 55%,#06b6d4);border:2px solid #ffffffaa;box-shadow:0 5px 0 #3b0764,0 10px 24px #db277766;color:#fff}
+.big.ghost{background:linear-gradient(180deg,#ffffff2e,#ffffff0d);border:2px solid #c4b5fd88;box-shadow:0 4px 0 #1e0b4a,inset 0 1px 0 #ffffff55;color:#fff}
+.minib{border-radius:16px!important;background:linear-gradient(180deg,#ffffff2e,#ffffff0a)!important;border:2px solid #c4b5fd77!important;box-shadow:0 4px 0 #1e0b4a,inset 0 1px 0 #ffffff44!important;font-weight:800!important}
+.big:active,.minib:active{transform:translateY(3px);filter:brightness(1.15);box-shadow:0 1px 0 #1e0b4a!important}
+#btn-create{font-size:24px;min-height:66px}
+.mini #btn-set{flex:1}
+.helpq{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:6;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:linear-gradient(180deg,#ff5a5f,#d11a2a);color:#fff;font:900 24px system-ui;box-shadow:0 4px 0 #7f0d18,0 6px 14px #0008;cursor:pointer}
+.crsheet{display:flex;flex-direction:column;gap:14px;width:min(100%,340px)}
+.crsheet .big{width:100%;min-height:62px;margin:0}
+.pxp{font:900 17px system-ui;color:#67e8f9;margin:2px 0}.pxp.neg{color:#fda4af}
+.trmore{width:100%;margin-top:8px}
+.big.team{background:linear-gradient(180deg,#ffffff55,#fff0 45%),linear-gradient(90deg,#0e7490,#2563eb 55%,#7c3aed)!important;border:2px solid #ffffffaa;box-shadow:0 5px 0 #172554,0 10px 24px #2563eb66;color:#fff!important}
+#set-ok,#roomset-ok,#help-ok,#troph-ok,#shop [data-s=close],#myprof [data-p=close],#teamhub [data-t=close]{position:sticky!important;bottom:0;z-index:15}
+#home .helpq{position:absolute!important;top:calc(env(safe-area-inset-top) + 10px);right:14px;left:auto;margin:0}
+#home .mini #btn-set{width:100%;max-width:none}.menu .mini{width:100%}

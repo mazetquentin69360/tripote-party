@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '60';
+  const VERSION = '61';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p) => window.TPSet && TPSet.vibrate(p);
@@ -285,7 +285,7 @@
     const b = e.target.closest('[data-rm]'); if (!b) return;
     room.players.splice(+b.dataset.rm, 1); if (room.mode === 'teams') autoTeams(); drawRoom(); broadcastRoom();
   });
-  $('#btn-create').onclick = () => { if (!window.Peer && !window.TP_LOOP) { toast('Réseau indisponible'); return; } createOnline(); toast('Création du salon…'); };
+  $('#btn-online').onclick = () => { if (!window.Peer && !window.TP_LOOP) { toast('Réseau indisponible'); return; } createOnline(); toast('Création du salon…'); };
   $('#btn-bots').onclick = () => { newRoom(); room.online = false; addBot(); addBot(); addBot(); startGame(); };
   $('#btn-addbot').onclick = () => { addBot(); if (room.mode === 'teams') autoTeams(); drawRoom(); broadcastRoom(); };
   $('#btn-join').onclick = () => joinOnline($('#join-code').value);
@@ -908,7 +908,7 @@
       '<p class="vsub">' + (allT.includes(7) ? 'Trio de 7 : victoire immédiate !' : (tw != null ? '3 trios pour l\'équipe' : '3 trios réussis')) + '</p><div class="vtrios">' + trios + '</div>' + podHtml + (window.TPEnd ? TPEnd.chest(teamChest) : '') + (tw != null && window.TPTeam ? TPTeam.endHtml(teamRes) : '') +
       (function () { try {
         const dur = gameT0 ? Math.round((Date.now() - gameT0) / 1000) : 0;
-        return (window.TPEnd ? TPEnd.titles(ranked, nm) : '') + (ranked.length > 3 ? '<div class="vrank">' + ranked.slice(3).map((x, i) => '<div class="vr' + (x.id === 'me' ? ' mine' : '') + '" style="animation-delay:' + (1.8 + i * .12) + 's"><span class="vm">' + rank(x, i + 3) + '</span><span class="va">' + face(x) + '</span><b' + (x.id === 'me' ? '' : ' translate="no"') + '>' + nm(x) + '</b><em>' + (x.trios || []).length + ' trio' + ((x.trios || []).length > 1 ? 's' : '') + ' · ' + x.hand.length + ' carte' + (x.hand.length > 1 ? 's' : '') + '</em></div>').join('') + '</div>' : '') +
+        return (window.TPTr && TPTr.lastXp && TPTr.lastXp() ? '<p class="pxp' + (TPTr.lastXp() < 0 ? ' neg' : '') + '">' + (TPTr.lastXp() > 0 ? '+' : '−') + Math.abs(TPTr.lastXp()) + ' points de niveau</p>' : '') + (window.TPEnd ? TPEnd.titles(ranked, nm) : '') + (ranked.length > 3 ? '<div class="vrank">' + ranked.slice(3).map((x, i) => '<div class="vr' + (x.id === 'me' ? ' mine' : '') + '" style="animation-delay:' + (1.8 + i * .12) + 's"><span class="vm">' + rank(x, i + 3) + '</span><span class="va">' + face(x) + '</span><b' + (x.id === 'me' ? '' : ' translate="no"') + '>' + nm(x) + '</b><em>' + (x.trios || []).length + ' trio' + ((x.trios || []).length > 1 ? 's' : '') + ' · ' + x.hand.length + ' carte' + (x.hand.length > 1 ? 's' : '') + '</em></div>').join('') + '</div>' : '') +
           (dur ? '<p class="vstat">⏱ Partie de ' + Math.floor(dur / 60) + ' min ' + (dur % 60) + ' s · ' + G.players.length + ' joueurs</p>' : '');
       } catch (e) { LOG.f('fin ' + e.message); return ''; } })() +
       (fresh.length ? '<div class="vtro">' + fresh.slice(0, 2).map((t) => '<span>' + TPTr.tiers[t.tier][1] + ' Trophée : <b>' + t.name + '</b></span>').join('') + (fresh.length > 2 ? '<span>🏅 +' + (fresh.length - 2) + ' autres trophées (menu 🏅)</span>' : '') + '</div>' : '') +
