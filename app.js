@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '41';
+  const VERSION = '42';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS, XCH = window.XCHARS || [], ALL = CH.concat(XCH);
   const SEATS = {
@@ -137,7 +137,7 @@
     document.querySelectorAll('.ths button').forEach((b) => b.classList.toggle('on', b.dataset.th === t));
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { haunt: '#0a0612', xmas: '#0b1a3a', easter: '#a7f3d0', love: '#3b0a24', beach: '#38bdf8', ski: '#1e1b4b', hell: '#1a0303' }[t] || '#0b0618'; const tn = document.getElementById('thname'); if (tn) tn.textContent = THN[t][1];
   }
-  document.addEventListener('click', (e) => { const b = e.target.closest('.ths [data-th]'); if (!b) return; if (room && room.online && room.guest) return; setTheme(b.dataset.th); if (room && room.online && !room.guest && !$('#room').classList.contains('hidden')) { room.theme = b.dataset.th; broadcastRoom(); } });
+  document.addEventListener('click', (e) => { const b = e.target.closest('.ths [data-th]'); if (!b) return; if (room && room.online && room.guest) return; const inRoom = room && room.online && !room.guest && !$('#room').classList.contains('hidden'); setTheme(b.dataset.th, inRoom); if (inRoom) { room.theme = b.dataset.th; broadcastRoom(); } });
   window.TPsetTheme = setTheme;
   { let t0 = 'neon'; try { t0 = localStorage.getItem('tp_theme') || 'neon'; } catch (e) {} setTheme(t0); }
   showStats();
@@ -148,7 +148,7 @@
   /* Intro cinématique : montagne enneigée, on fonce dans une grotte de glace, impact, titre + personnages */
   (function intro() {
     const el = document.getElementById('intro'); if (!el || !window.TPIntro) return;
-    let seen = false; try { seen = sessionStorage.getItem('tp_intro') === '1'; sessionStorage.setItem('tp_intro', '1'); } catch (e) {}
+    let seen = false; try { seen = sessionStorage.getItem('tp_intro') === '1' || !!sessionStorage.getItem('tp_sess') || !!sessionStorage.getItem('tp_host'); sessionStorage.setItem('tp_intro', '1'); } catch (e) {}
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     TPIntro.init(el);
     window.__introDraw = (t) => TPIntro.draw(t);
@@ -335,6 +335,7 @@
   function startGame(skipIntro) {
     stopGame(true);
     role = room.online ? 'host' : 'local';
+    setTheme(role === 'local' ? 'neon' : (room.theme || curTheme()), true);
     const g = new window.Game(room.players, { trioMs: 1500 });
     G = g;
     const my = gen;
@@ -369,7 +370,7 @@
       if (m.th) setTheme(m.th, true);
       gen++; els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#end').classList.add('hidden'); role = 'guest'; hold = [];
       const my = gen;
-      playGameIntro(m.ni, () => { if (gen !== my) return; show('table'); startDeal(); chatUi(); const q = hold || []; hold = null; q.forEach((x) => guestEvent(x)); });
+      playGameIntro(m.ni, () => { if (gen !== my) return; show('table'); if (!m.rj) startDeal(); chatUi(); const q = hold || []; hold = null; q.forEach((x) => guestEvent(x)); });
       return;
     }
     if (m.t !== 'ev') return;
@@ -397,7 +398,7 @@
               if (old && old !== c) { try { old.close(); } catch (e) {} }
               if (G && G.phase !== 'idle' && G.phase !== 'over') {
                 const gp = G.player(ex.id); if (gp) gp.bot = false;
-                try { if (!d.has) c.send({ t: 'start', ni: true, th: curTheme() }); c.send({ t: 'ev', ev: 'sync', d: {}, s: window.Net.snapshot(G, ex.id) }); } catch (e) {}
+                try { if (!d.has) c.send({ t: 'start', ni: true, rj: true, th: curTheme() }); c.send({ t: 'ev', ev: 'sync', d: {}, s: window.Net.snapshot(G, ex.id) }); } catch (e) {}
                 toast(ex.name + ' est revenu');
               } else { drawRoom(); broadcastRoom(); }
               return;

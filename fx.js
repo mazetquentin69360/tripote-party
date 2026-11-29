@@ -132,7 +132,7 @@
     const c = window.CARDS[num - 1], th = THEME[num];
     fx.innerHTML = '';
     fx.style.setProperty('--a', c.a); fx.style.setProperty('--b', c.b);
-    fx.classList.remove('hidden'); fx.classList.add('on');
+    fx.classList.remove('hidden'); fx.classList.add('on'); document.documentElement.classList.add('fxon');
     document.body.classList.add('shake');
     setTimeout(() => document.body.classList.remove('shake'), 600);
     E('fx-bg m' + num, bgHtml(num), fx);
@@ -167,7 +167,7 @@
     const end = () => {
       if (finished) return; finished = true;
       later.splice(0).forEach(clearTimeout);
-      fx.classList.remove('on'); fx.classList.add('hidden'); fx.innerHTML = '';
+      fx.classList.remove('on'); fx.classList.add('hidden'); fx.innerHTML = ''; document.documentElement.classList.remove('fxon');
       done && done();
     };
     fx.onclick = null; /* pas de saut : l'animation va jusqu'au bout */
