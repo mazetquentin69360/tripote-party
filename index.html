@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Tripote Party</title>
-<link rel="stylesheet" href="style.css?v=49">
+<link rel="stylesheet" href="style.css?v=50">
 </head>
 <body>
 <div id="splash"><i class="sp-r"></i><i class="sp-r b"></i><div class="sp-l"><span>TRIPOTE</span><b>PARTY</b></div><i class="sp-s"></i></div>
@@ -37,10 +37,8 @@
         <input id="join-code" maxlength="6" placeholder="CODE" autocomplete="off" autocapitalize="characters">
         <button id="btn-join" class="big ghost" type="button">Rejoindre</button>
       </div>
-      <div class="botrow"><span>Bots</span><div class="lvs"></div></div>
-      <div class="botrow"><span id="thname">Table</span><div class="ths"><button type="button" data-th="neon" title="Néon">🟣</button><button type="button" data-th="haunt" title="Maison hantée">🎃</button><button type="button" data-th="xmas" title="Noël">🎄</button><button type="button" data-th="easter" title="Pâques">🐣</button><button type="button" data-th="love" title="Saint-Valentin">💘</button><button type="button" data-th="beach" title="Plage">🏖️</button><button type="button" data-th="ski" title="Ski">⛷️</button><button type="button" data-th="hell" title="Les Enfers">🔥</button></div></div>
-      <button id="btn-bots" class="big ghost small" type="button">🤖 Jouer contre des bots</button>
-      <button id="btn-help" class="helpbtn" type="button">❓ Aide · règles du jeu</button>
+      <button id="btn-bots" class="big ghost small" type="button">🤖 Jouer contre des bots <small id="lvtag"></small></button>
+      <div class="mini"><button id="btn-set" class="minib" type="button">⚙️ Réglages</button><button id="btn-help" class="minib" type="button">❓ Règles</button></div>
     </div>
     <div id="crew" class="crew"></div>
     <p class="foot">3 à 6 joueurs · entre potes</p>
@@ -52,9 +50,8 @@
     <h2>Salon</h2>
     <div class="code-box"><small>CODE DE LA PARTIE</small><strong id="room-code">----</strong></div>
     <button id="btn-copy" class="big ghost small" type="button">Inviter (lien)</button>
-    <div class="botrow" id="room-th"><span>Table</span><div class="ths"><button type="button" data-th="neon" title="Néon">🟣</button><button type="button" data-th="haunt" title="Maison hantée">🎃</button><button type="button" data-th="xmas" title="Noël">🎄</button><button type="button" data-th="easter" title="Pâques">🐣</button><button type="button" data-th="love" title="Saint-Valentin">💘</button><button type="button" data-th="beach" title="Plage">🏖️</button><button type="button" data-th="ski" title="Ski">⛷️</button><button type="button" data-th="hell" title="Les Enfers">🔥</button></div></div>
     <div class="botrow" id="room-mode"><span>Mode</span><div class="ths"><button type="button" data-mode="classic" class="on">Classique</button><button type="button" data-mode="teams">👥 Équipes</button></div></div>
-    <div class="lvs" id="lvs-room"></div>
+    <button id="btn-roomset" class="big ghost small" type="button">⚙️ Options · table et bots</button>
     <ul id="room-players" class="plist"></ul>
     <div class="row">
       <button id="btn-addbot" class="big ghost small" type="button">+ Ajouter un bot</button>
@@ -85,6 +82,18 @@
   </section>
 
   <!-- Profil -->
+  <div id="settings" class="modal hidden"><div class="sheet setsheet">
+    <h3>⚙️ Réglages</h3>
+    <div class="setsec"><div class="setlab">Thème <b id="thname">Néon</b></div><div class="ths tiles"><button type="button" data-th="neon" title="Néon">🟣</button><button type="button" data-th="haunt" title="Maison hantée">🎃</button><button type="button" data-th="xmas" title="Noël">🎄</button><button type="button" data-th="easter" title="Pâques">🐣</button><button type="button" data-th="love" title="Saint-Valentin">💘</button><button type="button" data-th="beach" title="Plage">🏖️</button><button type="button" data-th="ski" title="Ski">⛷️</button><button type="button" data-th="hell" title="Les Enfers">🔥</button></div></div>
+    <div class="setsec"><div class="setlab">Niveau des bots</div><div class="lvs"></div></div>
+    <button id="set-ok" class="big neon small" type="button">OK</button>
+  </div></div>
+  <div id="roomset" class="modal hidden"><div class="sheet setsheet">
+    <h3>⚙️ Options du salon</h3>
+    <div class="setsec" id="room-th"><div class="setlab">Table</div><div class="ths tiles"><button type="button" data-th="neon" title="Néon">🟣</button><button type="button" data-th="haunt" title="Maison hantée">🎃</button><button type="button" data-th="xmas" title="Noël">🎄</button><button type="button" data-th="easter" title="Pâques">🐣</button><button type="button" data-th="love" title="Saint-Valentin">💘</button><button type="button" data-th="beach" title="Plage">🏖️</button><button type="button" data-th="ski" title="Ski">⛷️</button><button type="button" data-th="hell" title="Les Enfers">🔥</button></div></div>
+    <div class="setsec"><div class="setlab">Niveau des bots</div><div class="lvs" id="lvs-room"></div></div>
+    <button id="roomset-ok" class="big neon small" type="button">OK</button>
+  </div></div>
   <div id="profile" class="modal hidden">
     <div class="sheet">
       <h3>Ton profil</h3>
@@ -107,7 +116,7 @@
       <li>Chaque main est triée du plus petit au plus grand : on ne peut prendre que ses deux bouts. Tes propres cartes identiques comptent aussi.</li>
       <li>Tu as 30 s par tour. En ligne : un code à partager, 3 à 6 joueurs.</li>
     </ul>
-    <button id="btn-bug" class="big small" style="margin-top:8px">🐞 Rapport de bug (à me coller)</button><textarea id="bug-txt" class="hidden" readonly rows="6" style="width:100%;margin-top:6px;font-size:11px"></textarea>
+    <button id="btn-bug" class="big ghost small" style="margin-top:8px">🐞 Rapport de bug (à me coller)</button><textarea id="bug-txt" class="hidden" readonly rows="6" style="width:100%;margin-top:6px;font-size:11px"></textarea>
       <button id="help-ok" class="big neon small" type="button">Compris</button>
   </div></div>
   <div id="fx" class="hidden"></div>
@@ -116,17 +125,17 @@
   <button id="mutebtn" class="mutebtn" type="button" aria-label="Musique">🎵</button>
   <div id="toast"></div>
 </div>
-<script src="peerjs.min.js?v=49"></script>
-<script src="cards.js?v=49"></script>
-<script src="chars2.js?v=49"></script>
-<script src="home2.js?v=49"></script>
-  <script src="themes2.js?v=49"></script>
-<script src="game.js?v=49"></script>
-<script src="fx.js?v=49"></script>
-<script src="music.js?v=49"></script>
-  <script src="vic.js?v=49"></script>
-<script src="intro.js?v=49"></script>
-<script src="net.js?v=49"></script>
-<script src="app.js?v=49"></script>
+<script src="peerjs.min.js?v=50"></script>
+<script src="cards.js?v=50"></script>
+<script src="chars2.js?v=50"></script>
+<script src="home2.js?v=50"></script>
+  <script src="themes2.js?v=50"></script>
+<script src="game.js?v=50"></script>
+<script src="fx.js?v=50"></script>
+<script src="music.js?v=50"></script>
+  <script src="vic.js?v=50"></script>
+<script src="intro.js?v=50"></script>
+<script src="net.js?v=50"></script>
+<script src="app.js?v=50"></script>
 </body>
 </html>

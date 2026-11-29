@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '49';
+  const VERSION = '50';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS, XCH = window.XCHARS || [], ALL = CH.concat(XCH);
   const SEATS = {
@@ -158,6 +158,12 @@
   { let t0 = 'neon'; try { t0 = localStorage.getItem('tp_theme') || 'neon'; } catch (e) {} setTheme(t0); }
   showStats();
   $('#btn-help').onclick = () => $('#help').classList.remove('hidden');
+  $('#btn-set').onclick = () => $('#settings').classList.remove('hidden');
+  $('#btn-roomset').onclick = () => $('#roomset').classList.remove('hidden');
+  $('#roomset-ok').onclick = () => $('#roomset').classList.add('hidden');
+  $('#roomset').addEventListener('click', (e) => { if (e.target.id === 'roomset') e.target.classList.add('hidden'); });
+  $('#set-ok').onclick = () => $('#settings').classList.add('hidden');
+  $('#settings').addEventListener('click', (e) => { if (e.target.id === 'settings') e.target.classList.add('hidden'); });
   $('#help-ok').onclick = () => $('#help').classList.add('hidden');
   $('#btn-bug').onclick = () => { const t = LOG.text(); const box = $('#bug-txt'); box.value = t; box.classList.remove('hidden'); box.select(); try { navigator.clipboard.writeText(t).then(() => toast('Rapport copié : colle-le dans la discussion')); } catch (e) { toast('Sélectionne le texte et copie-le'); } };
   $('#help').addEventListener('click', (e) => { if (e.target.id === 'help') $('#help').classList.add('hidden'); });
@@ -189,7 +195,7 @@
   }
   const LVN = { easy: 'Facile', medium: 'Moyen', hard: 'Difficile' }, LVS = ['easy', 'medium', 'hard'];
   let botLevel = 'medium'; try { const v = localStorage.getItem('tp_lv'); if (LVN[v]) botLevel = v; } catch (e) {}
-  function lvUi() { document.querySelectorAll('.lvs').forEach((box) => { box.innerHTML = LVS.map((k) => '<button type="button" data-lv="' + k + '" class="' + (k === botLevel ? 'on' : '') + '">' + LVN[k] + '</button>').join(''); }); }
+  function lvUi() { const lt = document.getElementById('lvtag'); if (lt) lt.textContent = '· ' + LVN[botLevel]; document.querySelectorAll('.lvs').forEach((box) => { box.innerHTML = LVS.map((k) => '<button type="button" data-lv="' + k + '" class="' + (k === botLevel ? 'on' : '') + '">' + LVN[k] + '</button>').join(''); }); }
   document.addEventListener('click', (e) => { const b = e.target.closest('.lvs [data-lv]'); if (!b) return; botLevel = b.dataset.lv; try { localStorage.setItem('tp_lv', botLevel); } catch (x) {} lvUi(); });
   lvUi();
   function addBot() {
@@ -206,7 +212,7 @@
       '<li>' + av(p.avatar) + '<span>' + esc(p.name) + '</span>' + (room.mode === 'teams' && TM[p.team] ? '<button class="tmb" style="--c:' + TM[p.team].c + '" data-tm="' + i + '" type="button"' + (g ? ' disabled' : '') + '>' + TM[p.team].e + ' ' + TM[p.team].n + '</button>' : '') + (p.bot && !g ? '<button class="lvb" data-lvi="' + i + '" type="button">' + LVN[p.lvl || 'medium'] + '</button><button data-rm="' + i + '" type="button">Retirer</button>' : (i === (g ? room.you : 0) ? '<small>toi</small>' : (p.bot ? '<small>bot ' + (LVN[p.lvl || 'medium'] || '').toLowerCase() + '</small>' : ''))) + '</li>').join('');
     const n = room.players.length; $('#lvs-room').classList.toggle('hidden', g);
     { const rm = $('#room-mode'); if (rm) { rm.classList.toggle('hidden', g && false); rm.querySelectorAll('[data-mode]').forEach((b) => { b.classList.toggle('on', b.dataset.mode === (room.mode || 'classic')); b.disabled = g; }); } }
-    ['#btn-addbot', '#btn-start', '#btn-copy'].forEach((q) => $(q).classList.toggle('hidden', g && q !== '#btn-copy' ? true : (g && q === '#btn-copy')));
+    ['#btn-addbot', '#btn-start', '#btn-copy', '#btn-roomset'].forEach((q) => $(q).classList.toggle('hidden', g && q !== '#btn-copy' ? true : (g && q === '#btn-copy')));
     { const rt = $('#room-th'); if (rt) rt.classList.toggle('hidden', g); } $('#room-note').textContent = g ? 'En attente de l\'hôte… (' + n + '/6)' : (room.mode === 'teams' ? (teamsOk() ? '👥 Équipes prêtes (' + n + '/6)' : 'Équipes : 4 ou 6 joueurs, 2 par équipe (' + n + '/6) — touche une équipe pour changer') : (n < 3 ? 'Il faut au moins 3 joueurs (' + n + '/6)' : n + '/6 joueurs'));
     $('#btn-start').style.opacity = (room.mode === 'teams' ? !teamsOk() : n < 3) ? .4 : 1;
   }

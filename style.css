@@ -1235,3 +1235,19 @@ html[data-theme=easter] #home,html[data-theme=beach] #home{--txt:#f8fafc}
 .seat.tm .sh{outline:2px solid var(--tc);outline-offset:3px;border-radius:14px}
 #room-players li{flex-wrap:wrap}
 .tmb{padding:3px 8px;font-size:11px}
+/* v50 : menu allégé + fenêtre Réglages */
+#home .menu{gap:12px}
+#home .mini{display:flex;gap:10px;justify-content:center;margin-top:2px}
+#home .minib{flex:1;max-width:170px;background:#ffffff14;border:1px solid #ffffff30;color:#fff;border-radius:16px;padding:11px 8px;font-size:14px;font-weight:700;backdrop-filter:blur(4px)}
+#home .minib:active{transform:scale(.97)}
+#btn-bots small{opacity:.75;font-weight:600;margin-left:4px}
+.setsheet{max-width:380px}
+.setsec{display:flex;flex-direction:column;gap:8px}
+.setlab{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75;display:flex;justify-content:space-between}
+.setlab b{letter-spacing:0;text-transform:none;opacity:1;font-size:14px}
+.ths.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ths.tiles button{width:auto;height:auto;padding:10px 2px 6px;border-radius:14px;font-size:24px;line-height:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ths.tiles button::after{content:attr(title);font-size:10px;opacity:.85;font-weight:600}
+.setsheet .lvs{display:flex;gap:8px}.setsheet .lvs button{flex:1}
+#btn-roomset{width:100%}
+#room-mode .ths button{white-space:nowrap;height:auto;padding:8px 12px}
