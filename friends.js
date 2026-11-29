@@ -4,7 +4,7 @@
   const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', RX = /^[A-HJ-NP-Z2-9]{8}$/, ID = 'tripoteparty-ami-';
   const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  let H = null, peer = null, ready = false, mode = 'list', pending = '', armed = '', popOpen = false; const last = {};
+  let H = null, peer = null, ready = false, mode = 'list', adding = false, pending = '', armed = '', popOpen = false; const last = {};
   function myCode() {
     let c = read('tp_me_code', ''); if (RX.test(c)) return c;
     const a = new Uint32Array(8); try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < 8; i++) a[i] = Math.random() * 4e9; }
@@ -80,14 +80,17 @@
   function redraw() { const el = root(); if (el && !el.classList.contains('hidden')) draw(); }
   function draw() {
     const el = root(), l = list(), keep = el.querySelector('#fr-in') ? el.querySelector('#fr-in').value : '', focus = document.activeElement && document.activeElement.id === 'fr-in';
-    el.innerHTML = '<div class="sheet setsheet frsheet"><h3>👥 ' + (mode === 'invite' ? 'Jouer avec un ami' : 'Mes amis') + '</h3>' +
-      '<div class="frme"><small>Mon code ami</small><strong translate="no">' + pretty(myCode()) + '</strong><div><button type="button" data-f="copy">📋 Copier</button><button type="button" data-f="share">📤 Envoyer</button></div></div>' +
+    const friends = l.length ? '<ul class="frl">' + l.map((f) => '<li>' + H.av(f.av || 13) + '<span><b translate="no">' + H.esc(f.name) + '</b><small>' + (f.ok ? pretty(f.code) : '⏳ pas encore confirmé') + '</small></span>' + (f.ok ? '' : '<button type="button" data-ask="' + f.code + '">Redemander</button>') + '<button type="button" class="go" data-inv="' + f.code + '">🎮 Inviter</button><button type="button" class="rm' + (armed === f.code ? ' arm' : '') + '" data-del="' + f.code + '" aria-label="Retirer">' + (armed === f.code ? 'Retirer ?' : '✕') + '</button></li>').join('') + '</ul>' : '<p class="tdesc frnone">Aucun ami pour l\'instant.</p>';
+    /* v66 : la liste d'abord ; le code et la saisie n'apparaissent qu'avec « Ajouter un ami » */
+    const add = !adding ? '<button type="button" class="big neon" data-f="open-add">➕ Ajouter un ami</button>' :
+      '<div class="fradd"><div class="frme"><small>Mon code ami</small><strong translate="no">' + pretty(myCode()) + '</strong><div><button type="button" data-f="copy">📋 Copier</button><button type="button" data-f="share">📤 Envoyer</button></div></div>' +
       '<div class="stin"><input id="fr-in" maxlength="9" placeholder="Code de ton ami" autocomplete="off" autocapitalize="characters"><button type="button" data-f="add">Ajouter</button></div>' +
-      (l.length ? '<ul class="frl">' + l.map((f) => '<li>' + H.av(f.av || 13) + '<span><b translate="no">' + H.esc(f.name) + '</b><small>' + (f.ok ? pretty(f.code) : '⏳ pas encore confirmé') + '</small></span>' + (f.ok ? '' : '<button type="button" data-ask="' + f.code + '">Redemander</button>') + '<button type="button" class="go" data-inv="' + f.code + '">🎮 Inviter</button><button type="button" class="rm' + (armed === f.code ? ' arm' : '') + '" data-del="' + f.code + '" aria-label="Retirer">' + (armed === f.code ? 'Retirer ?' : '✕') + '</button></li>').join('') + '</ul>' : '<p class="tdesc">Aucun ami pour l\'instant. Envoie ton code, ou entre le sien.</p>') +
-      '<p class="tdesc">Pour s\'ajouter ou s\'inviter, vous devez avoir tous les deux le jeu ouvert.</p><button type="button" class="big neon small" data-f="close">OK</button></div>';
-    const i = el.querySelector('#fr-in'); i.value = keep; if (focus) i.focus();
+      '<p class="tdesc">Envoie ton code, ou entre le sien. Vous devez avoir tous les deux le jeu ouvert.</p><button type="button" class="big ghost small" data-f="no-add">Annuler</button></div>';
+    el.innerHTML = '<div class="sheet setsheet frsheet"><h3>👥 ' + (mode === 'invite' ? 'Jouer avec un ami' : 'Mes amis') + (l.length ? ' <small>' + l.length + '</small>' : '') + '</h3>' + friends + add +
+      (l.length && !adding ? '<p class="tdesc">Pour inviter, ton ami doit avoir le jeu ouvert.</p>' : '') + '<button type="button" class="big ghost small" data-f="close">Fermer</button></div>';
+    const i = el.querySelector('#fr-in'); if (i) { i.value = keep; if (focus) i.focus(); }
   }
-  function open(m) { if (!H.get()) { H.edit(); return; } mode = m || 'list'; armed = ''; pending = ''; listen(); root().classList.remove('hidden'); draw(); }
+  function open(m) { if (!H.get()) { H.edit(); return; } mode = m || 'list'; adding = false; armed = ''; pending = ''; listen(); root().classList.remove('hidden'); draw(); }
   function close() { const el = root(); if (el) el.classList.add('hidden'); }
   function ask(code) { send(code, me('add'), (ok) => H.toast(ok ? 'Demande envoyée' : 'Ton ami n\'a pas le jeu ouvert : réessaie quand il y est')); }
   document.addEventListener('click', (e) => {
@@ -96,9 +99,11 @@
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     const text = 'Mon code ami Tripote Party : ' + pretty(myCode()) + ' · ' + location.href.split('?')[0];
     if (d.f === 'close') close();
+    else if (d.f === 'open-add') { adding = true; draw(); const x = el.querySelector('.fradd'); if (x) x.scrollIntoView({ block: 'nearest' }); }
+    else if (d.f === 'no-add') { adding = false; draw(); }
     else if (d.f === 'copy') { const ko = () => H.toast('Note le code : ' + pretty(myCode())); try { navigator.clipboard.writeText(pretty(myCode())).then(() => H.toast('Code copié'), ko); } catch (x) { ko(); } }
     else if (d.f === 'share') { if (navigator.share) navigator.share({ text }).catch(() => {}); else { try { navigator.clipboard.writeText(text); H.toast('Message copié : envoie-le à ton ami'); } catch (x) { H.toast('Note le code : ' + pretty(myCode())); } } }
-    else if (d.f === 'add') { const c = clean(el.querySelector('#fr-in').value); if (!RX.test(c)) { H.toast('Le code ami a 8 caractères'); return; } if (c === myCode()) { H.toast('C\'est ton propre code'); return; } if (!put(c)) { H.toast('30 amis maximum'); return; } el.querySelector('#fr-in').value = ''; draw(); ask(c); }
+    else if (d.f === 'add') { const c = clean(el.querySelector('#fr-in').value); if (!RX.test(c)) { H.toast('Le code ami a 8 caractères'); return; } if (c === myCode()) { H.toast('C\'est ton propre code'); return; } if (!put(c)) { H.toast('30 amis maximum'); return; } el.querySelector('#fr-in').value = ''; adding = false; draw(); ask(c); }
     else if (d.ask) ask(d.ask);
     else if (d.inv) invite(d.inv);
     else if (d.del) { if (armed === d.del) { drop(d.del); armed = ''; } else armed = d.del; draw(); }

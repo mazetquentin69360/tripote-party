@@ -1942,3 +1942,26 @@ html.hc .card .front svg{opacity:.7}
 html.hc .hud,html.hc .meinfo,html.hc .seat .sn{text-shadow:0 0 3px #000,0 0 6px #000}
 #setmore{display:flex;flex-direction:column;gap:14px;width:100%}
 #table.teamsg .tl.big{font-size:18px!important;padding:0 8px}
+/* v66 : signaler un bug */
+#home .bugq{position:absolute!important;margin:0;left:14px;top:calc(env(safe-area-inset-top) + 10px);width:34px;height:34px;border-radius:50%;background:#ffffff14;border:1px solid #ffffff2a;font-size:17px;z-index:5}
+html.bigbtn #home .bugq{width:46px;height:46px;font-size:21px}
+#bugm{z-index:80}
+.bugsheet{max-height:92vh;overflow:auto;gap:8px}
+.bugsheet>*{flex:none}
+.buglab{font:800 13px system-ui;align-self:flex-start}
+.bugsheet textarea{width:100%;border-radius:12px;border:1px solid #a855f7;background:#0b0520;color:#fff;padding:10px;font:500 14px system-ui;resize:none;-webkit-user-select:text;user-select:text}
+#bug-txt{font-size:11px}
+#toast{white-space:normal;width:max-content;max-width:90vw;text-align:center;font-size:18px;padding:10px 20px}
+/* v66 : aide rangée par catégories, écran Amis */
+.hcat{align-self:flex-start;margin:10px 0 6px;font:900 13px system-ui;color:#fde68a;text-transform:uppercase;letter-spacing:.05em;flex:none}
+.helpsheet h3+.hcat{margin-top:0}
+.fradd{display:flex;flex-direction:column;gap:8px;width:100%;flex:none}
+.frnone{text-align:center;padding:14px 0}
+/* v66 : nom d'ami entier (boutons en dessous) ; message toujours centré */
+.frsheet .frl li{flex-wrap:wrap;justify-content:flex-end}
+.frsheet .frl li>span:not(.av){flex:1 1 calc(100% - 70px);min-width:0;text-align:left}
+#toast,#toast.on{animation:none}
+/* v66 : réglages en petit bouton discret, en haut à gauche à côté du bug */
+#home .gearq{position:absolute!important;margin:0;left:56px;top:calc(env(safe-area-inset-top) + 10px);width:34px;height:34px;border-radius:50%;background:#ffffff0d;border:1px solid #ffffff22;font-size:16px;opacity:.65;z-index:5}
+html.bigbtn #home .gearq{left:68px;width:46px;height:46px;font-size:20px}
+#home .mini #btn-friends{max-width:none}

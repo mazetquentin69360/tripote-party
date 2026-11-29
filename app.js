@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '65';
+  const VERSION = '66';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
@@ -226,8 +226,23 @@
   $('#set-ok').onclick = () => $('#settings').classList.add('hidden');
   $('#settings').addEventListener('click', (e) => { if (e.target.id === 'settings') e.target.classList.add('hidden'); });
   $('#help-ok').onclick = () => $('#help').classList.add('hidden');
-  const bugReport = () => { window.TPTr && TPTr.add('bug'); const t = LOG.text(); const box = $('#bug-txt'); box.value = t; box.classList.remove('hidden'); box.select(); try { navigator.clipboard.writeText(t).then(() => toast('Rapport copié : colle-le dans la discussion')).catch(() => toast('Sélectionne le texte et copie-le')); } catch (e) { toast('Sélectionne le texte et copie-le'); } };
-  $('#btn-bug').onclick = bugReport; if ($('#btn-bug2')) $('#btn-bug2').onclick = () => { $('#help').classList.remove('hidden'); bugReport(); };
+  /* v66 : fenêtre « Signaler un bug ». Rien ne part tout seul : le joueur partage ou copie lui-même. */
+  const bugText = () => { const d = $('#bug-desc').value.trim(); return 'Tripote Party v' + VERSION + ' · rapport de bug\n' + (d ? 'Problème : ' + d + '\n' : '') + 'Écran ' + innerWidth + '×' + innerHeight + ' · ' + navigator.userAgent + '\n--- journal ---\n' + LOG.text(); };
+  const bugFill = () => { $('#bug-txt').value = bugText(); };
+  const bugMsg = (t) => { $('#bug-msg').textContent = t; };
+  const bugOpen = () => { window.TPTr && TPTr.add('bug'); bugFill(); bugMsg('Rien n\'est envoyé tout seul : tu choisis à qui.'); $('#bugm').classList.remove('hidden'); };
+  /* copie : presse-papiers moderne, sinon ancienne méthode, sinon texte sélectionné à copier à la main */
+  const bugCopy = () => {
+    bugFill(); const box = $('#bug-txt'), ok = () => bugMsg('✅ Rapport copié. Colle-le dans un message.');
+    const old = () => { box.closest('details').open = true; box.focus(); box.select(); box.setSelectionRange(0, box.value.length); let done = false; try { done = document.execCommand('copy'); } catch (e) {} if (done) ok(); else bugMsg('Copie impossible ici : appuie longtemps sur le rapport puis « Copier ».'); };
+    try { navigator.clipboard.writeText(box.value).then(ok, old); } catch (e) { old(); }
+  };
+  $('#btn-bug').onclick = bugOpen; $('#btn-bug2').onclick = bugOpen;
+  $('#bug-desc').addEventListener('input', bugFill);
+  $('#bug-copy').onclick = bugCopy;
+  $('#bug-send').onclick = () => { bugFill(); if (!navigator.share) { bugCopy(); return; } navigator.share({ title: 'Bug Tripote Party', text: $('#bug-txt').value }).catch((e) => { if (!e || e.name !== 'AbortError') bugCopy(); }); };
+  $('#bug-ok').onclick = () => $('#bugm').classList.add('hidden');
+  $('#bugm').addEventListener('click', (e) => { if (e.target.id === 'bugm') $('#bugm').classList.add('hidden'); });
   $('#help').addEventListener('click', (e) => { if (e.target.id === 'help') $('#help').classList.add('hidden'); });
   document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('button') && window.TPMusic) TPMusic.sfx('tap'); }, true);
   /* Intro cinématique : montagne enneigée, on fonce dans une grotte de glace, impact, titre + personnages */
