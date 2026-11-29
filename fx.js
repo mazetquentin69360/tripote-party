@@ -125,7 +125,7 @@
   };
   const EMO = { 1: '🔥💨', 2: '🤢🫧', 3: '🐴🛒', 4: '🍕🍝', 5: '🐦🥖', 6: '🪩✨', 7: '⭐🥷', 8: '🍉➕', 9: '💤🌙', 10: '🦆🌊', 11: '💰📈', 12: '🍹🌴' };
   const emo = (n) => { const e = Array.from(EMO[n]); let h = ''; for (let i = 0; i < K(14); i++) h += '<i class="emo" style="left:' + ((i * 29 + 7) % 92) + '%;top:' + ((i * 47 + 11) % 88) + '%;font-size:' + (22 + (i % 4) * 9) + 'px;animation-delay:' + (-(i % 6) * .7) + 's">' + e[i % e.length] + '</i>'; return h; };
-  const bgHtml = (n) => blobs + '<i class="bignum">' + n + '</i>' + (SCENERY[n] || '') + emo(n) + '<i class="sweep"></i><i class="vig"></i>';
+  const bgHtml = (n) => blobs + '<i class="bignum">' + n + '</i>' + (LITE ? '' : (SCENERY[n] || '')) + emo(n) + '<i class="sweep"></i><i class="vig"></i>';
 
   window.playTrio = function (num, who, done, count) {
     const fx = document.getElementById('fx');
@@ -140,16 +140,16 @@
     E('fx-flare', '', box);
     for (let i = 0; i < 3; i++) E('fx-ring', '', box, { animationDelay: (.1 + i * .22) + 's' });
     for (let i = 0; i < K(34); i++) { const left = i % 2; E('fx-conf', '', box, { left: left ? '2%' : '98%', background: ['#e879f9', '#22d3ee', '#fde047', '#4ade80', '#f472b6', '#fff'][i % 6], '--x': (left ? 1 : -1) * rnd(10, 85) + 'vw', '--y': -rnd(35, 90) + 'vh', '--r': rnd(-900, 900) + 'deg', animationDelay: rnd(.05, .5) + 's' }); }
-    scenes[num](box, fx);
+    if (!LITE) scenes[num](box, fx);
     E('fx-badge', num === 7 ? '⭐ TRIO DE 7 = VICTOIRE ! ⭐' : '🏆 TRIO N°' + (count || 1) + ' / 3', fx);
     const mq = (c.name.toUpperCase() + ' · ').repeat(9);
-    for (let i = 0; i < 5; i++) E('fx-mq r' + (i % 2), mq, fx, { top: (4 + i * 20) + '%', animationDuration: (14 + i * 3) + 's' });
+    for (let i = 0; i < (LITE ? 0 : 5); i++) E('fx-mq r' + (i % 2), mq, fx, { top: (4 + i * 20) + '%', animationDuration: (14 + i * 3) + 's' });
     E('fx-wipe a', '', fx); E('fx-wipe b', '', fx);
-    E('fx-streak', '', fx); later.push(setTimeout(() => E('fx-streak two', '', fx), 2700));
+    if (!LITE) { E('fx-streak', '', fx); later.push(setTimeout(() => E('fx-streak two', '', fx), 2700)); }
     if (window.TPMusic) TPMusic.sfx('trio');
-    ['#e879f9', '#22d3ee', '#fde047', '#4ade80'].forEach((col, i) => E('fx-nr', '', fx, { '--c': col, animationDelay: (i * .14) + 's' }));
-    for (let i = 0; i < K(28); i++) E('fx-spark', '', fx, { '--c': ['#e879f9', '#22d3ee', '#fde047', '#fff'][i % 4], '--r': (i * 360 / K(28)) + 'deg', animationDelay: (i % 4) * .06 + 's' });
-    E('fx-flash', '', fx); E('fx-speed', '', fx); E('fx-band', '', fx); E('fx-bar top', '', fx); E('fx-bar bot', '', fx);
+    (LITE ? [] : ['#e879f9', '#22d3ee', '#fde047', '#4ade80']).forEach((col, i) => E('fx-nr', '', fx, { '--c': col, animationDelay: (i * .14) + 's' }));
+    for (let i = 0; i < (LITE ? 10 : K(28)); i++) E('fx-spark', '', fx, { '--c': ['#e879f9', '#22d3ee', '#fde047', '#fff'][i % 4], '--r': (i * 360 / K(28)) + 'deg', animationDelay: (i % 4) * .06 + 's' });
+    E('fx-flash', '', fx); if (!LITE) { E('fx-speed', '', fx); E('fx-band', '', fx); } E('fx-bar top', '', fx); E('fx-bar bot', '', fx);
     E('fx-plus', '<b>+1</b><small>TRIO</small>', fx);
     const late = .9;
     const hero = E('fx-hero', '<div class="fx-stage"><i class="aura"></i><i class="orbit">' + Array.from({ length: 10 }, (_, k) => '<s style="left:' + (50 + 50 * Math.cos(k / 10 * 6.2832)) + '%;top:' + (50 + 50 * Math.sin(k / 10 * 6.2832)) + '%"></s>').join('') + '</i><div class="fx-card">' + window.artSvg(num) + '<div class="fx-num">' + num + '</div></div><div class="fx-actor b' + num + '">' + window.charSvg(num) + (num === 1 ? '<span class="flame">🔥</span>' : '') + '</div></div>' +
@@ -160,7 +160,7 @@
       for (let i = 0; i < 3; i++) E('fx-ring', '', box, { animationDelay: (i * .2) + 's' });
       if (window.TPMusic) TPMusic.sfx('boom'); ['#22d3ee', '#fde047', '#e879f9'].forEach((col, i) => E('fx-nr', '', fx, { '--c': col, animationDelay: (i * .15) + 's' })); document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 600);
       const em = Array.from(EMO[num]);
-      for (let i = 0; i < K(18); i++) { const ang = i / 18 * Math.PI * 2, d = rnd(30, 60); E('fx-burst', em[i % em.length], box, { '--x': Math.cos(ang) * d + 'vw', '--y': Math.sin(ang) * d * .9 + 'vh', fontSize: rnd(26, 46) + 'px', animationDelay: rnd(0, .25) + 's' }); }
+      for (let i = 0; i < (LITE ? 8 : K(18)); i++) { const ang = i / 18 * Math.PI * 2, d = rnd(30, 60); E('fx-burst', em[i % em.length], box, { '--x': Math.cos(ang) * d + 'vw', '--y': Math.sin(ang) * d * .9 + 'vh', fontSize: rnd(26, 46) + 'px', animationDelay: rnd(0, .25) + 's' }); }
     }, 2700));
     if (navigator.vibrate && num !== 12) navigator.vibrate([80, 40, 160, 40, 80]);
     let finished = false;
