@@ -59,7 +59,7 @@
       sec('Durée du tour', '<div class="ths seg">' + turnBtns(S.turn, 'turn') + '</div>', 'turn') +
       sec('Langue', '<div class="ths seg"><button type="button" data-lang="fr" class="' + (S.lang === 'fr' ? 'on' : '') + '">🇫🇷 Français</button><button type="button" data-lang="en" class="' + (S.lang === 'en' ? 'on' : '') + '">🇬🇧 English</button></div>', 'lang') +
       sec('À propos', '<p class="tdesc about">Tripote Party · version <b>' + ver + '</b><br>Jeu gratuit, 3 à 6 joueurs, sans compte.<br><span translate="no">' + LINK + '</span></p><button type="button" class="big ghost small" data-ab="copy">🔗 Copier le lien du jeu</button>', 'about') +
-      (askReset ? '<div class="setsec rstbox"><p class="tdesc">Remettre <b>tous les réglages</b> par défaut ?<br>Ton profil, tes jetons, tes trophées et tes amis restent.</p><button type="button" class="big neon small" data-rs="yes">Oui, remettre par défaut</button><button type="button" class="big ghost small" data-rs="no">Annuler</button></div>' : '<button type="button" class="big ghost small" data-rs="ask">↺ Tout remettre par défaut</button>');
+      (askReset ? '<div class="setsec rstbox"><p class="tdesc">Remettre <b>tous les réglages</b> par défaut ?<br>Ton profil, tes jetons, tes trophées et tes amis restent.</p><button type="button" class="big neon small" data-rs="yes">Oui, remettre par défaut</button><button type="button" class="big ghost small" data-rs="no">Annuler</button></div>' : '<button type="button" class="rstsm" data-rs="ask">↺ Tout remettre par défaut</button>');
   }
   const changed = () => { window.TPTr && TPTr.add('setCh'); };
   document.addEventListener('click', (e) => {

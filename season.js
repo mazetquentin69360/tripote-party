@@ -106,7 +106,7 @@
     if (msgs.length) ensure();
     return msgs;
   }
-  const gamePoints = (g) => (g.won ? 30 : 10) + 5 * (g.myTrios || []).length + (g.online ? 10 : 0);
+  const gamePoints = (g) => TPTr.gains(g.humans, g.won).pts;
   /* les 12 mois à partir de maintenant, plus les titres gagnés avant */
   function titles() {
     roll(); const s = S(), seen = {}, out = [], codes = [];
@@ -144,7 +144,7 @@
     m.innerHTML = '<div class="sheet setsheet v70sheet" style="--sa:' + st.info.col[1] + '">' + general + '<h3>' + st.info.icon + ' Saison ' + st.info.name + '</h3><p class="tdesc">' + st.info.month + ' · encore ' + st.days + ' jour' + (st.days > 1 ? 's' : '') + '</p>' +
       '<div class="seanow"><i>' + RANKS[st.rank][1] + '</i><b>' + RANKS[st.rank][0] + '</b><small>' + st.pts + ' points</small>' + (st.next ? bar(st.pts - RANKS[st.rank][2], st.next[2] - RANKS[st.rank][2]) + '<small>Encore ' + (st.next[2] - st.pts) + ' pour ' + st.next[0] + '</small>' : '<small>Rang le plus haut !</small>') + '</div>' +
       mq + '<div class="ranks">' + RANKS.map((r, i) => '<div class="' + (i <= st.rank ? 'on' : '') + (i === st.rank ? ' cur' : '') + '"><i>' + r[1] + '</i><span><b>' + r[0] + '</b>' + (reward(i) ? '<em>' + reward(i) + '</em>' : '') + '</span><small>' + r[2] + ' pts</small></div>').join('') + '</div>' +
-      '<p class="tdesc">Victoire : 30 points · partie perdue : 10 · +5 par trio · +10 en ligne · défis : jusqu\'à 100 points par jour.<br>Le mois prochain, tout repart à zéro avec de nouvelles récompenses.</p>' +
+      '<p class="tdesc">Parties : 2 vraies personnes 30 points (10 si perdue), 3 ou plus 40 (15 si perdue), avec des bots seuls 0. Défis : jusqu\u2019à 100 points par jour.<br>Le mois prochain, tout repart à zéro avec de nouvelles récompenses.</p>' +
       '<h4 class="trh">📅 Ma série de connexion</h4>' + days(s.logN || 1, true) + '<p class="tdesc">Meilleure série : ' + s.logBest + ' jour' + (s.logBest > 1 ? 's' : '') + '. Une fois par semaine, un jour au hasard donne 1,5 fois plus de jetons.</p>' +
       '<h4 class="trh">🗓️ Les 12 prochains mois</h4><div class="year">' + year + '</div>' +
       '<button type="button" class="big neon small" data-x="1">Retour</button></div>';

@@ -12,7 +12,7 @@
   function openPv(b) {
     closePv(); tile = b; const t = b.dataset.th;
     box = document.createElement('div'); box.id = 'thpv';
-    box.innerHTML = '<div class="pvbox"><h3>' + b.textContent + ' <span>' + b.title + '</span></h3><img src="pv-' + t + '.webp?v=72" alt="Aperçu de la table"><div class="pvbtns"><button type="button" class="big ghost small" data-pv="no">Retour</button><button type="button" class="big neon small" data-pv="ok">Choisir</button></div></div>';
+    box.innerHTML = '<div class="pvbox"><h3>' + b.textContent + ' <span>' + b.title + '</span></h3><img src="pv-' + t + '.webp?v=1.1" alt="Aperçu de la table"><div class="pvbtns"><button type="button" class="big ghost small" data-pv="no">Retour</button><button type="button" class="big neon small" data-pv="ok">Choisir</button></div></div>';
     document.body.appendChild(box);
     if (window.TPMusic) TPMusic.set('game', t);
   }
@@ -23,7 +23,7 @@
     closeGal(); const tiles = Array.from(document.querySelectorAll(where + ' .ths.tiles [data-th]'));
     const cur = document.documentElement.dataset.theme || 'neon';
     gal = document.createElement('div'); gal.id = 'thgal';
-    gal.innerHTML = '<div class="galbox"><h3>🎨 Les tables</h3><p class="tdesc">Touche une table pour la voir en grand avec sa musique.</p><div class="galgrid">' + tiles.map((b) => '<button type="button" data-gal="' + b.dataset.th + '" class="' + (b.dataset.th === cur ? 'on' : '') + '"><img src="pv-' + b.dataset.th + '.webp?v=72" alt="" loading="lazy"><span>' + b.textContent + ' ' + b.title + '</span></button>').join('') + '</div><button type="button" class="big neon small" data-gal="">Fermer</button></div>';
+    gal.innerHTML = '<div class="galbox"><h3>🎨 Les tables</h3><p class="tdesc">Touche une table pour la voir en grand avec sa musique.</p><div class="galgrid">' + tiles.map((b) => '<button type="button" data-gal="' + b.dataset.th + '" class="' + (b.dataset.th === cur ? 'on' : '') + '"><img src="pv-' + b.dataset.th + '.webp?v=1.1" alt="" loading="lazy"><span>' + b.textContent + ' ' + b.title + '</span></button>').join('') + '</div><button type="button" class="big neon small" data-gal="">Fermer</button></div>';
     gal.addEventListener('click', (e) => { e.stopPropagation(); const g = e.target.closest('[data-gal]'); if (g && g.dataset.gal) openPv(tiles.find((b) => b.dataset.th === g.dataset.gal)); else if (g || e.target === gal) closeGal(); });
     document.body.appendChild(gal);
   }

@@ -4,7 +4,7 @@
   const TH = ['neon', 'haunt', 'xmas', 'easter', 'love', 'beach', 'ski', 'hell', 'jungle', 'space', 'pirates', 'cyber', 'west', 'castle', 'ocean', 'candy', 'egypt', 'dino'];
   const THN = { neon: ['🟣', 'Néon'], haunt: ['🎃', 'Maison hantée'], xmas: ['🎄', 'Noël'], easter: ['🐣', 'Pâques'], love: ['💘', 'Saint-Valentin'], beach: ['🏖️', 'Plage'], ski: ['⛷️', 'Ski'], hell: ['🔥', 'Les Enfers'], jungle: ['🐒', 'Jungle'], space: ['🚀', 'Espace'], pirates: ['🏴‍☠️', 'Pirates'], cyber: ['🤖', 'Cyberpunk'], west: ['🤠', 'Far West'], castle: ['🏰', 'Moyen-Âge'], ocean: ['🐠', 'Océan'], candy: ['🍭', 'Pays des bonbons'], egypt: ['🐪', 'Égypte ancienne'], dino: ['🦖', 'Dinosaures'] };
   const NUMI = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟', '🕚', '🕛'];
-  const DEF = () => ({ own: {}, tk: 0, lg: 0, lgTop: 0, passes: 0, quests: 0, mvps: 0, missions: 0, fullLog: [], played: 0, wins: 0, losses: 0, lossCur: 0, lossBest: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamPlayed: 0, teamWins: 0, botWins: 0, online: 0, onlineWins: 0, hosted: 0, fast: 0, long: 0, crush: 0, night: 0, days: [], months: [], dstreak: 0, dbest: 0, today: { d: '', n: 0 }, maxDay: 0, mins: 0, flips: 0, misses: 0, chat: 0, shares: 0, reconn: 0, avatars: 0, names: 0, tuto: 0, tutoDone: 0, bug: 0, quits: 0, trophOpen: 0, themes: [], thW: {}, thP: {}, num: {}, plW: {}, lvW: {}, tW: {}, flags: {}, rec: {}, ex: {}, daily: { d: '', c: {}, done: [] }, weekly: { w: '', c: {}, done: [] }, dailyDone: 0, weeklyDone: 0, fullDays: 0, bonusXp: 0, perfect: 0, noTrio: 0, close: 0, allDiff: 0, big: 0, small: 0, manyMiss: 0, setCh: 0, chests: 0, logDay: 0, logN: 0, logRow: 0, logBest: 0, logTotal: 0, seaId: 0, seaPts: 0, seaBest: 0, seaDay: 0, seaDayPts: 0, mqV: 0, mqDone: 0, mqWon: 0, dk: {}, dc: {}, k: {}, dkMin: 0, obj: {}, objDay: 0, objPin: 0 });
+  const DEF = () => ({ own: {}, tk: 0, lg: 0, lgTop: 0, passes: 0, quests: 0, mvps: 0, missions: 0, fullLog: [], played: 0, wins: 0, losses: 0, lossCur: 0, lossBest: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamPlayed: 0, teamWins: 0, botWins: 0, online: 0, onlineWins: 0, hosted: 0, fast: 0, long: 0, crush: 0, night: 0, days: [], months: [], dstreak: 0, dbest: 0, today: { d: '', n: 0 }, maxDay: 0, mins: 0, flips: 0, misses: 0, chat: 0, shares: 0, reconn: 0, avatars: 0, names: 0, tuto: 0, tutoDone: 0, bug: 0, quits: 0, trophOpen: 0, themes: [], thW: {}, thP: {}, num: {}, plW: {}, lvW: {}, tW: {}, flags: {}, rec: {}, ex: {}, daily: { d: '', c: {}, done: [] }, weekly: { w: '', c: {}, done: [] }, dailyDone: 0, weeklyDone: 0, fullDays: 0, bonusXp: 0, perfect: 0, noTrio: 0, close: 0, allDiff: 0, big: 0, small: 0, manyMiss: 0, setCh: 0, chests: 0, logDay: 0, logN: 0, logRow: 0, logBest: 0, logTotal: 0, seaId: 0, seaPts: 0, seaBest: 0, seaDay: 0, seaDayPts: 0, mqV: 0, mqDone: 0, mqWon: 0, dk: {}, dc: {}, k: {}, scm: 0, sc: {}, sd: {}, std: {}, sqTot: 0, stTot: 0, dqd: 0, dqc: {}, dqx: {}, dkMin: 0, obj: {}, objDay: 0, objPin: 0 });
   let S = DEF(), W = {};
   const load = () => { try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem('tp_tr'))); } catch (e) { S = DEF(); } try { W = JSON.parse(localStorage.getItem('tp_trw')) || {}; } catch (e) { W = {}; } };
   const save = () => { try { localStorage.setItem('tp_tr', JSON.stringify(S)); localStorage.setItem('tp_trw', JSON.stringify(W)); } catch (e) {} };
@@ -246,8 +246,18 @@
     up('dg_' + dow); if (w) { up('dw_' + dow); if (l) up('lp_' + l + '_' + p); }
   }
   /* v61 : points de niveau selon la difficulté ; une défaite en retire un peu (jamais de jetons) */
-  const XPWIN = { easy: 8, medium: 18, hard: 32, expert: 50, online: 30 }, XPLOSS = 3;
-  function gameXp(g) { const m = g.online ? 'online' : g.lv || 'medium'; return g.won ? XPWIN[m] || 18 : -XPLOSS; }
+  /* v1.1 : gains d'une partie finie selon le nombre de vraies personnes (mêmes gains en classique, équipe et tournoi) */
+  const GAINS = [
+    { who: '🤖 Toi avec des bots', win: { xp: 1, pts: 0, tk: 0 }, loss: { xp: 1, pts: 0, tk: 0 } },
+    { who: '👥 2 vraies personnes', win: { xp: 30, pts: 30, tk: 8 }, loss: { xp: 10, pts: 10, tk: 4 } },
+    { who: '🎉 3 personnes ou plus', win: { xp: 40, pts: 40, tk: 12 }, loss: { xp: 15, pts: 15, tk: 6 } }
+  ];
+  const tierOf = (h) => (h >= 3 ? 2 : h === 2 ? 1 : 0);
+  const gains = (h, won) => GAINS[tierOf(h || 1)][won ? 'win' : 'loss'];
+  function gainsBox(h) {
+    const line = (v) => '+' + v.xp + ' XP' + (v.pts ? ' · ' + v.pts + ' pts' : '') + (v.tk ? ' · ' + gain(v.tk) + ' 🪙' : '');
+    return '<b class="gtitle">🎁 Gains à gagner</b>' + GAINS.map((g, i) => '<div class="grow' + (h && tierOf(h) === i ? ' on' : '') + '"><span>' + g.who + '</span>' + (i ? '<em>Victoire : ' + line(g.win) + '</em><em>Défaite : ' + line(g.loss) + '</em>' : '<em>' + line(g.win) + ' par partie</em>') + '</div>').join('') + '<small>Il faut finir la partie.' + (boosted() ? ' ⚡ Jour boosté : jetons × 1,5.' : '') + ' Les trophées et les défis rapportent en plus.</small>';
+  }
 
   /* XP, niveaux et titres */
   const PTS = [10, 25, 60, 150];
@@ -330,6 +340,7 @@
     todays(S.daily.d).forEach((c, i) => { if (!S.daily.done.includes(c[0]) && (S.daily.c[c[3]] || 0) >= c[4]) { S.daily.done.push(c[0]); S.dailyDone++; S.bonusXp += DR[i].xp; S.tk += gain(DR[i].tk); msgs.push('📌 Trophée du jour : ' + c[2] + ' · +' + gain(DR[i].tk) + ' 🪙'); if (todays(S.daily.d).every((x) => S.daily.done.includes(x[0])) && !S.fullLog.includes(S.daily.d)) { S.fullLog = S.fullLog.concat(S.daily.d).slice(-60); S.fullDays++; S.bonusXp += DFULL.xp; S.tk += gain(DFULL.tk); msgs.push('🌟 Les 3 trophées du jour ! +' + gain(DFULL.tk) + ' 🪙'); } } });
     const w = weekly(S.weekly.w); if (!S.weekly.done.includes(w[0]) && (S.weekly.c[w[3]] || 0) >= w[4]) { S.weekly.done.push(w[0]); S.weeklyDone++; S.bonusXp += WR.xp; S.tk += gain(WR.tk); msgs.push('🗓️ Trophée de la semaine ! +' + gain(WR.tk) + ' 🪙'); }
     [[S.daily, pick(XD, S.daily.d, 10), XDR], [S.weekly, pick(XW, S.weekly.w, 8), XWR]].forEach((q) => q[1].forEach((c) => { const box = q[0]; if (!box.done.includes(c[0]) && (box.c[c[3]] || 0) >= c[4]) { box.done.push(c[0]); S.quests = (S.quests || 0) + 1; const xp = c[5] || q[2].xp; S.bonusXp += xp; S.tk += gain(q[2].tk); msgs.push('🧭 Quête réussie : ' + c[2] + ' · +' + xp + ' XP'); } }));
+    if (window.TPSQ) msgs.push(...TPSQ.game(S, inc, d));
     return msgs;
   }
   /* un trio fait par moi pendant une partie */
@@ -364,11 +375,11 @@
   }
   const dstr = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   /* fin de partie : g = infos de la partie */
-  let lastXp = 0;
+  let lastG = null;
   function game(g) {
     const d = new Date(), ds = dstr(d), h = d.getHours(), dow = d.getDay(), mo = d.getMonth() + 1, da = d.getDate();
     if (S.gx === undefined) S.gx = S.played * 5 + S.wins * 10;
-    { const before = xpOf(S); lastXp = gameXp(g); S.gx += Math.max(lastXp, -before); }
+    { const h = g.humans || 1, v = gains(h, g.won), tk = gain(v.tk); S.gx += v.xp; S.tk += tk; lastG = { xp: v.xp, pts: v.pts, tk, humans: h }; }
     S.played++; S.mins += (g.dur || 0) / 60;
     const mt = g.myTrios || [];
     S.trios += mt.length; mt.forEach((n) => { S.num[n] = (S.num[n] || 0) + 1; });
@@ -419,9 +430,9 @@
   function flag(k) { if (S.flags[k]) return []; S.flags[k] = 1; return commit(); }
   function quiet(k, n) { S[k] = (S[k] || 0) + (n === undefined ? 1 : n); save(); } /* flips/ratés : sans évaluation à chaque carte */
   /* page des trophées */
-  const HELP = { 'Du jour': 'Trois trophées nouveaux chaque jour, un coffre si tu les réussis tous, des quêtes bonus (surtout des points de niveau) et un trophée de la semaine.', 'Bientôt': 'Les trophées que tu es le plus près de gagner. Un bon point de départ.', 'Tous': 'Toute la collection. Chaque ligne a jusqu\'à 4 paliers : bronze, argent, or puis coupe.', 'Maîtrise': 'Les plus durs : de longues séries de médailles et des coupes pour les meilleurs.', 'Expert': 'À gagner contre les bots Très dur.', 'Exploits': 'Les beaux coups pendant une partie : remontada, premier trio, trio pris dans les mains…', 'Prestige': 'Ton niveau, tes personnages secrets et ton profil.', 'Parties': 'Jouer, gagner, revenir, jouer à 3, 4, 5 ou 6.', 'Trios': 'Les trios réussis, les cartes retournées et les ratés.', 'Numéros': 'Un trophée pour chaque numéro de 1 à 12.', 'Séries': 'Les parties gagnées (ou perdues) d\'affilée.', 'Équipes': 'Le mode Équipes : victoires, passes, MVP, missions et ligue.', 'En ligne': 'Les parties avec tes amis, les invitations et le chat.', 'Thèmes': 'Jouer et gagner sur chaque table.', 'Thèmes+': 'Les combinaisons : table + numéro, niveau de bot ou nombre de joueurs.', 'Numéros+': 'Les combinaisons : numéro + niveau de bot, nombre de joueurs ou en ligne.', 'Niveaux': 'Battre chaque niveau de bot à 3, 4, 5 et 6 joueurs.', 'Calendrier': 'Des trophées selon le jour de la semaine.', 'Profil': 'Découvrir l\'appli : profil, réglages, invitations.', 'Fun': 'Les moments amusants, les dates spéciales et quelques secrets.', 'Collection': 'Débloquer des trophées, des personnages et des objets de la boutique.', 'Défis': '' };
+  const HELP = { 'Saison': 'Vingt trophées qui changent de thème chaque mois et repartent à zéro.', 'Du jour': 'Trois trophées nouveaux chaque jour, un coffre si tu les réussis tous, des quêtes bonus (surtout des points de niveau) et un trophée de la semaine.', 'Bientôt': 'Les trophées que tu es le plus près de gagner. Un bon point de départ.', 'Tous': 'Toute la collection. Chaque ligne a jusqu\'à 4 paliers : bronze, argent, or puis coupe.', 'Maîtrise': 'Les plus durs : de longues séries de médailles et des coupes pour les meilleurs.', 'Expert': 'À gagner contre les bots Très dur.', 'Exploits': 'Les beaux coups pendant une partie : remontada, premier trio, trio pris dans les mains…', 'Prestige': 'Ton niveau, tes personnages secrets et ton profil.', 'Parties': 'Jouer, gagner, revenir, jouer à 3, 4, 5 ou 6.', 'Trios': 'Les trios réussis, les cartes retournées et les ratés.', 'Numéros': 'Un trophée pour chaque numéro de 1 à 12.', 'Séries': 'Les parties gagnées (ou perdues) d\'affilée.', 'Équipes': 'Le mode Équipes : victoires, passes, MVP, missions et ligue.', 'En ligne': 'Les parties avec tes amis, les invitations et le chat.', 'Thèmes': 'Jouer et gagner sur chaque table.', 'Thèmes+': 'Les combinaisons : table + numéro, niveau de bot ou nombre de joueurs.', 'Numéros+': 'Les combinaisons : numéro + niveau de bot, nombre de joueurs ou en ligne.', 'Niveaux': 'Battre chaque niveau de bot à 3, 4, 5 et 6 joueurs.', 'Calendrier': 'Des trophées selon le jour de la semaine.', 'Profil': 'Découvrir l\'appli : profil, réglages, invitations.', 'Fun': 'Les moments amusants, les dates spéciales et quelques secrets.', 'Collection': 'Débloquer des trophées, des personnages et des objets de la boutique.', 'Défis': '' };
   let helpOn = false;
-  const CATS = ['Du jour', 'Bientôt', 'Tous', 'Maîtrise', 'Expert', 'Exploits', 'Prestige', 'Parties', 'Trios', 'Numéros', 'Séries', 'Équipes', 'En ligne', 'Thèmes', 'Thèmes+', 'Numéros+', 'Niveaux', 'Combinaisons', 'Calendrier', 'Profil', 'Fun', 'Collection'];
+  const CATS = ['Du jour', 'Saison', 'Bientôt', 'Tous', 'Maîtrise', 'Expert', 'Exploits', 'Prestige', 'Parties', 'Trios', 'Numéros', 'Séries', 'Équipes', 'En ligne', 'Thèmes', 'Thèmes+', 'Numéros+', 'Niveaux', 'Combinaisons', 'Calendrier', 'Profil', 'Fun', 'Collection'];
   let curCat = 'Du jour', curTier = -1, page = 1;
   const PAGE = 40;
   function summary() { const c = [0, 0, 0, 0]; LIST.forEach((t) => { if (W[t.id]) c[t.tier]++; }); return { tiers: c, got: c[0] + c[1] + c[2] + c[3], total: LIST.length }; }
@@ -450,6 +461,7 @@
     const rows = [], seen = {};
     let list = LIST;
     if (curCat === 'Bientôt') { const nx = {}; LIST.forEach((t) => { if (!W[t.id] && !t.secret && !nx[t.ser || t.id]) nx[t.ser || t.id] = t; }); list = Object.keys(nx).map((k) => nx[k]).filter((t) => t.need > 1 && t.val(S) > 0).sort((a, b) => b.val(S) / b.need - a.val(S) / a.need).slice(0, 12); if (!list.length) rows.push('<p class="tdesc">Joue une partie pour voir tes prochains trophées.</p>'); }
+    if (curCat === 'Saison') { rows.push(window.TPSQ ? TPSQ.trophyHtml() : ''); list = []; }
     if (curCat === 'Du jour') { rows.push(chHtml()); list = LIST.filter((t) => t.cat === 'Défis'); }
     const bySer = {}; LIST.forEach((x) => { if (x.ser) (bySer[x.ser] || (bySer[x.ser] = [])).push(x); });
     let shown = 0, more = false;
@@ -476,5 +488,5 @@
   }
   /* rétro-attribution silencieuse au chargement */
   { if (!S.lvSeen) S.lvSeen = 0; const f = evalAll(); if (f.length) { save(); if (f.length) setTimeout(() => banner(f), 2500); } }
-  window.TPTr = { lastXp: () => lastXp, bonus(n) { n = gain(n); S.tk += n; save(); return n; }, gain, boosted, save, commit: () => commit(), say(m) { q.push(m); next(); }, tokens, earned, bought: () => bought(S), owns, buy, grant, team, TK, game, add, flag, quiet, trio, render, summary, list: LIST, tiers: TIERS, get: () => S, won: () => W, byId, THN, level, levelOf, TITLES, XTITLES, titles, challenges, secret, showcase, defaults: () => JSON.parse(JSON.stringify(DEF())) };
+  window.TPTr = { lastGain: () => lastG, gains, gainsBox, bonus(n) { n = gain(n); S.tk += n; save(); return n; }, gain, boosted, save, commit: () => commit(), say(m) { q.push(m); next(); }, tokens, earned, bought: () => bought(S), owns, buy, grant, team, TK, game, add, flag, quiet, trio, render, summary, list: LIST, tiers: TIERS, get: () => S, won: () => W, byId, THN, level, levelOf, TITLES, XTITLES, titles, challenges, secret, showcase, defaults: () => JSON.parse(JSON.stringify(DEF())) };
 })();

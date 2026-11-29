@@ -78,23 +78,15 @@
     send(code, me('inv', { room }), (ok) => { H.toast(ok ? '✅ ' + f.name + ' a reçu ton invitation' : f.name + ' n\'a pas le jeu ouvert : envoie-lui le code ' + room); });
   }
   /* ---------- profil d'un ami (v72) ---------- */
-  const num = (v) => (typeof v === 'number' && isFinite(v) && v > 0 ? Math.min(Math.floor(v), 1e9) : 0);
-  const txt = (v) => (typeof v === 'string' ? v : '').replace(/[<>]/g, '').slice(0, 40);
-  function card() {
-    const s = TPTr.get(), st = window.TPSeason ? TPSeason.state() : null;
-    return { lv: TPTr.level().n, title: window.TPProfile ? TPProfile.title() : TPTr.level().title, rank: st ? st.info.icon + ' ' + TPSeason.RANKS[st.rank][0] : '', wins: s.wins, played: s.played, trios: s.trios, tro: TPTr.summary().got, obj: window.TPDefis ? TPDefis.objects() : 0 };
-  }
-  const safeCard = (p) => (p && typeof p === 'object' ? { lv: num(p.lv) || 1, title: txt(p.title), rank: txt(p.rank), wins: num(p.wins), played: num(p.played), trios: num(p.trios), tro: num(p.tro), obj: Math.min(100, num(p.obj)) } : null);
+  const card = () => TPProfile.card(), safeCard = (p) => TPProfile.safeCard(p);
   function look(code) {
     viewing = code; waitMsg = 'Chargement…'; draw();
     const fail = () => { if (viewing === code && waitMsg) { waitMsg = 'Profil pas à jour : ton ami doit avoir le jeu ouvert, en dernière version.'; redraw(); } };
     send(code, me('prof'), (ok) => { if (!ok) fail(); else setTimeout(fail, 6000); });
   }
   function profHtml(f) {
-    const p = safeCard(f.prof), line = (i, k, v) => '<li><i>' + i + '</i><span>' + k + '</span><b>' + v + '</b></li>';
-    return '<div class="sheet setsheet frsheet frprof"><div class="frhead">' + H.av(f.av || 13) + '<h3 translate="no">' + H.esc(f.name) + '</h3>' + (p ? '<small>' + H.esc(p.title) + '</small>' : '') + '</div>' +
-      (p ? '<ul class="frstats">' + line('⭐', 'Niveau', p.lv) + line('🗓️', 'Rang du mois', H.esc(p.rank)) + line('🏆', 'Victoires', p.wins) + line('🎮', 'Parties', p.played) + line('🃏', 'Trios', p.trios) + line('🏅', 'Trophées', p.tro) + line('📒', 'Objets', p.obj + ' / 100') + '</ul>' : '') +
-      '<p class="tdesc frwait">' + (waitMsg || '✅ À jour') + (waitMsg && p && f.profAt ? '<br>Vu le ' + new Date(f.profAt).toLocaleDateString('fr-FR') : '') + '</p><button type="button" class="big neon small" data-f="back">Retour aux amis</button></div>';
+    return '<div class="sheet setsheet mpsheet frsheet frprof"><h3>👤 Profil de ton ami</h3>' + TPProfile.view(f.prof, f.name, f.av || 13) +
+      '<p class="tdesc frwait">' + (waitMsg || '✅ À jour') + (waitMsg && f.prof && f.profAt ? '<br>Vu le ' + new Date(f.profAt).toLocaleDateString('fr-FR') : '') + '</p><button type="button" class="big neon small" data-f="back">Retour aux amis</button></div>';
   }
 
   /* ---------- fenêtre ---------- */
@@ -109,7 +101,7 @@
       '<div class="stin"><input id="fr-in" maxlength="9" placeholder="Code de ton ami" autocomplete="off" autocapitalize="characters"><button type="button" data-f="add">Ajouter</button></div>' +
       '<p class="tdesc">Envoie ton code, ou entre le sien. Vous devez avoir tous les deux le jeu ouvert.</p><button type="button" class="big ghost small" data-f="no-add">Annuler</button></div>';
     const seen = viewing && l.find((x) => x.code === viewing);
-    if (seen) { el.innerHTML = profHtml(seen); return; }
+    if (seen) { const was = el.querySelector('.frprof'), sc = was ? was.scrollTop : 0; el.innerHTML = profHtml(seen); el.querySelector('.sheet').scrollTop = sc; return; }
     el.innerHTML = '<div class="sheet setsheet frsheet"><h3>👥 ' + (mode === 'invite' ? 'Jouer avec un ami' : 'Mes amis') + (l.length ? ' <small>' + l.length + '</small>' : '') + '</h3>' + friends + add +
       (l.length && !adding ? '<p class="tdesc">Pour inviter, ton ami doit avoir le jeu ouvert.</p>' : '') + '<button type="button" class="big ghost small" data-f="close">Fermer</button></div>';
     const i = el.querySelector('#fr-in'); if (i) { i.value = keep; if (focus) i.focus(); }

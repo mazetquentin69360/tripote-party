@@ -2148,3 +2148,32 @@ html.bigbtn #home .gearq{left:122px}
 @media (max-height:850px){#home .logo{margin-top:48px}}
 #exploits [data-x].big,#friends .frprof .big{background:linear-gradient(180deg,#bef264,#22c55e)!important;color:#052e16!important;border:2px solid #fff!important}
 .frsheet.frprof .frhead .av{width:96px;height:96px;flex:none}
+
+/* v1.1 : gains, partenaire, réglages, profil d'ami */
+.gainsbox{width:100%;max-width:360px;margin:8px auto;padding:10px 12px;border-radius:16px;border:2px solid #facc15;background:#facc1514;color:#fff;text-align:left;flex:none;box-sizing:border-box}
+.gainsbox:empty{display:none}
+.gainsbox .gtitle{display:block;color:#fde047;font-size:15px;text-align:center;margin-bottom:4px}
+.gainsbox .grow{display:flex;flex-direction:column;padding:4px 8px;border-radius:10px;margin-top:3px}
+.gainsbox .grow.on{background:#22c55e33;outline:2px solid #4ade80}
+.gainsbox .grow span{font-weight:800;font-size:13px}
+.gainsbox .grow em{font-style:normal;font-size:12px;color:#ddd6fe}
+.gainsbox small{display:block;margin-top:5px;font-size:11px;color:#c4b5fd;line-height:1.35}
+.pxp small{display:block;font:600 12px system-ui;color:#c4b5fd}
+.trr.sq .dlv small{white-space:nowrap}
+.setsheet .qh,.setsheet .sld span.qh{width:15px!important;height:15px!important;min-width:15px!important;min-height:0!important;padding:0!important;font-size:10px!important;border-width:1px!important;opacity:.8}
+.setsheet .rstsm{display:block;margin:10px auto 4px;padding:7px 14px;min-height:0;border-radius:10px;border:1.5px solid #f87171;background:#dc2626;color:#fff;font:700 12px system-ui;cursor:pointer}
+#teamhub .matesel{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border-radius:16px;border:2px solid #a855f7;background:#7c3aed33;color:#fff;font:inherit;cursor:pointer}
+#teamhub .matesel .av{width:52px;height:52px;flex:none}
+#teamhub .matesel b{flex:1;text-align:left}
+#teamhub .matesel small{color:#ddd6fe}
+#teamhub .mates button small{display:block;font-size:9px;color:#ddd6fe;white-space:nowrap;overflow:hidden;max-width:100%}
+.frprof .pfbtns button.ro{cursor:default}
+.frprof .pfbook{cursor:default}
+#teamhub .mates{grid-template-columns:repeat(4,minmax(0,1fr))}
+#teamhub .mates button{min-width:0;overflow:hidden}
+#teamhub .mates .av{width:56px!important;height:56px!important;margin:0 auto;display:block}
+#create .crsheet>*{flex-shrink:0}
+#create .crsheet{overflow-y:auto}
+#room>.row{bottom:-1px;background:linear-gradient(180deg,transparent,#0b0618 18px,#0b0618)}
+#room{padding-bottom:0}
+#teamhub .mates button small{white-space:normal;line-height:1.15}

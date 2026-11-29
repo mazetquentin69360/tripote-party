@@ -198,8 +198,8 @@
   function team(s, r) { up(s, 'pas', r.passes || 0); if (r.mvp) up(s, 'mvp'); if (r.mission) up(s, 'mis'); return evaluate(s, ['pas', 'mvp', 'mis']); }
 
   /* ── Fenêtre des défis ── */
-  let cat = 'Tournois', page = 1, only = false;
-  const PAGE = 30, OB = '📒 100 objets';
+  let cat = '📅 Du jour', page = 1, only = false;
+  const PAGE = 30, OB = '📒 100 objets', DQ = '📅 Du jour', SQ = '🗓️ Saison';
   const bar = (v, max) => '<div class="trp"><s style="width:' + Math.min(100, Math.round(v / (max || 1) * 100)) + '%"></s></div>';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function modal() {
@@ -231,7 +231,7 @@
   }
   function draw(keep) {
     const m = modal(), sc = keep && m.querySelector('.sheet') ? m.querySelector('.sheet').scrollTop : 0, tabs = m.querySelector('.trtabs'), tx = tabs ? tabs.scrollLeft : 0;
-    m.innerHTML = '<div class="sheet setsheet v70sheet trsheet"><h3>🎯 Défis <small>' + done() + ' / ' + TOTAL + '</small></h3><p class="tdesc dfhow">Chaque ligne monte d\'un niveau à la fois. Un défi réussi donne 2 XP, des points de saison (100 maximum par jour) et 2 jetons tous les 10 niveaux.<br>🔒 ailleurs dans le jeu = pas encore gagné.</p><div class="trtabs">' + [OB].concat(CATS).map((c) => '<button type="button" class="' + (c === cat ? 'on' : '') + '" data-dc="' + c + '">' + c + '</button>').join('') + '</div><div class="trlist">' + (cat === OB ? objHtml() : serHtml()) + '</div><button type="button" class="big neon small" data-x="1">Retour</button></div>';
+    m.innerHTML = '<div class="sheet setsheet v70sheet trsheet"><h3>🎯 Défis <small>' + done() + ' / ' + TOTAL + '</small></h3>' + (cat === DQ || cat === SQ ? '' : '<p class="tdesc dfhow">Chaque ligne monte d\'un niveau à la fois. Un défi réussi donne 2 XP, des points de saison (100 maximum par jour) et 2 jetons tous les 10 niveaux.<br>🔒 ailleurs dans le jeu = pas encore gagné.</p>') + '<div class="trtabs">' + [DQ, SQ, OB].concat(CATS).map((c) => '<button type="button" class="' + (c === cat ? 'on' : '') + '" data-dc="' + c + '">' + c + '</button>').join('') + '</div><div class="trlist">' + (cat === OB ? objHtml() : cat === DQ ? TPSQ.dailyHtml() : cat === SQ ? TPSQ.questHtml() : serHtml()) + '</div><button type="button" class="big neon small" data-x="1">Retour</button></div>';
     m.querySelector('.sheet').scrollTop = sc; m.querySelector('.trtabs').scrollLeft = tx;
   }
   function open(c) { if (c) { cat = c === 'objets' ? OB : c; page = 1; } draw(); modal().classList.remove('hidden'); }

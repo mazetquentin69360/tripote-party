@@ -56,6 +56,43 @@
     el.classList.remove('hidden'); mode = 'main';
     el.querySelector('.sheet').scrollTop = sc;
   }
+  /* v1.1 : ce qu'un ami peut voir (ni jetons ni sauvegarde) */
+  function card() {
+    const p = H.get() || {}, s = TPTr.get(), sm = TPTr.summary(), lv = TPTr.level(), T = TPTr.titles(), st = window.TPSeason ? TPSeason.state() : null, f = favorite(s), cos = TPShop.count();
+    refreshHints();
+    return { lv: lv.n, xp: lv.xp - lv.from, need: lv.to - lv.from, title: title(), status: p.status || '', look: TPCos.pack(p), rank: st ? st.info.icon + ' ' + TPSeason.RANKS[st.rank][0] : '',
+      obj: window.TPDefis ? TPDefis.objects() : 0, nT: T.filter((t) => t.ok).length, tT: T.length, nF: FRAMES.slice(1).filter((x) => frameState(x).ok).length + TPCos.KINDS.frame.list.filter((x) => TPCos.owned(x.id)).length, tF: FRAMES.length - 1 + TPCos.KINDS.frame.list.length,
+      nS: secrets().filter(unlocked).length, tS: secrets().length, nC: cos.got, tC: cos.total, played: s.played, wins: s.wins, trios: s.trios, tro: sm.got, troT: sm.total, fav: f.num, favN: f.n,
+      best: s.best, maxDay: s.maxDay, dbest: s.dbest, rec: s.rec, show: (p.show || []).filter((id) => TPTr.won()[id]).slice(0, 3) };
+  }
+  const num = (v) => (typeof v === 'number' && isFinite(v) && v > 0 ? Math.min(Math.floor(v), 1e9) : 0);
+  const txt = (v) => (typeof v === 'string' ? v : '').replace(/[<>]/g, '').slice(0, 40);
+  /* nettoie ce qui vient d'un autre téléphone */
+  function safeCard(p) {
+    if (!isObj(p)) return null;
+    const c = { lv: num(p.lv) || 1, title: txt(p.title), status: txt(p.status), rank: txt(p.rank) };
+    ['xp', 'need', 'nT', 'tT', 'nF', 'tF', 'nS', 'tS', 'nC', 'tC', 'played', 'wins', 'trios', 'tro', 'troT', 'favN', 'best', 'maxDay', 'dbest'].forEach((k) => { c[k] = num(p[k]); });
+    c.obj = Math.min(100, num(p.obj)); c.fav = num(p.fav) <= 12 ? num(p.fav) : 0;
+    c.look = typeof p.look === 'string' ? p.look.split('~').filter((id) => /^[A-Za-z0-9_-]{1,24}$/.test(id) && window.TPCos && TPCos.byId.hasOwnProperty(id)).slice(0, 4).join('~') : '';
+    c.rec = {}; const R = isObj(p.rec) ? p.rec : {}; ['fast', 'long', 'trios', 'flips', 'miss'].forEach((k) => { if (typeof R[k] === 'number' && isFinite(R[k]) && R[k] >= 0) c.rec[k] = Math.floor(R[k]); });
+    c.show = (Array.isArray(p.show) ? p.show : []).filter((id) => typeof id === 'string' && TPTr.byId.hasOwnProperty(id)).slice(0, 3);
+    return c;
+  }
+  /* même présentation que « Mon profil » */
+  function view(data, name, av) {
+    const c = safeCard(data), head = '<div class="mphead"><div class="mpav">' + H.av(av, c ? TPCos.classes(c.look) : '') + '</div><strong translate="no">' + H.esc(name) + '</strong>' + (c ? '<span class="mpti">' + H.esc(c.title) + '</span>' : '') + (c && c.status ? '<p class="tdesc">« ' + H.esc(c.status) + ' »</p>' : '') + '</div>';
+    if (!c) return head;
+    const tile = (i, b, n) => '<button type="button" class="ro"><i>' + i + '</i><b>' + b + '</b><small>' + n + '</small></button>', rate = c.played ? Math.min(100, Math.round(c.wins / c.played * 100)) : 0;
+    const show = c.show.map((id) => TPTr.byId[id]);
+    return head + '<div class="lvbox"><b class="lvn">' + c.lv + '</b><div><strong>Niveau ' + c.lv + '</strong><div class="trp"><s style="width:' + Math.min(100, Math.round(c.xp / (c.need || 1) * 100)) + '%"></s></div><small>' + c.xp + ' / ' + c.need + ' XP avant le niveau ' + (c.lv + 1) + '</small></div></div>' +
+      '<div class="tkbar"><span><i>🗓️</i> Rang du mois</span><b>' + H.esc(c.rank) + '</b></div>' +
+      '<div class="pfbook"><i>📒</i><b>Livret des 100 objets</b><small>' + c.obj + ' / 100</small></div>' +
+      '<div class="pfbtns">' + tile('🎖️', 'Titres', c.nT + ' / ' + c.tT) + tile('🖼️', 'Cadres', c.nF + ' / ' + c.tF) + tile('🗝️', 'Persos secrets', c.nS + ' / ' + c.tS) + tile('✨', 'Auras, danses…', c.nC + ' / ' + c.tC) + '</div>' +
+      '<div class="setsec"><div class="setlab">📊 Ses chiffres</div><div class="recs"><div><i>🎮</i><b>' + c.played + '</b><small>Parties</small></div><div><i>🏆</i><b>' + c.wins + '</b><small>Victoires</small></div><div><i>📈</i><b>' + rate + ' %</b><small>Réussite</small></div><div><i>🏅</i><b>' + c.tro + '</b><small>Trophées sur ' + c.troT + '</small></div></div></div>' +
+      '<div class="setsec"><div class="setlab">❤️ Son trio préféré</div>' + (c.fav ? favHtml({ num: { [c.fav]: c.favN || 1 } }) : '<p class="tdesc">Pas encore de trio.</p>') + '</div>' +
+      '<div class="setsec"><div class="setlab">🥇 Ses records</div>' + recHtml(c) + '</div>' +
+      '<div class="setsec"><div class="setlab">🪟 Sa vitrine <b>' + show.length + ' / 3</b></div><div class="showc">' + (show.length ? show.map((t) => '<div class="t' + t.tier + '"><i>' + t.icon + '</i><b>' + t.name + '</b><small>' + TPTr.tiers[t.tier][1] + ' ' + TPTr.tiers[t.tier][2] + '</small></div>').join('') : '<p class="tdesc">Rien d\'épinglé.</p>') + '</div></div>';
+  }
   /* sous-pages : titres, cadres, personnages secrets */
   function sub(kind, keep) {
     const el = root(), p = H.get(), sc = keep ? el.querySelector('.sheet').scrollTop : 0; let head = '', body = '';
@@ -150,5 +187,5 @@
     else if (d.p === 'check') { const x = parseCode(el.querySelector('#mp-in').value), m = el.querySelector('#mp-msg'); pendingImport = x; if (!x) { m.textContent = '❌ Code invalide ou incomplet.'; return; } m.innerHTML = '✅ Profil trouvé : <b translate="no">' + H.esc(x.p.name) + '</b> · ' + Object.keys(x.w).length + ' trophées<br>Il remplacera le profil de ce téléphone.<br><button type="button" class="big neon small" data-p="apply">Remplacer mon profil</button>'; }
     else if (d.p === 'apply') { if (pendingImport && apply(pendingImport)) { H.toast('Profil importé'); setTimeout(() => location.reload(), 600); } else H.toast('Import impossible'); }
   });
-  window.TPProfile = { titlesPage: () => { if (H.get()) sub('titles'); else H.edit(); }, init(h) { H = h; refreshHints(); setTimeout(cleanFrame, 0); }, open: () => open(), unlocked: (c) => { refreshHints(); return unlocked(c); }, title, makeCode, parseCode, FRAMES };
+  window.TPProfile = { card, safeCard, view, titlesPage: () => { if (H.get()) sub('titles'); else H.edit(); }, init(h) { H = h; refreshHints(); setTimeout(cleanFrame, 0); }, open: () => open(), unlocked: (c) => { refreshHints(); return unlocked(c); }, title, makeCode, parseCode, FRAMES };
 })();

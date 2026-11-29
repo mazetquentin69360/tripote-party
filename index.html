@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png?v=72">
-<link rel="apple-touch-icon" href="icon-192.png?v=72">
+<link rel="icon" type="image/png" href="icon-192.png?v=1.1">
+<link rel="apple-touch-icon" href="icon-192.png?v=1.1">
 <title>Tripote Party</title>
-<link rel="stylesheet" href="style.css?v=72">
+<link rel="stylesheet" href="style.css?v=1.1">
 </head>
 <body>
 <div id="splash"><i class="sp-r"></i><i class="sp-r b"></i><div class="sp-l" translate="no"></div><i class="sp-s"></i></div>
@@ -62,6 +62,7 @@
     <div class="roomopts"><button id="btn-table" type="button"><i>🎨</i><b>Table</b><small>Voir toutes les tables</small></button><button id="btn-roomset" type="button"><i>🤖</i><b>Bots et temps</b><small>Niveau et durée du tour</small></button><button id="btn-tour" type="button"><i>🏆</i><b>Tournoi</b><small>Non</small></button></div>
     <div id="room-animals" class="ranim hidden"></div>
     <ul id="room-players" class="plist"></ul>
+    <div id="gains-room" class="gainsbox"></div>
     <div class="row">
       <button id="btn-addbot" class="big ghost small" type="button">+ Ajouter un bot</button>
       <button id="btn-start" class="big neon small" type="button">Lancer</button>
@@ -97,6 +98,7 @@
       <button id="btn-team" class="big team" type="button"><span>👥 Mode Équipes</span><small id="hm-lg"></small></button>
       <button id="btn-tourney" class="big tourney" type="button">🏆 Tournoi</button>
       <button id="btn-bots" class="big ghost" type="button">🤖 Jouer contre des bots <small id="lvtag"></small></button>
+    <div class="gainsbox" data-gains></div>
     <button id="cr-close" class="big ghost small" type="button">Retour</button>
   </div></div>
   <div id="settings" class="modal hidden"><div class="sheet setsheet">
@@ -113,6 +115,7 @@
     <p class="tl2">Comment on gagne ?</p>
     <div class="tch"><button type="button" data-tk="most">Le plus de victoires</button><button type="button" data-tk="first">Manches gagnantes</button></div>
     <p id="tour-expl" class="note"></p>
+    <div class="gainsbox" data-gains></div>
     <div id="tour-new" class="tact"><button type="button" class="big neon small" data-ta="solo">👤 Tournoi solo<small>Chacun pour soi</small></button><button type="button" class="big team small" data-ta="team">👥 Tournoi en équipe<small>2 par équipe, 4 ou 6 joueurs</small></button></div>
     <div id="tour-room" class="tact hidden"><button type="button" class="big neon small" data-ta="on">✅ Valider</button></div>
     <button type="button" class="big ghost small" data-ta="close">Retour</button>
@@ -149,15 +152,15 @@
       <li>Temps par tour : 30 s (réglable : 15, 30, 45, 60 s ou sans limite). En ligne : un code à partager, 3 à 6 joueurs.</li>
     </ul></div></details>
     <details class="hs"><summary>👀 Un exemple concret</summary><div><p>Ta main : <span class="hc">2</span><span class="hc">2</span><span class="hc">5</span><span class="hc">9</span><span class="hc">11</span>. C'est ton tour.</p><ol><li>Tu retournes ta plus petite carte : <span class="hc">2</span>.</li><li>Tu retournes ta nouvelle plus petite : encore <span class="hc">2</span>. Même numéro, tu continues.</li><li>Tu demandes la plus petite carte de Léa : <span class="hc">2</span>. <b>Trio de 2 gagné !</b></li></ol><p>Un raté : tu retournes une carte du centre, <span class="hc">5</span>, puis la plus grande carte de Tom, <span class="hc">12</span>. Ce n'est pas le même numéro : tout se retourne et c'est au suivant. Retiens où elles étaient !</p></div></details>
-    <details class="hs"><summary>👥 Le mode Équipes en détail</summary><div><ul><li>Bouton « Mode Équipes » : choisis 2 contre 2 ou 2 contre 2 contre 2, ton partenaire et le niveau des bots. Tu peux aussi jouer avec tes potes avec un code.</li><li><b>Passe décisive :</b> un trio réussi avec une carte de la main de ton partenaire (ou l'inverse).</li><li><b>Mission secrète :</b> une par partie. Réussie : +10 points et +4 🪙.</li><li><b>Points de ligue :</b> victoire 30, défaite 8, chacun de tes trios 3, passe décisive 3 (3 maximum). Le total change avec le niveau des bots : plus ils sont forts, plus tu gagnes.</li><li><b>Jetons :</b> victoire 8, défaite 3, plus 1 par passe (3 maximum) et la mission.</li><li><b>Ligues :</b> Bronze, Argent (100 points), Or (250), Platine (450), Diamant (700), Champions (1000). Chaque montée donne des jetons. On ne perd jamais de points.</li></ul></div></details>
+    <details class="hs"><summary>👥 Le mode Équipes en détail</summary><div><ul><li>Bouton « Mode Équipes » : choisis 2 contre 2 ou 2 contre 2 contre 2, ton partenaire et le niveau des bots. Tu peux aussi jouer avec tes potes avec un code.</li><li><b>Passe décisive :</b> un trio réussi avec une carte de la main de ton partenaire (ou l'inverse).</li><li><b>Mission secrète :</b> une par partie. Réussie : +10 points de ligue.</li><li><b>Points de ligue</b> (avec 2 vraies personnes ou plus) : victoire 30, défaite 8, chacun de tes trios 3, passe décisive 3 (3 maximum). Le total change avec le niveau des bots présents.</li><li><b>XP, points de saison et jetons :</b> les mêmes que dans les autres modes (voir « Gains à gagner »).</li><li><b>Ligues :</b> Bronze, Argent (100 points), Or (250), Platine (450), Diamant (700), Champions (1000). Chaque montée donne des jetons (promotion). On ne perd jamais de points.</li></ul></div></details>
     <details class="hs"><summary>🤖 Niveaux des bots</summary><div><ul><li><b>Facile</b> : se souvient mal des cartes et joue souvent au hasard.</li><li><b>Moyen</b> : retient une bonne partie des cartes.</li><li><b>Difficile</b> : retient toutes les cartes vues et joue vite.</li><li><b>Très dur</b> : retient tout et réfléchit à ses coups.</li></ul></div></details>
     <details class="hs"><summary>🏆 Mode Tournoi</summary><div><p>Dans « Créer une partie », touche « Tournoi », choisis 3, 5, 7 ou 10 manches, puis « Tournoi solo » ou « Tournoi en équipe ». Dans le salon, invite tes amis ou ajoute des bots. <b>Le plus de victoires</b> : on joue toutes les manches, le meilleur gagne ; en cas d'égalité, une manche décisive est jouée. <b>Manches gagnantes</b> : le premier qui gagne ce nombre de manches remporte le tournoi.</p><p>Après chaque manche, l'hôte touche « Manche suivante ». S'il quitte, le tournoi s'arrête.</p></div></details>
       <h4 class="hcat">🌐 Jouer avec les amis</h4>
     <details class="hs"><summary>🌐 Jouer en ligne</summary><div><ul><li>« Créer une partie » donne un code. Invite avec le lien, WhatsApp, le QR code ou un ami.</li><li>L'<b>hôte doit garder le jeu ouvert</b> pendant toute la partie.</li><li>Après une coupure, le jeu essaie de te reconnecter tout seul. Si tu es parti trop longtemps, rejoins avec le même code.</li></ul></div></details>
     <details class="hs"><summary>👥 Amis</summary><div><p>Touche l'icône amis en haut à droite de l'accueil, puis « Ajouter un ami » : envoie ton code à ton ami, ou entre le sien. Il accepte, et tu peux l'inviter directement. Touche un ami pour voir son profil. Vous devez avoir tous les deux le jeu ouvert. Pas de compte à créer.</p></div></details>
     <h4 class="hcat">🏆 Gagner et débloquer</h4>
-    <details class="hs"><summary>🏅 Trophées et quêtes</summary><div><ul><li>Les <b>trophées</b> montrent tes progrès : bronze, argent, or, coupe. Les grands trophées donnent des jetons (1, 2, 4 ou 10).</li><li>Les <b>trophées du jour</b> et de la semaine donnent des jetons et des points.</li><li>Les <b>quêtes bonus</b> donnent surtout des points de niveau.</li><li>Les points font monter ton <b>niveau</b>, qui débloque des titres.</li><li>Touche le petit « ? » d'une catégorie pour savoir à quoi elle sert.</li></ul></div></details>
-    <details class="hs"><summary>🎁 Coffres et jetons</summary><div><ul><li><b>Trophées :</b> les grands donnent 1, 2, 4 ou 10 🪙.</li><li><b>Trophées du jour et de la semaine :</b> ils donnent aussi des jetons.</li><li><b>Coffres :</b> 3 victoires d'affilée = 10 🪙, et toutes les 10 victoires = 25 🪙. Les deux peuvent tomber en même temps. Une défaite remet la série à zéro.</li><li>À la fin de la partie, touche « Ouvre ton coffre ». La progression vers le prochain coffre est affichée sur cet écran.</li><li><b>Mode Équipes :</b> chaque partie donne des jetons, même perdue.</li></ul></div></details>
+    <details class="hs"><summary>🏅 Trophées et quêtes</summary><div><ul><li>Les <b>trophées</b> montrent tes progrès : bronze, argent, or, coupe. Les grands trophées donnent des jetons (1, 2, 4 ou 10).</li><li>Les <b>trophées du jour</b> et de la semaine donnent des jetons et des points.</li><li><b>Mes exploits &gt; Défis</b> : 5 défis du jour et 100 défis de saison. <b>Trophées &gt; Saison</b> : 20 trophées chaque mois.</li><li>Les <b>quêtes bonus</b> donnent surtout des points de niveau.</li><li>Les points font monter ton <b>niveau</b>, qui débloque des titres.</li><li>Touche le petit « ? » d'une catégorie pour savoir à quoi elle sert.</li></ul></div></details>
+    <details class="hs"><summary>🎁 Coffres et jetons</summary><div><ul><li><b>Trophées :</b> les grands donnent 1, 2, 4 ou 10 🪙.</li><li><b>Trophées du jour et de la semaine :</b> ils donnent aussi des jetons.</li><li><b>Coffres :</b> 3 victoires d'affilée = 10 🪙, et toutes les 10 victoires = 25 🪙. Les deux peuvent tomber en même temps. Une défaite remet la série à zéro. Les coffres demandent 2 vraies personnes dans la partie.</li><li>À la fin de la partie, touche « Ouvre ton coffre ». La progression vers le prochain coffre est affichée sur cet écran.</li><li><b>Parties :</b> contre des bots seuls, +1 XP. À 2 vraies personnes : victoire 30 XP, 30 points, 8 🪙 ; défaite 10, 10, 4. À 3 ou plus : 40, 40, 12 ; défaite 15, 15, 6. Il faut finir la partie.</li></ul></div></details>
     <details class="hs"><summary>💎 Raretés et boutique</summary><div><p>Les jetons 🪙 se gagnent en jouant, jamais avec de l'argent. Dans la boutique, touche un objet puis « Débloquer ».</p><ul><li><b>Personnages</b>, du moins cher au plus cher : Offert, Commun (40), Peu commun (75), Atypique (120), Rare (350), Super rare (550), Épique (800), Élite (1150), Ultra rare (1600), Légendaire (3000). Les prix montent un peu à chaque achat.</li><li><b>Auras, cadres, danses, compagnons</b> : Ultra rare ou Légendaire, de 700 à 2000 jetons. Ils ne changent rien au jeu.</li><li><b>Personnages secrets</b> : pas à vendre, il faut remplir leur défi.</li><li><b>Coffres</b> : 3 victoires d'affilée = 10 jetons ; toutes les 10 victoires = 25 jetons.</li></ul></div></details>
     <details class="hs"><summary>✨ Porter tes objets</summary><div><ul><li>Ouvre la <b>Boutique</b> et choisis un onglet : Persos, Auras, Cadres, Danses ou Compagnons.</li><li>Touche un objet que tu possèdes pour le porter. Touche-le encore pour l'enlever. Pour un personnage, touche-le pour le choisir.</li><li>La danse se voit quand tu gagnes.</li><li>Dans « Mon profil » : boutons Titres, Cadres et Persos secrets pour choisir ce que tu affiches.</li></ul></div></details>
     <h4 class="hcat">⚙️ Réglages et profil</h4>
@@ -166,14 +169,14 @@
     <details class="hs"><summary>💾 Garder mon profil</summary><div><ul><li>Ton profil est enregistré <b>sur ce téléphone</b>. Pas de compte.</li><li>Dans « Mon profil » > « Sauvegarde par code » : « Exporter mon code », puis garde ce code.</li><li>Sur un autre téléphone : « Importer un code », colle-le, vérifie, puis « Remplacer mon profil ».</li><li>Le code contient ton profil, tes trophées, tes records et tes réglages. Il ne contient pas ta liste d'amis.</li><li>Si tu effaces les données du navigateur, le profil est perdu : exporte ton code avant.</li></ul></div></details>
     <h4 class="hcat">🛠️ Problèmes</h4>
     <details class="hs"><summary>🛠️ Ça ne marche pas ?</summary><div><ul><li><b>« Partie introuvable » :</b> vérifie le code. L'hôte doit garder le jeu ouvert. Sinon, essaie un autre réseau (Wi-Fi ou 4G).</li><li><b>Pas de musique :</b> regarde le bouton 🎵 (🔇 = coupée), puis Réglages > Musique et volume. Touche l'écran une fois.</li><li><b>Changer de nom ou de personnage :</b> « Mon profil » > « Nom et personnage ».</li><li><b>Le jeu rame :</b> active Réglages > Mode économie ou Sans animations.</li><li><b>Ancienne version affichée :</b> ferme le jeu complètement puis rouvre-le avec internet.</li><li><b>Autre problème :</b> touche « Signaler un bug » ci-dessous (ou 🐞 sur l'accueil).</li></ul></div></details>
-    <button id="btn-bug" class="big ghost small" type="button" style="margin-top:8px">🐞 Signaler un bug</button>
       <button id="help-ok" class="big neon small" type="button">Compris</button>
   </div></div>
   <div id="bugm" class="modal hidden"><div class="sheet setsheet bugsheet">
     <h3>🐞 Signaler un bug</h3>
     <label class="buglab" for="bug-desc">Que s'est-il passé ?</label>
     <textarea id="bug-desc" rows="3" maxlength="600" placeholder="Ex. : le jeu s'est bloqué après un trio"></textarea>
-    <button id="bug-send" class="big neon small" type="button">📤 Envoyer à un ami (WhatsApp, SMS…)</button>
+    <button id="bug-mail" class="big neon small" type="button">📧 Envoyer par e-mail</button>
+    <button id="bug-send" class="big ghost small" type="button">📤 Partager (WhatsApp, SMS…)</button>
     <button id="bug-copy" class="big ghost small" type="button">📋 Copier le rapport</button>
     <p id="bug-msg" class="tdesc" role="status">Rien n'est envoyé tout seul : tu choisis à qui.</p>
     <details class="hs"><summary>Voir le rapport</summary><div><textarea id="bug-txt" readonly rows="7"></textarea></div></details>
@@ -196,38 +199,39 @@
   <div id="shop" class="modal hidden"></div>
   <div id="toast"></div>
 </div>
-<script src="peerjs.min.js?v=72"></script>
-<script src="cards.js?v=72"></script>
-<script src="chars2.js?v=72"></script>
-<script src="logo.js?v=72"></script>
-<script src="cos.js?v=72"></script>
-<script src="home2.js?v=72"></script>
-<script src="i18n.js?v=72"></script>
-<script src="prefs.js?v=72"></script>
-  <script src="themes2.js?v=72"></script>
-<script src="game.js?v=72"></script>
-<script src="fx.js?v=72"></script>
-<script src="music.js?v=72"></script>
+<script src="peerjs.min.js?v=1.1"></script>
+<script src="cards.js?v=1.1"></script>
+<script src="chars2.js?v=1.1"></script>
+<script src="logo.js?v=1.1"></script>
+<script src="cos.js?v=1.1"></script>
+<script src="home2.js?v=1.1"></script>
+<script src="i18n.js?v=1.1"></script>
+<script src="prefs.js?v=1.1"></script>
+  <script src="themes2.js?v=1.1"></script>
+<script src="game.js?v=1.1"></script>
+<script src="fx.js?v=1.1"></script>
+<script src="music.js?v=1.1"></script>
 <script>window.TPSet && TPSet.apply();</script>
-  <script src="themes3.js?v=72"></script>
-  <script src="themes4.js?v=72"></script>
-  <script src="vic.js?v=72"></script>
-  <script src="ending.js?v=72"></script>
-  <script src="friends.js?v=72"></script>
-<script src="intro.js?v=72"></script>
-<script src="qr.js?v=72"></script>
-  <script src="tuto.js?v=72"></script>
-  <script src="trophies.js?v=72"></script>
-  <script src="profile.js?v=72"></script>
-  <script src="expert.js?v=72"></script>
-  <script src="shop.js?v=72"></script>
-  <script src="titles.js?v=72"></script>
-  <script src="season.js?v=72"></script>
-  <script src="defis.js?v=72"></script>
-  <script src="team.js?v=72"></script>
-  <script src="tour.js?v=72"></script>
-  <script src="net.js?v=72"></script>
-<script src="app.js?v=72"></script>
-<script src="ui61.js?v=72"></script>
+  <script src="themes3.js?v=1.1"></script>
+  <script src="themes4.js?v=1.1"></script>
+  <script src="vic.js?v=1.1"></script>
+  <script src="ending.js?v=1.1"></script>
+  <script src="friends.js?v=1.1"></script>
+<script src="intro.js?v=1.1"></script>
+<script src="qr.js?v=1.1"></script>
+  <script src="tuto.js?v=1.1"></script>
+  <script src="trophies.js?v=1.1"></script>
+  <script src="profile.js?v=1.1"></script>
+  <script src="expert.js?v=1.1"></script>
+  <script src="shop.js?v=1.1"></script>
+  <script src="titles.js?v=1.1"></script>
+  <script src="seasonq.js?v=1.1"></script>
+  <script src="season.js?v=1.1"></script>
+  <script src="defis.js?v=1.1"></script>
+  <script src="team.js?v=1.1"></script>
+  <script src="tour.js?v=1.1"></script>
+  <script src="net.js?v=1.1"></script>
+<script src="app.js?v=1.1"></script>
+<script src="ui61.js?v=1.1"></script>
 </body>
 </html>

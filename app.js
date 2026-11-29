@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '72';
+  const VERSION = '1.1';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
@@ -107,6 +107,8 @@
   };
   if (window.TPFriends) TPFriends.init({ av: (n, x) => av(n, x), esc, toast, get: () => profile, edit: openProfile, busy: () => !!(G && G.phase !== 'over' && G.phase !== 'idle'), room: () => (net && room && room.online && !$('#room').classList.contains('hidden') ? room.code : ''), create: () => $('#btn-online').click(), join: (c) => { document.querySelectorAll('.modal:not(.hidden)').forEach((m) => m.classList.add('hidden')); stopGame(); joinOnline(c); }, here: (c) => !!(net && room && room.code === c && (G || !$('#room').classList.contains('hidden'))) });
   if ($('#btn-friends')) $('#btn-friends').onclick = () => TPFriends.open();
+  /* v1.1 : case « Gains à gagner » avant de lancer une partie */
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#btn-create, #btn-tourney, #btn-tour')) document.querySelectorAll('[data-gains]').forEach((el) => { el.innerHTML = TPTr.gainsBox(); }); }, true);
   /* v72 : « Mes exploits » propose les trophées ou les défis */
   $('#btn-exploits').onclick = () => $('#exploits').classList.remove('hidden');
   $('#exploits').addEventListener('click', (e) => { if (e.target === $('#exploits') || e.target.closest('[data-x], .exbtn')) $('#exploits').classList.add('hidden'); });
@@ -241,7 +243,15 @@
     const old = () => { box.closest('details').open = true; box.focus(); box.select(); box.setSelectionRange(0, box.value.length); let done = false; try { done = document.execCommand('copy'); } catch (e) {} if (done) ok(); else bugMsg('Copie impossible ici : appuie longtemps sur le rapport puis « Copier ».'); };
     try { navigator.clipboard.writeText(box.value).then(ok, old); } catch (e) { old(); }
   };
-  $('#btn-bug').onclick = bugOpen; $('#btn-bug2').onclick = bugOpen;
+  $('#btn-bug2').onclick = bugOpen;
+  /* v1.1 : ouvre l'application mail avec le message prêt ; le joueur appuie lui-même sur Envoyer */
+  const BUG_MAIL = 'mazetquentinmiji@gmail.com';
+  $('#bug-mail').onclick = () => {
+    bugFill(); const full = $('#bug-txt').value, cut = full.length > 1500 ? full.slice(0, 1500) + '\n[… rapport coupé : le rapport complet est copié, colle-le ici]' : full;
+    try { navigator.clipboard.writeText(full).catch(() => {}); } catch (e) {}
+    const a = document.createElement('a'); a.href = 'mailto:' + BUG_MAIL + '?subject=' + encodeURIComponent('Bug Tripote Party v' + VERSION) + '&body=' + encodeURIComponent(cut); document.body.appendChild(a); a.click(); a.remove();
+    bugMsg('Ton application mail s\'ouvre : appuie sur Envoyer. Sinon, écris à ' + BUG_MAIL + ' et colle le rapport.');
+  };
   $('#bug-desc').addEventListener('input', bugFill);
   $('#bug-copy').onclick = bugCopy;
   $('#bug-send').onclick = () => { bugFill(); if (!navigator.share) { bugCopy(); return; } navigator.share({ title: 'Bug Tripote Party', text: $('#bug-txt').value }).catch((e) => { if (!e || e.name !== 'AbortError') bugCopy(); }); };
@@ -294,6 +304,7 @@
     room.players.push({ id: 'bot' + c.n, name: c.name, avatar: c.n, bot: true, lvl: botLevel });
   }
   function drawRoom() {
+    { const gb = $('#gains-room'); if (gb && window.TPTr) gb.innerHTML = TPTr.gainsBox(room.players.filter((p) => !p.bot).length); }
     drawAnimals();
     { const h2 = $('#room h2'); if (h2) h2.textContent = !room.tour ? 'Salon' : room.mode === 'teams' ? '🏆 Tournoi en équipe' : '🏆 Tournoi solo'; const ro = $('.roomopts'); if (ro) ro.classList.toggle('three', !!room.tour); }
     $('#room-code').textContent = room.code;
@@ -432,9 +443,9 @@
       const won = tw != null ? me.team === tw : (p && p.id === 'me');
       const others = G.players.filter((x) => x.id !== me.id && !(tw != null && x.team === me.team));
       const bot = (room && room.players || []).find((x) => x.bot);
-      const res = TPTr.game({ won: !!won, team: tw != null, players: G.players.length, dur: gameT0 ? (Date.now() - gameT0) / 1000 : 0, online: role !== 'local', host: role === 'host', theme: curTheme(), lv: role === 'local' ? botLevel : (bot && bot.lvl) || botLevel, comeback: !!won && gBehind, myTrios: me.trios || [], oppMax: Math.max.apply(null, [0].concat(others.map((x) => (x.trios || []).length))), flips: gFlips, misses: gMiss, exp: gEx, tour: tourInfo(p, tw) });
-      teamRes = null; try { if (tw != null && window.TPTeam) { teamRes = TPTeam.finish(G, { lv: role === 'local' ? botLevel : (bot && bot.lvl) || botLevel }); if (teamRes) teamRes.fresh.forEach((t) => res.push(t)); } } catch (e) { LOG.f('équipe ' + e.message); }
-      chestN = 0; if (window.TPEnd && TPTr.bonus) { const st = TPTr.get(); chestN = TPEnd.reward(!!won, st.cur, st.wins); if (chestN) chestN = TPTr.bonus(chestN); }
+      const res = TPTr.game({ won: !!won, team: tw != null, players: G.players.length, humans: G.players.filter((x) => !x.bot).length, dur: gameT0 ? (Date.now() - gameT0) / 1000 : 0, online: role !== 'local', host: role === 'host', theme: curTheme(), lv: role === 'local' ? botLevel : (bot && bot.lvl) || botLevel, comeback: !!won && gBehind, myTrios: me.trios || [], oppMax: Math.max.apply(null, [0].concat(others.map((x) => (x.trios || []).length))), flips: gFlips, misses: gMiss, exp: gEx, tour: tourInfo(p, tw) });
+      teamRes = null; try { if (tw != null && window.TPTeam) { teamRes = TPTeam.finish(G, { humans: G.players.filter((x) => !x.bot).length, lv: role === 'local' ? botLevel : (bot && bot.lvl) || botLevel }); if (teamRes) teamRes.fresh.forEach((t) => res.push(t)); } } catch (e) { LOG.f('équipe ' + e.message); }
+      chestN = 0; if (window.TPEnd && TPTr.bonus && G.players.filter((x) => !x.bot).length >= 2) { const st = TPTr.get(); chestN = TPEnd.reward(!!won, st.cur, st.wins); if (chestN) chestN = TPTr.bonus(chestN); }
       drawChip(); return res;
     } catch (e) { return []; }
   }
@@ -976,10 +987,11 @@
       '<div class="vcrown">' + look2.crown + '</div>' +
       '<div class="vtitle' + (title.length > 11 ? ' long' : '') + '" aria-label="' + title + '">' + title.split(' ').map((w, wi) => '<span class="vw">' + Array.from(w).map((l, i) => '<b style="animation-delay:' + (.5 + (wi * 6 + i) * .06) + 's">' + l + '</b>').join('') + '</span>').join(' ') + '</div>' + (look2.line ? '<p class="vline">' + look2.line + '</p>' : '') +
       '<div class="vname">' + (tw != null ? (win ? 'Bravo, ton équipe ' + TM[tw].e + ' a gagné !' : 'L\'équipe ' + TM[tw].e + ' ' + TM[tw].n + ' remporte la partie') : (win ? 'Bravo, c\'est toi !' : esc(p.name) + ' remporte la partie')) + '</div>' +
-      '<p class="vsub">' + (allT.includes(7) ? 'Trio de 7 : victoire immédiate !' : (tw != null ? '3 trios pour l\'équipe' : '3 trios réussis')) + '</p>' + TPTour.html(tour) + '<div class="vtrios">' + trios + '</div>' + podHtml + (window.TPEnd ? TPEnd.chest(teamChest) + (window.TPTr ? TPEnd.progress(TPTr.get().cur, TPTr.get().wins) : '') : '') + (tw != null && window.TPTeam ? TPTeam.endHtml(teamRes) : '') +
+      '<p class="vsub">' + (allT.includes(7) ? 'Trio de 7 : victoire immédiate !' : (tw != null ? '3 trios pour l\'équipe' : '3 trios réussis')) + '</p>' + TPTour.html(tour) + '<div class="vtrios">' + trios + '</div>' + podHtml + (window.TPEnd ? TPEnd.chest(teamChest) + (window.TPTr && G.players.filter((x) => !x.bot).length >= 2 ? TPEnd.progress(TPTr.get().cur, TPTr.get().wins) : '') : '') + (tw != null && window.TPTeam ? TPTeam.endHtml(teamRes) : '') +
       (function () { try {
         const dur = gameT0 ? Math.round((Date.now() - gameT0) / 1000) : 0;
-        return (window.TPTr && TPTr.lastXp && TPTr.lastXp() ? '<p class="pxp' + (TPTr.lastXp() < 0 ? ' neg' : '') + '">' + (TPTr.lastXp() > 0 ? '+' : '−') + Math.abs(TPTr.lastXp()) + ' points de niveau</p>' : '') + (window.TPEnd && tw == null ? TPEnd.titles(ranked, nm) : '') + (tw == null && ranked.length > 3 ? '<div class="vrank">' + ranked.slice(3).map((x, i) => '<div class="vr' + (x.id === 'me' ? ' mine' : '') + '" style="animation-delay:' + (1.8 + i * .12) + 's"><span class="vm">' + rank(x, i + 3) + '</span><span class="va">' + face(x) + '</span><b' + (x.id === 'me' ? '' : ' translate="no"') + '>' + nm(x) + '</b><em>' + (x.trios || []).length + ' trio' + ((x.trios || []).length > 1 ? 's' : '') + ' · ' + x.hand.length + ' carte' + (x.hand.length > 1 ? 's' : '') + '</em></div>').join('') + '</div>' : '') +
+        const lg = window.TPTr && TPTr.lastGain && TPTr.lastGain();
+        return (lg ? '<p class="pxp">+' + lg.xp + ' XP' + (lg.pts ? ' · +' + lg.pts + ' pts de saison' : '') + (lg.tk ? ' · +' + lg.tk + ' 🪙' : '') + (lg.humans < 2 ? '<small>Avec 2 vraies personnes, tu gagnes plus.</small>' : '') + '</p>' : '') + (window.TPEnd && tw == null ? TPEnd.titles(ranked, nm) : '') + (tw == null && ranked.length > 3 ? '<div class="vrank">' + ranked.slice(3).map((x, i) => '<div class="vr' + (x.id === 'me' ? ' mine' : '') + '" style="animation-delay:' + (1.8 + i * .12) + 's"><span class="vm">' + rank(x, i + 3) + '</span><span class="va">' + face(x) + '</span><b' + (x.id === 'me' ? '' : ' translate="no"') + '>' + nm(x) + '</b><em>' + (x.trios || []).length + ' trio' + ((x.trios || []).length > 1 ? 's' : '') + ' · ' + x.hand.length + ' carte' + (x.hand.length > 1 ? 's' : '') + '</em></div>').join('') + '</div>' : '') +
           (dur ? '<p class="vstat">⏱ Partie de ' + Math.floor(dur / 60) + ' min ' + (dur % 60) + ' s · ' + G.players.length + ' joueurs</p>' : '');
       } catch (e) { LOG.f('fin ' + e.message); return ''; } })() +
       (fresh.length ? '<div class="vtro">' + fresh.slice(0, 2).map((t) => '<span>' + TPTr.tiers[t.tier][1] + ' Trophée : <b>' + t.name + '</b></span>').join('') + (fresh.length > 2 ? '<span>🏅 +' + (fresh.length - 2) + ' autres trophées (menu 🏅)</span>' : '') + '</div>' : '') +
