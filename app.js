@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '42';
+  const VERSION = '43';
   const $ = (s) => document.querySelector(s);
   const CH = window.CARDS, XCH = window.XCHARS || [], ALL = CH.concat(XCH);
   const SEATS = {
@@ -25,11 +25,26 @@
     clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800);
   }
   /* Sauvegarde de reprise : si le téléphone ferme l'appli (écran verrouillé longtemps), on retrouve sa place dans la partie. */
+  /* Journal de bord (v43) : garde les 150 derniers événements pour comprendre un bug */
+  const LOG = (function () {
+    let a = []; try { a = JSON.parse(localStorage.getItem('tp_log') || '[]'); } catch (e) {}
+    const save = () => { try { localStorage.setItem('tp_log', JSON.stringify(a.slice(-150))); } catch (e) {} };
+    const f = (m) => { const d = new Date(); a.push(d.toTimeString().slice(0, 8) + ' ' + String(m).slice(0, 160)); if (a.length > 150) a.shift(); save(); };
+    window.addEventListener('error', (e) => f('ERREUR ' + e.message + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno));
+    window.addEventListener('unhandledrejection', (e) => f('PROMESSE ' + (e.reason && (e.reason.message || e.reason))));
+    document.addEventListener('visibilitychange', () => f('page ' + document.visibilityState));
+    window.addEventListener('pagehide', () => f('pagehide'));
+    window.addEventListener('offline', () => f('hors-ligne')); window.addEventListener('online', () => f('en ligne'));
+    let nav = ''; try { nav = (performance.getEntriesByType('navigation')[0] || {}).type; } catch (e) {}
+    f('--- ouverture v' + VERSION + ' (' + nav + ') ' + (navigator.userAgent.match(/(Android|iPhone|Windows|Mac|Linux)[^;)]*/) || [''])[0]);
+    return { f, text: () => a.join('\n') };
+  })();
+  window.TPLOG = LOG;
   const BK = { get() { try { return JSON.parse(localStorage.getItem('tp_bk') || 'null'); } catch (e) { return null; } }, put(o) { try { localStorage.setItem('tp_bk', JSON.stringify(o)); } catch (e) {} } };
   try { if (!sessionStorage.getItem('tp_tok')) { const b = BK.get(); if (b && b.tok && Date.now() - b.ts < 20 * 60 * 1000) { sessionStorage.setItem('tp_tok', b.tok); if (b.tp_sess) sessionStorage.setItem('tp_sess', JSON.stringify(b.tp_sess)); if (b.tp_host) sessionStorage.setItem('tp_host', JSON.stringify(b.tp_host)); } } } catch (e) {}
   let netGen = 0; let myToken = ''; try { myToken = sessionStorage.getItem('tp_tok') || ''; } catch (e) {} if (!myToken) { myToken = Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem('tp_tok', myToken); } catch (e) {} }
   const ssGet = (k) => { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } }, ssSet = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (k === 'tp_sess' || k === 'tp_host') { const b = BK.get() || {}; b.tok = myToken; b.ts = Date.now(); if (v == null) delete b[k]; else b[k] = v; BK.put(b); } };
-  function show(id) { if (id === 'home' && window.TPsetTheme && (document.documentElement.dataset.theme || 'neon') !== (function () { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } })()) window.TPsetTheme(function () { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } }(), true); document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('hidden', s.id !== id)); if (window.TPMusic) TPMusic.set(id === 'table' ? 'game' : 'menu'); }
+  function show(id) { LOG.f('écran ' + id + (G ? ' (partie ' + G.phase + ')' : '')); if (id === 'home' && window.TPsetTheme && (document.documentElement.dataset.theme || 'neon') !== (function () { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } })()) window.TPsetTheme(function () { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } }(), true); document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('hidden', s.id !== id)); if (window.TPMusic) TPMusic.set(id === 'table' ? 'game' : 'menu'); }
 
   /* ---------- Profil ---------- */
   function drawChip() {
@@ -143,6 +158,7 @@
   showStats();
   $('#btn-help').onclick = () => $('#help').classList.remove('hidden');
   $('#help-ok').onclick = () => $('#help').classList.add('hidden');
+  $('#btn-bug').onclick = () => { const t = LOG.text(); const box = $('#bug-txt'); box.value = t; box.classList.remove('hidden'); box.select(); try { navigator.clipboard.writeText(t).then(() => toast('Rapport copié : colle-le dans la discussion')); } catch (e) { toast('Sélectionne le texte et copie-le'); } };
   $('#help').addEventListener('click', (e) => { if (e.target.id === 'help') $('#help').classList.add('hidden'); });
   document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('button') && window.TPMusic) TPMusic.sfx('tap'); }, true);
   /* Intro cinématique : montagne enneigée, on fonce dans une grotte de glace, impact, titre + personnages */
@@ -210,7 +226,7 @@
   const mb = $('#mutebtn'); if (mb) { const ic = () => { mb.textContent = TPMusic.muted ? '🔇' : '🎵'; }; ic(); mb.onclick = () => { TPMusic.toggle(); ic(); }; }
 
   /* ---------- Table ---------- */
-  function stopGame(keepNet) { sel = null; hold = null; netGen++; if (!keepNet) { ssSet('tp_sess', null); ssSet('tp_host', null); } if (stopBg) { stopBg(); stopBg = null; } stopClock(); gen++; G = null; clearTimeout(botTimer); if (!keepNet && net) { net.close(); net = null; conns = {}; role = 'local'; } els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
+  function stopGame(keepNet) { LOG.f('stopGame' + (keepNet ? ' (garde réseau)' : '') + ' ' + String(new Error().stack).split('\n')[2].trim().slice(-40)); sel = null; hold = null; netGen++; if (!keepNet) { ssSet('tp_sess', null); ssSet('tp_host', null); } if (stopBg) { stopBg(); stopBg = null; } stopClock(); gen++; G = null; clearTimeout(botTimer); if (!keepNet && net) { net.close(); net = null; conns = {}; role = 'local'; } els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#seats').innerHTML = ''; $('#end').classList.add('hidden'); }
 
   /* role : 'local' (bots seuls), 'host' (partie en ligne, c'est moi qui fais tourner), 'guest' (invité) */
   let role = 'local', net = null, myId = null, conns = {};
@@ -293,6 +309,7 @@
       sel = null; stopClock(); render();
       if (window.TPMusic) TPMusic.sfx('stage');
       const who = d.pid === 'me' ? 'Tu' : d.name;
+      LOG.f('trio ' + d.num + ' par ' + who);
       trioStage(d, who, () => { confetti(); window.playTrio(d.num, who, () => { if (role !== 'guest' && G) G.resume(); }, d.count); });
     },
     win(p) { stopClock(); addStats(p); if (window.TPMusic) TPMusic.sfx('win'); endScreen(p); }
@@ -367,6 +384,7 @@
   /* Invité : applique ce que l'hôte envoie */
   function guestEvent(m) {
     if (m.t === 'start') {
+      LOG.f('invité: start' + (m.rj ? ' reprise' : ''));
       if (m.th) setTheme(m.th, true);
       gen++; els.clear(); $('#center').innerHTML = ''; $('#hand').innerHTML = ''; $('#end').classList.add('hidden'); role = 'guest'; hold = [];
       const my = gen;
@@ -392,7 +410,9 @@
   }
   function hostData(c, d) {
           if (d.t === 'hello') {
-            const ex = d.token && room.players.find((x) => x.tok === d.token);
+            let ex = d.token && room.players.find((x) => x.tok === d.token);
+            if (!ex && G && G.phase !== 'idle' && G.phase !== 'over') ex = room.players.find((x) => x.tok && x.id !== 'me' && x.name === String(d.name || 'Joueur').slice(0, 14) && (!conns[x.id] || !conns[x.id].open));
+            LOG.f('hôte: hello de ' + d.name + (ex ? ' (reprise)' : ' (nouveau)'));
             if (ex) {
               const old = conns[ex.id]; conns[ex.id] = c; c.__id = ex.id; clearTimeout(ex.__t); ex.bot = false;
               if (old && old !== c) { try { old.close(); } catch (e) {} }
@@ -418,6 +438,7 @@
           }
         }
   function hostClose(c) {
+    LOG.f('hôte: lien coupé avec ' + (c && c.__id));
           const id = c.__id; if (!id || conns[id] !== c) return;
           delete conns[id];
           const p = room.players.find((x) => x.id === id);
@@ -449,22 +470,24 @@
     netGen++; const mine = netGen;
     if (!retry) { rcTries = 0; toast('Connexion…'); }
     net = window.Net.join(code, {
-      open() { rcTries = 0; ssSet('tp_sess', { code, ts: Date.now() }); net.send({ t: 'hello', name: profile.name, avatar: profile.av, token: myToken, has: !!G && !!$('#table') && !$('#table').classList.contains('hidden') }); },
+      open() { LOG.f('invité: connecté (essai ' + rcTries + ')'); rcTries = 0; ssSet('tp_sess', { code, ts: Date.now() }); net.send({ t: 'hello', name: profile.name, avatar: profile.av, token: myToken, has: !!G && !!$('#table') && !$('#table').classList.contains('hidden') }); },
       data(m) {
         if (mine !== netGen) return; lastRx = Date.now(); lastCode = code;
-        if (m.t === 'full') { toast(m.why); netGen++; net.close(); return; }
+        if (m.t === 'full') { LOG.f('refusé: ' + m.why); toast(m.why); netGen++; net.close(); return; }
         if (m.t === 'chat') { showChat(m); return; }
         if (m.t === 'room') { if (m.th) setTheme(m.th, true); if (G && m.t === 'room' && !$('#table').classList.contains('hidden')) return; room = { code: m.code, online: true, guest: true, players: m.players.map((p, i) => ({ id: 'r' + i, name: p.name, avatar: p.avatar, bot: p.bot, lvl: p.lvl })), you: m.you }; drawRoom(); show('room'); return; }
         guestEvent(m);
       },
       close() {
+        LOG.f('invité: lien coupé');
         if (mine !== netGen) return;
         if (!(role === 'guest' || (room && room.guest))) return;
         if (rcTries >= 40) { toast('Connexion perdue : touche ✕ pour quitter'); return; }
         if (rcTries === 0) toast('Connexion perdue… je me reconnecte');
         rcTries++; setTimeout(() => { if (mine === netGen) joinOnline(code, true); }, rcTries < 6 ? 1500 : 3500);
       },
-      error() {
+      error(e) {
+        LOG.f('invité: erreur ' + (e && e.type));
         if (mine !== netGen) return;
         if (retry && rcTries < 40) { rcTries++; setTimeout(() => { if (mine === netGen) joinOnline(code, true); }, rcTries < 6 ? 2000 : 3500); return; }
         toast('Partie introuvable (code ou connexion bloquée)');
