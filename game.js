@@ -130,7 +130,11 @@
       // Les cartes identiques déjà dans la main du joueur comptent dans le trio.
       const same = r.filter((x) => x.card.num === num).length;
       const own = this.ownRun(me, num).length;
-      if (same + own >= 3) { this.trio(num); return true; }
+      if (same + own >= 3) {
+        const d = this.opts.trioMs | 0;
+        if (d > 0) { this.disarm(); this.phase = 'resolving'; setTimeout(() => { if (this.phase === 'resolving' && this.revealed.length) this.trio(num); }, d); } else this.trio(num);
+        return true;
+      }
       if (n >= 2 && r[n - 1].card.num !== r[n - 2].card.num) { this.mismatch(); return true; }
       // Plus aucune carte jouable : le tour s'arrête.
       if (!this.legalMoves(pid).length) this.mismatch();

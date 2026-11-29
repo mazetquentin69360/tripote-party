@@ -1082,3 +1082,35 @@ html.slow .card.pick{animation:none}
 html.slow .card.flipping{filter:none}
 #table.dealing .zlab{opacity:0!important;animation:none!important}
 .deckcap{white-space:nowrap}
+
+/* v36 : choix parmi 40 personnages */
+#pf-avatars{max-height:46vh;overflow-y:auto;padding:2px;-webkit-overflow-scrolling:touch}
+.avatars button{line-height:1.1;font-size:10px}
+
+/* ===== v37 : table LES ENFERS ===== */
+html[data-theme=hell]{--bk1:#dc2626;--bk2:#2b0505;--emb:"🔥";--glow:#ff5a1f}
+html[data-theme=hell] #table{background:radial-gradient(90% 55% at 50% 100%,#ff4d1a66,transparent 65%),radial-gradient(70% 40% at 50% 0%,#7f1d1d88,transparent 70%),linear-gradient(180deg,#120104 0%,#2a0606 45%,#5c0f06 100%)!important}
+html[data-theme=hell] .felt{background:radial-gradient(ellipse at 50% 55%,rgba(58,13,13,.62) 0%,rgba(28,5,5,.7) 70%,rgba(10,2,2,.82) 100%)!important;box-shadow:0 0 0 3px #ef4444,0 0 0 6px #1a0303,0 0 44px 10px #ff4d1a99,inset 0 0 60px #000a!important;animation:hfelt 2.4s ease-in-out infinite alternate}
+@keyframes hfelt{from{box-shadow:0 0 0 3px #ef4444,0 0 0 6px #1a0303,0 0 30px 6px #ff4d1a77,inset 0 0 60px #000a}to{box-shadow:0 0 0 3px #fb923c,0 0 0 6px #1a0303,0 0 58px 14px #ff4d1aaa,inset 0 0 60px #000a}}
+html[data-theme=hell] .face.cback i{background:radial-gradient(circle at 35% 30%,#fecaca,#b91c1c 60%,#450a0a)!important;box-shadow:0 0 0 1.2cqw #7f1d1d,0 0 14px #ff4d1a!important}
+html[data-theme=hell] .face.cback i::after{color:#450a0a!important}
+html[data-theme=hell] .face.front{box-shadow:0 0 0 2px #ef444477}
+.hsun{position:absolute;left:50%;top:-8%;width:78vw;max-width:340px;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#ff7a3a 0%,#dc2626 35%,#7f1d1d 62%,transparent 72%);opacity:.55;animation:hsn 4s ease-in-out infinite alternate;z-index:0}
+@keyframes hsn{from{transform:translateX(-50%) scale(.95);opacity:.45}to{transform:translateX(-50%) scale(1.05);opacity:.7}}
+.hglow{position:absolute;inset:0;background:radial-gradient(60% 30% at 20% 70%,#ff4d1a22,transparent 70%),radial-gradient(60% 30% at 85% 45%,#fb923c1f,transparent 70%);animation:hgl 3s ease-in-out infinite alternate}
+@keyframes hgl{from{opacity:.5}to{opacity:1}}
+.hrocks{position:absolute;left:0;right:0;bottom:0;width:100%;height:24%;z-index:0}
+.lava{position:absolute;left:0;right:0;bottom:0;height:16%;background:linear-gradient(0deg,#ff4d1a,#dc262655 55%,transparent);animation:lv 2.2s ease-in-out infinite alternate}
+@keyframes lv{from{opacity:.6}to{opacity:1}}
+.em{bottom:-4%;color:#ffb347;text-shadow:0 0 8px #ff6a1a,0 0 14px #ef4444;animation:emr linear infinite;opacity:0}
+@keyframes emr{0%{transform:translate(0,0);opacity:0}12%{opacity:.95}100%{transform:translate(24px,-108vh);opacity:0}}
+.imp{left:-10%;font-size:26px;animation:batf 15s linear infinite;filter:drop-shadow(0 0 8px #ff4d1a);opacity:.9}
+.flm{bottom:-2%;filter:drop-shadow(0 0 10px #ff6a1a);transform-origin:50% 100%;animation:flmk .9s ease-in-out infinite alternate}
+@keyframes flmk{from{transform:scale(1,.9) rotate(-3deg)}to{transform:scale(1.08,1.15) rotate(3deg)}}
+.trd{font-size:42px;opacity:.55;filter:drop-shadow(0 0 8px #ef4444)}.trd.t2{transform:scaleX(-1)}
+.skl{font-size:26px;opacity:.8;filter:drop-shadow(0 0 8px #ff4d1a);animation:flick 1.6s ease-in-out infinite alternate}.skl.s2{animation-delay:-.8s}
+.gate{font-size:34px;opacity:.45}.gate.g2{transform:scaleX(-1)}
+html.lite .em:nth-child(n+22){display:none}
+html.slow .hsun,html.slow .hglow{animation:none}
+html[data-theme=hell] .felt::before{background:conic-gradient(from var(--ang,0deg),#ff4d1a,#fbbf24,#dc2626,#7f1d1d,#ff4d1a)!important}
+html[data-theme=hell] .felt{background:radial-gradient(ellipse at 50% 55%,rgba(58,13,13,.4) 0%,rgba(28,5,5,.5) 70%,rgba(10,2,2,.66) 100%)!important}

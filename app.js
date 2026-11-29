@@ -1,8 +1,8 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '35';
+  const VERSION = '37';
   const $ = (s) => document.querySelector(s);
-  const CH = window.CARDS;
+  const CH = window.CARDS, XCH = window.XCHARS || [], ALL = CH.concat(XCH);
   const SEATS = {
     1: [[50, 16]],
     2: [[25, 15], [75, 15]],
@@ -16,7 +16,7 @@
 
   const saveProfile = () => { try { localStorage.setItem('tp_profile', JSON.stringify(profile)); } catch (e) {} };
   const HAIR = ['#ececec', '#4f8a1e', '#4a2c14', '#f4f4f4', '#8a96ab', '#2a1408', '#15151c', '#d92f4a', '#b8431c', '#f2f2f2', '#3a2412', '#f2f2f2'];
-  const av = (n, x) => { const c = CH[n - 1]; x = x || ''; return '<span class="av fig ' + x + '" style="--a:' + c.a + ';--b:' + c.b + ';--hair:' + HAIR[n - 1] + '"><i class="pl"></i>' + window.charSvg(n).replace('viewBox="0 16 200 280"', 'viewBox="22 12 156 156"') + (x.indexOf('bk') >= 0 ? '<i class="nape"></i>' : '') + '<i class="arm"></i></span>'; };
+  const av = (n, x) => { const c = ALL[n - 1] || CH[0]; if (!ALL[n - 1]) n = 1; x = x || ''; return '<span class="av fig ' + x + '" style="--a:' + c.a + ';--b:' + c.b + ';--hair:' + (n > 12 ? c.hair : HAIR[n - 1]) + '"><i class="pl"></i>' + (n > 12 ? c.svg : window.charSvg(n)).replace('viewBox="0 16 200 280"', 'viewBox="22 12 156 156"') + (x.indexOf('bk') >= 0 ? '<i class="nape"></i>' : '') + '<i class="arm"></i></span>'; };
   const PEEK = ['💨', '🤮', '🐴', '🍕', '🕊️', '🎶', '⚔️', '➕', '💤', '🦆', '💰', '🍹'];
   (function crew() { const el = document.getElementById('crew'); if (el) el.innerHTML = Array.from({ length: 12 }, (_, i) => '<div class="cr" style="animation-delay:' + (-i * .45) + 's">' + av(i + 1) + '</div>').join(''); })();
   let tt = 0;
@@ -37,8 +37,8 @@
   let pendingJoin = '';
   function openProfile() {
     $('#pf-name').value = profile ? profile.name : '';
-    selAv = profile ? profile.av : 1;
-    $('#pf-avatars').innerHTML = CH.map((c) => '<button type="button" data-av="' + c.n + '" class="' + (c.n === selAv ? 'sel' : '') + '">' + av(c.n) + c.name.split(' ').pop() + '</button>').join('');
+    selAv = profile && ALL[profile.av - 1] ? profile.av : 13;
+    $('#pf-avatars').innerHTML = (XCH.length ? XCH : CH).map((c) => '<button type="button" data-av="' + c.n + '" class="' + (c.n === selAv ? 'sel' : '') + '">' + av(c.n) + c.name + '</button>').join('');
     $('#profile').classList.remove('hidden');
   }
   $('#pf-avatars').addEventListener('click', (e) => {
@@ -76,6 +76,14 @@
       fl('web', '🕸️', 'left:-6px;top:-4px') + fl('web w2', '🕸️', 'right:-6px;top:-4px') + fl('spd', '🕷️', 'left:12%') + fl('spd s2', '🕷️', 'right:16%') +
       fl('can', '🕯️', 'left:3%;top:46%') + fl('can c2', '🕯️', 'right:3%;top:40%') +
       '<span class="pk2" style="left:4%;bottom:3%">🎃</span><span class="pk2 p2" style="right:5%;bottom:3%">🎃</span><span class="pk2 p3" style="left:40%;bottom:2%">💀</span>',
+    hell: '<i class="hsun"></i><i class="hglow"></i>' +
+      SVG('hrocks', '0 0 400 120', '<path d="M0 120V70l20-30 14 24 22-44 18 40 26-20 16 34 30-46 20 38 24-24 22 30 30-52 18 40 26-18 20 30 24-40 18 36 24-10 20 28 26-34 16 30V120z" fill="#12030a"/><path d="M0 120V92q40-12 70 4t80-6 90 8 80-8 80 6V120z" fill="#ff4d1a"/><path d="M0 120V102q50-8 90 2t100-4 110 6 100-4V120z" fill="#fbbf24"/>') +
+      '<i class="lava"></i>' +
+      rep(30, (i) => fl('em', i % 4 ? '•' : '✦', 'left:' + ((i * 41) % 100) + '%;animation-delay:' + (-(i % 11) * .9) + 's;animation-duration:' + (5 + (i % 6) * 1.3) + 's;font-size:' + (8 + (i % 4) * 4) + 'px')) +
+      rep(4, (i) => fl('imp', ['😈', '👹', '👺', '🦇'][i], 'top:' + (10 + i * 13) + '%;animation-delay:' + (-i * 4.5) + 's;animation-duration:' + (13 + i * 3) + 's')) +
+      rep(9, (i) => fl('flm', '🔥', 'left:' + (i * 12 - 2) + '%;animation-delay:' + (-(i % 4) * .35) + 's;font-size:' + (26 + (i % 3) * 10) + 'px')) +
+      fl('trd', '🔱', 'left:3%;top:36%') + fl('trd t2', '🔱', 'right:3%;top:30%') + fl('skl', '💀', 'left:30%;bottom:6%') + fl('skl s2', '💀', 'right:28%;bottom:7%') +
+      fl('gate', '⛓️', 'left:2%;top:4%') + fl('gate g2', '⛓️', 'right:2%;top:4%'),
     xmas: rep(34, (i) => fl('sn2', i % 3 ? '❄' : '•', 'left:' + ((i * 37) % 100) + '%;animation-delay:' + (-(i % 9) * 1.1) + 's;animation-duration:' + (7 + (i % 5) * 1.6) + 's;font-size:' + (8 + (i % 4) * 4) + 'px')) +
       '<i class="aur"></i>' + fl('santa', '🎅🦌🦌', 'top:5%') + rep(8, (i) => fl('star', '⭐', 'left:' + (6 + i * 12) + '%;top:' + (3 + (i % 3) * 3) + '%;animation-delay:' + (i * .3) + 's;font-size:' + (10 + (i % 3) * 4) + 'px')) +
       '<div class="lights">' + rep(16, (i) => '<i style="background:' + ['#ef4444', '#22c55e', '#fde047', '#38bdf8'][i % 4] + ';animation-delay:' + (i % 4) * .4 + 's"></i>') + '</div>' +
@@ -104,7 +112,7 @@
       SVG('pines', '0 0 400 110', '<path d="M0 110V96h400v14z" fill="#f1f5f9"/><g fill="#166534"><path d="M16 98l18-44 18 44zM60 98l14-34 14 34zM300 98l16-40 16 40zM350 98l20-48 20 48z"/></g><g fill="#fff"><path d="M26 64l8-10 8 10zM310 68l6-10 6 10zM360 60l10-10 10 10z"/></g>') +
       '<span class="sn2 tree" style="left:42%;bottom:3%;font-size:34px">🏔️</span><span class="sn2 tree" style="right:3%;bottom:3%;font-size:30px">☕</span><span class="sn2 tree" style="left:5%;bottom:3%;font-size:34px">🛷</span>'
   };
-  const THN = { neon: ['🟣', 'Néon'], haunt: ['🎃', 'Maison hantée'], xmas: ['🎄', 'Noël'], easter: ['🐣', 'Pâques'], love: ['💘', 'Saint-Valentin'], beach: ['🏖️', 'Plage'], ski: ['⛷️', 'Ski'] };
+  const THN = { neon: ['🟣', 'Néon'], haunt: ['🎃', 'Maison hantée'], xmas: ['🎄', 'Noël'], easter: ['🐣', 'Pâques'], love: ['💘', 'Saint-Valentin'], beach: ['🏖️', 'Plage'], ski: ['⛷️', 'Ski'], hell: ['🔥', 'Les Enfers'] };
   function setTheme(t) {
     if (!SCN.hasOwnProperty(t)) t = 'neon';
     try { localStorage.setItem('tp_theme', t); } catch (e) {}
@@ -115,7 +123,7 @@
     let s2 = document.getElementById('scn2'); if (!s2) { s2 = document.createElement('div'); s2.id = 'scn2'; tb.insertBefore(s2, tb.firstChild.nextSibling); } s2.innerHTML = '';
     sc.querySelectorAll('.fl,.sn2:not(.tree)').forEach((n) => s2.appendChild(n));
     document.querySelectorAll('.ths button').forEach((b) => b.classList.toggle('on', b.dataset.th === t));
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { haunt: '#0a0612', xmas: '#0b1a3a', easter: '#a7f3d0', love: '#3b0a24', beach: '#38bdf8', ski: '#1e1b4b' }[t] || '#0b0618'; const tn = document.getElementById('thname'); if (tn) tn.textContent = THN[t][1];
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { haunt: '#0a0612', xmas: '#0b1a3a', easter: '#a7f3d0', love: '#3b0a24', beach: '#38bdf8', ski: '#1e1b4b', hell: '#1a0303' }[t] || '#0b0618'; const tn = document.getElementById('thname'); if (tn) tn.textContent = THN[t][1];
   }
   document.addEventListener('click', (e) => { const b = e.target.closest('.ths [data-th]'); if (b) setTheme(b.dataset.th); });
   { let t0 = 'neon'; try { t0 = localStorage.getItem('tp_theme') || 'neon'; } catch (e) {} setTheme(t0); }
@@ -302,7 +310,7 @@
   function resumeHost(sv) {
     room = { code: sv.code, online: sv.role === 'host', players: sv.players, you: 0 }; guestN = sv.guestN || 0; conns = {};
     role = sv.role; gen++; const my = gen;
-    const g = window.Game.restore(sv.game, {}); G = g; wireGame(g, my); botMem.clear();
+    const g = window.Game.restore(sv.game, { trioMs: 1000 }); G = g; wireGame(g, my); botMem.clear();
     const go = () => { show('table'); chatUi(); render(); g.arm(); if (g.current().bot) botStep(); startClock(); toast('Partie reprise'); };
     if (sv.role === 'host') {
       room.players.forEach((p) => { if (p.id !== 'me' && !p.bot) awayTimer(p); });
@@ -313,7 +321,7 @@
   function startGame(skipIntro) {
     stopGame(true);
     role = room.online ? 'host' : 'local';
-    const g = new window.Game(room.players, {});
+    const g = new window.Game(room.players, { trioMs: 1000 });
     G = g;
     const my = gen;
     wireGame(g, my);
@@ -382,7 +390,7 @@
             if (G && G.phase !== 'over' && G.phase !== 'idle') { c.send({ t: 'full', why: 'Partie déjà lancée' }); return; }
             if (room.players.length >= 6) { c.send({ t: 'full', why: 'Salon plein (6)' }); return; }
             const id = 'g' + (++guestN);
-            room.players.push({ id, tok: d.token || '', name: String(d.name || 'Joueur').slice(0, 14), avatar: CH[(d.avatar | 0) - 1] ? d.avatar | 0 : 1, bot: false });
+            room.players.push({ id, tok: d.token || '', name: String(d.name || 'Joueur').slice(0, 14), avatar: ALL[(d.avatar | 0) - 1] ? d.avatar | 0 : 13, bot: false });
             conns[id] = c; c.__id = id; drawRoom(); broadcastRoom();
           } else if (d.t === 'chat' && c.__id) {
             const now = Date.now(); if (now - (c.__chat || 0) < 700) return; c.__chat = now;
@@ -670,7 +678,7 @@
   }
   function endScreen(p) {
     const win = p.id === 'me';
-    const avn = win ? profile.av : (p.avatar || 1), c = CH[avn - 1];
+    const avn = win ? profile.av : (p.avatar || 1), c = ALL[avn - 1] || CH[0];
     const trios = (p.trios || []).map((t, i) => '<i style="background:' + CH[t - 1].a + ';animation-delay:' + (1.6 + i * .18) + 's">' + t + '</i>').join('');
     const title = win ? 'VICTOIRE !' : 'VICTOIRE';
     $('#end').innerHTML = '<div class="victory v2" style="--a:' + c.a + ';--b:' + c.b + '"><canvas class="vbg"></canvas><div class="vshade"></div>' +
@@ -705,7 +713,7 @@
   })();
   const vf = document.querySelector('.foot'); if (vf) vf.textContent += ' · v' + VERSION;
   window.addEventListener('resize', () => render());
-  if (profile) drawChip(); else { profile = { name: '', av: 1 }; openProfile(); profile = null; }
+  if (profile) drawChip(); else { profile = { name: '', av: 13 }; openProfile(); profile = null; }
   const q = new URLSearchParams(location.search).get('g');
   if (q) {
     $('#join-code').value = q.toUpperCase();
