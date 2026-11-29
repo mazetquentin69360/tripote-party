@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '62';
+  const VERSION = '63';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p) => window.TPSet && TPSet.vibrate(p);
@@ -207,7 +207,7 @@
     { const h = $('#home'); if (h) { let d = document.getElementById('mdeco'); if (!d) { d = document.createElement('div'); d.id = 'mdeco'; h.insertBefore(d, h.firstChild); } const E = { neon: '', haunt: '🎃👻🦇🍬🕷️🎃🦇👻', xmas: '❄️🎄⭐❄️🎁❄️⛄❄️', easter: '🥚🐣🌷🥚🐰🌸🥚🐣', love: '💘💖💕💗💘💞💖💕', beach: '🌴☀️🐚🏖️🌊🦀🌴🐚', ski: '❄️⛷️🏔️❄️🎿❄️⛷️❄️', hell: '🔥🌋😈🔥💀🔥👹🔥', jungle: '🍃🦜🌴🍃🐒🦋🍃🌺', space: '⭐🚀🪐✨🛸☄️⭐🌙', pirates: '⚓🏴‍☠️💰🦜⚓🗝️🌊💎', cyber: '⚡🤖💾🔮👾⚡💿🛸', west: '🌵🤠🐎⭐🌵🦅🪙🌵', castle: '🏰⚔️🐉👑🛡️🗡️🏹🔥', ocean: '🐠🐚🫧🐙🐬⭐🐠🌊', candy: '🍭🍬🧁🍩🍫🍭🍪🍬', egypt: '🐪🏺☀️🐍🪲👁️🌴🐫', dino: '🦖🌋🥚🦕🌿🦴🦖🌴' }[t] || ''; d.innerHTML = (window.TPHOME && window.TPHOME[t] || '') + Array.from(E).slice(0, window.TPHOME && window.TPHOME[t] ? 4 : 8).map((c, i) => '<i style="left:' + ((i * 13 + 6) % 92) + '%;animation-delay:' + (-i * 1.7) + 's;animation-duration:' + (9 + (i % 4) * 2) + 's">' + c + '</i>').join(''); } }
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { haunt: '#0a0612', xmas: '#0b1a3a', easter: '#a7f3d0', love: '#3b0a24', beach: '#38bdf8', ski: '#1e1b4b', hell: '#1a0303', jungle: '#052e16', space: '#050816', pirates: '#082f49', cyber: '#0b0220', west: '#c2410c', castle: '#1e1b4b', ocean: '#0c4a6e', candy: '#6d28d9', egypt: '#1e3a8a', dino: '#431407' }[t] || '#0b0618'; const tn = document.getElementById('thname'); if (tn) tn.textContent = THN[t][1];
   }
-  document.addEventListener('click', (e) => { const b = e.target.closest('.ths [data-th]'); if (!b) return; window.TPTr && TPTr.add('setCh'); if (room && room.online && room.guest) return; const inRoom = room && room.online && !room.guest && !$('#room').classList.contains('hidden'); setTheme(b.dataset.th, inRoom); if (inRoom) { room.theme = b.dataset.th; broadcastRoom(); } });
+  document.addEventListener('click', (e) => { const b = e.target.closest('.ths [data-th]'); if (!b) return; window.TPTr && TPTr.add('setCh'); if (room && room.online && room.guest) return; const inRoom = room && room.online && !room.guest && !$('#room').classList.contains('hidden'); setTheme(b.dataset.th, inRoom); if (inRoom) { room.theme = b.dataset.th; drawRoom(); broadcastRoom(); } });
   window.TPsetTheme = setTheme;
   { let t0 = 'neon'; try { t0 = localStorage.getItem('tp_theme') || 'neon'; } catch (e) {} setTheme(t0); }
   showStats();

@@ -1,28 +1,30 @@
-/* v61 : croix rouge pour fermer chaque fenêtre, et fenêtre « Créer une partie ». */
+/* v61 : fenêtre « Créer une partie » ; v63 : aperçu des tables (la croix rouge est retirée). */
 (function () {
   const $ = (s) => document.querySelector(s);
-  const CLOSE = { settings: '#set-ok', roomset: '#roomset-ok', help: '#help-ok', troph: '#troph-ok', shop: '[data-s=close]', myprof: '[data-p=close]', teamhub: '[data-t=close]', create: '#cr-close', profile: null };
-  const hasProfile = () => { try { return !!(JSON.parse(localStorage.getItem('tp_profile')) || {}).name; } catch (e) { return false; } };
-  function shut(id) {
-    const m = $('#' + id), b = CLOSE[id] && m.querySelector(CLOSE[id]);
-    if (b) b.click(); else m.classList.add('hidden');
-  }
-  function dress(id) {
-    const m = $('#' + id); if (!m) return;
-    const sh = m.querySelector('.sheet'); if (!sh || sh.querySelector(':scope > .xrow')) return;
-    if (id === 'profile' && !hasProfile()) return; /* premier lancement : il faut choisir un nom */
-    const row = document.createElement('div'); row.className = 'xrow';
-    row.innerHTML = '<button type="button" class="xclose" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></button>';
-    row.firstChild.onclick = (e) => { e.stopPropagation(); shut(id); };
-    sh.prepend(row);
-  }
-  Object.keys(CLOSE).forEach((id) => {
-    const m = $('#' + id); if (!m) return;
-    dress(id);
-    new MutationObserver(() => dress(id)).observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  });
   /* Créer une partie : en ligne, équipes, puis bots */
   const cr = $('#create');
   $('#btn-create').addEventListener('click', () => cr.classList.remove('hidden'));
   cr.addEventListener('click', (e) => { if (e.target === cr || e.target.closest('#btn-online, #btn-team, #btn-bots, #cr-close')) cr.classList.add('hidden'); });
+  /* v63 : aperçu d'une table avant de la choisir (image réelle de la table + sa musique) */
+  let box = null, tile = null, pass = false;
+  const gameTheme = () => document.documentElement.dataset.theme || 'neon';
+  function closePv() { if (!box) return; box.remove(); box = null; tile = null; if (window.TPMusic) TPMusic.set('menu', gameTheme()); }
+  function openPv(b) {
+    closePv(); tile = b; const t = b.dataset.th;
+    box = document.createElement('div'); box.id = 'thpv';
+    box.innerHTML = '<div class="pvbox"><h3>' + b.textContent + ' <span>' + b.title + '</span></h3><img src="pv-' + t + '.webp?v=63" alt="Aperçu de la table"><div class="pvbtns"><button type="button" class="big ghost small" data-pv="no">Retour</button><button type="button" class="big neon small" data-pv="ok">Choisir</button></div></div>';
+    document.body.appendChild(box);
+    if (window.TPMusic) TPMusic.set('game', t);
+  }
+  document.addEventListener('click', (e) => {
+    if (box && box.contains(e.target)) {
+      e.stopPropagation();
+      const a = e.target.closest('[data-pv]');
+      if (a && a.dataset.pv === 'ok') { const b = tile; closePv(); pass = true; b.click(); pass = false; if (window.TPMusic) TPMusic.set('menu', gameTheme()); }
+      else if (a || e.target === box) closePv();
+      return;
+    }
+    const b = e.target.closest && e.target.closest('.ths.tiles [data-th]');
+    if (b && !pass) { e.stopPropagation(); e.preventDefault(); openPv(b); }
+  }, true);
 })();

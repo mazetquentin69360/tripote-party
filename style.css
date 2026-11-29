@@ -1716,3 +1716,30 @@ html[data-theme=ocean] #home .menu,html[data-theme=candy] #home .menu,html[data-
 .dtro.qst{border-color:#22d3ee66;background:linear-gradient(100deg,#0e749033,#7c3aed22)}.dtro.qst.on{border-color:#4ade80}
 #home .big{box-shadow:0 8px 22px #7c3aed55,inset 0 1px 0 #ffffff55}
 .lite .sc.r-ultra,.lite .sc::after{animation:none}
+
+/* v63 : « ? » discret */
+#home .helpq,.helpq{width:34px;height:34px;font:700 17px system-ui;color:#ddd6fe;background:#ffffff12;border:1px solid #ffffff33;box-shadow:none;opacity:.8}
+.sheet h3{padding:0}
+/* v63 : boutons plus beaux et vivants */
+.big{transition:transform .18s cubic-bezier(.3,1.8,.5,1),filter .15s,box-shadow .18s}
+.big.neon{background:linear-gradient(180deg,#ffffff4d,#fff0 48%),linear-gradient(100deg,#7c3aed,#db2777 30%,#06b6d4 55%,#7c3aed 80%,#db2777)!important;background-size:100% 100%,260% 100%!important;animation:v63flow 7s linear infinite}
+@keyframes v63flow{to{background-position:0 0,260% 0}}
+.big.team{background:linear-gradient(180deg,#ffffff4d,#fff0 48%),linear-gradient(100deg,#0e7490,#2563eb 30%,#7c3aed 55%,#0e7490 80%,#2563eb)!important;background-size:100% 100%,260% 100%!important;animation:v63flow 9s linear infinite}
+.big.ghost{background:linear-gradient(180deg,#ffffff33,#ffffff0a 50%,#7c3aed40)!important;border-color:#c4b5fdaa}
+#btn-create{animation:v63flow 7s linear infinite,v63glow 2.6s ease-in-out infinite}
+@keyframes v63glow{0%,100%{box-shadow:0 5px 0 #3b0764,0 8px 18px #db277755}50%{box-shadow:0 5px 0 #3b0764,0 10px 34px #22d3eeaa}}
+.minib,.ths button,.trtabs button{transition:transform .18s cubic-bezier(.3,1.8,.5,1),filter .15s,box-shadow .18s}
+.minib{background:linear-gradient(180deg,#ffffff38,#ffffff0a 55%,#7c3aed4d)!important}
+.ths.tiles button{background:linear-gradient(180deg,#ffffff26,#ffffff08 60%,#7c3aed33);border:1px solid #c4b5fd66;box-shadow:0 3px 0 #1e0b4a}
+.ths.tiles button.on{background:linear-gradient(135deg,#a855f7,#22d3ee);border-color:#fff;box-shadow:0 3px 0 #1e0b4a,0 0 16px #a855f7aa}
+.trtabs button.on{box-shadow:0 0 14px #22d3ee88}
+@media (hover:hover){.big:hover,.minib:hover,.ths.tiles button:hover{transform:translateY(-2px);filter:brightness(1.12)}}
+.big:active,.minib:active,.ths button:active,.trtabs button:active{transform:translateY(3px) scale(.97);filter:brightness(1.18)}
+.lite .big,.lite #btn-create{animation:none!important}
+@media (prefers-reduced-motion:reduce){.big,#btn-create{animation:none!important}}
+/* v63 : aperçu d'une table */
+#thpv{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:#05020ce8;animation:pfade .25s ease both}
+.pvbox{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(100%,360px);max-height:100%}
+.pvbox h3{margin:0;font-size:20px;color:#fff}
+.pvbox img{width:auto;max-width:100%;min-height:0;max-height:calc(100dvh - 160px);border-radius:20px;border:2px solid #fff;box-shadow:0 0 30px #a855f7aa}
+.pvbtns{display:flex;gap:10px;width:100%;flex:none}.pvbtns .big{flex:1;margin:0}

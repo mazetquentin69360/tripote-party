@@ -168,10 +168,19 @@
     else if (k === 'roar') { V(t, 62, 1.3, { glide: 130, v: .12, osc: [['sawtooth', 1], ['square', 1.02]], cut: 420, vib: .1, vibF: 23, a: .15 }); nz(G, t, 1.2, 'lowpass', 600, .14, { a: .2, to: 120 }); }
   }
   /* intro 4, A 8, B 8, pause 4, A 8, B 8 … */
-  const FORM = ['i', 'i', 'i', 'i', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'b', 'b', 'b', 'b', 'b', 'b', 'b', 'b', 'p', 'p', 'p', 'p'];
+  const FORM = ['b', 'b', 'b', 'b', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'b', 'b', 'b', 'b', 'b', 'b', 'b', 'b', 'p', 'p', 'p', 'p'];
+  /* v63 : motif signature de chaque monde [instrument, notes de l'accord (0 2 4 7), percussion en plus] */
+  const SIG = {
+    neon: ['pluck', '0.7.4.7.0.7.4.72', '..c...c...c...c.'], haunt: ['harpsi', '0.2.4.7.4.2.', '..w.....w...'], xmas: ['celesta', '7.4.7.4.2.4.7...', 'j.j.j.j.j.j.j.j.'],
+    easter: ['marimba', '0.4.2.7.0.4.2.7.', '..w..w....w..w..'], love: ['epiano', '0..2..4..7..4..2', '....g.......g...'], beach: ['steel', '..4.7..2..4.7.4.', 'g..g..g.g..g..g.'],
+    ski: ['bell', '0247024702470247', '..a...a...a...a.'], hell: ['dist', '00.0..0.00.0.2.4', 't..t..t.t..tTTTT'], jungle: ['marimba', '0.04.2.70.04.2.4', 't.ww.t.wt.ww.tTT'],
+    space: ['bell', '0...4...7...2...', '................'], pirates: ['accordion', '0.44.70.44.2', 't....tt....t'], cyber: ['chip', '0070402700704072', '....c..c....c.cc'],
+    west: ['guitar', '0.44..2.0.44..7.', 'w.gg..w.w.gg..w.'], castle: ['harpsi', '0.2.4.2.7.4.2.4.', 't...t.t.t...t.TT'], ocean: ['steel', '0..4..7..2..4...', '................'],
+    candy: ['chip', '0.4.7.4.2.4.7.2.', '..c...c...c..cc.'], egypt: ['oud', '0.20.4.20.2.7.4.', 't.ww.wt.t.ww.wTw'], dino: ['brass', '0.....0.4.......', 'T..T..t.T..T.tTt']
+  };
   const dg = (s, d) => { const sc = SC[s.sc]; return s.key + sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7); };
   function stepAt(G, n, t, sd, calm) {
-    const s = G.song, k = n % s.n, barN = Math.floor(n / s.n), idx = barN < 4 ? barN : 4 + ((barN - 4) % (FORM.length - 4)), sec = FORM[idx], bar = barN % 4;
+    const s = G.song, k = n % s.n, barN = Math.floor(n / s.n), idx = barN % FORM.length, sec = FORM[idx], bar = barN % 4;
     const prog = sec === 'b' ? s.B : s.A, root = prog[bar], phrase = sec === 'b' ? s.mB : s.mA;
     const chord = [0, 2, 4].concat(s.sev ? [6] : []).map((i) => dg(s, root + i)), lastBar = FORM[idx + 1] !== sec && bar === 3;
     const t2 = t + (k % 2 ? sd * s.sw : 0), full = sec === 'a' || sec === 'b', dv = calm ? .45 : sec === 'i' ? .65 : 1;
@@ -190,13 +199,21 @@
       const line = phrase[bar], ch = line[k];
       if (ch && ch !== '.' && ch !== '-' && ch !== ' ') { let len = 1; while (k + len < s.n && line[k + len] === '-') len++; const deg = parseInt(ch, 36), ins = INS[s.lead], m = dg(s, deg) + (ins.oct || 0);
         play(G, t2, m, sd * len * .95, ins, calm ? { v: ins.v * .6 } : null);
-        const second = (idx - 4) % 8 >= 4;
+        const second = idx % 8 >= 4;
         if (second && !calm) play(G, t2, dg(s, deg - (sec === 'b' ? 2 : 0)) + (sec === 'a' ? 12 : 0), sd * len * .9, INS[s.bell || sec === 'a' ? 'bell' : s.lead], { v: .05, pan: .35 }); }
+    }
+    const sig = SIG[G.name];
+    if (sig && !calm && sec !== 'p') {
+      const c = sig[1][k];
+      if (c && c !== '.') play(G, t2, dg(s, root + parseInt(c, 10)) + (sig[0] === 'dist' || sig[0] === 'brass' ? 0 : 12), sd * 1.6, INS[sig[0]], { v: INS[sig[0]].v * (sec === 'b' ? .42 : .55), pan: k % 4 < 2 ? -.45 : .45 });
+      if (sig[2][k] && sig[2][k] !== '.') drum(G, t2, sig[2][k], sec === 'b' ? .75 : .5);
+      /* coup de cymbale au début de chaque nouvelle partie */
+      if (k === 0 && bar === 0 && FORM[(idx + FORM.length - 1) % FORM.length] !== sec) nz(G, t, 1.4, 'highpass', 5000, .16, { rev: .5 });
     }
     if (s.horn && k === 0 && sec === 'b' && bar % 2 === 0) [0, 4].forEach((i) => play(G, t, dg(s, root + i), sd * 12, INS.brass, { v: .06 }));
     if (k === 0 && s.amb.length && (barN % 2 === 0 || sec === 'p')) ambient(G, t + sd * (sec === 'p' ? 0 : 6), s.amb[(barN >> 1) % s.amb.length], sd * s.n * 1.6);
   }
-  const tempo = (s, calm) => 60 / (s.bpm * (calm ? .82 : heatK)) / 4;
+  const tempo = (s, calm) => 60 / (s.bpm * (calm ? .82 : heatK * 1.05)) / 4;
   function sched() {
     if (!ac || mode === 'off' || !GR) return;
     const calm = mode === 'menu';
@@ -209,13 +226,13 @@
     if (mode === 'off' || muted || !musOn || !ac) return;
     bus = ac.createGain(); bus.gain.setValueAtTime(0, ac.currentTime); bus.gain.linearRampToValueAtTime(.85, ac.currentTime + .6); bus.connect(musG || master);
     const lite = document.documentElement.classList.contains('lite');
-    GR = rig(ac, bus, SONG[theme] || SONG.neon, lite);
+    GR = rig(ac, bus, SONG[theme] || SONG.neon, lite); GR.name = SONG[theme] ? theme : 'neon';
     step = 0; nextT = ac.currentTime + .08; sched(); timer = setInterval(sched, 90);
   }
   /* rendu hors ligne d'un extrait (tests et écoute) */
   function preview(th, secs, calm, from) {
     const song = SONG[th], c = new OfflineAudioContext(2, 44100 * secs, 44100), m = c.createGain(), cp = c.createDynamicsCompressor(); m.gain.value = .12 * .85; m.connect(cp); cp.connect(c.destination);
-    const G = rig(c, m, song, false), sd = tempo(song, calm); let n = (from || 0) * song.n, t = .05; while (t < secs - .1) { stepAt(G, n++, t, sd, calm); t += sd; }
+    const G = rig(c, m, song, false); G.name = th; const sd = tempo(song, calm); let n = (from || 0) * song.n, t = .05; while (t < secs - .1) { stepAt(G, n++, t, sd, calm); t += sd; }
     return c.startRendering();
   }
   function ensure() {
