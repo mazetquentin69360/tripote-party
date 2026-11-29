@@ -2043,5 +2043,7 @@ html.bigbtn #home .gearq{left:68px;width:46px;height:46px;font-size:20px}
   #room .code-box strong{font-size:32px}
   #room .big.withfriend{min-height:60px;padding:8px;font-size:19px!important;margin-bottom:8px}
   #room .roomopts i,#room .roomopts small{display:none}
-  #room .ranim i{font-size:20px}#room .ranim button small,#room .ranim>small{display:none}
+  #room .ranim i{font-size:20px}#room .ranim button small{display:none}
 }
+/* v69 : la boutique ouverte depuis le profil passe devant lui */
+#shop.modal{z-index:75}

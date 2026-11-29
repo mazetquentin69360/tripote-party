@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '68';
+  const VERSION = '69';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
@@ -303,13 +303,14 @@
     $('#btn-start').style.opacity = (room.mode === 'teams' ? !teamsOk() : n < 3) ? .4 : 1;
     try { const th = THN[room.theme || curTheme()] || THN.neon, nb = room.players.filter((p) => p.bot).length; $('#room-info').textContent = 'Table : ' + th[0] + ' ' + th[1] + ' · ' + (room.mode === 'teams' ? '👥 Équipes' : 'Classique') + (room.tour ? ' · 🏆 Tournoi (' + TPTour.label(room.tour) + ')' : '') + ' · ' + (room.turn === 0 ? 'sans limite de temps' : (room.turn || 30) + ' s par tour') + ' · ' + (n - nb) + ' joueur' + (n - nb > 1 ? 's' : '') + (nb ? ' + ' + nb + ' bot' + (nb > 1 ? 's' : '') + ' (' + LVN[botLevel] + ')' : ''); $('#invrow').classList.toggle('hidden', !room.online); if (!room.online) $('#qrbox').classList.add('hidden'); } catch (e) {}
   }
-  /* animal de chaque équipe : l'hôte choisit pour toutes, un invité pour la sienne */
+  /* animal d'équipe : chacun ne change que celui de SON équipe (jamais celui de l'adversaire) */
+  const myTeamNo = () => { const p = room.guest ? room.players[room.you] : room.players.find((x) => x.id === 'me'); return p ? p.team : -1; };
   function drawAnimals() {
     const box = $('#room-animals'); if (!box || !window.TPTeam) return;
     const on = room.mode === 'teams'; box.classList.toggle('hidden', !on); if (!on) return;
     room.animals = TPTeam.animals(room.animals); TPTeam.setAnimals(room.animals);
-    const T = nTeams(room.players.length), mine = room.guest ? (room.players[room.you] || {}).team : null;
-    let h = '<small>Animal des équipes</small><div>'; for (let t = 0; t < T; t++) h += '<button type="button" data-team="' + t + '" style="--c:' + TM[t].c + '"' + (room.guest && mine !== t ? ' disabled' : '') + '><i>' + TPTeam.NAMES[t][0] + '</i><b>' + TPTeam.NAMES[t][1] + '</b><small>' + TM[t].e + ' ' + TM[t].n + '</small></button>';
+    const T = nTeams(room.players.length), mine = myTeamNo();
+    let h = '<small>Touche l\'animal de ton équipe pour le changer</small><div>'; for (let t = 0; t < T; t++) h += '<button type="button" data-team="' + t + '" style="--c:' + TM[t].c + '"' + (mine !== t ? ' disabled' : '') + '><i>' + TPTeam.NAMES[t][0] + '</i><b>' + TPTeam.NAMES[t][1] + '</b><small>' + TM[t].e + ' ' + TM[t].n + '</small></button>';
     box.innerHTML = h + '</div>';
   }
   function setAnimal(t, a) {
@@ -319,8 +320,8 @@
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('#room-animals [data-team]'); if (!b || !room) return;
-    const t = +b.dataset.team, l = TPTeam.animals(room.animals), n = nTeams(room.players.length);
-    TPTeam.pick(l[t], l.slice(0, n).filter((_, i) => i !== t), (a) => { if (!room) return; if (room.guest) { try { net.send({ t: 'animal', team: t, a }); } catch (x) {} } else setAnimal(t, a); });
+    const t = +b.dataset.team, l = TPTeam.animals(room.animals), n = nTeams(room.players.length); if (t !== myTeamNo()) return;
+    TPTeam.pick(l[t], l.slice(0, n).filter((_, i) => i !== t), (a) => { if (!room || t !== myTeamNo()) return; if (room.guest) { try { net.send({ t: 'animal', team: t, a }); } catch (x) {} } else setAnimal(t, a); });
   });
   $('#room-players').addEventListener('click', (e) => {
     const lb = e.target.closest('[data-lvi]'); if (lb) { const p = room.players[+lb.dataset.lvi]; if (p) { p.lvl = LVS[(LVS.indexOf(p.lvl || 'medium') + 1) % LVS.length]; drawRoom(); broadcastRoom(); } return; }

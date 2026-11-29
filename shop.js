@@ -97,7 +97,7 @@
     else if (d.sc) { const c = char(+d.sc); if (owned(c.n)) { H.pick(c.n); H.toast('Personnage choisi'); draw(true); if (onChange) onChange(); } else if (c.secret) H.toast('🔒 ' + TPTr.secret(c.secret).hint); else { ask = c.n; draw(true); } }
     else if (d.s === 'close') close();
     else if (d.s === 'no') { ask = 0; draw(true); }
-    else if (d.s === 'troph') { close(); H.trophies(); }
+    else if (d.s === 'troph') { close(); const mp = document.getElementById('myprof'); if (mp) mp.classList.add('hidden'); H.trophies(); }
     else if (d.s === 'buy') { const n = ask; if (TPTr.buy(n, price(n))) { ask = 0; H.pick(n); H.toast('🎉 Nouveau personnage débloqué !'); if (window.TPMusic) TPMusic.sfx('chest'); } else H.toast('Pas assez de jetons'); draw(true); if (onChange) onChange(); }
   });
   window.TPShop = {
