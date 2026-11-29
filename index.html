@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png?v=71">
-<link rel="apple-touch-icon" href="icon-192.png?v=71">
+<link rel="icon" type="image/png" href="icon-192.png?v=72">
+<link rel="apple-touch-icon" href="icon-192.png?v=72">
 <title>Tripote Party</title>
-<link rel="stylesheet" href="style.css?v=71">
+<link rel="stylesheet" href="style.css?v=72">
 </head>
 <body>
 <div id="splash"><i class="sp-r"></i><i class="sp-r b"></i><div class="sp-l" translate="no"></div><i class="sp-s"></i></div>
@@ -24,6 +24,7 @@
 
   <!-- Accueil -->
   <section id="home" class="screen">
+    <button id="btn-friends" class="friendq" type="button" aria-label="Amis"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="21.5" cy="11" r="4.6" fill="#ffd54a"/><path d="M13.5 26c0-5.2 3.600-8.4 8-8.4s8 3.200 8 8.4z" fill="#ffd54a"/><circle cx="11.500" cy="12.500" r="5.2" fill="#fff"/><path d="M2.500 28c0-5.800 4-9.200 9-9.200s9 3.400 9 9.2z" fill="#fff"/></svg></button>
     <button id="btn-help" class="helpq" type="button" aria-label="Règles">?</button>
     <button id="btn-bug2" class="bugq" type="button" aria-label="Signaler un bug">🐞</button>
     <button id="btn-set" class="gearq" type="button" aria-label="Réglages">⚙️</button>
@@ -41,9 +42,8 @@
         <input id="join-code" maxlength="6" placeholder="CODE" autocomplete="off" autocapitalize="characters">
         <button id="btn-join" class="big ghost" type="button">Rejoindre</button>
       </div>
-      <div class="mini2 hmq"><span class="hqw"><button id="btn-troph" class="minib" type="button">🏅 Trophées <b id="hm-day">0/3</b></button><button type="button" class="hq" data-hq="troph" aria-label="Explication des trophées">?</button></span><span class="hqw"><button id="btn-defis" class="minib" type="button">🎯 Défis</button><button type="button" class="hq" data-hq="defis" aria-label="Explication des défis">?</button></span></div>
-      <div class="mini2"><button id="btn-shop" class="minib" type="button">🎭 Boutique <b>🪙 <span id="hm-tk">0</span></b></button><button id="btn-friends" class="minib" type="button">👥 Amis</button></div>
-      <span class="hqw lvw"><button id="btn-season" class="lvmini" type="button"><span><small>⭐ Général · niv. <u id="hm-lvl">1</u></small><b id="hm-title">Apprenti</b></span><span><small>🗓️ Ce mois-ci</small><b id="hm-rank">🥉 Bronze</b></span></button><button type="button" class="hq" data-hq="titres" aria-label="Explication des niveaux">?</button></span>
+      <div class="mini2 hmx"><button id="btn-exploits" class="minib" type="button">🏆 Mes exploits <b id="hm-day">0/3</b></button><button id="btn-shop" class="minib" type="button">🎭 Boutique <b>🪙 <span id="hm-tk">0</span></b></button></div>
+      <span class="lvw"><button id="btn-season" class="lvmini" type="button"><span><small>⭐ Général · niv. <u id="hm-lvl">1</u></small><b id="hm-title">Apprenti</b></span><span><small>🗓️ Ce mois-ci</small><b id="hm-rank">🥉 Bronze</b></span></button></span>
     </div>
     <div id="crew" class="crew"></div>
     <p class="foot">3 à 6 joueurs · entre potes</p>
@@ -154,7 +154,7 @@
     <details class="hs"><summary>🏆 Mode Tournoi</summary><div><p>Dans « Créer une partie », touche « Tournoi », choisis 3, 5, 7 ou 10 manches, puis « Tournoi solo » ou « Tournoi en équipe ». Dans le salon, invite tes amis ou ajoute des bots. <b>Le plus de victoires</b> : on joue toutes les manches, le meilleur gagne ; en cas d'égalité, une manche décisive est jouée. <b>Manches gagnantes</b> : le premier qui gagne ce nombre de manches remporte le tournoi.</p><p>Après chaque manche, l'hôte touche « Manche suivante ». S'il quitte, le tournoi s'arrête.</p></div></details>
       <h4 class="hcat">🌐 Jouer avec les amis</h4>
     <details class="hs"><summary>🌐 Jouer en ligne</summary><div><ul><li>« Créer une partie » donne un code. Invite avec le lien, WhatsApp, le QR code ou un ami.</li><li>L'<b>hôte doit garder le jeu ouvert</b> pendant toute la partie.</li><li>Après une coupure, le jeu essaie de te reconnecter tout seul. Si tu es parti trop longtemps, rejoins avec le même code.</li></ul></div></details>
-    <details class="hs"><summary>👥 Amis</summary><div><p>Bouton « Amis » puis « Ajouter un ami » : envoie ton code à ton ami, ou entre le sien. Il accepte, et tu peux l'inviter directement. Vous devez avoir tous les deux le jeu ouvert. Pas de compte à créer.</p></div></details>
+    <details class="hs"><summary>👥 Amis</summary><div><p>Touche l'icône amis en haut à droite de l'accueil, puis « Ajouter un ami » : envoie ton code à ton ami, ou entre le sien. Il accepte, et tu peux l'inviter directement. Touche un ami pour voir son profil. Vous devez avoir tous les deux le jeu ouvert. Pas de compte à créer.</p></div></details>
     <h4 class="hcat">🏆 Gagner et débloquer</h4>
     <details class="hs"><summary>🏅 Trophées et quêtes</summary><div><ul><li>Les <b>trophées</b> montrent tes progrès : bronze, argent, or, coupe. Les grands trophées donnent des jetons (1, 2, 4 ou 10).</li><li>Les <b>trophées du jour</b> et de la semaine donnent des jetons et des points.</li><li>Les <b>quêtes bonus</b> donnent surtout des points de niveau.</li><li>Les points font monter ton <b>niveau</b>, qui débloque des titres.</li><li>Touche le petit « ? » d'une catégorie pour savoir à quoi elle sert.</li></ul></div></details>
     <details class="hs"><summary>🎁 Coffres et jetons</summary><div><ul><li><b>Trophées :</b> les grands donnent 1, 2, 4 ou 10 🪙.</li><li><b>Trophées du jour et de la semaine :</b> ils donnent aussi des jetons.</li><li><b>Coffres :</b> 3 victoires d'affilée = 10 🪙, et toutes les 10 victoires = 25 🪙. Les deux peuvent tomber en même temps. Une défaite remet la série à zéro.</li><li>À la fin de la partie, touche « Ouvre ton coffre ». La progression vers le prochain coffre est affichée sur cet écran.</li><li><b>Mode Équipes :</b> chaque partie donne des jetons, même perdue.</li></ul></div></details>
@@ -188,41 +188,46 @@
   <div id="myprof" class="modal hidden"></div>
   <div id="teamhub" class="modal hidden"></div>
   <div id="friends" class="modal hidden"></div>
+  <div id="exploits" class="modal hidden"><div class="sheet setsheet v70sheet exsheet"><h3>🏆 Mes exploits</h3>
+    <button id="btn-troph" class="exbtn" type="button"><i>🏅</i><span><b>Trophées</b><small>Des médailles gagnées en jouant, avec 3 trophées du jour. Elles donnent de l'XP.</small></span></button>
+    <button id="btn-defis" class="exbtn" type="button"><i>🎯</i><span><b>Défis</b><small>25 000 défis et les 100 objets. Chaque défi réussi donne de l'XP.</small></span></button>
+    <p class="tdesc">🔒 = pas encore gagné : remplis l'objectif pour l'ouvrir.</p>
+    <button type="button" class="big neon small" data-x="1">Retour</button></div></div>
   <div id="shop" class="modal hidden"></div>
   <div id="toast"></div>
 </div>
-<script src="peerjs.min.js?v=71"></script>
-<script src="cards.js?v=71"></script>
-<script src="chars2.js?v=71"></script>
-<script src="logo.js?v=71"></script>
-<script src="cos.js?v=71"></script>
-<script src="home2.js?v=71"></script>
-<script src="i18n.js?v=71"></script>
-<script src="prefs.js?v=71"></script>
-  <script src="themes2.js?v=71"></script>
-<script src="game.js?v=71"></script>
-<script src="fx.js?v=71"></script>
-<script src="music.js?v=71"></script>
+<script src="peerjs.min.js?v=72"></script>
+<script src="cards.js?v=72"></script>
+<script src="chars2.js?v=72"></script>
+<script src="logo.js?v=72"></script>
+<script src="cos.js?v=72"></script>
+<script src="home2.js?v=72"></script>
+<script src="i18n.js?v=72"></script>
+<script src="prefs.js?v=72"></script>
+  <script src="themes2.js?v=72"></script>
+<script src="game.js?v=72"></script>
+<script src="fx.js?v=72"></script>
+<script src="music.js?v=72"></script>
 <script>window.TPSet && TPSet.apply();</script>
-  <script src="themes3.js?v=71"></script>
-  <script src="themes4.js?v=71"></script>
-  <script src="vic.js?v=71"></script>
-  <script src="ending.js?v=71"></script>
-  <script src="friends.js?v=71"></script>
-<script src="intro.js?v=71"></script>
-<script src="qr.js?v=71"></script>
-  <script src="tuto.js?v=71"></script>
-  <script src="trophies.js?v=71"></script>
-  <script src="profile.js?v=71"></script>
-  <script src="expert.js?v=71"></script>
-  <script src="shop.js?v=71"></script>
-  <script src="titles.js?v=71"></script>
-  <script src="season.js?v=71"></script>
-  <script src="defis.js?v=71"></script>
-  <script src="team.js?v=71"></script>
-  <script src="tour.js?v=71"></script>
-  <script src="net.js?v=71"></script>
-<script src="app.js?v=71"></script>
-<script src="ui61.js?v=71"></script>
+  <script src="themes3.js?v=72"></script>
+  <script src="themes4.js?v=72"></script>
+  <script src="vic.js?v=72"></script>
+  <script src="ending.js?v=72"></script>
+  <script src="friends.js?v=72"></script>
+<script src="intro.js?v=72"></script>
+<script src="qr.js?v=72"></script>
+  <script src="tuto.js?v=72"></script>
+  <script src="trophies.js?v=72"></script>
+  <script src="profile.js?v=72"></script>
+  <script src="expert.js?v=72"></script>
+  <script src="shop.js?v=72"></script>
+  <script src="titles.js?v=72"></script>
+  <script src="season.js?v=72"></script>
+  <script src="defis.js?v=72"></script>
+  <script src="team.js?v=72"></script>
+  <script src="tour.js?v=72"></script>
+  <script src="net.js?v=72"></script>
+<script src="app.js?v=72"></script>
+<script src="ui61.js?v=72"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '71';
+  const VERSION = '72';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
@@ -107,6 +107,9 @@
   };
   if (window.TPFriends) TPFriends.init({ av: (n, x) => av(n, x), esc, toast, get: () => profile, edit: openProfile, busy: () => !!(G && G.phase !== 'over' && G.phase !== 'idle'), room: () => (net && room && room.online && !$('#room').classList.contains('hidden') ? room.code : ''), create: () => $('#btn-online').click(), join: (c) => { document.querySelectorAll('.modal:not(.hidden)').forEach((m) => m.classList.add('hidden')); stopGame(); joinOnline(c); }, here: (c) => !!(net && room && room.code === c && (G || !$('#room').classList.contains('hidden'))) });
   if ($('#btn-friends')) $('#btn-friends').onclick = () => TPFriends.open();
+  /* v72 : « Mes exploits » propose les trophées ou les défis */
+  $('#btn-exploits').onclick = () => $('#exploits').classList.remove('hidden');
+  $('#exploits').addEventListener('click', (e) => { if (e.target === $('#exploits') || e.target.closest('[data-x], .exbtn')) $('#exploits').classList.add('hidden'); });
   if ($('#btn-invfr')) $('#btn-invfr').onclick = () => TPFriends.open('invite');
   if (window.TPShop) TPShop.init({ equip: (f, v) => { profile = Object.assign({}, profile, { [f]: v }); saveProfile(); drawChip(); }, av: (n, x) => av(n, x), toast, get: () => profile, pick: pickAv, trophies: () => $('#btn-troph').click(), changed: () => { drawHome(); if (!$('#profile').classList.contains('hidden')) drawPicker(); if (!$('#myprof').classList.contains('hidden') && window.TPProfile) TPProfile.open(); if (!$('#troph').classList.contains('hidden')) drawTroph(); } });
   if ($('#btn-shop')) $('#btn-shop').onclick = () => TPShop.open('');

@@ -68,7 +68,7 @@
     if (!n || s.mqDone) return [];
     s.mqV = Math.min(q.need, s.mqV + n);
     if (s.mqV < q.need) return [];
-    s.mqDone = 1; const tk = TPTr.gain(MQTK); s.tk += tk; s.mqWon++;
+    s.mqDone = 1; s.bonusXp = (s.bonusXp || 0) + 2; const tk = TPTr.gain(MQTK); s.tk += tk; s.mqWon++;
     return ['🏆 Gros défi du mois réussi : +' + tk + ' 🪙'];
   }
   function monthlyGame(g) {
@@ -137,7 +137,7 @@
     const st = state(), s = S(), m = modal('seasonm'), it = items(st.info.code);
     const reward = (i) => '🎖️ « ' + titleName(st.info.code, i) + ' »' + (i === 3 ? '<br>🖼️ ' + it[0].name : i === 4 ? '<br>✨ ' + it[1].name : '');
     const q = quest(st.info.code), L = TPTr.level(), T = TPTr.titles(), mine = window.TPProfile ? TPProfile.title() : L.title;
-    const general = '<h4 class="trh">⭐ Niveau général</h4><div class="genbox"><b class="lvn">' + L.n + '</b><div><strong>' + mine + '</strong>' + bar(L.xp - L.from, L.to - L.from) + '<small>' + T.filter((t) => t.ok).length + ' / ' + T.length + ' titres</small></div></div><button type="button" class="big ghost small" data-titles="1">🎖️ Voir tous mes titres</button>';
+    const general = '<h4 class="trh">⭐ Niveau général</h4><div class="genbox"><b class="lvn">' + L.n + '</b><div><strong>' + mine + '</strong>' + bar(L.xp - L.from, L.to - L.from) + '<small>' + T.filter((t) => t.ok).length + ' / ' + T.length + ' titres</small></div></div><button type="button" class="big ghost small" data-titles="1">🎖️ Voir tous mes titres</button><p class="tdesc">Le niveau général et ses titres sont gardés pour toujours (XP : victoires, trophées, défis). Le rang du mois repart à zéro chaque mois. Les jours boostés, les jetons sont multipliés par 1,5.</p>';
     const mq = '<div class="mqbox' + (s.mqDone ? ' done' : '') + '"><b>🏆 Gros défi du mois</b><span>' + q.text + '</span>' + bar(s.mqV, q.need) + '<small>' + (s.mqDone ? '✅ Réussi' : s.mqV + ' / ' + q.need + ' · récompense ' + TPTr.gain(q.tk) + ' 🪙') + '</small></div>';
     let year = '';
     for (let i = 0, c = st.info.code; i < 12; i++, c = nextCode(c)) { const x = info(c); year += '<div class="' + (i ? '' : 'cur') + '"><i>' + x.icon + '</i><span><b>' + x.name + '</b><small>' + x.month + '</small><em>' + quest(c).text + ' · 50 🪙</em></span></div>'; }
@@ -170,14 +170,6 @@
   window.TPSeason = { MQ, SNAMES, quest, monthly, monthlyGame, RANKS, THEMES, DAYNAMES, login, state, add, gamePoints, titles, items, info, ensure, open, home, check, showLogin, titleName };
   ensure();
   const bs = $('#btn-season'); if (bs) bs.onclick = open;
-  /* les « ? » du menu */
-  const HELP = {
-    troph: ['🏅 Trophées', 'Des médailles (bronze, argent, or, coupe) gagnées en jouant. Elles donnent des jetons et font monter ton niveau général. Chaque jour, 3 trophées du jour sont proposés.'],
-    defis: ['🎯 Défis', '25 000 défis rangés par catégorie : chaque ligne monte d\'un niveau à la fois. Ils donnent des points de saison (100 maximum par jour) et 2 jetons tous les 10 niveaux. Les 100 objets : un défi difficile par objet, un seul objet par jour. Les 100 réunis rapportent 500 jetons.'],
-    titres: ['⭐ Général et mois', 'Général : ton niveau et tes titres, gardés pour toujours. Mois : ton rang de saison, de Bronze à Champion, remis à zéro chaque mois, avec un titre par rang et un gros défi qui rapporte 50 jetons. Les jours boostés, les jetons sont multipliés par 1,5.']
-  };
-  function help(k) { const h = HELP[k], m = modal('helpqm'); m.innerHTML = '<div class="sheet setsheet v70sheet"><h3>' + h[0] + '</h3><p>' + h[1] + '</p><button type="button" class="big neon small" data-x="1">OK</button></div>'; m.classList.remove('hidden'); }
-  document.querySelectorAll('[data-hq]').forEach((b) => { b.onclick = () => help(b.dataset.hq); });
   /* la connexion est comptée une fois toute la page prête */
   if (document.readyState === 'complete') setTimeout(check, 0); else window.addEventListener('load', check);
 })();

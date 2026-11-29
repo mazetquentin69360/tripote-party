@@ -84,9 +84,10 @@
       if (l) s.dc[k] = l;
     });
     if (!n) return [];
+    s.bonusXp = (s.bonusXp || 0) + 2 * n;
     const msgs = []; if (tk) { tk = TPTr.gain(tk); s.tk += tk; }
     const before = s.seaPts, ranks = window.TPSeason ? TPSeason.add(pts, true) : [];
-    msgs.push((n === 1 ? '🎯 Défi réussi : ' + last : '🎯 ' + n + ' défis réussis') + (s.seaPts > before ? ' · +' + (s.seaPts - before) + ' pts de saison' : '') + (tk ? ' · +' + tk + ' 🪙' : ''));
+    msgs.push((n === 1 ? '🎯 Défi réussi : ' + last : '🎯 ' + n + ' défis réussis') + ' · +' + 2 * n + ' XP' + (s.seaPts > before ? ' · +' + (s.seaPts - before) + ' pts de saison' : '') + (tk ? ' · +' + tk + ' 🪙' : ''));
     return msgs.concat(ranks);
   }
   const done = () => { const s = TPTr.get(); return SER.reduce((a, x) => a + Math.min(x.levels, s.dc[x.key] || 0), 0); };
@@ -164,8 +165,8 @@
     let i = s.objPin > 0 && ok(s.objPin - 1) ? s.objPin - 1 : -1;
     if (i < 0) i = OBJ.findIndex((x, k) => ok(k));
     if (i < 0) return [];
-    s.obj['o' + i] = today(); s.objDay = today(); if (s.objPin === i + 1) s.objPin = 0;
-    return ['📒 Objet gagné : ' + OBJ[i][0] + ' ' + OBJ[i][1] + ' (' + owned(s) + ' / 100)'].concat(full(s));
+    s.obj['o' + i] = today(); s.objDay = today(); s.bonusXp = (s.bonusXp || 0) + 2; if (s.objPin === i + 1) s.objPin = 0;
+    return ['📒 Objet gagné : ' + OBJ[i][0] + ' ' + OBJ[i][1] + ' (' + owned(s) + ' / 100) · +2 XP'].concat(full(s));
   }
 
   /* fin de partie */
@@ -217,20 +218,20 @@
     const s = TPTr.get(), list = SER.filter((x) => x.cat === cat), got = list.reduce((a, x) => a + (s.dc[x.key] || 0), 0), tot = list.reduce((a, x) => a + x.levels, 0);
     const rows = list.slice(0, PAGE * page).map((x) => {
       const l = Math.min(x.levels, s.dc[x.key] || 0), end = l >= x.levels, n = need(x, end ? l : l + 1), v = s.dk[x.key] || 0, df = diff(x, end ? l : l + 1);
-      return '<div class="trr' + (l ? ' on' : '') + '"><i class="tri">' + (typeof x.icon === 'function' ? x.icon() : x.icon) + '</i><div class="trt"><b>' + (end ? 'Série terminée !' : label(x, n)) + '</b>' + bar(v, n) + '<em>' + Math.min(v, n) + ' / ' + n + ' · niveau ' + l + ' / ' + x.levels + '</em></div><div class="dlv d' + df[2] + '"><span>' + df[0] + '</span><small>+' + df[2] + ' pt' + (df[2] > 1 ? 's' : '') + (!end && (l + 1) % 10 === 0 ? ' · 2 🪙' : '') + '</small></div></div>';
+      return '<div class="trr' + (l ? ' on' : '') + '"><i class="tri">' + (typeof x.icon === 'function' ? x.icon() : x.icon) + '</i><div class="trt"><b>' + (end ? 'Série terminée !' : label(x, n)) + '</b>' + bar(v, n) + '<em>' + Math.min(v, n) + ' / ' + n + ' · niveau ' + l + ' / ' + x.levels + '</em></div><div class="dlv d' + df[2] + '"><span>' + df[0] + '</span><small>+' + df[2] + ' pt' + (df[2] > 1 ? 's' : '') + ' · 2 XP' + (!end && (l + 1) % 10 === 0 ? ' · 2 🪙' : '') + '</small></div></div>';
     });
     return '<p class="tdesc">' + cat + ' : <b>' + got + ' / ' + tot + '</b> défis réussis. Chaque ligne monte d\'un niveau à la fois.</p>' + rows.join('') + (list.length > PAGE * page ? '<button type="button" class="big ghost small trmore" data-more="1">Voir plus</button>' : '');
   }
   function objHtml() {
     const s = TPTr.get(), n = owned(s), used = s.objDay === today();
     const order = OBJ.map((x, i) => i).filter((i) => !only || !s.obj['o' + i]).sort((a, b) => (s.objPin === b + 1) - (s.objPin === a + 1));
-    return '<div class="objhead"><b>' + n + ' / 100</b>' + bar(n, 100) + '<small class="obj500">' + (s.flags.obj100 ? '🎉 Livret complet : bonus gagné' : '🎁 Les 100 objets = ' + BOOK_TK + ' jetons') + '</small><small>' + (used ? '✅ Objet du jour gagné. Reviens demain.' : 'Un seul objet par jour. Touche « Viser » pour choisir ton défi.') + '</small></div>' +
+    return '<div class="objhead"><b>' + n + ' / 100</b>' + bar(n, 100) + '<small class="obj500">' + (s.flags.obj100 ? '🎉 Livret complet : bonus gagné' : '🎁 Les 100 objets = ' + BOOK_TK + ' jetons') + '</small><small>' + (used ? '✅ Objet du jour gagné. Reviens demain.' : 'Un seul objet par jour (+2 XP). Touche « Viser » pour choisir ton défi.') + '</small></div>' +
       '<button type="button" class="objfil' + (only ? ' on' : '') + '" data-todo="1">' + (only ? '✔ ' : '') + 'Seulement ceux qui manquent</button>' +
       order.map((i) => { const o = OBJ[i], got = !!s.obj['o' + i], pin = s.objPin === i + 1; return '<div class="trr obj' + (got ? ' on' : '') + (pin ? ' pin' : '') + '"><i class="tri">' + o[0] + '</i><div class="trt"><b>' + o[1] + '</b><small>' + esc(describe(o[2])) + '</small></div>' + (got ? '<span class="ok">✅</span>' : '<button type="button" data-pin="' + (i + 1) + '">' + (pin ? '🎯 Visé' : 'Viser') + '</button>') + '</div>'; }).join('');
   }
   function draw(keep) {
     const m = modal(), sc = keep && m.querySelector('.sheet') ? m.querySelector('.sheet').scrollTop : 0, tabs = m.querySelector('.trtabs'), tx = tabs ? tabs.scrollLeft : 0;
-    m.innerHTML = '<div class="sheet setsheet v70sheet trsheet"><h3>🎯 Défis <small>' + done() + ' / ' + TOTAL + '</small></h3><div class="trtabs">' + [OB].concat(CATS).map((c) => '<button type="button" class="' + (c === cat ? 'on' : '') + '" data-dc="' + c + '">' + c + '</button>').join('') + '</div><div class="trlist">' + (cat === OB ? objHtml() : serHtml()) + '</div><button type="button" class="big neon small" data-x="1">Retour</button></div>';
+    m.innerHTML = '<div class="sheet setsheet v70sheet trsheet"><h3>🎯 Défis <small>' + done() + ' / ' + TOTAL + '</small></h3><p class="tdesc dfhow">Chaque ligne monte d\'un niveau à la fois. Un défi réussi donne 2 XP, des points de saison (100 maximum par jour) et 2 jetons tous les 10 niveaux.<br>🔒 ailleurs dans le jeu = pas encore gagné.</p><div class="trtabs">' + [OB].concat(CATS).map((c) => '<button type="button" class="' + (c === cat ? 'on' : '') + '" data-dc="' + c + '">' + c + '</button>').join('') + '</div><div class="trlist">' + (cat === OB ? objHtml() : serHtml()) + '</div><button type="button" class="big neon small" data-x="1">Retour</button></div>';
     m.querySelector('.sheet').scrollTop = sc; m.querySelector('.trtabs').scrollLeft = tx;
   }
   function open(c) { if (c) { cat = c === 'objets' ? OB : c; page = 1; } draw(); modal().classList.remove('hidden'); }

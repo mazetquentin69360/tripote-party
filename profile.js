@@ -67,7 +67,7 @@
       if (tmode === 'season') {
         const months = Array.from(new Set(season.map((t) => t.season)));
         body = tabs + '<p class="tdesc">Un mois = un thème. Les titres gagnés restent ; les titres manqués ne reviennent pas.</p>' + months.map((c) => { const i = TPSeason.info(c); return '<div class="setlab">' + i.icon + ' ' + i.name + ' · ' + i.month + '</div><div class="titl x">' + season.filter((t) => t.season === c).map(row).join('') + '</div>'; }).join('');
-      } else body = tabs + '<div class="setlab">⭐ Titres de niveau</div><div class="titl">' + normal.filter((t) => !t.x).map(row).join('') + '</div><div class="setlab">🔥 Titres d\'exploit</div><div class="titl x">' + normal.filter((t) => t.x).sort((a, b) => b.ok - a.ok || b.v / b.need - a.v / a.need).map(row).join('') + '</div>';
+      } else body = tabs + '<p class="tdesc">🔒 = pas encore gagné : remplis l\'objectif écrit sous le titre.</p><div class="setlab">⭐ Titres de niveau</div><div class="titl">' + normal.filter((t) => !t.x).map(row).join('') + '</div><div class="setlab">🔥 Titres d\'exploit</div><div class="titl x">' + normal.filter((t) => t.x).sort((a, b) => b.ok - a.ok || b.v / b.need - a.v / a.need).map(row).join('') + '</div>';
     } else if (kind === 'frames') {
       const fr = p.frame || 'none', tile = (id, name, ok, note) => '<button type="button" data-frame="' + id + '" class="' + (fr === id ? 'on' : '') + (ok ? '' : ' locked') + '">' + H.av(p.av, id !== 'none' ? TPCos.classes(id) : '') + '<b>' + name + '</b><small>' + note + '</small></button>';
       const mine = TPCos.KINDS.frame.list.filter((f) => TPCos.owned(f.id));
@@ -99,7 +99,7 @@
   }
   /* on ne garde que ce qui a la bonne forme : un code modifié ne peut rien casser */
   const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
-  const safeNums = (o) => { const r = {}; if (isObj(o)) Object.keys(o).slice(0, 1500).forEach((k) => { if (/^[A-Za-z0-9_]{1,20}$/.test(k) && k !== '__proto__' && typeof o[k] === 'number' && isFinite(o[k])) r[k] = o[k]; }); return r; };
+  const safeNums = (o) => { const r = {}; if (isObj(o)) Object.keys(o).slice(0, 60000).forEach((k) => { if (/^[A-Za-z0-9_]{1,20}$/.test(k) && k !== '__proto__' && typeof o[k] === 'number' && isFinite(o[k])) r[k] = o[k]; }); return r; };
   function parseCode(code) {
     const m = /^TP1\.([A-Za-z0-9+/=]+)\.([a-z0-9]+)$/.exec(String(code || '').replace(/\s+/g, ''));
     if (!m || sum(m[1]) !== m[2]) return null;
@@ -111,7 +111,7 @@
     const def = TPTr.defaults(), tr = TPTr.defaults(), src = isObj(d.tr) ? d.tr : {};
     Object.keys(def).forEach((k) => { const a = def[k], b = src[k]; if (typeof a === 'number') { if (typeof b === 'number' && isFinite(b)) tr[k] = b; } else if (Array.isArray(a)) { if (Array.isArray(b)) tr[k] = b.filter((x) => typeof x === 'string' && /^[a-z0-9-]{1,20}$/.test(x)).slice(-500); } else if (['daily', 'weekly'].indexOf(k) < 0) tr[k] = safeNums(b); });
     ['daily', 'weekly'].forEach((k) => { const b = src[k], key = k === 'daily' ? 'd' : 'w'; if (isObj(b) && /^\d{4}-\d\d-\d\d$/.test(b[key])) tr[k] = { [key]: b[key], c: safeNums(b.c), done: (Array.isArray(b.done) ? b.done : []).filter((x) => typeof x === 'string' && /^[a-z0-9]{1,10}$/.test(x)).slice(0, 30) }; });
-    ['mcount', 'lvSeen'].forEach((k) => { if (typeof src[k] === 'number') tr[k] = src[k]; });
+    ['mcount', 'lvSeen', 'gx'].forEach((k) => { if (typeof src[k] === 'number') tr[k] = src[k]; });
     const w = {}; if (isObj(d.w)) Object.keys(d.w).forEach((id) => { if (TPTr.byId.hasOwnProperty(id) && typeof d.w[id] === 'number') w[id] = d.w[id]; });
     return { p, tr, w, st: safeNums(d.st), set: window.TPSet ? TPSet.clean(d.set) : null, lv: /^(easy|medium|hard|expert)$/.test(d.lv) ? d.lv : '', th: /^[a-z]{1,10}$/.test(d.th) ? d.th : '' };
   }

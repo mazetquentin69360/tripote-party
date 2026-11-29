@@ -4,7 +4,7 @@
   const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', RX = /^[A-HJ-NP-Z2-9]{8}$/, ID = 'tripoteparty-ami-';
   const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  let H = null, peer = null, ready = false, mode = 'list', adding = false, pending = '', armed = '', popOpen = false; const last = {};
+  let H = null, peer = null, ready = false, mode = 'list', adding = false, pending = '', armed = '', popOpen = false, viewing = '', waitMsg = ''; const last = {};
   function myCode() {
     let c = read('tp_me_code', ''); if (RX.test(c)) return c;
     const a = new Uint32Array(8); try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < 8; i++) a[i] = Math.random() * 4e9; }
@@ -48,6 +48,8 @@
   function receive(d, c) {
     if (!d || typeof d !== 'object' || !RX.test(d.from || '') || d.from === myCode()) return;
     const w = who(d), known = list().find((f) => f.code === d.from);
+    if (d.t === 'prof') { if (known && known.ok && Date.now() - (last['p' + d.from] || 0) > 1500) { last['p' + d.from] = Date.now(); try { c.send(me('profr', { prof: card() })); } catch (e) {} } return; }
+    if (d.t === 'profr') { const p = safeCard(d.prof); if (known && known.ok && p) { put(d.from, { name: w.name, av: w.av, prof: p, profAt: Date.now() }); if (viewing === d.from) waitMsg = ''; redraw(); } return; }
     if (d.t === 'add') {
       if (known) { put(d.from, { name: w.name, av: w.av, ok: true }); try { c.send(me('added')); } catch (e) {} redraw(); return; }
       if (Date.now() - (last['a' + d.from] || 0) < 20000) return; last['a' + d.from] = Date.now();
@@ -75,22 +77,44 @@
     H.toast('Invitation envoyée à ' + f.name + '…');
     send(code, me('inv', { room }), (ok) => { H.toast(ok ? '✅ ' + f.name + ' a reçu ton invitation' : f.name + ' n\'a pas le jeu ouvert : envoie-lui le code ' + room); });
   }
+  /* ---------- profil d'un ami (v72) ---------- */
+  const num = (v) => (typeof v === 'number' && isFinite(v) && v > 0 ? Math.min(Math.floor(v), 1e9) : 0);
+  const txt = (v) => (typeof v === 'string' ? v : '').replace(/[<>]/g, '').slice(0, 40);
+  function card() {
+    const s = TPTr.get(), st = window.TPSeason ? TPSeason.state() : null;
+    return { lv: TPTr.level().n, title: window.TPProfile ? TPProfile.title() : TPTr.level().title, rank: st ? st.info.icon + ' ' + TPSeason.RANKS[st.rank][0] : '', wins: s.wins, played: s.played, trios: s.trios, tro: TPTr.summary().got, obj: window.TPDefis ? TPDefis.objects() : 0 };
+  }
+  const safeCard = (p) => (p && typeof p === 'object' ? { lv: num(p.lv) || 1, title: txt(p.title), rank: txt(p.rank), wins: num(p.wins), played: num(p.played), trios: num(p.trios), tro: num(p.tro), obj: Math.min(100, num(p.obj)) } : null);
+  function look(code) {
+    viewing = code; waitMsg = 'Chargement…'; draw();
+    const fail = () => { if (viewing === code && waitMsg) { waitMsg = 'Profil pas à jour : ton ami doit avoir le jeu ouvert, en dernière version.'; redraw(); } };
+    send(code, me('prof'), (ok) => { if (!ok) fail(); else setTimeout(fail, 6000); });
+  }
+  function profHtml(f) {
+    const p = safeCard(f.prof), line = (i, k, v) => '<li><i>' + i + '</i><span>' + k + '</span><b>' + v + '</b></li>';
+    return '<div class="sheet setsheet frsheet frprof"><div class="frhead">' + H.av(f.av || 13) + '<h3 translate="no">' + H.esc(f.name) + '</h3>' + (p ? '<small>' + H.esc(p.title) + '</small>' : '') + '</div>' +
+      (p ? '<ul class="frstats">' + line('⭐', 'Niveau', p.lv) + line('🗓️', 'Rang du mois', H.esc(p.rank)) + line('🏆', 'Victoires', p.wins) + line('🎮', 'Parties', p.played) + line('🃏', 'Trios', p.trios) + line('🏅', 'Trophées', p.tro) + line('📒', 'Objets', p.obj + ' / 100') + '</ul>' : '') +
+      '<p class="tdesc frwait">' + (waitMsg || '✅ À jour') + (waitMsg && p && f.profAt ? '<br>Vu le ' + new Date(f.profAt).toLocaleDateString('fr-FR') : '') + '</p><button type="button" class="big neon small" data-f="back">Retour aux amis</button></div>';
+  }
+
   /* ---------- fenêtre ---------- */
   const root = () => document.getElementById('friends');
   function redraw() { const el = root(); if (el && !el.classList.contains('hidden')) draw(); }
   function draw() {
     const el = root(), l = list(), keep = el.querySelector('#fr-in') ? el.querySelector('#fr-in').value : '', focus = document.activeElement && document.activeElement.id === 'fr-in';
-    const friends = l.length ? '<ul class="frl">' + l.map((f) => '<li>' + H.av(f.av || 13) + '<span><b translate="no">' + H.esc(f.name) + '</b><small>' + (f.ok ? pretty(f.code) : '⏳ pas encore confirmé') + '</small></span>' + (f.ok ? '' : '<button type="button" data-ask="' + f.code + '">Redemander</button>') + '<button type="button" class="go" data-inv="' + f.code + '">🎮 Inviter</button><button type="button" class="rm' + (armed === f.code ? ' arm' : '') + '" data-del="' + f.code + '" aria-label="Retirer">' + (armed === f.code ? 'Retirer ?' : '✕') + '</button></li>').join('') + '</ul>' : '<p class="tdesc frnone">Aucun ami pour l\'instant.</p>';
+    const friends = l.length ? '<ul class="frl">' + l.map((f) => '<li><button type="button" class="frview"' + (f.ok ? ' data-view="' + f.code + '"' : '') + '>' + H.av(f.av || 13) + '<span><b translate="no">' + H.esc(f.name) + '</b><small>' + (f.ok ? 'Voir le profil ›' : '⏳ pas encore confirmé') + '</small></span></button>' + (f.ok ? '' : '<button type="button" data-ask="' + f.code + '">Redemander</button>') + '<button type="button" class="go" data-inv="' + f.code + '">🎮 Inviter</button><button type="button" class="rm' + (armed === f.code ? ' arm' : '') + '" data-del="' + f.code + '" aria-label="Retirer">' + (armed === f.code ? 'Retirer ?' : '✕') + '</button></li>').join('') + '</ul>' : '<p class="tdesc frnone">Aucun ami pour l\'instant.</p>';
     /* v66 : la liste d'abord ; le code et la saisie n'apparaissent qu'avec « Ajouter un ami » */
     const add = !adding ? '<button type="button" class="big neon" data-f="open-add">➕ Ajouter un ami</button>' :
       '<div class="fradd"><div class="frme"><small>Mon code ami</small><strong translate="no">' + pretty(myCode()) + '</strong><div><button type="button" data-f="copy">📋 Copier</button><button type="button" data-f="share">📤 Envoyer</button></div></div>' +
       '<div class="stin"><input id="fr-in" maxlength="9" placeholder="Code de ton ami" autocomplete="off" autocapitalize="characters"><button type="button" data-f="add">Ajouter</button></div>' +
       '<p class="tdesc">Envoie ton code, ou entre le sien. Vous devez avoir tous les deux le jeu ouvert.</p><button type="button" class="big ghost small" data-f="no-add">Annuler</button></div>';
+    const seen = viewing && l.find((x) => x.code === viewing);
+    if (seen) { el.innerHTML = profHtml(seen); return; }
     el.innerHTML = '<div class="sheet setsheet frsheet"><h3>👥 ' + (mode === 'invite' ? 'Jouer avec un ami' : 'Mes amis') + (l.length ? ' <small>' + l.length + '</small>' : '') + '</h3>' + friends + add +
       (l.length && !adding ? '<p class="tdesc">Pour inviter, ton ami doit avoir le jeu ouvert.</p>' : '') + '<button type="button" class="big ghost small" data-f="close">Fermer</button></div>';
     const i = el.querySelector('#fr-in'); if (i) { i.value = keep; if (focus) i.focus(); }
   }
-  function open(m) { if (!H.get()) { H.edit(); return; } mode = m || 'list'; adding = false; armed = ''; pending = ''; listen(); root().classList.remove('hidden'); draw(); }
+  function open(m) { if (!H.get()) { H.edit(); return; } mode = m || 'list'; viewing = ''; adding = false; armed = ''; pending = ''; listen(); root().classList.remove('hidden'); draw(); }
   function close() { const el = root(); if (el) el.classList.add('hidden'); }
   function ask(code) { send(code, me('add'), (ok) => H.toast(ok ? 'Demande envoyée' : 'Ton ami n\'a pas le jeu ouvert : réessaie quand il y est')); }
   document.addEventListener('click', (e) => {
@@ -104,6 +128,8 @@
     else if (d.f === 'copy') { const ko = () => H.toast('Note le code : ' + pretty(myCode())); try { navigator.clipboard.writeText(pretty(myCode())).then(() => H.toast('Code copié'), ko); } catch (x) { ko(); } }
     else if (d.f === 'share') { if (navigator.share) navigator.share({ text }).catch(() => {}); else { try { navigator.clipboard.writeText(text); H.toast('Message copié : envoie-le à ton ami'); } catch (x) { H.toast('Note le code : ' + pretty(myCode())); } } }
     else if (d.f === 'add') { const c = clean(el.querySelector('#fr-in').value); if (!RX.test(c)) { H.toast('Le code ami a 8 caractères'); return; } if (c === myCode()) { H.toast('C\'est ton propre code'); return; } if (!put(c)) { H.toast('30 amis maximum'); return; } el.querySelector('#fr-in').value = ''; adding = false; draw(); ask(c); }
+    else if (d.f === 'back') { viewing = ''; draw(); }
+    else if (d.view) look(d.view);
     else if (d.ask) ask(d.ask);
     else if (d.inv) invite(d.inv);
     else if (d.del) { if (armed === d.del) { drop(d.del); armed = ''; } else armed = d.del; draw(); }

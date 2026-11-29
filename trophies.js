@@ -4,7 +4,7 @@
   const TH = ['neon', 'haunt', 'xmas', 'easter', 'love', 'beach', 'ski', 'hell', 'jungle', 'space', 'pirates', 'cyber', 'west', 'castle', 'ocean', 'candy', 'egypt', 'dino'];
   const THN = { neon: ['🟣', 'Néon'], haunt: ['🎃', 'Maison hantée'], xmas: ['🎄', 'Noël'], easter: ['🐣', 'Pâques'], love: ['💘', 'Saint-Valentin'], beach: ['🏖️', 'Plage'], ski: ['⛷️', 'Ski'], hell: ['🔥', 'Les Enfers'], jungle: ['🐒', 'Jungle'], space: ['🚀', 'Espace'], pirates: ['🏴‍☠️', 'Pirates'], cyber: ['🤖', 'Cyberpunk'], west: ['🤠', 'Far West'], castle: ['🏰', 'Moyen-Âge'], ocean: ['🐠', 'Océan'], candy: ['🍭', 'Pays des bonbons'], egypt: ['🐪', 'Égypte ancienne'], dino: ['🦖', 'Dinosaures'] };
   const NUMI = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟', '🕚', '🕛'];
-  const DEF = () => ({ own: {}, tk: 0, lg: 0, lgTop: 0, passes: 0, quests: 0, mvps: 0, missions: 0, fullLog: [], played: 0, wins: 0, losses: 0, lossCur: 0, lossBest: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamPlayed: 0, teamWins: 0, botWins: 0, online: 0, onlineWins: 0, hosted: 0, fast: 0, long: 0, crush: 0, night: 0, days: [], months: [], dstreak: 0, dbest: 0, today: { d: '', n: 0 }, maxDay: 0, mins: 0, flips: 0, misses: 0, chat: 0, shares: 0, reconn: 0, avatars: 0, names: 0, tuto: 0, tutoDone: 0, bug: 0, quits: 0, trophOpen: 0, themes: [], thW: {}, thP: {}, num: {}, plW: {}, lvW: {}, tW: {}, flags: {}, rec: {}, ex: {}, daily: { d: '', c: {}, done: [] }, weekly: { w: '', c: {}, done: [] }, dailyDone: 0, weeklyDone: 0, fullDays: 0, bonusXp: 0, perfect: 0, noTrio: 0, close: 0, allDiff: 0, big: 0, small: 0, manyMiss: 0, setCh: 0, chests: 0, logDay: 0, logN: 0, logRow: 0, logBest: 0, logTotal: 0, seaId: 0, seaPts: 0, seaBest: 0, seaDay: 0, seaDayPts: 0, mqV: 0, mqDone: 0, mqWon: 0, dk: {}, dc: {}, dkMin: 0, obj: {}, objDay: 0, objPin: 0 });
+  const DEF = () => ({ own: {}, tk: 0, lg: 0, lgTop: 0, passes: 0, quests: 0, mvps: 0, missions: 0, fullLog: [], played: 0, wins: 0, losses: 0, lossCur: 0, lossBest: 0, trios: 0, sevens: 0, best: 0, cur: 0, six: 0, teamPlayed: 0, teamWins: 0, botWins: 0, online: 0, onlineWins: 0, hosted: 0, fast: 0, long: 0, crush: 0, night: 0, days: [], months: [], dstreak: 0, dbest: 0, today: { d: '', n: 0 }, maxDay: 0, mins: 0, flips: 0, misses: 0, chat: 0, shares: 0, reconn: 0, avatars: 0, names: 0, tuto: 0, tutoDone: 0, bug: 0, quits: 0, trophOpen: 0, themes: [], thW: {}, thP: {}, num: {}, plW: {}, lvW: {}, tW: {}, flags: {}, rec: {}, ex: {}, daily: { d: '', c: {}, done: [] }, weekly: { w: '', c: {}, done: [] }, dailyDone: 0, weeklyDone: 0, fullDays: 0, bonusXp: 0, perfect: 0, noTrio: 0, close: 0, allDiff: 0, big: 0, small: 0, manyMiss: 0, setCh: 0, chests: 0, logDay: 0, logN: 0, logRow: 0, logBest: 0, logTotal: 0, seaId: 0, seaPts: 0, seaBest: 0, seaDay: 0, seaDayPts: 0, mqV: 0, mqDone: 0, mqWon: 0, dk: {}, dc: {}, k: {}, dkMin: 0, obj: {}, objDay: 0, objPin: 0 });
   let S = DEF(), W = {};
   const load = () => { try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem('tp_tr'))); } catch (e) { S = DEF(); } try { W = JSON.parse(localStorage.getItem('tp_trw')) || {}; } catch (e) { W = {}; } };
   const save = () => { try { localStorage.setItem('tp_tr', JSON.stringify(S)); localStorage.setItem('tp_trw', JSON.stringify(W)); } catch (e) {} };
@@ -220,6 +220,20 @@
   });
   LV.forEach((l) => PL.forEach((p) => gser('Niveaux', 'lp_' + l[0] + '_' + p, l[1], 'Bots ' + l[2] + ' à ' + p, 'Gagner {n} parties contre des bots ' + l[2] + ' à ' + p + ' joueurs', [1, 10, 30, 100])));
   WD.forEach((d, i) => { gser('Calendrier', 'dg_' + i, '📅', 'Joueur du ' + d.toLowerCase(), 'Finir {n} parties un ' + d.toLowerCase(), [1, 10, 50, 150]); gser('Calendrier', 'dw_' + i, '🏆', 'Champion du ' + d.toLowerCase(), 'Gagner {n} parties un ' + d.toLowerCase(), [1, 10, 30, 100]); });
+  /* v72 : encore des milliers de combinaisons (1 XP chacune, aucun jeton) ; bots : e, m, h, x */
+  const SL = [['easy', 'e'], ['medium', 'm'], ['hard', 'h'], ['expert', 'x']];
+  function xser(key, icon, name, desc, th) { const from = LIST.length; gser('Combinaisons', key, icon, name, desc, th); for (let i = from; i < LIST.length; i++) LIST[i].low = 1; }
+  TH.forEach((t) => {
+    const T = THN[t][1], I = THN[t][0];
+    NUMS.forEach((n) => {
+      LV.forEach((l, j) => xser('xa_' + t + '_' + n + '_' + SL[j][1], NUMI[n - 1], T + ' · ' + n + ' · ' + l[2], 'Réussir {n} trios de ' + n + ' sur ' + T + ' contre des bots ' + l[2], A));
+      PL.forEach((p) => xser('xb_' + t + '_' + n + '_' + p, I, T + ' · ' + n + ' à ' + p, 'Réussir {n} trios de ' + n + ' sur ' + T + ' à ' + p + ' joueurs', A));
+    });
+    LV.forEach((l, j) => {
+      PL.forEach((p) => xser('xc_' + t + '_' + SL[j][1] + p, l[1], T + ' · ' + l[2] + ' à ' + p, 'Gagner {n} parties sur ' + T + ' contre des bots ' + l[2] + ' à ' + p + ' joueurs', A));
+      WD.forEach((d, i) => xser('xd_' + t + '_' + i + SL[j][1], '📅', T + ' · ' + d + ' · ' + l[2], 'Gagner {n} parties sur ' + T + ' contre des bots ' + l[2] + ' un ' + d.toLowerCase(), A));
+    });
+  });
   ser('Collection', 'meta2', '🏛️', 'Musée des trophées', 'Débloquer {n} trophées', () => Object.keys(W).filter((k) => k.indexOf('meta') !== 0).length, [500, 1000, 2000, 3000]);
   /* compteurs combinés d'une partie ; botLv = niveau des bots (null en ligne) */
   function combos(g, mt, dow) {
@@ -227,6 +241,8 @@
     const t = g.theme, p = g.players, l = g.online ? null : g.lv, w = g.won;
     if (t) { up('tg_' + t); up('tt_' + t, mt.length); up('td_' + t + '_' + dow); if (w) { up('tp_' + t + '_' + p); if (l) up('tl_' + t + '_' + l); if (g.online) up('to_' + t); } }
     mt.forEach((n) => { if (t) up('tn_' + t + '_' + n); if (l) { up('nl_' + n + '_' + l); if (w) up('nw_' + n + '_' + l); } up('np_' + n + '_' + p); if (g.online) up('no_' + n); up('nd_' + n + '_' + dow); });
+    if (t && l) { const c = { easy: 'e', medium: 'm', hard: 'h', expert: 'x' }[l]; if (c) { mt.forEach((n) => up('xa_' + t + '_' + n + '_' + c)); if (w) { up('xc_' + t + '_' + c + p); up('xd_' + t + '_' + dow + c); } } }
+    if (t) mt.forEach((n) => up('xb_' + t + '_' + n + '_' + p));
     up('dg_' + dow); if (w) { up('dw_' + dow); if (l) up('lp_' + l + '_' + p); }
   }
   /* v61 : points de niveau selon la difficulté ; une défaite en retire un peu (jamais de jetons) */
@@ -235,7 +251,7 @@
 
   /* XP, niveaux et titres */
   const PTS = [10, 25, 60, 150];
-  const xpOf = (s) => Math.max(0, LIST.reduce((a, t) => a + (W[t.id] ? (t.g ? 2 : PTS[t.tier]) : 0), 0) + (s.gx === undefined ? (s.played || 0) * 5 + (s.wins || 0) * 10 : s.gx) + (s.bonusXp || 0));
+  const xpOf = (s) => Math.max(0, LIST.reduce((a, t) => a + (W[t.id] ? (t.low ? 1 : t.g ? 2 : PTS[t.tier]) : 0), 0) + (s.gx === undefined ? (s.played || 0) * 5 + (s.wins || 0) * 10 : s.gx) + (s.bonusXp || 0));
   const need = (n) => 40 * (n - 1) * (n - 1) + 60 * (n - 1);
   const TITLES = [[1, 'Apprenti'], [2, 'Curieux'], [3, 'Retourneur'], [5, 'Chasseur de trios'], [6, 'Œil vif'], [8, 'Fin limier'], [10, 'Habitué'], [12, 'Pro du trio'], [14, 'Roi du centre'], [16, 'Mémoire d\'éléphant'], [18, 'Stratège'], [20, 'Maître des cartes'], [23, 'Virtuose'], [25, 'Grand Tripoteur'], [27, 'Seigneur des trios'], [30, 'Légende'], [35, 'Titan des cartes'], [40, 'Mythe vivant'], [45, 'Immortel'], [50, 'Dieu du Trio'], [60, 'Esprit cosmique'], [75, 'Empereur éternel'], [90, 'L\'Absolu']];
   /* v64 : titres d'exploit (nom, condition, compteur, objectif) — certains sont très durs */
@@ -405,7 +421,7 @@
   /* page des trophées */
   const HELP = { 'Du jour': 'Trois trophées nouveaux chaque jour, un coffre si tu les réussis tous, des quêtes bonus (surtout des points de niveau) et un trophée de la semaine.', 'Bientôt': 'Les trophées que tu es le plus près de gagner. Un bon point de départ.', 'Tous': 'Toute la collection. Chaque ligne a jusqu\'à 4 paliers : bronze, argent, or puis coupe.', 'Maîtrise': 'Les plus durs : de longues séries de médailles et des coupes pour les meilleurs.', 'Expert': 'À gagner contre les bots Très dur.', 'Exploits': 'Les beaux coups pendant une partie : remontada, premier trio, trio pris dans les mains…', 'Prestige': 'Ton niveau, tes personnages secrets et ton profil.', 'Parties': 'Jouer, gagner, revenir, jouer à 3, 4, 5 ou 6.', 'Trios': 'Les trios réussis, les cartes retournées et les ratés.', 'Numéros': 'Un trophée pour chaque numéro de 1 à 12.', 'Séries': 'Les parties gagnées (ou perdues) d\'affilée.', 'Équipes': 'Le mode Équipes : victoires, passes, MVP, missions et ligue.', 'En ligne': 'Les parties avec tes amis, les invitations et le chat.', 'Thèmes': 'Jouer et gagner sur chaque table.', 'Thèmes+': 'Les combinaisons : table + numéro, niveau de bot ou nombre de joueurs.', 'Numéros+': 'Les combinaisons : numéro + niveau de bot, nombre de joueurs ou en ligne.', 'Niveaux': 'Battre chaque niveau de bot à 3, 4, 5 et 6 joueurs.', 'Calendrier': 'Des trophées selon le jour de la semaine.', 'Profil': 'Découvrir l\'appli : profil, réglages, invitations.', 'Fun': 'Les moments amusants, les dates spéciales et quelques secrets.', 'Collection': 'Débloquer des trophées, des personnages et des objets de la boutique.', 'Défis': '' };
   let helpOn = false;
-  const CATS = ['Du jour', 'Bientôt', 'Tous', 'Maîtrise', 'Expert', 'Exploits', 'Prestige', 'Parties', 'Trios', 'Numéros', 'Séries', 'Équipes', 'En ligne', 'Thèmes', 'Thèmes+', 'Numéros+', 'Niveaux', 'Calendrier', 'Profil', 'Fun', 'Collection'];
+  const CATS = ['Du jour', 'Bientôt', 'Tous', 'Maîtrise', 'Expert', 'Exploits', 'Prestige', 'Parties', 'Trios', 'Numéros', 'Séries', 'Équipes', 'En ligne', 'Thèmes', 'Thèmes+', 'Numéros+', 'Niveaux', 'Combinaisons', 'Calendrier', 'Profil', 'Fun', 'Collection'];
   let curCat = 'Du jour', curTier = -1, page = 1;
   const PAGE = 40;
   function summary() { const c = [0, 0, 0, 0]; LIST.forEach((t) => { if (W[t.id]) c[t.tier]++; }); return { tiers: c, got: c[0] + c[1] + c[2] + c[3], total: LIST.length }; }
@@ -448,7 +464,7 @@
         shown++; rows.push('<div class="trr' + (got ? ' on tm' + t.tier : '') + '"><i class="tri">' + (got ? t.icon : (t.secret ? '❔' : '🔒')) + '</i><div class="trt"><b>' + (!got && t.secret ? 'Trophée secret' : t.name) + '</b><small>' + (!got && t.secret ? 'À toi de le trouver…' : t.desc) + '</small></div><div class="trm"><span class="' + (got ? 'g t' + t.tier : '') + '" title="' + TIERS[t.tier][2] + '">' + (got ? TIERS[t.tier][1] : TIERS[t.tier][1].replace(/./gu, '○')) + '</span></div></div>'); }
     });
     if (more) rows.push('<button type="button" class="big ghost small trmore" data-more="1">Voir plus</button>');
-    root.innerHTML = lvHtml() + tkHtml() + '<div class="trsum">' + TIERS.map((x, i) => '<button type="button" class="' + (curTier === i ? 'on' : '') + '" data-tier="' + i + '">' + x[1] + ' <b>' + sm.tiers[i] + '</b></button>').join('') + '<span>' + sm.got + ' / ' + sm.total + '</span></div><div class="trtabs">' + CATS.map((c) => '<button type="button" class="' + (c === curCat ? 'on' : '') + '" data-cat="' + c + '">' + c + (c === curCat ? ' <u class="trq" data-q="1" aria-label="Explication">?</u>' : '') + '</button>').join('') + '</div>' + (helpOn ? '<p class="trhelp"><b>' + curCat + '</b> — ' + HELP[curCat] + '</p>' : '') + '<div class="trlist">' + (rows.join('') || '<p class="tdesc">Rien ici pour l\'instant.</p>') + '</div>';
+    root.innerHTML = lvHtml() + '<p class="tdesc lvhow">⭐ Monte de niveau avec les victoires, les trophées et les défis.<br>🔒 = pas encore gagné : remplis l\'objectif pour l\'ouvrir.</p>' + tkHtml() + '<div class="trsum">' + TIERS.map((x, i) => '<button type="button" class="' + (curTier === i ? 'on' : '') + '" data-tier="' + i + '">' + x[1] + ' <b>' + sm.tiers[i] + '</b></button>').join('') + '<span>' + sm.got + ' / ' + sm.total + '</span></div><div class="trtabs">' + CATS.map((c) => '<button type="button" class="' + (c === curCat ? 'on' : '') + '" data-cat="' + c + '">' + c + (c === curCat ? ' <u class="trq" data-q="1" aria-label="Explication">?</u>' : '') + '</button>').join('') + '</div>' + (helpOn ? '<p class="trhelp"><b>' + curCat + '</b> — ' + HELP[curCat] + '</p>' : '') + '<div class="trlist">' + (rows.join('') || '<p class="tdesc">Rien ici pour l\'instant.</p>') + '</div>';
     root.onclick = (e) => { if (e.target.closest('[data-shop]')) { window.TPShop && TPShop.open(); return; } if (e.target.closest('[data-q]')) { helpOn = !helpOn; render(root); return; } const c = e.target.closest('[data-cat]'); if (c) { curCat = c.dataset.cat; page = 1; helpOn = false; render(root); const on = root.querySelector('.trtabs button.on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 60; return; } if (e.target.closest('[data-more]')) { page++; render(root); return; } const t = e.target.closest('[data-tier]'); if (t) { const v = +t.dataset.tier; curTier = curTier === v ? -1 : v; page = 1; render(root); } };
   }
   /* v61 : points de partie figés et personnages secrets déjà gagnés conservés */
