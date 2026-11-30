@@ -402,12 +402,12 @@
       C4('rare', 'Barbier Marius', '#93c5fd', '#1e3a8a', { skin: '#e8b98a', body: '#f8fafc', bodyX: SCARF('#dc2626'), top: tuft('#111827'), extra: MUST('#111827') }),
       C4('rare', 'Cactus Piquant', '#86efac', '#14532d', { skin: '#22c55e', body: '#a16207', head: 't', top: FLOWER(), eyes: 'a', extra: dots('#166534') }),
       C4('rare', 'Pompier Lulu', '#fca5a5', '#7f1d1d', { skin: '#f4c9a0', body: '#7f1d1d', top: FIREHELM('#ef4444'), mouth: 'op', extra: FREC() }),
-      C4('rare', 'Raton Chapardeur', '#cbd5e1', '#334155', { skin: '#94a3b8', body: '#475569', ears: EARCAT('#64748b', '#f9a8d4'), face: MASK('#1e293b'), eyes: 'n', mouth: 'cat' }),
+      C4('rare', 'Raton Gourmand', '#cbd5e1', '#334155', { skin: '#94a3b8', body: '#475569', ears: EARCAT('#64748b', '#f9a8d4'), face: MASK('#1e293b'), eyes: 'n', mouth: 'cat' }),
       C4('superrare', 'Pilote Zéphyr', '#7dd3fc', '#0c4a6e', { skin: '#fcd9b6', body: '#0369a1', bodyX: SCARF('#fde047'), top: BAND('#78350f') + cap('#92400e'), eyes: 'n', mouth: 'op' }),
       C4('superrare', 'Paon Vaniteux', '#2dd4bf', '#134e4a', { skin: '#0d9488', body: '#115e59', back: RAYS('#22d3ee') + RAYS('#a3e635'), nose: BEAK('#fbbf24'), mouth: 'none', eyes: 'n', top: tuft('#22d3ee') }),
       C4('superrare', 'Catcheur Tonnerre', '#fde047', '#7c2d12', { skin: '#d9a77f', body: '#b91c1c', bodyX: medal('#fde047'), head: 's', face: MASK('#2563eb'), eyes: 'a', mouth: 'tk' }),
       C4('superrare', 'Apicultrice Zoé', '#fef08a', '#854d0e', { skin: '#fde4c8', body: '#facc15', back: WINGS('#ffffff88'), top: ant2('#111827'), eyes: 'n', extra: BLUSH() }),
-      C4('epique', 'Golem de Lave', '#fb923c', '#431407', { skin: '#44403c', body: '#292524', head: 's', bodyX: armor('#ea580c'), face: SCAR() + stroke('M70 66 L84 80 L78 94', '#fb923c', 4), eyes: 'o', mouth: 'zz' }),
+      C4('epique', 'Golem de Basalte', '#fb923c', '#431407', { skin: '#44403c', body: '#292524', head: 's', bodyX: armor('#ea580c'), face: SCAR() + stroke('M70 66 L84 80 L78 94', '#fb923c', 4), eyes: 'o', mouth: 'zz' }),
       C4('epique', 'Licorne DJ', '#f9a8d4', '#6b21a8', { skin: '#fdf4ff', body: '#7c3aed', ears: EARCAT('#fdf4ff', '#f9a8d4'), top: UNIHORN(), eyes: 'v', mouth: 'op', extra: BLUSH('#f9a8d4') }),
       C4('epique', 'Ninja Sakura', '#fbcfe8', '#831843', { skin: '#fde4c8', body: '#831843', face: BANDS(), top: FLOWER(), eyes: 'a', mouth: 'none', extra: SPARK() }),
       C4('epique', 'Requin Pirate', '#94a3b8', '#0f172a', { skin: '#64748b', body: '#1e293b', head: 't', top: SHARKF() + PIRATE('#111827'), face: PATCH(), mouth: 'zz', nose: SNOUTL('#94a3b8') }),
@@ -420,18 +420,18 @@
       C4('ultra', 'Mécha Dragon', '#f87171', '#111827', { skin: '#94a3b8', body: '#334155', head: 's', back: aura('#ef4444') + WINGS('#475569') + ringB('#f87171'), bodyX: armor('#ef4444') + medal('#22d3ee'), top: HORN('#ef4444', 14) + ant2('#ef4444'), eyes: 'v', mouth: 'st' }),
       C4('ultra', 'Mage Aurore', '#4ade80', '#052e2b', { skin: '#fde4c8', body: '#047857', back: aura('#4ade80') + ringB('#c084fc') + cape('#065f46'), top: STARHAT('#059669'), eyes: 'g', ec: '#22c55e', extra: WANDM() + BLUSH() }),
       C4('ultra', 'Loup Lunaire', '#cbd5e1', '#1e1b4b', { skin: '#e2e8f0', body: '#312e81', back: aura('#a5b4fc') + ringB('#fef9c3') + cape('#1e1b4b'), ears: EARCAT('#e2e8f0', '#818cf8'), eyes: 'g', ec: '#6366f1', mouth: 'fg', nose: NOSE('#1b1530', 7), extra: SPARK() }),
-      C4('ultra', 'Démon Néon', '#e879f9', '#14052e', { skin: '#3b0764', body: '#14052e', back: aura('#e879f9') + BATW('#a21caf') + ringB('#22d3ee'), ears: EARP('#3b0764', '#e879f9', 96), top: HORN('#22d3ee', 10), eyes: 'g', ec: '#22d3ee', mouth: 'zz' }),
+      C4('ultra', 'Démon Fluo', '#e879f9', '#14052e', { skin: '#3b0764', body: '#14052e', back: aura('#e879f9') + BATW('#a21caf') + ringB('#22d3ee'), ears: EARP('#3b0764', '#e879f9', 96), top: HORN('#22d3ee', 10), eyes: 'g', ec: '#22d3ee', mouth: 'zz' }),
       C4('ultra', 'Roi Poulpe', '#f472b6', '#500724', { skin: '#db2777', body: '#831843', head: 'w', back: aura('#f472b6') + TENT('#be185d') + ringB('#fde047'), top: CROWN('#fde047'), eyes: 't', mouth: 'op' }),
       C4('ultra', 'Chevalier Cristal', '#bae6fd', '#0c4a6e', { skin: '#e0f2fe', body: '#0369a1', back: aura('#bae6fd') + ringB('#ffffff') + cape('#0284c7'), bodyX: armor('#e0f2fe') + medal('#38bdf8'), top: KNIGHT('#7dd3fc') + gem('#ffffff'), eyes: 'g', ec: '#38bdf8' }),
       C4('legendaire', 'Phénix Pourpre', '#f0abfc', '#4a044e', { skin: '#f5d0fe', body: '#86198f', back: aura('#e879f9') + flames('#a21caf99', '#f0abfcaa') + WINGS('#c026d3') + ringB('#fde047'), bodyX: armor('#fbbf24') + medal('#e879f9'), top: CROWN('#fde047'), eyes: 'g', ec: '#a21caf' }),
       C4('legendaire', 'Titan des Orages', '#60a5fa', '#0a1030', { skin: '#bfdbfe', body: '#1e3a8a', head: 's', back: aura('#60a5fa') + ringB('#fde047') + cape('#172554') + RAYS('#fef08a'), bodyX: armor('#fde047') + medal('#38bdf8'), top: HORNC('#fde047') + CROWN('#fbbf24'), eyes: 'g', ec: '#fde047', extra: BEARD('#e0f2fe') }),
-      C4('legendaire', 'Kitsune Céleste', '#fed7aa', '#7c2d12', { skin: '#fff7ed', body: '#ea580c', back: aura('#fdba74') + flames('#f9731677', '#fed7aa99') + RAYS('#ffffff') + ringB('#f43f5e'), ears: EARCAT('#fff7ed', '#f97316'), top: FLOWER() + CROWN('#fde047'), eyes: 'g', ec: '#ea580c', mouth: 'cat', extra: BLUSH('#fb7185aa') }),
+      C4('legendaire', 'Kitsune Lunaire', '#fed7aa', '#7c2d12', { skin: '#fff7ed', body: '#ea580c', back: aura('#fdba74') + flames('#f9731677', '#fed7aa99') + RAYS('#ffffff') + ringB('#f43f5e'), ears: EARCAT('#fff7ed', '#f97316'), top: FLOWER() + CROWN('#fde047'), eyes: 'g', ec: '#ea580c', mouth: 'cat', extra: BLUSH('#fb7185aa') }),
       C4('legendaire', 'Hydre Émeraude', '#86efac', '#022c22', { skin: '#16a34a', body: '#064e3b', head: 's', back: aura('#4ade80') + TENT('#15803d') + BATW('#14532d') + ringB('#fde047'), bodyX: armor('#fbbf24') + medal('#4ade80'), ears: FINS('#86efac'), top: HORN('#fde68a', 14) + CROWN('#fbbf24'), eyes: 't', mouth: 'zz' }),
       C4('legendaire', 'Reine Nébuleuse', '#c084fc', '#0f0524', { skin: '#ede9fe', body: '#5b21b6', back: aura('#a855f7') + WINGS('#7c3aed') + ringB('#f9a8d4') + cape('#2e1065'), bodyX: medal('#f9a8d4'), top: HALO() + CROWN('#f9a8d4'), eyes: 'g', ec: '#c026d3', extra: gem('#22d3ee') + SPARK() }),
       C4('legendaire', 'Shogun Écarlate', '#f87171', '#1c0505', { skin: '#f4c9a0', body: '#7f1d1d', back: aura('#ef4444') + flames('#991b1b99', '#f8717199') + cape('#450a0a') + ringB('#fde047'), bodyX: armor('#111827') + medal('#fde047'), top: HORNC('#fde047') + KNIGHT('#b91c1c'), eyes: 'g', ec: '#fde047', extra: MUST('#111827') }),
       C4('legendaire', 'Roi des Glaces', '#e0f2fe', '#082f49', { skin: '#e0f2fe', body: '#0e7490', back: aura('#a5f3fc') + WINGS('#bae6fd') + ringB('#ffffff') + cape('#155e75'), bodyX: armor('#ffffff') + medal('#38bdf8'), top: CROWN('#a5f3fc') + HALO(), eyes: 'g', ec: '#0284c7', extra: BEARD('#ffffff') + MUST('#e0f2fe') }),
       C4('legendaire', 'Anubis Éternel', '#fbbf24', '#0a0a0a', { skin: '#18181b', body: '#09090b', back: aura('#fbbf24') + WINGS('#ca8a04') + ringB('#22d3ee'), bodyX: armor('#fbbf24') + medal('#22d3ee'), ears: EARBIG('#18181b', '#fbbf24'), top: PHARA('#a16207'), eyes: 'g', ec: '#fde047', mouth: 'none', nose: SNOUTL('#27272a') }),
-      C4('legendaire', 'Ange Mécanique', '#67e8f9', '#0f172a', { skin: '#e2e8f0', body: '#64748b', head: 's', back: aura('#22d3ee') + WINGS('#cbd5e1') + '<g transform="translate(0 46) scale(1 .8)">' + WINGS('#67e8f9') + '</g>' + ringB('#fde047'), bodyX: armor('#22d3ee') + medal('#fde047'), top: HALO() + ant2('#22d3ee'), eyes: 'v', mouth: 'sm' }),
+      C4('legendaire', 'Ange de Titane', '#67e8f9', '#0f172a', { skin: '#e2e8f0', body: '#64748b', head: 's', back: aura('#22d3ee') + WINGS('#cbd5e1') + '<g transform="translate(0 46) scale(1 .8)">' + WINGS('#67e8f9') + '</g>' + ringB('#fde047'), bodyX: armor('#22d3ee') + medal('#fde047'), top: HALO() + ant2('#22d3ee'), eyes: 'v', mouth: 'sm' }),
       C4('legendaire', 'Sultan des Sables', '#fdba74', '#431407', { skin: '#a16207', body: '#9a3412', back: aura('#fb923c') + RAYS('#fde047') + ringB('#2dd4bf') + cape('#7c2d12'), bodyX: medal('#2dd4bf'), top: BAND('#fef3c7') + CROWN('#fde047') + gem('#2dd4bf'), eyes: 'g', ec: '#2dd4bf', extra: BEARD('#1c1917') + MUST('#1c1917') }),
       C4('legendaire', 'Papillon Royal', '#f9a8d4', '#3b0764', { skin: '#fde4f3', body: '#a21caf', back: aura('#f472b6') + WINGS('#22d3ee') + '<g transform="translate(0 60) scale(1 .75)">' + WINGS('#f472b6') + '</g>' + ringB('#fde047'), top: ant2('#fde047') + CROWN('#fbbf24'), eyes: 'g', ec: '#db2777', extra: BLUSH() }),
       C4('legendaire', 'Capitaine Abysses', '#2dd4bf', '#031b1a', { skin: '#99f6e4', body: '#134e4a', back: aura('#14b8a6') + TENT('#0f766e') + cape('#042f2e') + ringB('#fde047'), bodyX: armor('#fbbf24') + medal('#2dd4bf'), top: PIRATE('#042f2e') + gem('#fde047'), face: PATCH(), eyes: 'n', extra: BEARD('#0f766e') }),
@@ -448,6 +448,91 @@
       C4('mega', 'Tripoteur Suprême', '#f0abfc', '#1a0533', { skin: '#fcd9b6', body: '#6d28d9', back: sun('#e879f9') + halo2('#22d3ee', '#fde047') + cape('#4c1d95') + WINGS('#f0abfc'), bodyX: armor('#fde047') + medal('#e879f9'), top: STARHAT('#7c3aed') + HALO(), eyes: 'v', mouth: 'big', extra: MUST('#fde047') + sparks('#ffffff') })
     ];
     N4.forEach((d) => list.push({ n: 13 + list.length, name: d[1], rar: d[0], a: d[2], b: d[3], hair: d[3], svg: '<svg class="chr' + (d[0] === 'mega' ? ' cmega' : '') + '" viewBox="0 16 200 280" overflow="visible">' + mk(d[4]) + '</svg>' }));
+    /* v1.8 : 150 personnages de plus. Une ligne = nom|famille|peau|tenue|yeux|bouche ; le décor grandit avec la rareté. */
+    const K = {
+      chat: (s) => ({ ears: EARCAT(s, '#f9a8d4'), extra: WHISK(), nose: NOSE('#be185d', 5) }),
+      chien: (s, b) => ({ ears: EARR(b, s, 70, 17), nose: NOSE('#1b1530', 8) }),
+      lapin: (s) => ({ ears: P('M66 60 Q44 -8 74 -4 Q94 14 90 56Z', s) + P('M134 60 Q156 -8 126 -4 Q106 14 110 56Z', s), nose: NOSE('#f472b6', 5) }),
+      ours: (s) => ({ ears: EARR(s, '#fde4c8', 60, 17), nose: NOSE('#3b2413', 8) }),
+      renard: (s) => ({ ears: EARP(s, '#fff1e6'), nose: NOSE('#1b1530', 6), extra: WHISK() }),
+      souris: (s) => ({ ears: EARR(s, '#f9a8d4', 56, 22), nose: NOSE('#f472b6', 5), extra: WHISK() }),
+      cochon: () => ({ nose: SNOUT('#fb7185'), ears: EARCAT('#fb7185', '#fecdd3') }),
+      grenouille: (s) => ({ head: 'w', ears: EARR(s, '#ffffff', 58, 18), extra: BLUSH() }),
+      oiseau: () => ({ nose: BEAK('#fbbf24'), mouth: 'none' }),
+      poisson: (s) => ({ ears: FINS(s), top: SHARKF() }),
+      pieuvre: (s) => ({ top: TENT(s), extra: BLUSH() }),
+      insecte: () => ({ top: ant2('#1f2937'), back: WINGS('#e0f2fe99') }),
+      fruit: () => ({ top: STEM(), extra: BLUSH() }),
+      legume: () => ({ head: 't', top: LEAF('#22c55e') }),
+      plante: () => ({ head: 't', top: FLOWER(), extra: dots('#14532d55') }),
+      gateau: () => ({ head: 's', top: tuft('#fff1f2'), extra: dots('#f43f5e') }),
+      robot: () => ({ head: 's', top: ANT('#22d3ee'), ears: EARR('#64748b', '#22d3ee', 94, 22) }),
+      alien: (s) => ({ head: 'w', top: ant2(s), extra: BLUSH('#ffffff55') }),
+      fantome: () => ({ head: 't', extra: BLUSH('#a5b4fc88') }),
+      demon: () => ({ top: HORN('#2a0710', 8), ears: BATW('#450a0a') }),
+      ange: () => ({ top: HALO(), back: WINGS('#ffffffcc') }),
+      dragon: (s) => ({ top: HORNC('#fde68a'), ears: FINS(s), nose: SNOUTL(s, '#1b1530') }),
+      chef: () => ({ top: chef(), extra: MUST('#3f2a14') }),
+      pirate: () => ({ top: PIRATE('#111827'), face: PATCH() }),
+      cowboy: () => ({ top: COWBOY('#92582a') }),
+      sorcier: (s, b) => ({ top: WITCH(b) }),
+      mage: (s, b) => ({ top: STARHAT(b), extra: BEARD('#e2e8f0') }),
+      chevalier: () => ({ top: KNIGHT('#94a3b8') }),
+      viking: () => ({ top: VIKING('#9ca3af'), extra: BEARD('#d97706') }),
+      ninja: (s, b) => ({ face: MASK(b), top: BAND('#111827') }),
+      pharaon: () => ({ top: PHARA('#fbbf24') }),
+      pompier: () => ({ top: FIREHELM('#dc2626') }),
+      police: () => ({ top: POLICE('#1e3a8a') }),
+      mousquetaire: (s, b) => ({ top: MUSK(b), extra: MUST('#3f2a14') }),
+      chic: () => ({ top: TOPHAT('#111827'), extra: MUST('#1f2937') }),
+      punk: () => ({ top: PUNK() }),
+      sport: (s, b) => ({ top: cap(b) }),
+      chignon: () => ({ top: bun('#6b3f1d') }),
+      coiffe: (s, b) => ({ top: HAIRV(b) }),
+      yeti: (s) => ({ head: 'w', top: FUR(s) }),
+      singe: (s) => ({ ears: EARR(s, '#fde4c8', 94, 20), nose: NOSE('#3b2413', 5) }),
+      tigre: (s) => ({ ears: EARCAT(s, '#fff'), face: STRIPES('#1b1530'), extra: WHISK() }),
+      lion: (s) => ({ back: MANE('#b45309'), ears: EARR(s, '#fde4c8', 62, 13), nose: NOSE('#3b2413', 7) }),
+      elephant: (s) => ({ ears: EARBIG(s, '#f9a8d4'), nose: TRUNK(s), mouth: 'none' }),
+      licorne: (s) => ({ ears: EARCAT(s, '#f9a8d4'), top: UNIHORN() }),
+      cerf: (s) => ({ ears: EARP(s, '#fde4c8'), top: ANTLER('#92582a'), nose: NOSE('#3b2413', 7) }),
+      lutin: () => ({ top: ELFHAT('#16a34a', '#ef4444') }),
+      noel: () => ({ top: SANTAHAT('#dc2626'), extra: BEARD('#ffffff') }),
+      astro: () => ({ top: GLOBE() }),
+      vampire: () => ({ top: HAIRV('#111827'), mouth: 'fg', back: BATW('#3b0764') }),
+      zombie: () => ({ face: STITCH(), extra: WARTS() }),
+      momie: () => ({ face: BANDS() })
+    };
+    const N18 = {
+      commun: 'Léo le Livreur|sport|#f4c9a0|#f97316|n|sm;Nina Lunettes|chignon|#fcd9b6|#0ea5e9|c|sm;Chat Tigrou|chat|#fb923c|#9a3412|n|cat;Toutou Gaston|chien|#d6a05c|#7c4a1e|n|op;Lapin Pompon|lapin|#f1f5f9|#94a3b8|d|sm;Ourson Noisette|ours|#b07a4a|#7c4a1e|n|sm;Souris Chipie|souris|#cbd5e1|#64748b|n|sm;Cochon Rosette|cochon|#fda4af|#e11d48|n|sm;Rainette Lili|grenouille|#4ade80|#166534|n|big;Moineau Pipo|oiseau|#c8a27a|#7c5a3a|n|none;Pomme Rouge|fruit|#ef4444|#7f1d1d|n|sm;Carotte Gigi|legume|#fb923c|#c2410c|n|op;Kevin Casquette|sport|#e8b98a|#16a34a|n|sm;Mamie Rose|chignon|#fde4c8|#db2777|c|sm;Poisson Rouge|poisson|#fb923c|#ea580c|n|O;Singe Coco|singe|#a97142|#6b4423|n|big;Poulette Cocotte|oiseau|#fef3c7|#dc2626|n|none;Marius Moustache|chef|#f4c9a0|#e5e7eb|n|sm;Emma Couettes|coiffe|#fcd9b6|#7c3aed|n|sm;Bob Pépère|chic|#e8b98a|#475569|t|sm',
+      peucommun: 'Livreuse Pizza|sport|#e8b98a|#dc2626|n|op;Chat Siamois|chat|#e7d3b5|#44403c|d|cat;Berger Rex|chien|#c08040|#292524|n|tk;Lapine Fraise|lapin|#fecdd3|#e11d48|d|sm;Ours Polaire|ours|#f8fafc|#38bdf8|n|sm;Renardeau Zou|renard|#fb923c|#c2410c|d|sm;Abeille Maya|insecte|#fde047|#1f2937|n|sm;Citron Pressé|fruit|#fde047|#65a30d|x|zz;Poireau Paul|legume|#d9f99d|#4d7c0f|t|sm;Donut Dora|gateau|#f9a8d4|#9d174d|d|big;Boxeur Tony|punk|#d9a77f|#b91c1c|a|tk;Policière Lina|police|#fcd9b6|#1d4ed8|n|sm;Cowboy Billy|cowboy|#e8b98a|#a16207|n|sm;Mouette Rieuse|oiseau|#f8fafc|#0284c7|s|none;Petit Alien|alien|#86efac|#15803d|n|op;Fantôme Timide|fantome|#f1f5f9|#c7d2fe|d|O;Lutin Farceur|lutin|#fde4c8|#15803d|v|big;Crevette Rose|poisson|#fda4af|#fb7185|d|sm;Biscotte|gateau|#d6a05c|#92400e|c|sm;Skateuse Jade|coiffe|#e8b98a|#059669|s|tk',
+      rare: 'Chef Sakura|chef|#fcd9b6|#be123c|c|sm;Pingouin Marin|oiseau|#1e293b|#0369a1|n|none;Raton Cambrioleur|ninja|#a8a29e|#292524|s|tk;Mécano Rita|sport|#d9a77f|#1d4ed8|a|sm;Cerf Brindille|cerf|#c08a5a|#4d7c0f|d|sm;Pieuvre Rosie|pieuvre|#f472b6|#9d174d|n|op;Pompier Karim|pompier|#c98f66|#991b1b|n|sm;Magicienne Iris|sorcier|#fcd9b6|#6d28d9|v|sm;Momie Rigolote|momie|#e7dcc0|#a8a29e|n|big;Éléphant Pachou|elephant|#94a3b8|#475569|d|none',
+      superrare: 'Capitaine Nemo|pirate|#e8b98a|#1e3a8a|n|tk;Ninja Bambou|ninja|#fcd9b6|#14532d|a|none;Vampirette Luna|vampire|#e9d5ff|#6b21a8|g|fg;Zombie Skateur|zombie|#a3e635|#365314|x|zz;Robot Barman|robot|#cbd5e1|#334155|v|zz;Lion Danseur|lion|#fbbf24|#b45309|s|big;Mousquetaire Aria|mousquetaire|#fcd9b6|#be185d|n|sm;Astro Pierrot|astro|#f4c9a0|#e5e7eb|n|op;Tigresse Maki|tigre|#fb923c|#7c2d12|a|fg;Viking Astrid|viking|#fcd9b6|#7f1d1d|a|op',
+      epique: 'Chevalier Ambre|chevalier|#fcd9b6|#d97706|a|tk;Sorcière Ortie|sorcier|#86efac|#3b0764|v|fg;Dragonnet Rubis|dragon|#ef4444|#7f1d1d|n|fg;Pharaon Doré|pharaon|#d9a77f|#1d4ed8|n|sm;Samouraï Érable|ninja|#e8b98a|#b91c1c|a|tk;Yéti Rockeur|yeti|#bae6fd|#1e40af|s|big;Cyber Chat|chat|#334155|#0891b2|g|cat;Mage Brume|mage|#e2e8f0|#64748b|d|none;Démonette Pixie|demon|#f472b6|#701a75|v|fg;Alien Chasseur|alien|#2dd4bf|#134e4a|a|zz',
+      elite: 'Garde Céleste|chevalier|#fde4c8|#0ea5e9|n|sm;Reine Frelon|insecte|#facc15|#111827|a|fg;Loup d\'Argent|renard|#cbd5e1|#334155|a|fg;Chasseuse de Comètes|astro|#c98f66|#7c3aed|g|sm;Dragon d\'Ambre|dragon|#f59e0b|#78350f|g|fg;Shinobi Azur|ninja|#7dd3fc|#0c4a6e|g|none;Comtesse Pourpre|vampire|#f5d0fe|#86198f|g|fg;Jarl Tempête|viking|#e8b98a|#1e3a8a|a|op;Kitsune Rouge|renard|#ef4444|#450a0a|g|sm;Druide Cerf|cerf|#a97142|#14532d|d|sm;Oracle des Mers|poisson|#22d3ee|#155e75|d|sm;Corsaire Écarlate|pirate|#d9a77f|#991b1b|s|tk;Golem de Jade|robot|#34d399|#065f46|o|zz;Faucheur Menthe|fantome|#a7f3d0|#022c22|o|zz;Ange Cuivre|ange|#fbcfa0|#b45309|n|sm;Diable au Smoking|demon|#fb7185|#111827|s|tk;Tigre Boréal|tigre|#a5f3fc|#1e3a8a|g|fg;Panthère Nuit|chat|#1e1b4b|#4c1d95|g|fg;Mage Corail|mage|#fda4af|#be123c|n|none;Shérif Spectral|cowboy|#e0e7ff|#4338ca|o|sm;Sultane Jasmine|pharaon|#c98f66|#7e22ce|d|sm;Orque Royale|poisson|#1f2937|#0369a1|a|fg;Elfe des Cimes|lutin|#d9f99d|#166534|s|sm;Lionne Aurore|lion|#fde68a|#db2777|a|fg;Mécha Panda|robot|#f8fafc|#111827|g|zz;Hydre Câline|pieuvre|#4ade80|#14532d|d|big;Sorcier Cendre|sorcier|#a8a29e|#1c1917|o|zz;Chevalière Opale|chevalier|#f5d0fe|#0891b2|a|sm;Phénix Cadet|oiseau|#f97316|#9f1239|g|none;Seigneur Cactus|plante|#16a34a|#713f12|a|tk',
+      ultra: 'Empereur des Abysses|pieuvre|#0891b2|#082f49|g|zz;Licorne Comète|licorne|#f0abfc|#4c1d95|d|sm;Roi Yéti Cosmique|yeti|#c7d2fe|#312e81|g|op;Valkyrie Solaire|viking|#fde4c8|#d97706|g|sm;Mécha Samouraï|robot|#ef4444|#18181b|v|zz;Dragon Opaline|dragon|#a5f3fc|#6d28d9|g|fg;Pharaon des Ombres|pharaon|#6366f1|#0f0a1f|o|zz;Archimage Prisme|mage|#e9d5ff|#7e22ce|g|none;Prince Vampire|vampire|#e2e8f0|#7f1d1d|g|fg;Gardien des Forêts|cerf|#65a30d|#1a2e05|o|sm',
+      legendaire: 'Titan des Glaces|yeti|#e0f2fe|#0c4a6e|g|op;Reine des Dragons|dragon|#f43f5e|#4c0519|g|fg;Astre Vivant|alien|#fde047|#b45309|g|big;Grand Kraken Doré|pieuvre|#fbbf24|#713f12|g|zz;Archange Aurore|ange|#fff7ed|#7c3aed|g|sm;Seigneur des Foudres|mage|#7dd3fc|#1e3a8a|g|none;Impératrice Jade|pharaon|#6ee7b7|#064e3b|g|sm;Lion Céleste|lion|#fef08a|#1d4ed8|g|fg;Roi Démon Obsidienne|demon|#7f1d1d|#09090b|o|zz;Phénix Saphir|oiseau|#38bdf8|#172554|g|none;Paladin Éternel|chevalier|#fde4c8|#ca8a04|g|sm;Shogun Dragon|ninja|#fca5a5|#450a0a|g|none;Licorne Astrale|licorne|#e0e7ff|#4338ca|g|sm;Mécha Colosse|robot|#fde047|#1e293b|g|zz;Sorcière Éclipse|sorcier|#c4b5fd|#1e1b4b|g|fg;Tigre Divin|tigre|#fef3c7|#b91c1c|g|fg;Amiral Fantôme|pirate|#a5f3fc|#083344|o|zz;Cerf Primordial|cerf|#bbf7d0|#065f46|g|sm;Jarl des Aurores|viking|#bae6fd|#5b21b6|g|op;Comte Néant|vampire|#a78bfa|#030712|g|fg',
+      mega: 'Dieu Dragon Suprême|dragon|#fde047|#7f1d1d|g|fg;Déesse des Galaxies|ange|#f5d0fe|#2e1065|g|sm;Empereur Phénix|oiseau|#fb923c|#450a0a|g|none;Titan du Chaos|demon|#9f1239|#030712|o|zz;Léviathan Céleste|pieuvre|#22d3ee|#0c1e4a|g|zz;Roi Lion Solaire|lion|#fef08a|#9a3412|g|fg;Archimage Infini|mage|#c4b5fd|#1e1b4b|g|none;Mécha Dieu Omega|robot|#e2e8f0|#7f1d1d|g|zz;Reine Licorne Éternelle|licorne|#fdf4ff|#be185d|g|sm;Kitsune aux Neuf Flammes|renard|#fff7ed|#ea580c|g|fg;Seigneur des Étoiles|astro|#fde4c8|#312e81|g|sm;Pharaon Immortel|pharaon|#fbbf24|#064e3b|g|sm;Chevalier de l\'Aube Divine|chevalier|#fff7c2|#2563eb|g|sm;Yéti Ancestral|yeti|#ffffff|#0e7490|g|op;Shogun Céleste|ninja|#e0f2fe|#4c1d95|g|none;Faucheuse Cosmique|fantome|#ddd6fe|#14052e|o|zz;Gardien du Temps|cerf|#fde68a|#134e4a|g|sm;Vampire Originel|vampire|#fecdd3|#450a0a|g|fg;Odin Tempête|viking|#e8b98a|#082f49|g|op;Tigre des Univers|tigre|#f0abfc|#0f172a|g|fg'
+    };
+    const GOLD = ['#fde047', '#22d3ee', '#f0abfc', '#4ade80', '#fb7185', '#fbbf24', '#a5b4fc'];
+    const decor = (rar, i, o, b) => {
+      const c = GOLD[i % GOLD.length], d = GOLD[(i + 3) % GOLD.length];
+      const add2 = (k, v) => { o[k] = (o[k] || '') + v; }, under = (v) => { o.back = v + (o.back || ''); }, wear = (v) => { o.bodyX = (o.bodyX || '') + v; };
+      if (rar === 'peucommun') wear([SCARF(c), COLLAR('#ffffffcc')][i % 2]);
+      if (rar === 'rare') wear([SCARF(c), COLLAR(c), medal(c)][i % 3]);
+      if (rar === 'superrare') wear(COLLAR('#ffffffcc') + medal(c));
+      if (rar === 'epique') { under(i % 2 ? flames(c + '77', d + '99') : cape(d)); wear(medal(c)); }
+      if (rar === 'elite') { under([ringB(c) + cape(b), aura(c), cape(d) + ringB(c)][i % 3]); wear(i % 2 ? armor(c) : medal(c)); }
+      if (rar === 'ultra') { under(ringB(c) + WINGS(d + 'cc')); wear(armor(c) + medal(d)); add2('extra', stars('#ffffff')); }
+      if (rar === 'legendaire') { under((i % 2 ? sun(c) : aura(c) + ringB(d)) + cape(b)); wear(armor(d) + medal(c)); add2('extra', sparks('#ffffff')); }
+      if (rar === 'mega') { under(sun(c) + halo2(d, c) + (i % 3 === 0 ? flames(c + 'cc', d + 'dd') : i % 3 === 1 ? WINGS(c) : RAYS(d)) + cape(b)); wear(armor(c) + medal(d)); add2('top', i % 2 ? CROWN('#fde047') : HALO()); add2('extra', sparks(c)); }
+    };
+    Object.keys(N18).forEach((rar) => N18[rar].split(';').forEach((row, i) => {
+      const [name, fam, skin, body, eyes, mouth] = row.split('|');
+      const o = Object.assign({ skin: skin, body: body, eyes: eyes, mouth: mouth, ec: GOLD[(i + 1) % GOLD.length] }, K[fam](skin, body));
+      decor(rar, i, o, body);
+      list.push({ n: 13 + list.length, name: name, rar: rar, a: skin, b: body, hair: body, svg: '<svg class="chr' + (rar === 'mega' ? ' cmega' : '') + '" viewBox="0 16 200 280" overflow="visible">' + mk(o) + '</svg>' });
+    }));
   }
   window.XCHARS = list;
   window.avatarName = (n) => { const c = list[n - 13]; return c ? c.name : (window.CARDS[n - 1] || {}).name; };

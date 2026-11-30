@@ -29,8 +29,12 @@
   const C = () => window.TPCos;
   const TABS = () => [['char', '🎭', 'Persos']].concat(Object.keys(C().KINDS).map((k) => [k, C().KINDS[k].icon, C().KINDS[k].name]));
   const kindBar = () => '<div class="shkinds">' + TABS().map((t) => '<button type="button" class="' + (kind === t[0] ? 'on' : '') + '" data-kind="' + t[0] + '"><i>' + t[1] + '</i><small>' + t[2] + '</small></button>').join('') + '</div>';
-  const RN = { rare: 'Rare', ultra: 'Ultra rare', legendaire: 'Légendaire', mega: 'Méga légendaire' };
-  const RORD = ['rare', 'ultra', 'legendaire', 'mega'];
+  const RN = { rare: 'Rare', elite: 'Élite', ultra: 'Ultra rare', legendaire: 'Légendaire', mega: 'Méga légendaire' };
+  const RORD = ['rare', 'elite', 'ultra', 'legendaire', 'mega'];
+  /* un seul bouton « Rareté » ; les objets arrivent par paquets pour que le téléphone reste fluide */
+  const PAGE = 24; let menu = false, shownN = PAGE;
+  const rarBar = (opts) => { const cur = (opts.find((o) => o[0] === filter) || opts[0]); return '<div class="shrar"><button type="button" class="shrbtn r-' + cur[0] + '" data-s="menu" aria-expanded="' + menu + '">Rareté : <b>' + cur[1] + '</b> <i>' + (menu ? '▲' : '▼') + '</i></button>' + (menu ? '<div class="shrmenu">' + opts.map((o) => '<button type="button" class="r-' + o[0] + (filter === o[0] ? ' on' : '') + '" data-f="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>' : '') + '</div>'; };
+  const page = (list, fn) => list.slice(0, shownN).map(fn).join('') + (list.length > shownN ? '<button type="button" class="shmore" data-s="more">Voir plus (' + (list.length - shownN) + ')</button>' : '');
   /* aperçu : mon personnage avec l'objet porté */
   const look = (it, extra) => { const p = H.get() || { av: 13 }, o = Object.assign({}, p); o[C().KINDS[it.kind].field] = it.id; /* l'aperçu ne montre que l'objet regardé (une aura garde mon cadre, pour voir les deux ensemble) */
     return H.av(p.av, (extra || '') + C().classes(C().pack({ frame: it.kind === 'frame' ? it.id : it.kind === 'aura' ? o.frame : '', aura: it.kind === 'aura' ? it.id : '', dance: it.kind === 'dance' ? it.id : '', pet: it.kind === 'pet' ? it.id : '' }))); };
@@ -61,16 +65,16 @@
       }
       el.innerHTML = '<div class="sheet setsheet shsheet"><h3>🛍️ Boutique</h3>' + kindBar() +
         '<div class="tkbar"><span><i>🪙</i> <b>' + tk + '</b> jetons</span><span class="shn">' + K.list.filter((x) => C().owned(x.id)).length + ' / ' + K.list.length + ' débloqués</span></div>' +
-        '<p class="tdesc">' + ({ aura: 'Une lueur derrière ton personnage.', frame: 'Un cadre autour de ton personnage.', dance: 'Ton personnage danse quand tu gagnes. Touche une danse pour la voir.', pet: 'Un petit compagnon à côté de toi, tout content quand tu gagnes.', write: 'La façon dont ton nom s\'écrit. Les méga légendaires bougent et réagissent quand on les touche.' })[kind] + ' Touche un objet à toi pour le porter ou l\'enlever.</p>' +
-        '<div class="trtabs shtabs">' + [['all', 'Tous'], ['mine', 'À moi']].concat(RORD.filter((r) => K.list.some((x) => x.rar === r)).map((r) => [r, RN[r]])).map((t) => '<button type="button" class="' + (filter === t[0] ? 'on' : '') + '" data-f="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
-        '<div class="scgrid">' + (items.length ? items.map(cosTile).join('') : '<p class="tdesc">Rien ici pour l\'instant.</p>') + '</div><div class="okbar"><button type="button" class="big neon small" data-s="close">OK</button></div></div>' + box;
+        '<p class="tdesc">Touche un objet pour le voir, le porter ou l\'enlever.</p>' +
+        rarBar([['all', 'Toutes'], ['mine', 'À moi']].concat(RORD.filter((r) => K.list.some((x) => x.rar === r)).map((r) => [r, RN[r]]))) +
+        '<div class="scgrid">' + (items.length ? page(items, cosTile) : '<p class="tdesc">Rien ici pour l\'instant.</p>') + '</div><div class="okbar"><button type="button" class="big neon small" data-s="close">OK</button></div></div>' + box;
       el.classList.remove('hidden'); if (el.querySelector('.sheet')) el.querySelector('.sheet').scrollTop = sc; return;
     }
     const n = count();
     const order = (c) => (c.secret ? 99 : rarIdx(c.n));
     let list = chars().slice().sort((a, b) => order(a) - order(b) || a.n - b.n);
     if (filter === 'mine') list = list.filter((c) => owned(c.n)); else if (filter !== 'all') list = list.filter((c) => rarity(c)[0] === filter);
-    const tabs = [['all', 'Tous'], ['mine', 'À moi']].concat(RAR.slice(1).map((r) => [r[0], r[1]]), [SECRET]);
+    const tabs = [['all', 'Toutes'], ['mine', 'À moi']].concat(RAR.slice(1).map((r) => [r[0], r[1]]), [SECRET]);
     let box = '';
     if (ask) {
       const c = char(ask), p = price(ask), miss = p - tk;
@@ -80,13 +84,14 @@
     }
     el.innerHTML = '<div class="sheet setsheet shsheet"><h3>🛍️ Boutique</h3>' + kindBar() +
       '<div class="tkbar"><span><i>🪙</i> <b>' + tk + '</b> jetons</span><span class="shn">' + n.got + ' / ' + n.total + ' débloqués</span></div>' +
-      '<p class="tdesc">Les grands trophées rapportent des jetons : 🥉 1 · 🥈 2 · 🥇 4 · 🏆 10. Les trophées du jour, les coffres de victoire et le mode Équipes en donnent aussi. Plus tu débloques de personnages, plus les prix montent un peu. 100 % gratuit.</p>' +
-      '<div class="trtabs shtabs">' + tabs.map((t) => '<button type="button" class="' + (filter === t[0] ? 'on' : '') + '" data-f="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
-      '<div class="scgrid">' + list.map(tile).join('') + '</div><div class="okbar"><button type="button" class="big neon small" data-s="close">OK</button></div></div>' + box;
+      '<p class="tdesc">Gagne des jetons avec les trophées. 100 % gratuit.</p>' +
+      rarBar(tabs) +
+      '<div class="scgrid">' + (list.length ? page(list, tile) : '<p class="tdesc">Rien ici pour l\'instant.</p>') + '</div><div class="okbar"><button type="button" class="big neon small" data-s="close">OK</button></div></div>' + box;
     el.classList.remove('hidden');
     if (el.querySelector('.sheet')) el.querySelector('.sheet').scrollTop = sc;
   }
   function open(n) {
+    menu = false; shownN = PAGE;
     if (typeof n === 'string' && C().KINDS[n]) { kind = n; filter = 'all'; ask = 0; draw(false); return; }
     kind = 'char'; filter = 'all'; ask = n && !owned(n) && !char(n).secret ? n : 0; if (n) filter = rarity(char(n))[0]; draw(false); }
   function close() { ask = 0; const el = root(); if (el) el.classList.add('hidden'); if (onChange) onChange(); }
@@ -95,10 +100,12 @@
     if (e.target === el) { close(); return; }
     if (e.target.classList.contains('scask')) { ask = 0; draw(true); return; }
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.kind) { kind = d.kind; filter = 'all'; ask = 0; draw(false); }
+    if (d.kind) { kind = d.kind; filter = 'all'; ask = 0; menu = false; shownN = PAGE; draw(false); }
     else if (d.it) { const it = C().byId[d.it]; if (C().owned(it.id)) { if (!H.get()) { H.toast('Crée d\'abord ton profil'); return; } const off = worn(it); H.equip(C().KINDS[it.kind].field, off ? '' : it.id); H.toast(off ? 'Enlevé' : 'Porté : ' + it.name); if (!off && it.kind === 'dance') ask = 0; draw(true); } else { ask = it.id; draw(true); } }
     else if (d.s === 'buyit') { const it = C().byId[ask]; if (TPTr.buy(it.id, it.price)) { ask = 0; if (H.get()) H.equip(C().KINDS[it.kind].field, it.id); H.toast('🎉 Débloqué : ' + it.name); if (window.TPMusic) TPMusic.sfx('chest'); } else H.toast('Pas assez de jetons'); draw(true); if (onChange) onChange(); }
-    else if (d.f) { filter = d.f; draw(false); }
+    else if (d.f) { filter = d.f; menu = false; shownN = PAGE; draw(false); }
+    else if (d.s === 'menu') { menu = !menu; draw(true); }
+    else if (d.s === 'more') { shownN += PAGE; draw(true); }
     else if (d.sc) { const c = char(+d.sc); if (owned(c.n)) { H.pick(c.n); H.toast('Personnage choisi'); draw(true); if (onChange) onChange(); } else if (c.secret) H.toast('🔒 ' + TPTr.secret(c.secret).hint); else { ask = c.n; draw(true); } }
     else if (d.s === 'close') close();
     else if (d.s === 'no') { ask = 0; draw(true); }
