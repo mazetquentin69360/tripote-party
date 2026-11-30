@@ -55,7 +55,7 @@
     if (cur) sel = { n: cur.n, kind: cur.kind };
     cb = done; paint();
     $('#tour-new').classList.toggle('hidden', inRoom); $('#tour-room').classList.toggle('hidden', !inRoom);
-    $('#tourm').classList.remove('hidden');
+    $('#tour-tb').innerHTML = !inRoom && window.TPTables ? TPTables.card('tourney', 'Tournoi') : ''; $('#tourm').classList.remove('hidden');
   }
   document.addEventListener('click', (e) => {
     const m = e.target.closest('#tourm'); if (!m) return;

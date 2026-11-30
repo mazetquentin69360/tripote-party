@@ -38,7 +38,10 @@
   }
   const preview = (k, icon, label, line) => '<button type="button" class="pfmore" data-p="' + k + '"><i>' + icon + '</i><span><b>' + label + '</b><small>' + line + '</small></span><em>›</em></button>';
   const numsHtml = (c, rate, tro, troT) => '<div class="recs"><div><i>🎮</i><b>' + c.played + '</b><small>Parties</small></div><div><i>🏆</i><b>' + c.wins + '</b><small>Victoires</small></div><div><i>📈</i><b>' + rate + ' %</b><small>Réussite</small></div><div><i>🏅</i><b>' + tro + '</b><small>Trophées sur ' + troT + '</small></div></div>';
+  /* v1.6 : titres, cadres, persos, auras, danses et compagnons rangés dans « Ma collection » */
+  let inColl = false;
   function open(keep) {
+    inColl = false;
     const el = root(), p = H.get(); if (!p) { H.edit(); return; }
     const sc = keep ? el.querySelector('.sheet').scrollTop : 0;
     const s = TPTr.get(), sm = TPTr.summary(), lv = TPTr.level(), won = TPTr.won();
@@ -53,8 +56,8 @@
       (window.TPSeason ? rankCards(TPSeason.gen(), TPSeason.state().info.icon + ' ' + TPSeason.RANKS[TPSeason.state().rank][0], TPSeason.state().pts, true) : '') +
       '<div class="tkbar"><span><i>🪙</i> <b>' + TPTr.tokens() + '</b> jetons</span><button type="button" data-p="shop">🎭 Boutique ' + TPShop.count().got + ' / ' + TPShop.count().total + '</button></div>' +
       '<div class="setsec"><div class="setlab">💭 Mon statut</div><div class="stin"><input id="mp-status" maxlength="40" placeholder="Ex. : Roi du trio de 7" value="' + H.esc(p.status || '') + '"><button type="button" data-p="status">OK</button></div></div>' +
-      '<button type="button" class="pfbook" data-p="book"><i>📒</i><b>Livret des 100 objets</b><small>' + (window.TPDefis ? TPDefis.objects() : 0) + ' / 100</small></button>' +
-      '<div class="pfbtns"><button type="button" data-p="titles"><i>🎖️</i><b>Titres</b><small>' + nT + ' / ' + T.length + '</small></button><button type="button" data-p="frames"><i>🖼️</i><b>Cadres</b><small>' + nF + ' / ' + (FRAMES.length - 1 + TPCos.KINDS.frame.list.length) + '</small></button><button type="button" data-p="secrets"><i>🗝️</i><b>Persos secrets</b><small>' + nS + ' / ' + secrets().length + '</small></button><button type="button" data-p="cos"><i>✨</i><b>Auras, danses, compagnons</b><small>Boutique</small></button></div>' +
+      '<button type="button" class="pfbook" data-p="book"><i>📒</i><span><b>Le Tripotarium</b><u>Le livret des 100 objets</u></span><small>' + (window.TPDefis ? TPDefis.objects() : 0) + ' / 100</small></button>' +
+      preview('collection', '🗃️', 'Ma collection', 'Titres, cadres, persos secrets, auras, danses, compagnons') +
       preview('stats', '📊', 'Mes chiffres', '🎮 Parties : ' + s.played) +
       '<div class="setsec"><div class="setlab">❤️ Mon trio préféré</div>' + favHtml(s) + '</div>' +
       preview('records', '🥇', 'Mes records', '🔥 Meilleure série : ' + (s.best || 0)) +
@@ -96,8 +99,8 @@
     const show = c.show.map((id) => TPTr.byId[id]);
     return head + '<div class="lvbox"><b class="lvn">' + c.lv + '</b><div><strong>Niveau ' + c.lv + '</strong><div class="trp"><s style="width:' + Math.min(100, Math.round(c.xp / (c.need || 1) * 100)) + '%"></s></div><small>' + c.xp + ' / ' + c.need + ' XP avant le niveau ' + (c.lv + 1) + '</small></div></div>' +
       rankCards(c.tot >= 0 && window.TPSeason ? TPSeason.grade(c.tot) : null, H.esc(c.rank), c.pts, false) +
-      '<div class="pfbook"><i>📒</i><b>Livret des 100 objets</b><small>' + c.obj + ' / 100</small></div>' +
-      '<div class="pfbtns">' + tile('🎖️', 'Titres', c.nT + ' / ' + c.tT) + tile('🖼️', 'Cadres', c.nF + ' / ' + c.tF) + tile('🗝️', 'Persos secrets', c.nS + ' / ' + c.tS) + tile('✨', 'Auras, danses…', c.nC + ' / ' + c.tC) + '</div>' +
+      '<div class="pfbook"><i>📒</i><span><b>Le Tripotarium</b><u>Le livret des 100 objets</u></span><small>' + c.obj + ' / 100</small></div>' +
+      fold('🗃️', 'Sa collection', 'Titres, cadres, persos secrets, auras, danses', '<div class="pfbtns">' + tile('🎖️', 'Titres', c.nT + ' / ' + c.tT) + tile('🖼️', 'Cadres', c.nF + ' / ' + c.tF) + tile('🗝️', 'Persos secrets', c.nS + ' / ' + c.tS) + tile('✨', 'Auras, danses…', c.nC + ' / ' + c.tC) + '</div>') +
       fold('📊', 'Ses chiffres', '🎮 Parties : ' + c.played, numsHtml(c, rate, c.tro, c.troT)) +
       '<div class="setsec"><div class="setlab">❤️ Son trio préféré</div>' + (c.fav ? favHtml({ num: { [c.fav]: c.favN || 1 } }) : '<p class="tdesc">Pas encore de trio.</p>') + '</div>' +
       fold('🥇', 'Ses records', '🔥 Meilleure série : ' + c.best, recHtml(c)) +
@@ -120,6 +123,10 @@
       const mine = TPCos.KINDS.frame.list.filter((f) => TPCos.owned(f.id));
       head = '🖼️ Mes cadres';
       body = '<div class="setlab">🏅 À gagner avec les trophées</div><div class="frames">' + FRAMES.map((f) => { const st = frameState(f); return tile(f[0], f[1], st.ok, st.ok ? (f[0] === 'none' ? '' : '✅') : '🔒 ' + st.v + ' / ' + st.n); }).join('') + '</div><div class="setlab">🛍️ Achetés à la boutique</div>' + (mine.length ? '<div class="frames">' + mine.map((f) => tile(f.id, f.name, true, '✅')).join('') + '</div>' : '<p class="tdesc">Aucun pour l\'instant.</p>') + '<button type="button" class="big ghost small" data-p="shopfr">🛍️ Voir les cadres de la boutique</button>';
+    } else if (kind === 'collection') {
+      inColl = true;
+      const T = TPTr.titles(), nT = T.filter((t) => t.ok).length, nF = FRAMES.filter((f) => frameState(f).ok).length + TPCos.KINDS.frame.list.filter((f) => TPCos.owned(f.id)).length, nS = secrets().filter(unlocked).length;
+      head = '🗃️ Ma collection'; body = '<div class="pfbtns"><button type="button" data-p="titles"><i>🎖️</i><b>Titres</b><small>' + nT + ' / ' + T.length + '</small></button><button type="button" data-p="frames"><i>🖼️</i><b>Cadres</b><small>' + nF + ' / ' + (FRAMES.length - 1 + TPCos.KINDS.frame.list.length) + '</small></button><button type="button" data-p="secrets"><i>🗝️</i><b>Persos secrets</b><small>' + nS + ' / ' + secrets().length + '</small></button><button type="button" data-p="cos"><i>✨</i><b>Auras, danses, compagnons</b><small>Boutique</small></button></div>';
     } else if (kind === 'records') {
       head = '🥇 Mes records'; body = recHtml(TPTr.get());
     } else if (kind === 'stats') {
@@ -129,7 +136,7 @@
       head = '🗝️ Personnages secrets';
       body = '<div class="secg">' + secrets().map((c) => { const ok = unlocked(c), st = TPTr.secret(c.secret); return '<button type="button" data-secret="' + c.n + '" class="' + (ok ? '' : 'locked') + (p.av === c.n ? ' on' : '') + '">' + H.av(c.n) + '<b>' + (ok ? c.name : '???') + '</b><small>' + (ok ? (p.av === c.n ? 'Choisi' : 'Toucher pour jouer avec') : st.hint + ' · ' + st.v + ' / ' + st.need) + '</small></button>'; }).join('') + '</div>';
     }
-    el.innerHTML = '<div class="sheet setsheet mpsheet"><h3>' + head + '</h3>' + body + '<div class="okbar"><button type="button" class="big neon small okbtn" data-p="back">OK</button></div></div>';
+    el.innerHTML = '<div class="sheet setsheet mpsheet"><h3>' + head + '</h3>' + body + '<div class="okbar"><button type="button" class="big neon small okbtn" data-p="' + (kind === 'collection' ? 'collok' : 'back') + '">OK</button></div></div>';
     el.classList.remove('hidden'); mode = kind; el.querySelector('.sheet').scrollTop = sc;
   }
   let ask = '';
@@ -193,13 +200,14 @@
     if (e.target === el) { el.classList.add('hidden'); after = null; return; }
     const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, p = H.get();
     if (d.p === 'close') el.classList.add('hidden');
-    else if (d.p === 'back') { if (after) { const f = after; after = null; el.classList.add('hidden'); f(); } else open(); }
+    else if (d.p === 'back') { if (after) { const f = after; after = null; el.classList.add('hidden'); f(); } else if (inColl) sub('collection'); else open(); }
+    else if (d.p === 'collok') open();
     else if (d.tmode) { tmode = d.tmode; sub('titles'); }
     else if (d.p === 'shop') TPShop.open();
     else if (d.p === 'book') TPDefis.book();
     else if (d.p === 'cos') TPShop.open('aura');
     else if (d.p === 'shopfr') TPShop.open('frame');
-    else if (d.p === 'titles' || d.p === 'frames' || d.p === 'secrets' || d.p === 'records' || d.p === 'stats') sub(d.p);
+    else if (d.p === 'titles' || d.p === 'frames' || d.p === 'secrets' || d.p === 'records' || d.p === 'stats' || d.p === 'collection') sub(d.p);
     else if (d.p === 'rkgen' || d.p === 'rkmois') { el.classList.add('hidden'); TPSeason.open(d.p === 'rkgen' ? 'general' : 'season', () => { open(); }); }
     else if (d.p === 'edit') { el.classList.add('hidden'); H.edit(); }
     else if (d.p === 'status') { const v = el.querySelector('#mp-status').value.trim().slice(0, 40); save({ status: v }); if (v) TPTr.flag('status'); H.toast('Statut enregistré'); open(true); }
@@ -217,5 +225,5 @@
     else if (d.p === 'check') { const x = parseCode(el.querySelector('#mp-in').value), m = el.querySelector('#mp-msg'); pendingImport = x; if (!x) { m.textContent = '❌ Code invalide ou incomplet.'; return; } m.innerHTML = '✅ Profil trouvé : <b translate="no">' + H.esc(x.p.name) + '</b> · ' + Object.keys(x.w).length + ' trophées<br>Il remplacera le profil de ce téléphone.<br><button type="button" class="big neon small" data-p="apply">Remplacer mon profil</button>'; }
     else if (d.p === 'apply') { if (pendingImport && apply(pendingImport)) { H.toast('Profil importé'); setTimeout(() => location.reload(), 600); } else H.toast('Import impossible'); }
   });
-  window.TPProfile = { card, safeCard, view, titlesPage: (then) => { after = then || null; if (H.get()) sub('titles'); else H.edit(); }, init(h) { H = h; refreshHints(); setTimeout(cleanFrame, 0); }, open: () => { after = null; open(); }, unlocked: (c) => { refreshHints(); return unlocked(c); }, title, makeCode, parseCode, FRAMES };
+  window.TPProfile = { card, safeCard, view, titlesPage: (then) => { after = then || null; if (H.get()) sub('titles'); else H.edit(); }, init(h) { H = h; refreshHints(); setTimeout(cleanFrame, 0); }, open: () => { after = null; open(); }, refresh: () => { if (inColl) sub('collection'); else open(); }, unlocked: (c) => { refreshHints(); return unlocked(c); }, title, makeCode, parseCode, FRAMES };
 })();

@@ -45,6 +45,7 @@
     el.innerHTML = '<div class="sheet setsheet thsheet"><h3>👥 Mode Équipes</h3>' +
       leagueHtml(pts()) +
       '<div class="lgsteps">' + LEAGUES.map((l, i) => '<span class="' + (i <= leagueIdx(pts()) ? 'on' : '') + '"><i>' + l[1] + '</i><small>' + l[0] + '</small></span>').join('') + '</div>' +
+      (window.TPTables ? TPTables.card('teams', 'Équipes') : '') +
       '<div class="setsec"><div class="setlab">Format</div><div class="ths seg"><button type="button" data-size="4" class="' + (size === 4 ? 'on' : '') + '">2 contre 2</button><button type="button" data-size="6" class="' + (size === 6 ? 'on' : '') + '">2 contre 2 contre 2</button></div></div>' +
       '<div class="setsec"><div class="setlab">Mon partenaire</div><button type="button" class="matesel" data-t="mate" aria-expanded="' + mateOpen + '">' + H.av(mate) + '<b translate="no">' + cards[mate - 1].name + '</b><small>' + (mateOpen ? 'Choisis ▲' : 'Changer ▼') + '</small></button>' + (mateOpen ? '<div class="mates">' + cards.map((c, i) => '<button type="button" data-mate="' + (i + 1) + '" class="' + (mate === i + 1 ? 'on' : '') + '" aria-label="' + c.name + '">' + H.av(i + 1) + '<small translate="no">' + c.name + '</small></button>').join('') + '</div>' : '') + '</div>' +
       '<div class="setsec"><div class="setlab">Animal de mon équipe</div><button type="button" class="big ghost small anbtn" data-t="animal">' + ANIMALS[animal][0] + ' ' + ANIMALS[animal][1] + ' · changer</button></div>' +
