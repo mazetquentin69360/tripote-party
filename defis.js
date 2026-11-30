@@ -198,15 +198,33 @@
   function team(s, r) { up(s, 'pas', r.passes || 0); if (r.mvp) up(s, 'mvp'); if (r.mission) up(s, 'mis'); return evaluate(s, ['pas', 'mvp', 'mis']); }
 
   /* ── Fenêtre des défis ── */
-  let cat = '📅 Du jour', page = 1, only = false, how = false;
+  let cat = '📅 Du jour', page = 1, only = false, allCats = false;
   const PAGE = 30, OB = '📒 100 objets', DQ = '📅 Du jour', SQ = '🗓️ Saison', MQT = '🌟 Du mois';
   const HOW = {
+    '': 'Réussis des défis pour gagner de l’XP. 10 défis réussis = 1 point de saison. 🔒 = pas encore gagné.',
     [DQ]: '5 défis qui changent chaque jour (2 XP et 2 🪙 chacun) et 1 défi en or qui donne 3 points de saison.',
     [SQ]: '100 défis qui repartent à zéro chaque mois. Chacun donne 2 XP.',
     [MQT]: '50 défis liés à la saison du mois. Chacun donne 2 XP.',
     [OB]: 'Un seul objet par jour (+2 XP). Touche « Viser » pour choisir ton défi.',
-    ser: 'Chaque ligne monte d\'un niveau à la fois. Un défi réussi donne 2 XP, et 2 jetons tous les 10 niveaux.'
+    'Tournois': 'Jouer, finir et gagner des tournois.',
+    'Connexion': 'Ouvrir le jeu : jours de suite, jours de la semaine et jours boostés.',
+    'Parties': 'Terminer et gagner des parties, jouer longtemps et retourner des cartes.',
+    'Trios': 'Réussir des trios, en général ou avec un numéro précis.',
+    'Exploits': 'Les beaux coups : victoire sans raté, retour au score, premier trio…',
+    'Équipes': 'Les parties en équipe : victoires, trios et passes.',
+    'En ligne': 'Les parties avec d’autres personnes en ligne.',
+    'Bots': 'Les parties contre les bots, pour chaque niveau.',
+    'Calendrier': 'Jouer à certaines heures et certains jours.',
+    'Tables': 'Jouer et gagner sur chaque table (thème).',
+    'Tables × numéros': 'Réussir un trio d’un numéro précis sur une table précise.',
+    'Tables × bots': 'Gagner contre un niveau de bots sur une table précise.',
+    'Tables × joueurs': 'Gagner à un nombre de joueurs précis sur une table précise.',
+    'Numéros × bots': 'Réussir un trio d’un numéro précis contre un niveau de bots.',
+    'Numéros × joueurs': 'Réussir un trio d’un numéro précis à un nombre de joueurs précis.'
   };
+  const MAIN = [DQ, SQ, MQT, OB];
+  const SERIE = ' Chaque ligne monte d’un niveau à la fois : 2 XP par défi, et 2 jetons tous les 10 niveaux.';
+  const explain = (c) => { const t = HOW[c] || ''; window.TPSet && TPSet.pop(c || '🎯 Les défis', MAIN.includes(c) || !c ? t : t + SERIE); };
   const bar = (v, max) => '<div class="trp"><s style="width:' + Math.min(100, Math.round(v / (max || 1) * 100)) + '%"></s></div>';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function modal() {
@@ -214,8 +232,9 @@
     m = document.createElement('div'); m.id = 'defism'; m.className = 'modal hidden'; $('#app').appendChild(m);
     m.addEventListener('click', (e) => {
       if (e.target === m || e.target.closest('[data-x]')) { m.classList.add('hidden'); return; }
-      const c = e.target.closest('[data-dc]'); if (c) { cat = c.dataset.dc; page = 1; draw(); const on = m.querySelector('.trtabs .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 60; return; }
-      if (e.target.closest('[data-how]')) { how = !how; draw(true); return; }
+      const q = e.target.closest('[data-qc]'); if (q) { explain(q.dataset.qc); return; }
+      if (e.target.closest('[data-allc]')) { allCats = !allCats; draw(true); return; }
+      const c = e.target.closest('[data-dc]'); if (c) { cat = c.dataset.dc; page = 1; allCats = false; draw(); return; }
       if (e.target.closest('[data-more]')) { page++; draw(true); return; }
       if (e.target.closest('[data-todo]')) { only = !only; draw(true); return; }
       const pin = e.target.closest('[data-pin]'); if (pin) { const s = TPTr.get(), v = +pin.dataset.pin; s.objPin = s.objPin === v ? 0 : v; TPTr.save(); draw(true); }
@@ -238,9 +257,9 @@
       order.map((i) => { const o = OBJ[i], got = !!s.obj['o' + i], pin = s.objPin === i + 1; return '<div class="trr obj' + (got ? ' on' : '') + (pin ? ' pin' : '') + '"><i class="tri">' + o[0] + '</i><div class="trt"><b>' + o[1] + '</b><small>' + esc(describe(o[2])) + '</small></div>' + (got ? '<span class="ok">✅</span>' : '<button type="button" data-pin="' + (i + 1) + '">' + (pin ? '🎯 Visé' : 'Viser') + '</button>') + '</div>'; }).join('');
   }
   function draw(keep) {
-    const m = modal(), sc = keep && m.querySelector('.sheet') ? m.querySelector('.sheet').scrollTop : 0, tabs = m.querySelector('.trtabs'), tx = tabs ? tabs.scrollLeft : 0, was = keep && m.querySelector('.trlist'), ly = was ? was.scrollTop : 0;
-    m.innerHTML = '<div class="sheet setsheet v70sheet trsheet"><h3>🎯 Défis <small>' + done() + ' / ' + TOTAL + '</small></h3>' + '<button type="button" class="dfq" data-how="1">' + (how ? '✖ Fermer l\u2019explication' : '❓ Explication') + '</button>' + (how ? '<p class="tdesc dfhow">' + (HOW[cat] || HOW.ser) + '<br>10 défis réussis = 1 point de saison. 🔒 = pas encore gagné.</p>' : '') + '<div class="trtabs">' + [DQ, SQ, MQT, OB].concat(CATS).map((c) => '<button type="button" class="' + (c === cat ? 'on' : '') + '" data-dc="' + c + '">' + c + '</button>').join('') + '</div><div class="trlist">' + (cat === OB ? objHtml() : cat === DQ ? TPSQ.dailyHtml() : cat === SQ ? TPSQ.questHtml() : cat === MQT ? TPSQ.monthHtml() : serHtml()) + '</div><button type="button" class="big neon small" data-x="1">OK</button></div>';
-    m.querySelector('.sheet').scrollTop = sc; m.querySelector('.trtabs').scrollLeft = tx; m.querySelector('.trlist').scrollTop = ly;
+    const m = modal(), sc = keep && m.querySelector('.sheet') ? m.querySelector('.sheet').scrollTop : 0, was = keep && m.querySelector('.trlist'), ly = was ? was.scrollTop : 0;
+    m.innerHTML = '<div class="sheet setsheet v70sheet trsheet"><h3>🎯 Défis <u class="trq qq" data-qc="" aria-label="Explication">?</u> <small>' + done() + ' / ' + TOTAL + '</small></h3><div class="trtabs cats' + (allCats ? ' all' : '') + '">' + MAIN.concat(CATS).map((c) => '<button type="button" class="' + (c === cat ? 'on' : '') + (MAIN.includes(c) ? ' main' : '') + '" data-dc="' + c + '">' + c + ' <u class="trq qq" data-qc="' + c + '" aria-label="Explication">?</u></button>').join('') + '</div><button type="button" class="catmore" data-allc="1">' + (allCats ? '▲ Fermer les catégories' : '📂 Toutes les catégories') + '</button><div class="trlist">' + (cat === OB ? objHtml() : cat === DQ ? TPSQ.dailyHtml() : cat === SQ ? TPSQ.questHtml() : cat === MQT ? TPSQ.monthHtml() : serHtml()) + '</div><div class="okbar"><button type="button" class="big neon small" data-x="1">OK</button></div></div>';
+    m.querySelector('.sheet').scrollTop = sc; m.querySelector('.trlist').scrollTop = ly;
   }
   function open(c) { if (c) { cat = c === 'objets' ? OB : c; page = 1; } draw(); modal().classList.remove('hidden'); }
   /* le livret : la collection, vue depuis le profil */

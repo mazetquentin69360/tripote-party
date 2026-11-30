@@ -184,9 +184,9 @@
   }
   function render(keepScroll) {
     const m = modal('seasonm'), old = m.querySelector('.sheet'), sc = keepScroll && old ? old.scrollTop : 0;
-    const body = view ? (view === 'year' ? yearHtml() : streakHtml()) + '<button type="button" class="big neon small okbtn" data-v="">OK</button>' :
+    const body = view ? (view === 'year' ? yearHtml() : streakHtml()) + '<div class="okbar"><button type="button" class="big neon small okbtn" data-v="">OK</button></div>' :
       '<h3>🏆 Classement</h3><div class="rktabs">' + [['general', '⭐', 'Général'], ['season', '🗓️', 'Saison'], ['friends', '👥', 'Amis']].map((t) => '<button type="button" data-st="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '"><i>' + t[1] + '</i>' + t[2] + '</button>').join('') + '</div>' +
-      (tab === 'general' ? genHtml() : tab === 'friends' ? friendsHtml() : seaHtml()) + '<button type="button" class="big neon small" data-x="1">OK</button>';
+      (tab === 'general' ? genHtml() : tab === 'friends' ? friendsHtml() : seaHtml()) + '<div class="okbar"><button type="button" class="big neon small" data-x="1">OK</button></div>';
     m.innerHTML = '<div class="sheet setsheet v70sheet rksheet">' + body + '</div>';
     m.querySelector('.sheet').scrollTop = sc;
   }

@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '1.2';
+  const VERSION = '1.3';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
@@ -117,6 +117,8 @@
   };
   if (window.TPFriends) TPFriends.init({ av: (n, x) => av(n, x), esc, toast, get: () => profile, edit: openProfile, busy: () => !!(G && G.phase !== 'over' && G.phase !== 'idle'), room: () => (net && room && room.online && !$('#room').classList.contains('hidden') ? room.code : ''), create: () => $('#btn-online').click(), join: (c) => { document.querySelectorAll('.modal:not(.hidden)').forEach((m) => m.classList.add('hidden')); stopGame(); joinOnline(c); }, here: (c) => !!(net && room && room.code === c && (G || !$('#room').classList.contains('hidden'))) });
   if ($('#btn-friends')) $('#btn-friends').onclick = () => TPFriends.open();
+  /* v1.3 : le texte des gains s'ouvre seulement avec son bouton */
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-gopen]'); if (!b) return; const t = b.nextElementSibling, show = t.hidden; t.hidden = !show; b.setAttribute('aria-expanded', show); b.textContent = show ? '✖ Fermer les gains' : '🎁 Voir les gains'; if (show) t.scrollIntoView({ block: 'nearest' }); });
   /* v1.1 : case « Gains à gagner » avant de lancer une partie */
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#btn-create, #btn-tourney, #btn-tour')) document.querySelectorAll('[data-gains]').forEach((el) => { el.innerHTML = TPTr.gainsBox(); }); }, true);
   /* v72 : « Mes exploits » propose les trophées ou les défis */
@@ -314,7 +316,7 @@
     room.players.push({ id: 'bot' + c.n, name: c.name, avatar: c.n, bot: true, lvl: botLevel });
   }
   function drawRoom() {
-    { const gb = $('#gains-room'); if (gb && window.TPTr) gb.innerHTML = TPTr.gainsBox(room.players.filter((p) => !p.bot).length); }
+    { const gb = $('#gains-room'); if (gb && window.TPTr) gb.innerHTML = TPTr.gainsBox(room.players.filter((p) => !p.bot).length, !!gb.querySelector('.gtext:not([hidden])')); }
     drawAnimals();
     { const h2 = $('#room h2'); if (h2) h2.textContent = !room.tour ? 'Salon' : room.mode === 'teams' ? '🏆 Tournoi en équipe' : '🏆 Tournoi solo'; const ro = $('.roomopts'); if (ro) ro.classList.toggle('three', !!room.tour); }
     $('#room-code').textContent = room.code;

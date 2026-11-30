@@ -52,8 +52,8 @@
       '<div class="duo"><div class="duo-a">' + H.av(p.av, 'playing') + '<b translate="no">' + H.esc(p.name) + '</b></div><i>🤝</i><div class="duo-a">' + H.av(mate, 'playing') + '<b translate="no">' + cards[mate - 1].name + '</b></div></div>' +
       '<button type="button" class="big neon" data-t="play">⚔️ Jouer maintenant</button>' +
       '<button type="button" class="big withfriend" data-t="online">👥 Jouer avec un ami<small>Un salon avec un code à partager</small></button>' +
-      '<div class="gainsbox">' + TPTr.gainsBox() + '<small>Équipe, avec 2 vraies personnes ou plus : points de ligue en plus (victoire, trios, passes, mission) et jetons à chaque promotion.</small></div>' +
-      '<button type="button" class="big ghost small" data-t="close">Retour</button></div>';
+      '<div class="gainsbox">' + TPTr.gainsBox(0, false, 'Équipe, avec 2 vraies personnes ou plus : points de ligue en plus (victoire, trios, passes, mission) et jetons à chaque promotion.') + '</div>' +
+      '<div class="okbar"><button type="button" class="big ghost small" data-t="close">Retour</button></div></div>';
     el.classList.remove('hidden'); H.lvUi(); el.querySelector('.sheet').scrollTop = sc;
   }
   document.addEventListener('click', (e) => {

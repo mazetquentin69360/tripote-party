@@ -1,6 +1,8 @@
 /* v57 : réglages (gardés sur ce téléphone, clé tp_set). */
 (function () {
-  const DEF = { music: 100, sfx: 100, musicOn: true, vib: true, eco: false, cb: false, turn: 30, confirmQuit: true, lang: 'fr', botTheme: false, bigText: false, bigBtn: false, bigClock: false, noAnim: false, contrast: false, wake: true, vibTurn: true, vibTrio: true, vibMiss: true, vibWin: true };
+  const DEF = { music: 100, sfx: 100, musicOn: true, vib: true, eco: false, cb: false, turn: 30, confirmQuit: true, lang: 'fr', botTheme: false, bigText: false, bigBtn: false, bigClock: false, noAnim: false, contrast: false, wake: true, vibTurn: true, vibTrio: true, vibMiss: true, vibWin: true, qDefi: true, qTroph: true, qRank: true, qSet: true };
+  const QK = [['qDefi', '🎯 Défis', 'noq-def'], ['qTroph', '🏅 Trophées', 'noq-tr'], ['qRank', '🏆 Classement', 'noq-rk'], ['qSet', '⚙️ Réglages', 'noq-set']];
+  let askQ = false;
   const LINK = 'https://mazetquentin69360.github.io/tripote-party/';
   let askReset = false;
   const TURNS = [15, 30, 45, 60, 0];
@@ -15,6 +17,7 @@
     else { ecoAdded.forEach((c) => R.classList.remove(c)); ecoAdded = []; }
     R.classList.toggle('cb', S.cb);
     R.classList.toggle('bigtxt', S.bigText); R.classList.toggle('bigbtn', S.bigBtn); R.classList.toggle('noanim', S.noAnim); R.classList.toggle('hc', S.contrast);
+    QK.forEach((x) => R.classList.toggle(x[2], !S[x[0]]));
     if (window.TPMusic && TPMusic.mix) TPMusic.mix(S.music / 100, S.sfx / 100, S.musicOn);
     if (window.TPI18n) TPI18n.set(S.lang);
   }
@@ -35,10 +38,11 @@
     turn: ['Durée du tour', 'Le temps pour jouer son tour. ∞ veut dire sans limite.'], lang: ['Langue', 'Choisit français ou anglais.'], about: ['À propos', 'La version du jeu et son lien à partager.']
   };
   const q = (k) => '<span class="qh" role="button" tabindex="0" data-help="' + k + '" aria-label="Aide">?</span>';
-  function help(k) {
-    const h = HELP[k]; if (!h) return; const old = document.getElementById('sethelp'); if (old) old.remove();
+  function help(k) { const h = HELP[k]; if (h) pop(h[0], h[1]); }
+  function pop(title, text) {
+    const old = document.getElementById('sethelp'); if (old) old.remove();
     const d = document.createElement('div'); d.id = 'sethelp';
-    d.innerHTML = '<div><b>' + h[0] + '</b><p>' + h[1] + '</p><button type="button" class="big neon small">OK</button></div>';
+    d.innerHTML = '<div><b>' + title + '</b><p>' + text + '</p><button type="button" class="big neon small">OK</button></div>';
     d.onclick = (e) => { if (e.target === d || e.target.closest('button')) d.remove(); };
     document.body.appendChild(d);
   }
@@ -51,7 +55,8 @@
     const box = document.getElementById('setmore'); if (!box) return;
     const sec = (t, h, k) => '<div class="setsec"><div class="setlab">' + t + (k ? ' ' + q(k) : '') + '</div>' + h + '</div>';
     const ver = (document.documentElement.dataset.ver || '');
-    box.innerHTML = sec('Son', sw('musicOn', '🎵 Musique', 'Coupe la musique seule, les bruitages restent') + slider('music', 'Volume musique') + slider('sfx', 'Volume bruitages')) +
+    const expl = '<button type="button" class="big ghost small" data-qx="open">' + (askQ ? '▲ Fermer les explications' : '❓ Explications') + '</button>' + (askQ ? '<p class="tdesc">Choisis où afficher les « ? » et les boutons d\u2019explication.</p>' + QK.map((x) => '<button type="button" class="swl' + (S[x[0]] ? ' on' : '') + '" data-sw="' + x[0] + '" aria-pressed="' + S[x[0]] + '"><span>' + x[1] + '</span><i></i></button>').join('') + '<div class="qxall"><button type="button" data-qx="on">Tout afficher</button><button type="button" data-qx="off">Tout retirer</button></div>' : '');
+    box.innerHTML = sec('Explications', expl) + sec('Son', sw('musicOn', '🎵 Musique', 'Coupe la musique seule, les bruitages restent') + slider('music', 'Volume musique') + slider('sfx', 'Volume bruitages')) +
       sec('Vibration', sw('vib', '📳 Vibration', navigator.vibrate ? '' : 'Non disponible sur cet appareil') + (S.vib ? '<div class="swsub">' + sw('vibTurn', 'Mon tour') + sw('vibTrio', 'Trio') + sw('vibMiss', 'Raté') + sw('vibWin', 'Fin de partie et coffre') + '</div>' : '')) +
       sec('Lisibilité', sw('bigText', '🔠 Texte et cartes plus grands', 'Écritures agrandies, numéros des cartes plus gros') + sw('bigBtn', '👆 Gros boutons', 'Plus faciles à toucher') + sw('contrast', '🌓 Contraste fort', 'Textes et cartes plus nets, fond calmé') + sw('cb', '👁️ Mode daltonien', 'Couleurs contrastées et un symbole par numéro')) +
       sec('En partie', sw('bigClock', '⏱ Chrono en gros', 'Secondes restantes affichées en grand') + sw('wake', '💡 Garder l\'écran allumé', 'wakeLock' in navigator ? 'Pendant la partie' : 'Non disponible sur cet appareil') + sw('confirmQuit', '🚪 Confirmer avant de quitter', 'Il faut toucher ✕ deux fois') + sw('botTheme', '🤖 Mon thème contre les bots', 'Sinon la table reste Néon')) +
@@ -70,6 +75,7 @@
       if (t.dataset.rs === 'yes') { reset(); if (window.TPresetLv) TPresetLv(); window.TPToast && TPToast('Réglages remis par défaut'); }
       render(); if (askReset) { const b = document.querySelector('#setmore .rstbox'); if (b) b.scrollIntoView({ block: 'center' }); } return;
     }
+    if (t.dataset.qx) { if (t.dataset.qx === 'open') askQ = !askQ; else QK.forEach((x) => set(x[0], t.dataset.qx === 'on')); render(); return; }
     if (t.dataset.sw) { set(t.dataset.sw, !S[t.dataset.sw]); if (/^vib/.test(t.dataset.sw)) vibrate(60); }
     else if (t.dataset.turn !== undefined) set('turn', +t.dataset.turn);
     else if (t.dataset.lang) { set('lang', t.dataset.lang); window.TPTr && t.dataset.lang === 'en' && TPTr.flag('english'); }
@@ -77,6 +83,6 @@
   });
   document.addEventListener('input', (e) => { const r = e.target.closest && e.target.closest('#setmore [data-rg]'); if (!r) return; set(r.dataset.rg, +r.value); r.nextElementSibling.textContent = r.value + ' %'; });
   document.addEventListener('change', (e) => { const r = e.target.closest && e.target.closest('#setmore [data-rg]'); if (!r) return; if (r.dataset.rg === 'sfx' && window.TPMusic) TPMusic.sfx('match'); changed(); });
-  window.TPSet = { get: (k) => (k ? S[k] : Object.assign({}, S)), set, reset, closeAsk: () => { askReset = false; }, render, apply, vibrate, turnBtns, clean, TURNS, onChange: (f) => subs.push(f) };
+  window.TPSet = { get: (k) => (k ? S[k] : Object.assign({}, S)), set, reset, pop, closeAsk: () => { askReset = false; askQ = false; }, render, apply, vibrate, turnBtns, clean, TURNS, onChange: (f) => subs.push(f) };
   apply();
 })();

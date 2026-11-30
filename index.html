@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png?v=1.2">
-<link rel="apple-touch-icon" href="icon-192.png?v=1.2">
+<link rel="icon" type="image/png" href="icon-192.png?v=1.3">
+<link rel="apple-touch-icon" href="icon-192.png?v=1.3">
 <title>Tripote Party</title>
-<link rel="stylesheet" href="style.css?v=1.2">
+<link rel="stylesheet" href="style.css?v=1.3">
 </head>
 <body>
 <div id="splash"><i class="sp-r"></i><i class="sp-r b"></i><div class="sp-l" translate="no"></div><i class="sp-s"></i></div>
@@ -106,7 +106,7 @@
     <div class="setsec"><div class="setlab">Thème <b id="thname">Néon</b> <span class="qh" role="button" tabindex="0" data-help="theme" aria-label="Aide">?</span></div><button id="btn-thgal" class="big ghost small" type="button">🎨 Voir et choisir un thème</button><div class="ths tiles"><button type="button" data-th="neon" title="Néon">🟣</button><button type="button" data-th="haunt" title="Maison hantée">🎃</button><button type="button" data-th="xmas" title="Noël">🎄</button><button type="button" data-th="easter" title="Pâques">🐣</button><button type="button" data-th="love" title="Saint-Valentin">💘</button><button type="button" data-th="beach" title="Plage">🏖️</button><button type="button" data-th="ski" title="Ski">⛷️</button><button type="button" data-th="hell" title="Les Enfers">🔥</button><button type="button" data-th="jungle" title="Jungle">🐒</button><button type="button" data-th="space" title="Espace">🚀</button><button type="button" data-th="pirates" title="Pirates">🏴‍☠️</button><button type="button" data-th="cyber" title="Cyberpunk">🤖</button><button type="button" data-th="west" title="Far West">🤠</button><button type="button" data-th="castle" title="Moyen-Âge">🏰</button><button type="button" data-th="ocean" title="Océan">🐠</button><button type="button" data-th="candy" title="Pays des bonbons">🍭</button><button type="button" data-th="egypt" title="Égypte ancienne">🐪</button><button type="button" data-th="dino" title="Dinosaures">🦖</button></div></div>
     <div class="setsec"><div class="setlab">Niveau des bots par défaut <span class="qh" role="button" tabindex="0" data-help="lv" aria-label="Aide">?</span></div><div class="lvs"></div></div>
     <div id="setmore"></div>
-    <button id="set-ok" class="big neon small" type="button">OK</button>
+    <div class="okbar"><button id="set-ok" class="big neon small" type="button">OK</button></div>
   </div></div>
   <div id="tourm" class="modal hidden"><div class="sheet toursheet">
     <h3>🏆 Mode Tournoi</h3>
@@ -125,7 +125,7 @@
     <div class="setsec" id="room-th"><div class="setlab">Table</div><div class="ths tiles"><button type="button" data-th="neon" title="Néon">🟣</button><button type="button" data-th="haunt" title="Maison hantée">🎃</button><button type="button" data-th="xmas" title="Noël">🎄</button><button type="button" data-th="easter" title="Pâques">🐣</button><button type="button" data-th="love" title="Saint-Valentin">💘</button><button type="button" data-th="beach" title="Plage">🏖️</button><button type="button" data-th="ski" title="Ski">⛷️</button><button type="button" data-th="hell" title="Les Enfers">🔥</button><button type="button" data-th="jungle" title="Jungle">🐒</button><button type="button" data-th="space" title="Espace">🚀</button><button type="button" data-th="pirates" title="Pirates">🏴‍☠️</button><button type="button" data-th="cyber" title="Cyberpunk">🤖</button><button type="button" data-th="west" title="Far West">🤠</button><button type="button" data-th="castle" title="Moyen-Âge">🏰</button><button type="button" data-th="ocean" title="Océan">🐠</button><button type="button" data-th="candy" title="Pays des bonbons">🍭</button><button type="button" data-th="egypt" title="Égypte ancienne">🐪</button><button type="button" data-th="dino" title="Dinosaures">🦖</button></div></div>
     <div class="setsec" id="room-turn"><div class="setlab">Durée du tour</div><div class="ths seg"></div></div>
     <div class="setsec"><div class="setlab">Niveau des bots</div><div class="lvs" id="lvs-room"></div></div>
-    <button id="roomset-ok" class="big neon small" type="button">OK</button>
+    <div class="okbar"><button id="roomset-ok" class="big neon small" type="button">OK</button></div>
   </div></div>
   <div id="profile" class="modal hidden">
     <div class="sheet">
@@ -186,7 +186,7 @@
   <div id="stage" class="hidden"></div>
   <div id="rcb" class="rcb hidden">📡 Connexion perdue… reconnexion en cours</div>
   <div id="end" class="modal hidden"></div>
-  <div id="troph" class="modal hidden"><div class="sheet setsheet trsheet"><h3>🏅 Trophées <small id="trcount"></small></h3><div id="trgrid" class="trgrid"></div><button id="troph-ok" class="big neon small" type="button">OK</button></div></div>
+  <div id="troph" class="modal hidden"><div class="sheet setsheet trsheet"><h3>🏅 Trophées <small id="trcount"></small></h3><div id="trgrid" class="trgrid"></div><div class="okbar"><button id="troph-ok" class="big neon small" type="button">OK</button></div></div></div>
   <button id="mutebtn" class="mutebtn" type="button" aria-label="Musique">🎵</button>
   <div id="myprof" class="modal hidden"></div>
   <div id="teamhub" class="modal hidden"></div>
@@ -194,43 +194,43 @@
   <div id="exploits" class="modal hidden"><div class="sheet setsheet v70sheet exsheet"><h3>🏆 Mes exploits</h3>
     <button id="btn-troph" class="exbtn exgold" type="button"><span class="exhead"><i>🏅</i><b>Trophées</b><em>›</em></span><strong class="exn"></strong><span class="trp"><s></s></span><span class="exchips"></span></button>
     <button id="btn-defis" class="exbtn exblue" type="button"><span class="exhead"><i>🎯</i><b>Défis</b><em>›</em></span><strong class="exn"></strong><span class="trp"><s></s></span><span class="exchips"></span></button>
-    <button type="button" class="big neon small" data-x="1">OK</button></div></div>
+    <div class="okbar"><button type="button" class="big neon small" data-x="1">OK</button></div></div></div>
   <div id="shop" class="modal hidden"></div>
   <div id="toast"></div>
 </div>
-<script src="peerjs.min.js?v=1.2"></script>
-<script src="cards.js?v=1.2"></script>
-<script src="chars2.js?v=1.2"></script>
-<script src="logo.js?v=1.2"></script>
-<script src="cos.js?v=1.2"></script>
-<script src="home2.js?v=1.2"></script>
-<script src="i18n.js?v=1.2"></script>
-<script src="prefs.js?v=1.2"></script>
-  <script src="themes2.js?v=1.2"></script>
-<script src="game.js?v=1.2"></script>
-<script src="fx.js?v=1.2"></script>
-<script src="music.js?v=1.2"></script>
+<script src="peerjs.min.js?v=1.3"></script>
+<script src="cards.js?v=1.3"></script>
+<script src="chars2.js?v=1.3"></script>
+<script src="logo.js?v=1.3"></script>
+<script src="cos.js?v=1.3"></script>
+<script src="home2.js?v=1.3"></script>
+<script src="i18n.js?v=1.3"></script>
+<script src="prefs.js?v=1.3"></script>
+  <script src="themes2.js?v=1.3"></script>
+<script src="game.js?v=1.3"></script>
+<script src="fx.js?v=1.3"></script>
+<script src="music.js?v=1.3"></script>
 <script>window.TPSet && TPSet.apply();</script>
-  <script src="themes3.js?v=1.2"></script>
-  <script src="themes4.js?v=1.2"></script>
-  <script src="vic.js?v=1.2"></script>
-  <script src="ending.js?v=1.2"></script>
-  <script src="friends.js?v=1.2"></script>
-<script src="intro.js?v=1.2"></script>
-<script src="qr.js?v=1.2"></script>
-  <script src="tuto.js?v=1.2"></script>
-  <script src="trophies.js?v=1.2"></script>
-  <script src="profile.js?v=1.2"></script>
-  <script src="expert.js?v=1.2"></script>
-  <script src="shop.js?v=1.2"></script>
-  <script src="titles.js?v=1.2"></script>
-  <script src="seasonq.js?v=1.2"></script>
-  <script src="season.js?v=1.2"></script>
-  <script src="defis.js?v=1.2"></script>
-  <script src="team.js?v=1.2"></script>
-  <script src="tour.js?v=1.2"></script>
-  <script src="net.js?v=1.2"></script>
-<script src="app.js?v=1.2"></script>
-<script src="ui61.js?v=1.2"></script>
+  <script src="themes3.js?v=1.3"></script>
+  <script src="themes4.js?v=1.3"></script>
+  <script src="vic.js?v=1.3"></script>
+  <script src="ending.js?v=1.3"></script>
+  <script src="friends.js?v=1.3"></script>
+<script src="intro.js?v=1.3"></script>
+<script src="qr.js?v=1.3"></script>
+  <script src="tuto.js?v=1.3"></script>
+  <script src="trophies.js?v=1.3"></script>
+  <script src="profile.js?v=1.3"></script>
+  <script src="expert.js?v=1.3"></script>
+  <script src="shop.js?v=1.3"></script>
+  <script src="titles.js?v=1.3"></script>
+  <script src="seasonq.js?v=1.3"></script>
+  <script src="season.js?v=1.3"></script>
+  <script src="defis.js?v=1.3"></script>
+  <script src="team.js?v=1.3"></script>
+  <script src="tour.js?v=1.3"></script>
+  <script src="net.js?v=1.3"></script>
+<script src="app.js?v=1.3"></script>
+<script src="ui61.js?v=1.3"></script>
 </body>
 </html>

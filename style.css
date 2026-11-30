@@ -2222,3 +2222,39 @@ html.bigbtn #home .gearq{left:122px}
 .rksheet .year div{border-left:6px solid var(--sa,#a855f7)}
 .lgdays em{font-style:normal;font-size:10.5px;color:#7dd3fc;font-weight:800}
 #teamhub .lgsteps{display:grid;grid-template-columns:repeat(4,1fr);row-gap:6px}
+
+/* ===== v1.3 ===== */
+.sheet:has(>.okbar){padding-bottom:0!important}
+.sheet>.okbar{position:sticky;bottom:0;z-index:25;flex:none;align-self:stretch;grid-column:1/-1;margin:6px -20px 0;padding:10px 20px 16px;background:#150a2e;border-top:1px solid #5b3aa8}
+html.hc .sheet>.okbar{background:#0a0612}
+.sheet>.okbar>.big{position:relative!important;bottom:auto!important;display:block;width:100%!important;margin:0!important;min-height:52px}
+.gbtn{width:100%;min-height:44px;border:0;background:none;color:#fde047;font:900 15px system-ui;cursor:pointer}
+.gtext[hidden]{display:none}
+.gainsbox{padding:4px 12px}.gtext{padding-bottom:6px}
+.sheet .trtabs.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible;padding:4px 2px;flex:none}
+.sheet .trtabs.cats button{display:none;width:100%;min-height:42px;padding:6px 4px;font-size:13px;line-height:1.15;border-radius:14px}
+.sheet .trtabs.cats button.main,.sheet .trtabs.cats button.on{display:block}
+.sheet .trtabs.cats.all{grid-template-columns:1fr 1fr 1fr;max-height:40vh;overflow-y:auto;gap:6px}
+.sheet .trtabs.cats.all button{display:block;font-size:12px}
+.catmore{flex:none;align-self:center;min-height:38px;padding:6px 16px;border-radius:999px;border:1.5px dashed #a78bfa;background:#7c3aed26;color:#ede9fe;font:800 12.5px system-ui;cursor:pointer}
+.trq.qq{position:relative;width:20px;height:20px;font-size:12px;cursor:pointer}
+.trq.qq::after{content:"";position:absolute;inset:-7px}
+.shtabs{flex-wrap:wrap;justify-content:center;overflow:visible}
+.shkinds{gap:3px;grid-template-columns:repeat(5,minmax(0,1fr))}.shkinds button{font-size:clamp(8px,2.35vw,10px);letter-spacing:-.02em;padding:6px 0}
+#defism .trtabs.cats.all{grid-template-columns:1fr 1fr}
+.vlist{display:flex;flex-direction:column;gap:10px}
+.vlist button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:16px;border:2px solid #b87333;background:#ffffff12;color:#fff;text-align:left;font:inherit;cursor:pointer}
+.vlist button.t1{border-color:#cbd5e1}.vlist button.t2{border-color:#facc15}.vlist button.t3{border-color:#e879f9}
+.vlist i{font-style:normal;font-size:30px}.vlist span{flex:1;display:flex;flex-direction:column;gap:2px}.vlist small{color:#ddd6fe;font-size:12px}
+.vlist em{font-style:normal;width:30px;height:30px;flex:none;border-radius:50%;background:#e11d48;display:flex;align-items:center;justify-content:center}
+.vconf{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;background:#000b}
+.vconf>div{width:min(100%,320px);display:flex;flex-direction:column;gap:12px;align-items:stretch;text-align:center;padding:20px;border-radius:22px;background:#1e1040;border:2px solid #a855f7;color:#fff}
+.vconf i{font-style:normal;font-size:40px}.vconf p{margin:0}.vconf .big{margin:0}
+.qxall{display:flex;gap:8px}.qxall button{flex:1;min-height:42px;border-radius:12px;border:1.5px solid #a78bfa;background:#7c3aed33;color:#fff;font:800 13px system-ui;cursor:pointer}
+.noq-def #defism .qq{display:none}
+.noq-tr #troph .trq,.noq-tr #troph .trhelp{display:none}
+.noq-rk #seasonm .dfq,.noq-rk #seasonm .dfhow{display:none}
+.noq-set #settings .qh{display:none!important}
+/* le « ? » à droite de la case : toucher le milieu choisit la catégorie */
+#defism .trtabs.cats button{position:relative;padding:6px 36px 6px 8px}
+#defism .trtabs.cats button .qq{position:absolute;right:8px;top:50%;margin:-10px 0 0}

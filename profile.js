@@ -50,9 +50,9 @@
       '<div class="setsec"><div class="setlab">📊 Mes chiffres</div><div class="recs"><div><i>🎮</i><b>' + s.played + '</b><small>Parties</small></div><div><i>🏆</i><b>' + s.wins + '</b><small>Victoires</small></div><div><i>📈</i><b>' + rate + ' %</b><small>Réussite</small></div><div><i>🏅</i><b>' + sm.got + '</b><small>Trophées sur ' + sm.total + '</small></div></div></div>' +
       '<div class="setsec"><div class="setlab">❤️ Mon trio préféré</div>' + favHtml(s) + '</div>' +
       '<div class="setsec"><div class="setlab">🥇 Mes records</div>' + recHtml(s) + '</div>' +
-      '<div class="setsec"><div class="setlab">🪟 Ma vitrine <b>' + show.length + ' / 3</b></div><div class="showc">' + (show.length ? show.map((t) => '<div class="t' + t.tier + '"><i>' + t.icon + '</i><b>' + t.name + '</b><small>' + TPTr.tiers[t.tier][1] + ' ' + TPTr.tiers[t.tier][2] + '</small></div>').join('') : '<p class="tdesc">Épingle tes 3 plus beaux trophées.</p>') + '</div><button type="button" class="big ghost small" data-p="pick">📌 Choisir mes trophées</button></div>' +
+      '<div class="setsec"><div class="setlab">🪟 Ma vitrine <b>' + show.length + ' / 3</b></div><div class="showc">' + (show.length ? show.map((t) => '<div class="t' + t.tier + '"><i>' + t.icon + '</i><b>' + t.name + '</b><small>' + TPTr.tiers[t.tier][1] + ' ' + TPTr.tiers[t.tier][2] + '</small></div>').join('') : '<p class="tdesc">Épingle tes 3 plus beaux trophées.</p>') + '</div><button type="button" class="big ghost small" data-p="vitrine">🏆 Trophées de ma vitrine</button></div>' +
       '<div class="setsec"><div class="setlab">💾 Sauvegarde par code</div><p class="tdesc">Le code contient ton profil, tes trophées, tes records et tes réglages. Garde-le ou colle-le sur un autre téléphone.</p><div class="stin"><button type="button" data-p="export">📤 Exporter mon code</button><button type="button" data-p="import">📥 Importer un code</button></div><div id="mp-io"></div></div>' +
-      '<button type="button" class="big neon small" data-p="close">OK</button></div>';
+      '<div class="okbar"><button type="button" class="big neon small" data-p="close">OK</button></div></div>';
     el.classList.remove('hidden'); mode = 'main';
     el.querySelector('.sheet').scrollTop = sc;
   }
@@ -114,15 +114,26 @@
       head = '🗝️ Personnages secrets';
       body = '<div class="secg">' + secrets().map((c) => { const ok = unlocked(c), st = TPTr.secret(c.secret); return '<button type="button" data-secret="' + c.n + '" class="' + (ok ? '' : 'locked') + (p.av === c.n ? ' on' : '') + '">' + H.av(c.n) + '<b>' + (ok ? c.name : '???') + '</b><small>' + (ok ? (p.av === c.n ? 'Choisi' : 'Toucher pour jouer avec') : st.hint + ' · ' + st.v + ' / ' + st.need) + '</small></button>'; }).join('') + '</div>';
     }
-    el.innerHTML = '<div class="sheet setsheet mpsheet"><h3>' + head + '</h3>' + body + '<button type="button" class="big neon small okbtn" data-p="back">OK</button></div>';
+    el.innerHTML = '<div class="sheet setsheet mpsheet"><h3>' + head + '</h3>' + body + '<div class="okbar"><button type="button" class="big neon small okbtn" data-p="back">OK</button></div></div>';
     el.classList.remove('hidden'); mode = kind; el.querySelector('.sheet').scrollTop = sc;
   }
+  let ask = '';
   function picker() {
     const el = root(), p = H.get(), won = TPTr.won(), sel = (p.show || []).filter((id) => won[id]);
-    const list = TPTr.list.filter((t) => won[t.id]).sort((a, b) => b.tier - a.tier || won[b.id] - won[a.id]).slice(0, 150);
+    const list = TPTr.list.filter((t) => won[t.id] && !sel.includes(t.id)).sort((a, b) => b.tier - a.tier || won[b.id] - won[a.id]).slice(0, 150);
     const sc = mode === 'pick' ? el.querySelector('.sheet').scrollTop : 0;
-    el.innerHTML = '<div class="sheet setsheet mpsheet"><h3>📌 Ma vitrine</h3><p class="tdesc">' + (list.length ? 'Choisis jusqu\'à 3 trophées (' + sel.length + ' / 3).' : 'Aucun trophée pour l\'instant : joue une partie !') + '</p><div class="pickl">' + list.map((t) => '<button type="button" data-pick="' + t.id + '" class="' + (sel.includes(t.id) ? 'on' : '') + '"><i>' + t.icon + '</i><span><b>' + t.name + '</b><small>' + t.desc + '</small></span><em>' + TPTr.tiers[t.tier][1] + '</em></button>').join('') + '</div><button type="button" class="big neon small" data-p="back">OK</button></div>';
+    el.innerHTML = '<div class="sheet setsheet mpsheet"><h3>➕ Ajouter un trophée</h3><p class="tdesc">' + (list.length ? 'Touche un trophée pour le mettre dans ta vitrine (' + sel.length + ' / 3).' : 'Aucun autre trophée pour l\'instant : joue une partie !') + '</p><div class="pickl">' + list.map((t) => '<button type="button" data-pick="' + t.id + '" class="' + (sel.includes(t.id) ? 'on' : '') + '"><i>' + t.icon + '</i><span><b>' + t.name + '</b><small>' + t.desc + '</small></span><em>' + TPTr.tiers[t.tier][1] + '</em></button>').join('') + '</div><div class="okbar"><button type="button" class="big neon small okbtn" data-p="vitrine">OK</button></div></div>';
     mode = 'pick'; el.querySelector('.sheet').scrollTop = sc;
+  }
+  /* v1.3 : la vitrine, avec les trophées choisis ; retirer demande une confirmation */
+  function vitrine(keep) {
+    const el = root(), p = H.get(), sel = TPTr.showcase(p.show), sc = keep ? el.querySelector('.sheet').scrollTop : 0, t = ask && sel.find((x) => x.id === ask);
+    el.innerHTML = '<div class="sheet setsheet mpsheet"><h3>🪟 Ma vitrine</h3><p class="tdesc">' + (sel.length ? sel.length + ' / 3 choisis. Touche un trophée pour le retirer.' : 'Aucun trophée choisi pour l\u2019instant.') + '</p>' +
+      '<div class="vlist">' + sel.map((x) => '<button type="button" class="t' + x.tier + '" data-unpin="' + x.id + '"><i>' + x.icon + '</i><span><b>' + x.name + '</b><small>' + x.desc + '</small></span><em>✖</em></button>').join('') + '</div>' +
+      (sel.length < 3 ? '<button type="button" class="big ghost small" data-p="pick">➕ Ajouter un trophée</button>' : '<p class="tdesc">Ta vitrine est pleine : retire un trophée pour en mettre un autre.</p>') +
+      '<div class="okbar"><button type="button" class="big neon small okbtn" data-p="back">OK</button></div></div>' +
+      (t ? '<div class="vconf"><div><i>' + t.icon + '</i><p>Retirer « <b>' + t.name + '</b> » de ta vitrine ?<br><small>Le trophée reste gagné.</small></p><button type="button" class="big neon small" data-vc="yes">Oui, retirer</button><button type="button" class="big ghost small" data-vc="no">Annuler</button></div></div>' : '');
+    el.classList.remove('hidden'); mode = 'show'; el.querySelector('.sheet').scrollTop = sc;
   }
   /* ---------- Export / import ---------- */
   const sum = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
@@ -180,7 +191,10 @@
     else if (d.frame) { if (!frameOk(d.frame)) { const f = FRAMES.find((x) => x[0] === d.frame); H.toast('🔒 ' + (f ? f[2] : 'Boutique')); return; } save({ frame: d.frame }); if (d.frame !== 'none') TPTr.flag('frame'); sub('frames', true); }
     else if (d.secret) { const c = secrets().find((x) => x.n === +d.secret); if (!unlocked(c)) { H.toast('🔒 ' + TPTr.secret(c.secret).hint); return; } save({ av: c.n }); sub('secrets', true); }
     else if (d.p === 'pick') picker();
-    else if (d.pick) { let s = (p.show || []).slice(); if (s.includes(d.pick)) s = s.filter((x) => x !== d.pick); else if (s.length < 3) s.push(d.pick); else { H.toast('3 trophées maximum'); return; } save({ show: s }); if (s.length === 3) TPTr.flag('show3'); picker(); }
+    else if (d.p === 'vitrine') { ask = ''; vitrine(); }
+    else if (d.unpin) { ask = d.unpin; vitrine(true); }
+    else if (d.vc) { if (d.vc === 'yes') { save({ show: (p.show || []).filter((x) => x !== ask) }); H.toast('Trophée retiré de la vitrine'); } ask = ''; vitrine(true); }
+    else if (d.pick) { const l = TPTr.showcase(p.show).map((x) => x.id); if (l.includes(d.pick)) return; if (l.length >= 3) { H.toast('3 trophées maximum : retire-en un'); return; } l.push(d.pick); save({ show: l }); if (l.length === 3) TPTr.flag('show3'); ask = ''; vitrine(); }
     else if (d.p === 'export') { TPTr.flag('export'); const code = makeCode(), io = el.querySelector('#mp-io'); io.innerHTML = '<textarea id="mp-code" readonly rows="4"></textarea><button type="button" class="big ghost small" data-p="copy">📋 Copier le code</button>'; io.querySelector('textarea').value = code; io.scrollIntoView({ block: 'nearest' }); }
     else if (d.p === 'copy') { const t = el.querySelector('#mp-code'); t.select(); const ko = () => H.toast('Sélectionne le texte et copie-le'); try { navigator.clipboard.writeText(t.value).then(() => H.toast('Code copié'), ko); } catch (x) { ko(); } }
     else if (d.p === 'import') { pendingImport = null; const io = el.querySelector('#mp-io'); io.innerHTML = '<textarea id="mp-in" rows="4" placeholder="Colle ton code ici"></textarea><button type="button" class="big ghost small" data-p="check">Vérifier le code</button><p id="mp-msg" class="tdesc"></p>'; io.scrollIntoView({ block: 'nearest' }); }

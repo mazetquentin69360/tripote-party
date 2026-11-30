@@ -58,7 +58,7 @@
         '<div class="tkbar"><span><i>🪙</i> <b>' + tk + '</b> jetons</span><span class="shn">' + K.list.filter((x) => C().owned(x.id)).length + ' / ' + K.list.length + ' débloqués</span></div>' +
         '<p class="tdesc">' + ({ aura: 'Une lueur derrière ton personnage.', frame: 'Un cadre autour de ton personnage.', dance: 'Ton personnage danse quand tu gagnes. Touche une danse pour la voir.', pet: 'Un petit compagnon à côté de toi, tout content quand tu gagnes.' })[kind] + ' Touche un objet à toi pour le porter ou l\'enlever.</p>' +
         '<div class="trtabs shtabs">' + [['all', 'Tous'], ['mine', 'À moi'], ['ultra', 'Ultra rare'], ['legendaire', 'Légendaire']].map((t) => '<button type="button" class="' + (filter === t[0] ? 'on' : '') + '" data-f="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
-        '<div class="scgrid">' + (items.length ? items.map(cosTile).join('') : '<p class="tdesc">Rien ici pour l\'instant.</p>') + '</div><button type="button" class="big neon small" data-s="close">OK</button></div>' + box;
+        '<div class="scgrid">' + (items.length ? items.map(cosTile).join('') : '<p class="tdesc">Rien ici pour l\'instant.</p>') + '</div><div class="okbar"><button type="button" class="big neon small" data-s="close">OK</button></div></div>' + box;
       el.classList.remove('hidden'); if (el.querySelector('.sheet')) el.querySelector('.sheet').scrollTop = sc; return;
     }
     const n = count();
@@ -77,7 +77,7 @@
       '<div class="tkbar"><span><i>🪙</i> <b>' + tk + '</b> jetons</span><span class="shn">' + n.got + ' / ' + n.total + ' débloqués</span></div>' +
       '<p class="tdesc">Les grands trophées rapportent des jetons : 🥉 1 · 🥈 2 · 🥇 4 · 🏆 10. Les trophées du jour, les coffres de victoire et le mode Équipes en donnent aussi. Plus tu débloques de personnages, plus les prix montent un peu. 100 % gratuit.</p>' +
       '<div class="trtabs shtabs">' + tabs.map((t) => '<button type="button" class="' + (filter === t[0] ? 'on' : '') + '" data-f="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
-      '<div class="scgrid">' + list.map(tile).join('') + '</div><button type="button" class="big neon small" data-s="close">OK</button></div>' + box;
+      '<div class="scgrid">' + list.map(tile).join('') + '</div><div class="okbar"><button type="button" class="big neon small" data-s="close">OK</button></div></div>' + box;
     el.classList.remove('hidden');
     if (el.querySelector('.sheet')) el.querySelector('.sheet').scrollTop = sc;
   }
