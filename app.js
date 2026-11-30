@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '1.1';
+  const VERSION = '1.2';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
@@ -58,6 +58,16 @@
     drawHome();
   }
   window.TPApp = { refresh: () => { if (profile) drawChip(); else drawHome(); } };
+  /* v1.2 : les deux cartes de « Mes exploits » */
+  function drawExploits() {
+    try {
+      const s = TPTr.get(), sm = TPTr.summary(), day = TPTr.challenges().daily.filter((x) => x.done).length;
+      TPSQ.roll(s); const dq = TPSQ.daily(s.dqd).concat(TPSQ.gold(s.dqd)).filter((q) => s.dqx[q.id]).length, mo = TPSQ.month(s.scm).filter((q) => s.md[q.id]).length, got = TPDefis.done();
+      const put = (id, n, tot, chips) => { $(id + ' .exn').textContent = n.toLocaleString('fr-FR') + ' / ' + tot.toLocaleString('fr-FR'); $(id + ' .trp s').style.width = Math.max(n ? 2 : 0, Math.round(n / tot * 100)) + '%'; $(id + ' .exchips').innerHTML = chips.map((c) => '<u>' + c + '</u>').join(''); };
+      put('#btn-troph', sm.got, sm.total, ['📌 Jour ' + day + ' / 3', '🏵️ Saison ' + TPSQ.TRO.filter((q) => s.std[q.id]).length + ' / 20']);
+      put('#btn-defis', got, TPDefis.TOTAL, ['📅 Jour ' + dq + ' / 6', '🌟 Mois ' + mo + ' / 50', '📒 ' + TPDefis.objects() + ' / 100']);
+    } catch (e) {}
+  }
   /* v58 : jetons, trophées du jour et ligue affichés sur l'accueil */
   function drawHome() {
     try {
@@ -110,7 +120,7 @@
   /* v1.1 : case « Gains à gagner » avant de lancer une partie */
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#btn-create, #btn-tourney, #btn-tour')) document.querySelectorAll('[data-gains]').forEach((el) => { el.innerHTML = TPTr.gainsBox(); }); }, true);
   /* v72 : « Mes exploits » propose les trophées ou les défis */
-  $('#btn-exploits').onclick = () => $('#exploits').classList.remove('hidden');
+  $('#btn-exploits').onclick = () => { drawExploits(); $('#exploits').classList.remove('hidden'); };
   $('#exploits').addEventListener('click', (e) => { if (e.target === $('#exploits') || e.target.closest('[data-x], .exbtn')) $('#exploits').classList.add('hidden'); });
   if ($('#btn-invfr')) $('#btn-invfr').onclick = () => TPFriends.open('invite');
   if (window.TPShop) TPShop.init({ equip: (f, v) => { profile = Object.assign({}, profile, { [f]: v }); saveProfile(); drawChip(); }, av: (n, x) => av(n, x), toast, get: () => profile, pick: pickAv, trophies: () => $('#btn-troph').click(), changed: () => { drawHome(); if (!$('#profile').classList.contains('hidden')) drawPicker(); if (!$('#myprof').classList.contains('hidden') && window.TPProfile) TPProfile.open(); if (!$('#troph').classList.contains('hidden')) drawTroph(); } });

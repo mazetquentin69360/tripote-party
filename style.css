@@ -2177,3 +2177,48 @@ html.bigbtn #home .gearq{left:122px}
 #room>.row{bottom:-1px;background:linear-gradient(180deg,transparent,#0b0618 18px,#0b0618)}
 #room{padding-bottom:0}
 #teamhub .mates button small{white-space:normal;line-height:1.15}
+
+/* ── v1.2 : boutons ── */
+.big{border-radius:16px!important;text-shadow:0 1px 2px #0007}
+.big::after,.big.neon::before{display:none!important}
+.big.neon{background:linear-gradient(180deg,#a855f7,#7c3aed 55%,#6d28d9)!important;border:2px solid #d8b4fe!important;box-shadow:0 5px 0 #3b0764,0 8px 18px #0007!important;animation:none!important}
+.big.ghost{background:linear-gradient(180deg,#37256b,#231548)!important;border:2px solid #8b5cf6aa!important;box-shadow:0 4px 0 #140a30,0 6px 14px #0006!important}
+.v70sheet [data-x].big,.big.neon.okbtn{background:linear-gradient(180deg,#4ade80,#16a34a)!important;border:2px solid #bbf7d0!important;color:#fff!important;box-shadow:0 5px 0 #14532d,0 8px 18px #0008!important;text-shadow:0 1px 2px #0008!important;font-size:17px}
+/* OK toujours visible dans les pages du profil */
+.mpsheet>*{flex-shrink:0}
+.mpsheet .big.okbtn,.rksheet .big.okbtn{position:sticky;bottom:0;z-index:20;width:100%;min-height:52px;flex:none}
+/* défis */
+.dfq{align-self:center;flex:none;width:auto;min-height:0;padding:7px 16px;border-radius:999px;border:1.5px solid #7dd3fc;background:#0c4a6e;color:#e0f2fe;font:700 13px system-ui;cursor:pointer}
+.trsheet>*{flex-shrink:0}.trsheet>.trlist{flex-shrink:1}
+.trlist .trmore,.trmore{flex:none;min-height:50px;width:100%;margin:6px 0 2px}
+.goldq .trr{border-color:#fde047!important;background:linear-gradient(105deg,#a1620766,#1b1036 70%)!important}
+/* mes exploits */
+.exsheet .exbtn{flex-direction:column;align-items:stretch;gap:8px;padding:16px;border-radius:22px;border:2px solid #fff6;box-shadow:0 6px 0 #0006,0 10px 22px #0007;margin-bottom:14px}
+.exsheet .exgold{background:linear-gradient(135deg,#f59e0b,#b45309 55%,#7c2d12)}
+.exsheet .exblue{background:linear-gradient(135deg,#06b6d4,#4f46e5 55%,#9d174d)}
+.exsheet .exbtn .exhead{display:flex;flex-direction:row;align-items:center;gap:10px}.exsheet .exbtn .exhead b{flex:1;font-size:22px}.exsheet .exbtn .exhead em{font-style:normal;font-size:30px;line-height:1}.exsheet .exbtn .exhead i{font-size:40px}
+.exsheet .exn{font-size:15px;color:#fff}
+.exsheet .exbtn .trp{display:block;height:9px;background:#0006}.exsheet .exbtn .trp s{background:#fff}
+.exsheet .exbtn .exchips{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px}.exsheet .exchips u{text-decoration:none;font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;background:#0005}
+/* classement */
+.rksheet{display:flex;flex-direction:column;gap:10px}.rksheet>*{flex-shrink:0}
+.rktabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;border-radius:18px;background:#0006}
+.rktabs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px;border:0;border-radius:13px;background:none;color:#c4b5fd;font:800 13px system-ui;cursor:pointer}.rktabs i{font-style:normal;font-size:20px}
+.rktabs button.on{background:linear-gradient(180deg,#a855f7,#6d28d9);color:#fff;box-shadow:0 3px 0 #3b0764}
+.rkhero{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px;border-radius:22px;border:2px solid var(--rc,#fbbf24);background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--rc,#fbbf24) 45%,#1b1036),#1b1036 75%);box-shadow:0 0 18px color-mix(in srgb,var(--rc,#fbbf24) 40%,transparent)}
+.rkhero i{font-style:normal;font-size:58px;line-height:1.1}.rkhero strong{font-size:24px}.rkhero small{font-size:12px;color:#ede9fe}.rkhero .trp{width:100%;height:10px}
+.rklv{display:flex;align-items:center;justify-content:center;width:74px;height:74px;border-radius:50%;font-size:30px;color:#451a03;background:radial-gradient(circle at 35% 28%,#fef9c3,#fbbf24 55%,#b45309);border:3px solid #fff}
+.rkbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rkbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 6px;border-radius:18px;border:2px solid #a855f7;background:linear-gradient(180deg,#4c1d95,#2e1065);color:#fff;box-shadow:0 4px 0 #1e0b4a;cursor:pointer;font:inherit}
+.rkbtn i{font-style:normal;font-size:26px}.rkbtn b{font-size:14px}.rkbtn small{font-size:11px;color:#fde68a}.rkbtn:active{transform:translateY(3px)}
+.ladder{display:flex;flex-direction:column;gap:6px;text-align:left}
+.ladder div{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;border-left:6px solid var(--rc);background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 22%,#1b1036),#1b1036)}
+.ladder div:not(.on){filter:saturate(.45) brightness(.8)}.ladder div.cur{outline:2px solid #fff;box-shadow:0 0 14px var(--rc)}
+.ladder i{font-style:normal;font-size:28px}.ladder span{flex:1;display:flex;flex-direction:column}.ladder em{font-style:normal;font-size:11.5px;color:#fde68a}.ladder small{font-size:12px;font-weight:800;white-space:nowrap}
+.rkseg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rkseg button{padding:9px;border-radius:999px;border:2px solid #8b5cf6;background:#1e103f;color:#fff;font:800 13px system-ui}.rkseg button.on{background:#7c3aed;border-color:#fde047}
+.rklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}
+.rklist li{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:16px;background:#ffffff0f;border:2px solid transparent}.rklist li.mine{border-color:#4ade80;background:#16a34a2e}
+.rklist .pos{width:26px;text-align:center;font-size:18px;flex:none}.rklist .av{width:44px;height:44px;flex:none}.rklist span{flex:1;min-width:0;display:flex;flex-direction:column}.rklist small{font-size:11px;color:#c4b5fd}.rklist em{font-style:normal;font-weight:900;color:#fde047;white-space:nowrap}
+.rksheet .year div{border-left:6px solid var(--sa,#a855f7)}
+.lgdays em{font-style:normal;font-size:10.5px;color:#7dd3fc;font-weight:800}
+#teamhub .lgsteps{display:grid;grid-template-columns:repeat(4,1fr);row-gap:6px}

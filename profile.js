@@ -6,7 +6,7 @@
     ['bronze', 'Bronze', '100 trophées', (s) => [s.got, 100]], ['argent', 'Argent', '400 trophées', (s) => [s.got, 400]],
     ['neon', 'Néon', '1200 trophées', (s) => [s.got, 1200]], ['legende', 'Légende', '3000 trophées', (s) => [s.got, 3000]]
   ];
-  let H = null, mode = 'main', pendingImport = null, tmode = 'normal';
+  let H = null, mode = 'main', pendingImport = null, tmode = 'normal', after = null;
   const root = () => document.getElementById('myprof');
   const frameState = (f) => { const [v, n] = f[3](TPTr.summary()); return { ok: v >= n, v: Math.min(v, n), n }; };
   const shopFrame = (id) => !!(window.TPCos && TPCos.byId[id] && TPCos.byId[id].kind === 'frame');
@@ -60,7 +60,7 @@
   function card() {
     const p = H.get() || {}, s = TPTr.get(), sm = TPTr.summary(), lv = TPTr.level(), T = TPTr.titles(), st = window.TPSeason ? TPSeason.state() : null, f = favorite(s), cos = TPShop.count();
     refreshHints();
-    return { lv: lv.n, xp: lv.xp - lv.from, need: lv.to - lv.from, title: title(), status: p.status || '', look: TPCos.pack(p), rank: st ? st.info.icon + ' ' + TPSeason.RANKS[st.rank][0] : '',
+    return { lv: lv.n, xp: lv.xp - lv.from, need: lv.to - lv.from, title: title(), status: p.status || '', look: TPCos.pack(p), rank: st ? st.info.icon + ' ' + TPSeason.RANKS[st.rank][0] : '', sea: st ? st.info.code : 0, pts: st ? st.pts : 0,
       obj: window.TPDefis ? TPDefis.objects() : 0, nT: T.filter((t) => t.ok).length, tT: T.length, nF: FRAMES.slice(1).filter((x) => frameState(x).ok).length + TPCos.KINDS.frame.list.filter((x) => TPCos.owned(x.id)).length, tF: FRAMES.length - 1 + TPCos.KINDS.frame.list.length,
       nS: secrets().filter(unlocked).length, tS: secrets().length, nC: cos.got, tC: cos.total, played: s.played, wins: s.wins, trios: s.trios, tro: sm.got, troT: sm.total, fav: f.num, favN: f.n,
       best: s.best, maxDay: s.maxDay, dbest: s.dbest, rec: s.rec, show: (p.show || []).filter((id) => TPTr.won()[id]).slice(0, 3) };
@@ -71,7 +71,7 @@
   function safeCard(p) {
     if (!isObj(p)) return null;
     const c = { lv: num(p.lv) || 1, title: txt(p.title), status: txt(p.status), rank: txt(p.rank) };
-    ['xp', 'need', 'nT', 'tT', 'nF', 'tF', 'nS', 'tS', 'nC', 'tC', 'played', 'wins', 'trios', 'tro', 'troT', 'favN', 'best', 'maxDay', 'dbest'].forEach((k) => { c[k] = num(p[k]); });
+    ['sea', 'pts', 'xp', 'need', 'nT', 'tT', 'nF', 'tF', 'nS', 'tS', 'nC', 'tC', 'played', 'wins', 'trios', 'tro', 'troT', 'favN', 'best', 'maxDay', 'dbest'].forEach((k) => { c[k] = num(p[k]); });
     c.obj = Math.min(100, num(p.obj)); c.fav = num(p.fav) <= 12 ? num(p.fav) : 0;
     c.look = typeof p.look === 'string' ? p.look.split('~').filter((id) => /^[A-Za-z0-9_-]{1,24}$/.test(id) && window.TPCos && TPCos.byId.hasOwnProperty(id)).slice(0, 4).join('~') : '';
     c.rec = {}; const R = isObj(p.rec) ? p.rec : {}; ['fast', 'long', 'trios', 'flips', 'miss'].forEach((k) => { if (typeof R[k] === 'number' && isFinite(R[k]) && R[k] >= 0) c.rec[k] = Math.floor(R[k]); });
@@ -114,7 +114,7 @@
       head = '🗝️ Personnages secrets';
       body = '<div class="secg">' + secrets().map((c) => { const ok = unlocked(c), st = TPTr.secret(c.secret); return '<button type="button" data-secret="' + c.n + '" class="' + (ok ? '' : 'locked') + (p.av === c.n ? ' on' : '') + '">' + H.av(c.n) + '<b>' + (ok ? c.name : '???') + '</b><small>' + (ok ? (p.av === c.n ? 'Choisi' : 'Toucher pour jouer avec') : st.hint + ' · ' + st.v + ' / ' + st.need) + '</small></button>'; }).join('') + '</div>';
     }
-    el.innerHTML = '<div class="sheet setsheet mpsheet"><h3>' + head + '</h3>' + body + '<button type="button" class="big neon small" data-p="back">Retour au profil</button></div>';
+    el.innerHTML = '<div class="sheet setsheet mpsheet"><h3>' + head + '</h3>' + body + '<button type="button" class="big neon small okbtn" data-p="back">OK</button></div>';
     el.classList.remove('hidden'); mode = kind; el.querySelector('.sheet').scrollTop = sc;
   }
   function picker() {
@@ -164,10 +164,10 @@
   const save = (patch) => { H.save(Object.assign({}, H.get(), patch)); };
   document.addEventListener('click', (e) => {
     const el = root(); if (!el || !e.target.closest || !e.target.closest('#myprof')) return;
-    if (e.target === el) { el.classList.add('hidden'); return; }
+    if (e.target === el) { el.classList.add('hidden'); after = null; return; }
     const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, p = H.get();
     if (d.p === 'close') el.classList.add('hidden');
-    else if (d.p === 'back') open();
+    else if (d.p === 'back') { if (after) { const f = after; after = null; el.classList.add('hidden'); f(); } else open(); }
     else if (d.tmode) { tmode = d.tmode; sub('titles'); }
     else if (d.p === 'shop') TPShop.open();
     else if (d.p === 'book') TPDefis.book();
@@ -187,5 +187,5 @@
     else if (d.p === 'check') { const x = parseCode(el.querySelector('#mp-in').value), m = el.querySelector('#mp-msg'); pendingImport = x; if (!x) { m.textContent = '❌ Code invalide ou incomplet.'; return; } m.innerHTML = '✅ Profil trouvé : <b translate="no">' + H.esc(x.p.name) + '</b> · ' + Object.keys(x.w).length + ' trophées<br>Il remplacera le profil de ce téléphone.<br><button type="button" class="big neon small" data-p="apply">Remplacer mon profil</button>'; }
     else if (d.p === 'apply') { if (pendingImport && apply(pendingImport)) { H.toast('Profil importé'); setTimeout(() => location.reload(), 600); } else H.toast('Import impossible'); }
   });
-  window.TPProfile = { card, safeCard, view, titlesPage: () => { if (H.get()) sub('titles'); else H.edit(); }, init(h) { H = h; refreshHints(); setTimeout(cleanFrame, 0); }, open: () => open(), unlocked: (c) => { refreshHints(); return unlocked(c); }, title, makeCode, parseCode, FRAMES };
+  window.TPProfile = { card, safeCard, view, titlesPage: (then) => { after = then || null; if (H.get()) sub('titles'); else H.edit(); }, init(h) { H = h; refreshHints(); setTimeout(cleanFrame, 0); }, open: () => { after = null; open(); }, unlocked: (c) => { refreshHints(); return unlocked(c); }, title, makeCode, parseCode, FRAMES };
 })();

@@ -49,7 +49,7 @@
     if (!d || typeof d !== 'object' || !RX.test(d.from || '') || d.from === myCode()) return;
     const w = who(d), known = list().find((f) => f.code === d.from);
     if (d.t === 'prof') { if (known && known.ok && Date.now() - (last['p' + d.from] || 0) > 1500) { last['p' + d.from] = Date.now(); try { c.send(me('profr', { prof: card() })); } catch (e) {} } return; }
-    if (d.t === 'profr') { const p = safeCard(d.prof); if (known && known.ok && p) { put(d.from, { name: w.name, av: w.av, prof: p, profAt: Date.now() }); if (viewing === d.from) waitMsg = ''; redraw(); } return; }
+    if (d.t === 'profr') { const p = safeCard(d.prof); if (known && known.ok && p) { put(d.from, { name: w.name, av: w.av, prof: p, profAt: Date.now() }); if (viewing === d.from) waitMsg = ''; redraw(); if (window.TPSeason) TPSeason.refresh(); } return; }
     if (d.t === 'add') {
       if (known) { put(d.from, { name: w.name, av: w.av, ok: true }); try { c.send(me('added')); } catch (e) {} redraw(); return; }
       if (Date.now() - (last['a' + d.from] || 0) < 20000) return; last['a' + d.from] = Date.now();
@@ -129,6 +129,10 @@
   window.TPFriends = {
     init(h) { H = h; setTimeout(listen, 1500); setInterval(listen, 8000); },
     open, close, myCode, list,
+    /* v1.2 : classement entre amis */
+    people: () => list().filter((f) => f.ok).map((f) => ({ name: f.name, av: f.av, at: f.profAt, data: f.prof ? safeCard(f.prof) : null })),
+    refreshAll() { list().filter((f) => f.ok).forEach((f) => send(f.code, me('prof'))); },
+    av: (n) => H.av(n), myAv: () => (H.get() || {}).av,
     /* appelé quand le salon est prêt : envoie l'invitation en attente */
     roomReady() { if (pending) { const c = pending; pending = ''; invite(c); } }
   };
