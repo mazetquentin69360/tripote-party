@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '1.3';
+  const VERSION = '1.4';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);

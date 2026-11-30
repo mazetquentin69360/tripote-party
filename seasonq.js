@@ -63,7 +63,7 @@
     if (e.length) { s.bonusXp += QXP * e.length; msgs.push('🌟 ' + (e.length > 1 ? e.length + ' défis du mois réussis' : 'Défi du mois : ' + text(e[0])) + ' · +' + QXP * e.length + ' XP'); }
     /* 10 défis = 1 point (le défi en or a ses propres points) */
     const n = a.length + b.length + e.length;
-    if (n && window.TPSeason) { const r = TPSeason.defis(n); if (r.pts) msgs.push('🎯 10 défis = +' + r.pts + ' point' + (r.pts > 1 ? 's' : '') + ' de saison', ...r.ranks); }
+    if (n && window.TPSeason) { const r = TPSeason.defis(n); if (r.xp) msgs.push('🎯 10 défis = ' + (r.pts ? '+' + r.pts + ' point' + (r.pts > 1 ? 's' : '') + ' de saison et ' : '') + '+' + r.xp + ' XP', ...r.ranks); }
     if (c.length) { const tk = TPTr.gain(TTK * c.length); s.tk += tk; s.bonusXp += TXP * c.length; s.stTot += c.length; msgs.push('🏵️ ' + (c.length > 1 ? c.length + ' trophées de saison' : 'Trophée de saison : ' + text(c[0])) + ' · +' + TXP * c.length + ' XP · +' + tk + ' 🪙'); }
     return msgs;
   }

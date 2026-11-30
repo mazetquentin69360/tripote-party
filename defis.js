@@ -201,7 +201,7 @@
   let cat = '📅 Du jour', page = 1, only = false, allCats = false;
   const PAGE = 30, OB = '📒 100 objets', DQ = '📅 Du jour', SQ = '🗓️ Saison', MQT = '🌟 Du mois';
   const HOW = {
-    '': 'Réussis des défis pour gagner de l’XP. 10 défis réussis = 1 point de saison. 🔒 = pas encore gagné.',
+    '': 'Réussis des défis pour gagner de l’XP. 10 défis réussis = 1 point de saison et 1 XP. 🔒 = pas encore gagné.',
     [DQ]: '5 défis qui changent chaque jour (2 XP et 2 🪙 chacun) et 1 défi en or qui donne 3 points de saison.',
     [SQ]: '100 défis qui repartent à zéro chaque mois. Chacun donne 2 XP.',
     [MQT]: '50 défis liés à la saison du mois. Chacun donne 2 XP.',
@@ -258,7 +258,7 @@
   }
   function draw(keep) {
     const m = modal(), sc = keep && m.querySelector('.sheet') ? m.querySelector('.sheet').scrollTop : 0, was = keep && m.querySelector('.trlist'), ly = was ? was.scrollTop : 0;
-    m.innerHTML = '<div class="sheet setsheet v70sheet trsheet"><h3>🎯 Défis <u class="trq qq" data-qc="" aria-label="Explication">?</u> <small>' + done() + ' / ' + TOTAL + '</small></h3><div class="trtabs cats' + (allCats ? ' all' : '') + '">' + MAIN.concat(CATS).map((c) => '<button type="button" class="' + (c === cat ? 'on' : '') + (MAIN.includes(c) ? ' main' : '') + '" data-dc="' + c + '">' + c + ' <u class="trq qq" data-qc="' + c + '" aria-label="Explication">?</u></button>').join('') + '</div><button type="button" class="catmore" data-allc="1">' + (allCats ? '▲ Fermer les catégories' : '📂 Toutes les catégories') + '</button><div class="trlist">' + (cat === OB ? objHtml() : cat === DQ ? TPSQ.dailyHtml() : cat === SQ ? TPSQ.questHtml() : cat === MQT ? TPSQ.monthHtml() : serHtml()) + '</div><div class="okbar"><button type="button" class="big neon small" data-x="1">OK</button></div></div>';
+    m.innerHTML = '<div class="sheet setsheet v70sheet trsheet"><h3>🎯 Défis <u class="trq qq" data-qc="" aria-label="Explication">?</u> <small>' + done() + ' / ' + TOTAL + '</small></h3><p class="dfrule">🎯 10 défis réussis = <b>1 point</b> de saison + <b>1 XP</b></p><div class="trtabs cats' + (allCats ? ' all' : '') + '">' + MAIN.concat(CATS).map((c) => '<button type="button" class="' + (c === cat ? 'on' : '') + (MAIN.includes(c) ? ' main' : '') + '" data-dc="' + c + '">' + c + ' <u class="trq qq" data-qc="' + c + '" aria-label="Explication">?</u></button>').join('') + '</div><button type="button" class="catmore" data-allc="1">' + (allCats ? '▲ Fermer les catégories' : '📂 Toutes les catégories') + '</button><div class="trlist">' + (cat === OB ? objHtml() : cat === DQ ? TPSQ.dailyHtml() : cat === SQ ? TPSQ.questHtml() : cat === MQT ? TPSQ.monthHtml() : serHtml()) + '</div><div class="okbar"><button type="button" class="big neon small" data-x="1">OK</button></div></div>';
     m.querySelector('.sheet').scrollTop = sc; m.querySelector('.trlist').scrollTop = ly;
   }
   function open(c) { if (c) { cat = c === 'objets' ? OB : c; page = 1; } draw(); modal().classList.remove('hidden'); }

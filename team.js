@@ -15,7 +15,7 @@
     document.body.appendChild(d);
   }
   /* nom, icône, points nécessaires, jetons offerts à la montée */
-  const LEAGUES = [['Bronze', '🥉', 0, 0], ['Argent', '🥈', 100, 15], ['Or', '🥇', 250, 25], ['Platine', '💠', 450, 40], ['Émeraude', '💚', 575, 50], ['Diamant', '💎', 700, 60], ['Champions', '👑', 1000, 100], ['Légende', '🔱', 1500, 150]];
+  const LEAGUES = [['Bronze', '🥉', 0, 0], ['Argent', '🥈', 100, 15], ['Or', '🥇', 250, 25], ['Platine', '💠', 450, 40], ['Émeraude', '❇️', 575, 50], ['Diamant', '💎', 700, 60], ['Champions', '👑', 1000, 100], ['Légende', '🔱', 1500, 150]];
   const MISSIONS = [
     ['pass', '🎁', 'Réussissez une passe décisive', (c) => c.passes >= 1],
     ['both', '🤝', 'Chacun de vous deux marque un trio', (c) => c.both],

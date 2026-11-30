@@ -2258,3 +2258,20 @@ html.hc .sheet>.okbar{background:#0a0612}
 /* le « ? » à droite de la case : toucher le milieu choisit la catégorie */
 #defism .trtabs.cats button{position:relative;padding:6px 36px 6px 8px}
 #defism .trtabs.cats button .qq{position:absolute;right:8px;top:50%;margin:-10px 0 0}
+
+/* ===== v1.4 ===== */
+#home .gearq,html.bigbtn #home .gearq{width:auto!important;display:flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;opacity:1;font:900 14px system-ui;color:#1e1040;background:linear-gradient(180deg,#fde68a,#f59e0b)!important;border:2px solid #fff!important;box-shadow:0 4px 0 #92400e,0 0 16px #fbbf2499!important}
+#home .gearq{height:36px}html.bigbtn #home .gearq{height:46px;font-size:16px}
+.ladder .rung{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0;padding:9px 12px;border-radius:14px;border:2px solid color-mix(in srgb,var(--rc) 45%,#1b1036);border-left-width:2px;background:#201244;color:#fff;font:inherit;text-align:left;filter:none;flex:none}
+.ladder .rung.got{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 24%,#1b1036)}
+.ladder .rung.here{border-color:#fff;box-shadow:inset 0 0 0 2px var(--rc);outline:0;filter:none}
+.ladder .rung:not(.got){filter:none}.ladder .rung:not(.got) i{opacity:.55}.ladder .rung:not(.got) b,.ladder .rung:not(.got) small{color:#c4b5fd}
+.ladder .rung i{width:34px;flex:none;text-align:center}.ladder .rung span{min-width:0}.ladder .rung u{text-decoration:none;font-size:11.5px;font-weight:900;color:#86efac}
+.ladder button.rung{cursor:pointer;border-style:dashed}
+.dfrule{margin:0;flex:none;padding:7px 10px;border-radius:12px;background:#facc1522;border:1.5px solid #facc15;color:#fff;font:700 13px system-ui;text-align:center}.dfrule b{color:#fde047}
+.pfranks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pfrank{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border-radius:18px;border:2px solid #a855f7;background:linear-gradient(180deg,#4c1d95,#2e1065);color:#fff;font:inherit;min-width:0}
+button.pfrank{cursor:pointer;box-shadow:0 4px 0 #1e0b4a}.pfrank small{font-size:11px;color:#c4b5fd}.pfrank b{font-size:15px}.pfrank em{font-style:normal;font-weight:900;font-size:13px;color:#fde047}
+.pfmore{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:18px;border:2px solid #a855f7;background:#7c3aed2e;color:#fff;font:inherit;text-align:left;cursor:pointer;list-style:none}
+.pfmore i{font-style:normal;font-size:28px}.pfmore span{flex:1;display:flex;flex-direction:column}.pfmore small{color:#ddd6fe;font-size:12.5px}.pfmore em{font-style:normal;font-size:28px}
+.pffold>summary::-webkit-details-marker{display:none}.pffold[open]>summary{margin-bottom:8px}.pffold[open]>summary em{transform:rotate(90deg)}

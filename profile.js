@@ -31,6 +31,13 @@
     const R = s.rec || {}, cells = [['🔥', 'Meilleure série', s.best || 0], ['⚡', 'Victoire la plus rapide', time(R.fast)], ['⏳', 'Partie la plus longue', time(R.long)], ['✨', 'Trios en une partie', R.trios || 0], ['🃏', 'Cartes retournées en une partie', R.flips || 0], ['🎯', 'Victoire avec le moins de ratés', R.miss === undefined ? '—' : R.miss], ['🌞', 'Parties en un jour', s.maxDay || 0], ['📅', 'Jours de suite', s.dbest || 0]];
     return '<div class="recs">' + cells.map((c) => '<div><i>' + c[0] + '</i><b>' + c[2] + '</b><small>' + c[1] + '</small></div>').join('') + '</div>';
   }
+  /* v1.4 : où l'on en est dans les deux classements */
+  function rankCards(g, mois, pts, tap) {
+    const one = (k, label, name, p) => '<' + (tap ? 'button type="button" data-p="' + k + '"' : 'div') + ' class="pfrank"><small>' + label + '</small><b>' + name + '</b><em>' + p + '</em></' + (tap ? 'button' : 'div') + '>';
+    return '<div class="pfranks">' + one('rkgen', '⭐ Classement général', g ? g.icon + ' ' + g.name : '—', g ? g.pts + ' pts' : 'Pas à jour') + one('rkmois', '🗓️ Classement du mois', mois || '—', pts + ' pts') + '</div>';
+  }
+  const preview = (k, icon, label, line) => '<button type="button" class="pfmore" data-p="' + k + '"><i>' + icon + '</i><span><b>' + label + '</b><small>' + line + '</small></span><em>›</em></button>';
+  const numsHtml = (c, rate, tro, troT) => '<div class="recs"><div><i>🎮</i><b>' + c.played + '</b><small>Parties</small></div><div><i>🏆</i><b>' + c.wins + '</b><small>Victoires</small></div><div><i>📈</i><b>' + rate + ' %</b><small>Réussite</small></div><div><i>🏅</i><b>' + tro + '</b><small>Trophées sur ' + troT + '</small></div></div>';
   function open(keep) {
     const el = root(), p = H.get(); if (!p) { H.edit(); return; }
     const sc = keep ? el.querySelector('.sheet').scrollTop : 0;
@@ -43,13 +50,14 @@
       '<div class="mphead"><div class="mpav">' + H.av(p.av, TPCos.classes(TPCos.pack(p))) + '</div><strong translate="no">' + H.esc(p.name) + '</strong><span class="mpti">' + title() + '</span>' +
       '<button type="button" class="big ghost small" data-p="edit">✏️ Nom et personnage</button></div>' +
       '<div class="lvbox"><b class="lvn">' + lv.n + '</b><div><strong>Niveau ' + lv.n + '</strong><div class="trp"><s style="width:' + Math.round((lv.xp - lv.from) / (lv.to - lv.from) * 100) + '%"></s></div><small>' + (lv.xp - lv.from) + ' / ' + (lv.to - lv.from) + ' XP avant le niveau ' + (lv.n + 1) + '</small></div></div>' +
+      (window.TPSeason ? rankCards(TPSeason.gen(), TPSeason.state().info.icon + ' ' + TPSeason.RANKS[TPSeason.state().rank][0], TPSeason.state().pts, true) : '') +
       '<div class="tkbar"><span><i>🪙</i> <b>' + TPTr.tokens() + '</b> jetons</span><button type="button" data-p="shop">🎭 Boutique ' + TPShop.count().got + ' / ' + TPShop.count().total + '</button></div>' +
       '<div class="setsec"><div class="setlab">💭 Mon statut</div><div class="stin"><input id="mp-status" maxlength="40" placeholder="Ex. : Roi du trio de 7" value="' + H.esc(p.status || '') + '"><button type="button" data-p="status">OK</button></div></div>' +
       '<button type="button" class="pfbook" data-p="book"><i>📒</i><b>Livret des 100 objets</b><small>' + (window.TPDefis ? TPDefis.objects() : 0) + ' / 100</small></button>' +
       '<div class="pfbtns"><button type="button" data-p="titles"><i>🎖️</i><b>Titres</b><small>' + nT + ' / ' + T.length + '</small></button><button type="button" data-p="frames"><i>🖼️</i><b>Cadres</b><small>' + nF + ' / ' + (FRAMES.length - 1 + TPCos.KINDS.frame.list.length) + '</small></button><button type="button" data-p="secrets"><i>🗝️</i><b>Persos secrets</b><small>' + nS + ' / ' + secrets().length + '</small></button><button type="button" data-p="cos"><i>✨</i><b>Auras, danses, compagnons</b><small>Boutique</small></button></div>' +
-      '<div class="setsec"><div class="setlab">📊 Mes chiffres</div><div class="recs"><div><i>🎮</i><b>' + s.played + '</b><small>Parties</small></div><div><i>🏆</i><b>' + s.wins + '</b><small>Victoires</small></div><div><i>📈</i><b>' + rate + ' %</b><small>Réussite</small></div><div><i>🏅</i><b>' + sm.got + '</b><small>Trophées sur ' + sm.total + '</small></div></div></div>' +
+      preview('stats', '📊', 'Mes chiffres', '🎮 Parties : ' + s.played) +
       '<div class="setsec"><div class="setlab">❤️ Mon trio préféré</div>' + favHtml(s) + '</div>' +
-      '<div class="setsec"><div class="setlab">🥇 Mes records</div>' + recHtml(s) + '</div>' +
+      preview('records', '🥇', 'Mes records', '🔥 Meilleure série : ' + (s.best || 0)) +
       '<div class="setsec"><div class="setlab">🪟 Ma vitrine <b>' + show.length + ' / 3</b></div><div class="showc">' + (show.length ? show.map((t) => '<div class="t' + t.tier + '"><i>' + t.icon + '</i><b>' + t.name + '</b><small>' + TPTr.tiers[t.tier][1] + ' ' + TPTr.tiers[t.tier][2] + '</small></div>').join('') : '<p class="tdesc">Épingle tes 3 plus beaux trophées.</p>') + '</div><button type="button" class="big ghost small" data-p="vitrine">🏆 Trophées de ma vitrine</button></div>' +
       '<div class="setsec"><div class="setlab">💾 Sauvegarde par code</div><p class="tdesc">Le code contient ton profil, tes trophées, tes records et tes réglages. Garde-le ou colle-le sur un autre téléphone.</p><div class="stin"><button type="button" data-p="export">📤 Exporter mon code</button><button type="button" data-p="import">📥 Importer un code</button></div><div id="mp-io"></div></div>' +
       '<div class="okbar"><button type="button" class="big neon small" data-p="close">OK</button></div></div>';
@@ -60,7 +68,7 @@
   function card() {
     const p = H.get() || {}, s = TPTr.get(), sm = TPTr.summary(), lv = TPTr.level(), T = TPTr.titles(), st = window.TPSeason ? TPSeason.state() : null, f = favorite(s), cos = TPShop.count();
     refreshHints();
-    return { lv: lv.n, xp: lv.xp - lv.from, need: lv.to - lv.from, title: title(), status: p.status || '', look: TPCos.pack(p), rank: st ? st.info.icon + ' ' + TPSeason.RANKS[st.rank][0] : '', sea: st ? st.info.code : 0, pts: st ? st.pts : 0,
+    return { lv: lv.n, xp: lv.xp - lv.from, need: lv.to - lv.from, title: title(), status: p.status || '', look: TPCos.pack(p), rank: st ? st.info.icon + ' ' + TPSeason.RANKS[st.rank][0] : '', sea: st ? st.info.code : 0, pts: st ? st.pts : 0, tot: window.TPSeason ? TPSeason.gen().pts : 0,
       obj: window.TPDefis ? TPDefis.objects() : 0, nT: T.filter((t) => t.ok).length, tT: T.length, nF: FRAMES.slice(1).filter((x) => frameState(x).ok).length + TPCos.KINDS.frame.list.filter((x) => TPCos.owned(x.id)).length, tF: FRAMES.length - 1 + TPCos.KINDS.frame.list.length,
       nS: secrets().filter(unlocked).length, tS: secrets().length, nC: cos.got, tC: cos.total, played: s.played, wins: s.wins, trios: s.trios, tro: sm.got, troT: sm.total, fav: f.num, favN: f.n,
       best: s.best, maxDay: s.maxDay, dbest: s.dbest, rec: s.rec, show: (p.show || []).filter((id) => TPTr.won()[id]).slice(0, 3) };
@@ -72,12 +80,14 @@
     if (!isObj(p)) return null;
     const c = { lv: num(p.lv) || 1, title: txt(p.title), status: txt(p.status), rank: txt(p.rank) };
     ['sea', 'pts', 'xp', 'need', 'nT', 'tT', 'nF', 'tF', 'nS', 'tS', 'nC', 'tC', 'played', 'wins', 'trios', 'tro', 'troT', 'favN', 'best', 'maxDay', 'dbest'].forEach((k) => { c[k] = num(p[k]); });
+    c.tot = typeof p.tot === 'number' ? num(p.tot) : -1;
     c.obj = Math.min(100, num(p.obj)); c.fav = num(p.fav) <= 12 ? num(p.fav) : 0;
     c.look = typeof p.look === 'string' ? p.look.split('~').filter((id) => /^[A-Za-z0-9_-]{1,24}$/.test(id) && window.TPCos && TPCos.byId.hasOwnProperty(id)).slice(0, 4).join('~') : '';
     c.rec = {}; const R = isObj(p.rec) ? p.rec : {}; ['fast', 'long', 'trios', 'flips', 'miss'].forEach((k) => { if (typeof R[k] === 'number' && isFinite(R[k]) && R[k] >= 0) c.rec[k] = Math.floor(R[k]); });
     c.show = (Array.isArray(p.show) ? p.show : []).filter((id) => typeof id === 'string' && TPTr.byId.hasOwnProperty(id)).slice(0, 3);
     return c;
   }
+  const fold = (icon, label, line, body) => '<details class="pffold"><summary class="pfmore"><i>' + icon + '</i><span><b>' + label + '</b><small>' + line + '</small></span><em>›</em></summary>' + body + '</details>';
   /* même présentation que « Mon profil » */
   function view(data, name, av) {
     const c = safeCard(data), head = '<div class="mphead"><div class="mpav">' + H.av(av, c ? TPCos.classes(c.look) : '') + '</div><strong translate="no">' + H.esc(name) + '</strong>' + (c ? '<span class="mpti">' + H.esc(c.title) + '</span>' : '') + (c && c.status ? '<p class="tdesc">« ' + H.esc(c.status) + ' »</p>' : '') + '</div>';
@@ -85,12 +95,12 @@
     const tile = (i, b, n) => '<button type="button" class="ro"><i>' + i + '</i><b>' + b + '</b><small>' + n + '</small></button>', rate = c.played ? Math.min(100, Math.round(c.wins / c.played * 100)) : 0;
     const show = c.show.map((id) => TPTr.byId[id]);
     return head + '<div class="lvbox"><b class="lvn">' + c.lv + '</b><div><strong>Niveau ' + c.lv + '</strong><div class="trp"><s style="width:' + Math.min(100, Math.round(c.xp / (c.need || 1) * 100)) + '%"></s></div><small>' + c.xp + ' / ' + c.need + ' XP avant le niveau ' + (c.lv + 1) + '</small></div></div>' +
-      '<div class="tkbar"><span><i>🗓️</i> Rang du mois</span><b>' + H.esc(c.rank) + '</b></div>' +
+      rankCards(c.tot >= 0 && window.TPSeason ? TPSeason.grade(c.tot) : null, H.esc(c.rank), c.pts, false) +
       '<div class="pfbook"><i>📒</i><b>Livret des 100 objets</b><small>' + c.obj + ' / 100</small></div>' +
       '<div class="pfbtns">' + tile('🎖️', 'Titres', c.nT + ' / ' + c.tT) + tile('🖼️', 'Cadres', c.nF + ' / ' + c.tF) + tile('🗝️', 'Persos secrets', c.nS + ' / ' + c.tS) + tile('✨', 'Auras, danses…', c.nC + ' / ' + c.tC) + '</div>' +
-      '<div class="setsec"><div class="setlab">📊 Ses chiffres</div><div class="recs"><div><i>🎮</i><b>' + c.played + '</b><small>Parties</small></div><div><i>🏆</i><b>' + c.wins + '</b><small>Victoires</small></div><div><i>📈</i><b>' + rate + ' %</b><small>Réussite</small></div><div><i>🏅</i><b>' + c.tro + '</b><small>Trophées sur ' + c.troT + '</small></div></div></div>' +
+      fold('📊', 'Ses chiffres', '🎮 Parties : ' + c.played, numsHtml(c, rate, c.tro, c.troT)) +
       '<div class="setsec"><div class="setlab">❤️ Son trio préféré</div>' + (c.fav ? favHtml({ num: { [c.fav]: c.favN || 1 } }) : '<p class="tdesc">Pas encore de trio.</p>') + '</div>' +
-      '<div class="setsec"><div class="setlab">🥇 Ses records</div>' + recHtml(c) + '</div>' +
+      fold('🥇', 'Ses records', '🔥 Meilleure série : ' + c.best, recHtml(c)) +
       '<div class="setsec"><div class="setlab">🪟 Sa vitrine <b>' + show.length + ' / 3</b></div><div class="showc">' + (show.length ? show.map((t) => '<div class="t' + t.tier + '"><i>' + t.icon + '</i><b>' + t.name + '</b><small>' + TPTr.tiers[t.tier][1] + ' ' + TPTr.tiers[t.tier][2] + '</small></div>').join('') : '<p class="tdesc">Rien d\'épinglé.</p>') + '</div></div>';
   }
   /* sous-pages : titres, cadres, personnages secrets */
@@ -110,6 +120,11 @@
       const mine = TPCos.KINDS.frame.list.filter((f) => TPCos.owned(f.id));
       head = '🖼️ Mes cadres';
       body = '<div class="setlab">🏅 À gagner avec les trophées</div><div class="frames">' + FRAMES.map((f) => { const st = frameState(f); return tile(f[0], f[1], st.ok, st.ok ? (f[0] === 'none' ? '' : '✅') : '🔒 ' + st.v + ' / ' + st.n); }).join('') + '</div><div class="setlab">🛍️ Achetés à la boutique</div>' + (mine.length ? '<div class="frames">' + mine.map((f) => tile(f.id, f.name, true, '✅')).join('') + '</div>' : '<p class="tdesc">Aucun pour l\'instant.</p>') + '<button type="button" class="big ghost small" data-p="shopfr">🛍️ Voir les cadres de la boutique</button>';
+    } else if (kind === 'records') {
+      head = '🥇 Mes records'; body = recHtml(TPTr.get());
+    } else if (kind === 'stats') {
+      const s = TPTr.get(), sm = TPTr.summary();
+      head = '📊 Mes chiffres'; body = numsHtml(s, s.played ? Math.round(s.wins / s.played * 100) : 0, sm.got, sm.total);
     } else {
       head = '🗝️ Personnages secrets';
       body = '<div class="secg">' + secrets().map((c) => { const ok = unlocked(c), st = TPTr.secret(c.secret); return '<button type="button" data-secret="' + c.n + '" class="' + (ok ? '' : 'locked') + (p.av === c.n ? ' on' : '') + '">' + H.av(c.n) + '<b>' + (ok ? c.name : '???') + '</b><small>' + (ok ? (p.av === c.n ? 'Choisi' : 'Toucher pour jouer avec') : st.hint + ' · ' + st.v + ' / ' + st.need) + '</small></button>'; }).join('') + '</div>';
@@ -184,7 +199,8 @@
     else if (d.p === 'book') TPDefis.book();
     else if (d.p === 'cos') TPShop.open('aura');
     else if (d.p === 'shopfr') TPShop.open('frame');
-    else if (d.p === 'titles' || d.p === 'frames' || d.p === 'secrets') sub(d.p);
+    else if (d.p === 'titles' || d.p === 'frames' || d.p === 'secrets' || d.p === 'records' || d.p === 'stats') sub(d.p);
+    else if (d.p === 'rkgen' || d.p === 'rkmois') { el.classList.add('hidden'); TPSeason.open(d.p === 'rkgen' ? 'general' : 'season', () => { open(); }); }
     else if (d.p === 'edit') { el.classList.add('hidden'); H.edit(); }
     else if (d.p === 'status') { const v = el.querySelector('#mp-status').value.trim().slice(0, 40); save({ status: v }); if (v) TPTr.flag('status'); H.toast('Statut enregistré'); open(true); }
     else if (d.title) { const t = TPTr.titles().find((x) => x.name === d.title); if (!t.ok) { H.toast('🔒 ' + t.hint); return; } save({ title: d.title }); TPTr.flag('title'); sub('titles', true); }
