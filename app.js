@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '1.4';
+  const VERSION = '1.5';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
@@ -131,7 +131,7 @@
     TPTeam.init({ av: (n, x) => av(n, x), esc, get: () => profile, edit: openProfile, lvUi: () => lvUi(),
       /* partie rapide en équipe contre des bots : moi + un partenaire choisi, contre 1 ou 2 duos */
       play: (size, mate, an) => {
-        newRoom(); room.online = false; room.mode = 'teams'; room.players[0].team = 0; room.animals = TPTeam.animals([an]);
+        newRoom(); room.online = false; room.tbKey = 'teams'; room.mode = 'teams'; room.players[0].team = 0; room.animals = TPTeam.animals([an]);
         const c = CH[mate - 1]; room.players.push({ id: 'bot' + c.n, name: c.name, avatar: c.n, bot: true, lvl: botLevel, team: 0 });
         while (room.players.length < size) addBot();
         room.players.slice(2).forEach((p, i) => { p.team = 1 + (size === 6 ? Math.floor(i / 2) : 0); });
@@ -231,8 +231,17 @@
     { const h = $('#home'); if (h) { let d = document.getElementById('mdeco'); if (!d) { d = document.createElement('div'); d.id = 'mdeco'; h.insertBefore(d, h.firstChild); } const E = { neon: '', haunt: '🎃👻🦇🍬🕷️🎃🦇👻', xmas: '❄️🎄⭐❄️🎁❄️⛄❄️', easter: '🥚🐣🌷🥚🐰🌸🥚🐣', love: '💘💖💕💗💘💞💖💕', beach: '🌴☀️🐚🏖️🌊🦀🌴🐚', ski: '❄️⛷️🏔️❄️🎿❄️⛷️❄️', hell: '🔥🌋😈🔥💀🔥👹🔥', jungle: '🍃🦜🌴🍃🐒🦋🍃🌺', space: '⭐🚀🪐✨🛸☄️⭐🌙', pirates: '⚓🏴‍☠️💰🦜⚓🗝️🌊💎', cyber: '⚡🤖💾🔮👾⚡💿🛸', west: '🌵🤠🐎⭐🌵🦅🪙🌵', castle: '🏰⚔️🐉👑🛡️🗡️🏹🔥', ocean: '🐠🐚🫧🐙🐬⭐🐠🌊', candy: '🍭🍬🧁🍩🍫🍭🍪🍬', egypt: '🐪🏺☀️🐍🪲👁️🌴🐫', dino: '🦖🌋🥚🦕🌿🦴🦖🌴' }[t] || ''; d.innerHTML = (window.TPHOME && window.TPHOME[t] || '') + Array.from(E).slice(0, window.TPHOME && window.TPHOME[t] ? 4 : 8).map((c, i) => '<i style="left:' + ((i * 13 + 6) % 92) + '%;animation-delay:' + (-i * 1.7) + 's;animation-duration:' + (9 + (i % 4) * 2) + 's">' + c + '</i>').join(''); } }
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { haunt: '#0a0612', xmas: '#0b1a3a', easter: '#a7f3d0', love: '#3b0a24', beach: '#38bdf8', ski: '#1e1b4b', hell: '#1a0303', jungle: '#052e16', space: '#050816', pirates: '#082f49', cyber: '#0b0220', west: '#c2410c', castle: '#1e1b4b', ocean: '#0c4a6e', candy: '#6d28d9', egypt: '#1e3a8a', dino: '#431407' }[t] || '#0b0618'; const tn = document.getElementById('thname'); if (tn) tn.textContent = THN[t][1];
   }
-  document.addEventListener('click', (e) => { const b = e.target.closest('.ths [data-th]'); if (!b) return; window.TPTr && TPTr.add('setCh'); if (room && room.online && room.guest) return; const inRoom = room && room.online && !room.guest && !$('#room').classList.contains('hidden'); setTheme(b.dataset.th, inRoom); if (inRoom) { room.theme = b.dataset.th; drawRoom(); broadcastRoom(); } });
+  document.addEventListener('click', (e) => { const b = e.target.closest('.ths [data-th]'); if (!b) return; window.TPTr && TPTr.add('setCh'); if (room && room.online && room.guest) return; const inRoom = room && room.online && !room.guest && !$('#room').classList.contains('hidden'); setTheme(b.dataset.th, inRoom); if (inRoom) { room.theme = b.dataset.th; room.manual = true; drawRoom(); broadcastRoom(); } });
   window.TPsetTheme = setTheme;
+  /* v1.5 : une table par mode de jeu ; sans choix, on garde le fonctionnement d'avant */
+  const modeTables = () => { try { const o = JSON.parse(localStorage.getItem('tp_modetb')); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
+  const chosenTable = (k) => { const t = modeTables()[k]; return SCN.hasOwnProperty(t) ? t : ''; };
+  const onlineTable = (k) => chosenTable(k) || savedTheme();
+  const localTable = (k) => chosenTable(k) || (PS('botTheme') ? savedTheme() : 'neon');
+  window.TPTables = {
+    chosen: chosenTable, get: (k) => (k === 'bots' ? localTable(k) : onlineTable(k)), name: (t) => THN[t] || THN.neon,
+    set(k, t) { const o = modeTables(); if (SCN.hasOwnProperty(t)) o[k] = t; else delete o[k]; try { localStorage.setItem('tp_modetb', JSON.stringify(o)); } catch (e) {} }
+  };
   { let t0 = 'neon'; try { t0 = localStorage.getItem('tp_theme') || 'neon'; } catch (e) {} setTheme(t0); }
   showStats();
   $('#btn-help').onclick = () => { if (window.TPTuto) TPTuto.open(); else $('#help').classList.remove('hidden'); };
@@ -361,7 +370,7 @@
   $('#btn-bots').onclick = () => { newRoom(); room.online = false; addBot(); addBot(); addBot(); startGame(); };
   { const bt = $('#btn-tourney'); if (bt) bt.onclick = () => TPTour.open(null, false, (v, t) => {
     if (!window.Peer && !window.TP_LOOP) { toast('Réseau indisponible'); return; }
-    $('#create').classList.add('hidden'); createOnline(v === 'team' ? 'teams' : undefined); room.tour = t; toast('Création du salon…');
+    $('#create').classList.add('hidden'); createOnline(v === 'team' ? 'teams' : undefined, 'tourney'); room.tour = t; toast('Création du salon…');
   }); }
   { const br = $('#btn-tour'); if (br) br.onclick = () => { if (!room || room.guest) return; TPTour.open(room.tour, true, (v, t) => { room.tour = t; drawRoom(); broadcastRoom(); }); }; }
   $('#btn-addbot').onclick = () => { addBot(); if (room.mode === 'teams') autoTeams(); drawRoom(); broadcastRoom(); };
@@ -379,7 +388,7 @@
     try { const q = qrcode(0, 'M'); q.addData(inviteLink()); q.make(); bx.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }) + '<small>Scanne avec l\'appareil photo</small>'; bx.classList.remove('hidden'); } catch (e) { toast('QR code indisponible'); }
   };
   document.addEventListener('click', (e) => { const b = e.target.closest('#room-turn [data-rturn]'); if (!b || !room || room.guest) return; room.turn = +b.dataset.rturn; drawRoom(); broadcastRoom(); });
-  document.addEventListener('click', (e) => { const b = e.target.closest('#room-mode [data-mode]'); if (!b || !room || room.guest) return; room.mode = b.dataset.mode; if (room.mode === 'teams') autoTeams(); drawRoom(); broadcastRoom(); });
+  document.addEventListener('click', (e) => { const b = e.target.closest('#room-mode [data-mode]'); if (!b || !room || room.guest) return; room.mode = b.dataset.mode; if (room.mode === 'teams') autoTeams(); if (!room.manual && !room.tour) { room.tbKey = room.mode === 'teams' ? 'teams' : 'online'; room.theme = onlineTable(room.tbKey); setTheme(room.theme, true); } drawRoom(); broadcastRoom(); });
   $('#btn-start').onclick = () => { if (room.mode === 'teams') { if (!teamsOk()) { toast('Équipes : 4 ou 6 joueurs, 2 par équipe'); return; } } else if (room.players.length < 3) { toast('Il faut 3 joueurs minimum'); return; } if (room.tour) TPTour.reset(room.tour); startGame(); };
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) { stopGame(); show(b.dataset.go); } });
   let quitT = 0;
@@ -553,7 +562,7 @@
     window.TPTeam && TPTeam.setAnimals(room.animals); guestN = sv.guestN || 0; conns = {};
     role = sv.role; gen++; const my = gen;
     const g = window.Game.restore(sv.game, { trioMs: 1500 }); G = g; wireGame(g, my); botMem.clear();
-    const go = () => { show('table'); TPTour.tag(room.tour ? TPTour.info(room.tour) : null); chatUi(); render(); g.arm(); if (g.current().bot) botStep(); startClock(); toast('Partie reprise'); };
+    const go = () => { setTheme(sv.role === 'host' ? (room.theme || curTheme()) : localTable(room.tbKey || 'bots'), true); show('table'); TPTour.tag(room.tour ? TPTour.info(room.tour) : null); chatUi(); render(); g.arm(); if (g.current().bot) botStep(); startClock(); toast('Partie reprise'); };
     if (sv.role === 'host') {
       room.players.forEach((p) => { if (p.id !== 'me' && !p.bot) awayTimer(p); });
       let tries = 0, opened = false; const open = () => { if (net) net.close(); net = window.Net.host(room.code, { open() { if (opened) return; opened = true; go(); }, error(e) { if (opened) return; if (e && e.type === 'unavailable-id' && tries++ < 20) setTimeout(open, 2000); else if (tries >= 20) { toast('Reprise impossible'); stopGame(); show('home'); } }, conn(c) {}, data: hostData, close: hostClose }); };
@@ -563,7 +572,7 @@
   function startGame(skipIntro) {
     stopGame(true); window.TPTeam && TPTeam.reset(); try { window.TPMusic && TPMusic.heat && TPMusic.heat(1); } catch (e) {} gameT0 = Date.now(); window.TPEnd && TPEnd.reset(); gFlips = 0; gMiss = 0; gLast = null; gBehind = false; gEx = {};
     role = room.online ? 'host' : 'local';
-    setTheme(role === 'local' ? (PS('botTheme') ? savedTheme() : 'neon') : (room.theme || curTheme()), true);
+    setTheme(role === 'local' ? localTable(room.tbKey || 'bots') : (room.theme || curTheme()), true);
     if (room.mode === 'teams' && teamsOk()) { const T = room.players.length / 2, ord = []; for (let k = 0; k < 2; k++) for (let t = 0; t < T; t++) ord.push(room.players.filter((p) => p.team === t)[k]); room.players = ord; }
     const turn = role === 'local' ? PS('turn') : room.turn;
     const g = new window.Game(room.players, { trioMs: 1500, teams: room.mode === 'teams' && teamsOk(), turnMs: (turn === undefined ? 30 : turn) * 1000 });
@@ -690,13 +699,13 @@
           } else if (tourOn()) { if (p) { p.bot = true; toast(p.name + ' a perdu la connexion : un bot jouera s\'il ne revient pas'); } }
           else { room.players = room.players.filter((x) => x.id !== id); if (room.mode === 'teams') autoTeams(); drawRoom(); broadcastRoom(); }
         }
-  function createOnline(mode) {
-    newRoom(); if (mode === 'teams') room.mode = 'teams'; room.online = true; conns = {}; role = 'host';
+  function createOnline(mode, key) {
+    newRoom(); if (mode === 'teams') room.mode = 'teams'; room.tbKey = key || (mode === 'teams' ? 'teams' : 'online'); room.theme = onlineTable(room.tbKey); room.online = true; conns = {}; role = 'host';
     let tries = 0, opened = false;
     const open = () => {
       if (net) net.close();
       net = window.Net.host(room.code, {
-        open() { if (opened) return; opened = true; drawRoom(); show('room'); if (window.TPFriends) TPFriends.roomReady(); },
+        open() { if (opened) return; opened = true; setTheme(room.theme, true); drawRoom(); show('room'); if (window.TPFriends) TPFriends.roomReady(); },
         error(e) { if (opened) return; if (e && e.type === 'unavailable-id' && tries++ < 5) { room.code = mkCode(); open(); } else toast('Connexion impossible pour l\'instant'); },
         conn(c) { c.__pending = true; },
         data: hostData,

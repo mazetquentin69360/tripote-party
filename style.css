@@ -1792,7 +1792,7 @@ html.eco .trr::after,html.lite .trr::after{display:none}
 .roomopts button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 4px;border-radius:16px;border:2px solid #38bdf8;background:linear-gradient(180deg,#0369a155,#0b1e3a);color:#fff;box-shadow:0 4px 0 #0006;min-width:0}
 .roomopts button+button{border-color:#fb923c;background:linear-gradient(180deg,#9a341255,#2a1205)}
 .roomopts i{font-style:normal;font-size:22px}.roomopts b{font-size:14px}.roomopts small{font-size:10px;color:#cbd5e1;line-height:1.2}
-.roomopts button.hidden{display:none}.roomopts:has(.hidden){display:none}
+.roomopts button.hidden{display:none}.roomopts:not(:has(button:not(.hidden))){display:none}
 #settings .ths.tiles,#roomset #room-th{display:none!important}
 #thgal{position:fixed;inset:0;z-index:190;display:flex;align-items:center;justify-content:center;padding:12px;background:#05020ce8}
 .galbox{width:100%;max-width:420px;max-height:92vh;display:flex;flex-direction:column;gap:8px;text-align:center;color:#fff}
@@ -2275,3 +2275,9 @@ button.pfrank{cursor:pointer;box-shadow:0 4px 0 #1e0b4a}.pfrank small{font-size:
 .pfmore{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:18px;border:2px solid #a855f7;background:#7c3aed2e;color:#fff;font:inherit;text-align:left;cursor:pointer;list-style:none}
 .pfmore i{font-style:normal;font-size:28px}.pfmore span{flex:1;display:flex;flex-direction:column}.pfmore small{color:#ddd6fe;font-size:12.5px}.pfmore em{font-style:normal;font-size:28px}
 .pffold>summary::-webkit-details-marker{display:none}.pffold[open]>summary{margin-bottom:8px}.pffold[open]>summary em{transform:rotate(90deg)}
+
+/* ===== v1.5 : table par mode ===== */
+.mtrow{display:flex;gap:8px;align-items:stretch;width:100%}
+#create .crsheet .mtrow>.big{flex:1 1 0;min-width:0;width:auto!important}
+.mtb{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;border-radius:16px;border:2px solid #fde047;background:#ffffff12;color:#fff;font:800 10.5px system-ui;cursor:pointer}
+.mtb img{width:100%;height:0;flex:1 1 30px;min-height:30px;object-fit:cover;border-radius:9px;pointer-events:none}
