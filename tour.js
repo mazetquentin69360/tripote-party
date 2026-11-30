@@ -16,7 +16,7 @@
     t.wins[key] = (t.wins[key] || 0) + 1;
     let rows;
     if (g.teams) { const ids = Array.from(new Set(g.players.map((p) => p.team))).sort(); rows = ids.map((k) => ({ id: 'T' + k, team: k, mem: g.players.filter((p) => p.team === k).map((p) => p.id) })); }
-    else rows = g.players.map((p) => ({ id: p.id, name: p.name }));
+    else rows = g.players.map((p) => ({ id: p.id, name: p.name, fr: p.fr }));
     rows.forEach((x) => { x.w = t.wins[x.id] || 0; });
     rows.sort((a, b) => b.w - a.w);
     const top = rows[0].w, lead = rows.filter((x) => x.w === top);
@@ -26,7 +26,7 @@
   }
   /* Adapte le tableau au point de vue d'un invité */
   const mapFor = (res, map) => Object.assign({}, res, { champ: res.champ && res.champ[0] !== 'T' ? map(res.champ) : res.champ, rows: res.rows.map((x) => Object.assign({}, x, x.mem ? { mem: x.mem.map(map) } : { id: map(x.id) })) });
-  const who = (x) => (x.mem ? 'Équipe ' + TE(x.team) + (x.mem.indexOf('me') >= 0 ? ' (toi)' : '') : (x.id === 'me' ? 'Toi' : '<span translate="no">' + esc(x.name) + '</span>'));
+  const who = (x) => (x.mem ? 'Équipe ' + TE(x.team) + (x.mem.indexOf('me') >= 0 ? ' (toi)' : '') : (x.id === 'me' ? 'Toi' : (window.TPCos ? TPCos.nm(x.name, x.fr) : esc(x.name))));
   function html(res) {
     if (!res || !res.rows) return '';
     const c = res.over && res.rows.find((x) => x.id === res.champ), mine = c && (c.id === 'me' || (c.mem && c.mem.indexOf('me') >= 0));

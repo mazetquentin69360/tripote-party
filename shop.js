@@ -11,7 +11,8 @@
     ['epique', 'Épique', 800, [18, 19, 32, 33, 34, 47, 53, 54, 58, 59, 84, 85, 86, 87, 103, 106, 107, 108]],
     ['elite', 'Élite', 1150, []],
     ['ultra', 'Ultra rare', 1600, []],
-    ['legendaire', 'Légendaire', 3000, [35, 51, 55, 80, 81, 82, 83, 95, 96, 110]]
+    ['legendaire', 'Légendaire', 3000, [35, 51, 55, 80, 81, 82, 83, 95, 96, 110]],
+    ['mega', 'Méga légendaire', 5500, []]
   ];
   const SECRET = ['mythique', 'Secret'];
   const STEP = .05; /* chaque personnage acheté fait monter les prix de 5 % */
@@ -28,13 +29,17 @@
   const C = () => window.TPCos;
   const TABS = () => [['char', '🎭', 'Persos']].concat(Object.keys(C().KINDS).map((k) => [k, C().KINDS[k].icon, C().KINDS[k].name]));
   const kindBar = () => '<div class="shkinds">' + TABS().map((t) => '<button type="button" class="' + (kind === t[0] ? 'on' : '') + '" data-kind="' + t[0] + '"><i>' + t[1] + '</i><small>' + t[2] + '</small></button>').join('') + '</div>';
-  const RN = { ultra: 'Ultra rare', legendaire: 'Légendaire' };
+  const RN = { rare: 'Rare', ultra: 'Ultra rare', legendaire: 'Légendaire', mega: 'Méga légendaire' };
+  const RORD = ['rare', 'ultra', 'legendaire', 'mega'];
   /* aperçu : mon personnage avec l'objet porté */
-  const look = (it, extra) => { const p = H.get() || { av: 13 }, o = Object.assign({}, p); o[C().KINDS[it.kind].field] = it.id; return H.av(p.av, (extra || '') + C().classes(C().pack({ frame: it.kind === 'frame' ? it.id : o.frame, aura: o.aura, dance: it.kind === 'dance' ? it.id : '', pet: o.pet }))); };
+  const look = (it, extra) => { const p = H.get() || { av: 13 }, o = Object.assign({}, p); o[C().KINDS[it.kind].field] = it.id; /* l'aperçu ne montre que l'objet regardé (une aura garde mon cadre, pour voir les deux ensemble) */
+    return H.av(p.av, (extra || '') + C().classes(C().pack({ frame: it.kind === 'frame' ? it.id : it.kind === 'aura' ? o.frame : '', aura: it.kind === 'aura' ? it.id : '', dance: it.kind === 'dance' ? it.id : '', pet: it.kind === 'pet' ? it.id : '' }))); };
+  /* pour une écriture, l'aperçu montre mon nom écrit avec */
+  const shown = (it, extra) => (it.kind === 'write' ? '<div class="wprev">' + C().nm((H.get() || {}).name || 'Pseudo', it.id) + '</div>' : look(it, extra));
   const worn = (it) => { const p = H.get(); return !!p && p[C().KINDS[it.kind].field] === it.id; };
   function cosTile(it) {
     const ok = C().owned(it.id), on = ok && worn(it);
-    return '<button type="button" class="sc cs r-' + it.rar + (ok ? ' own' : '') + (on ? ' on' : '') + '" data-it="' + it.id + '"><em>' + RN[it.rar] + '</em>' + look(it) + '<b>' + it.name + '</b><small>' + (ok ? (on ? '✅ Porté' : 'À toi') : '🔒 ' + it.price + ' 🪙') + '</small></button>';
+    return '<button type="button" class="sc cs r-' + it.rar + (ok ? ' own' : '') + (on ? ' on' : '') + '" data-it="' + it.id + '"><em>' + RN[it.rar] + '</em>' + shown(it) + '<b>' + it.name + '</b><small>' + (ok ? (on ? '✅ Porté' : 'À toi') : '🔒 ' + it.price + ' 🪙') + '</small></button>';
   }
   const root = () => document.getElementById('shop');
   function tile(c) {
@@ -46,18 +51,18 @@
     const tk = TPTr.tokens();
     if (kind !== 'char') {
       const K = C().KINDS[kind];
-      let items = K.list; if (filter === 'mine') items = items.filter((x) => C().owned(x.id)); else if (RN[filter]) items = items.filter((x) => x.rar === filter);
+      let items = K.list.slice().sort((a, b) => RORD.indexOf(a.rar) - RORD.indexOf(b.rar)); if (filter === 'mine') items = items.filter((x) => C().owned(x.id)); else if (RN[filter]) items = items.filter((x) => x.rar === filter);
       let box = '';
       if (ask) {
         const it = C().byId[ask], miss = it.price - tk;
-        box = '<div class="scask"><div class="scbox cs dprev r-' + it.rar + '"><em>' + RN[it.rar] + '</em>' + look(it) + '<b>' + it.name + '</b>' +
+        box = '<div class="scask"><div class="scbox cs dprev r-' + it.rar + '"><em>' + RN[it.rar] + '</em>' + shown(it) + '<b>' + it.name + '</b>' +
           (miss > 0 ? '<p>Il te manque <b>' + miss + ' 🪙</b>.</p><button type="button" class="big neon small" data-s="troph">🏅 Voir les trophées du jour</button>' : '<p>Prix : <b>' + it.price + ' 🪙</b> · il te restera ' + (tk - it.price) + ' 🪙</p><button type="button" class="big neon small" data-s="buyit">Débloquer</button>') +
           '<button type="button" class="big ghost small" data-s="no">Retour</button></div></div>';
       }
       el.innerHTML = '<div class="sheet setsheet shsheet"><h3>🛍️ Boutique</h3>' + kindBar() +
         '<div class="tkbar"><span><i>🪙</i> <b>' + tk + '</b> jetons</span><span class="shn">' + K.list.filter((x) => C().owned(x.id)).length + ' / ' + K.list.length + ' débloqués</span></div>' +
-        '<p class="tdesc">' + ({ aura: 'Une lueur derrière ton personnage.', frame: 'Un cadre autour de ton personnage.', dance: 'Ton personnage danse quand tu gagnes. Touche une danse pour la voir.', pet: 'Un petit compagnon à côté de toi, tout content quand tu gagnes.' })[kind] + ' Touche un objet à toi pour le porter ou l\'enlever.</p>' +
-        '<div class="trtabs shtabs">' + [['all', 'Tous'], ['mine', 'À moi'], ['ultra', 'Ultra rare'], ['legendaire', 'Légendaire']].map((t) => '<button type="button" class="' + (filter === t[0] ? 'on' : '') + '" data-f="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+        '<p class="tdesc">' + ({ aura: 'Une lueur derrière ton personnage.', frame: 'Un cadre autour de ton personnage.', dance: 'Ton personnage danse quand tu gagnes. Touche une danse pour la voir.', pet: 'Un petit compagnon à côté de toi, tout content quand tu gagnes.', write: 'La façon dont ton nom s\'écrit. Les méga légendaires bougent et réagissent quand on les touche.' })[kind] + ' Touche un objet à toi pour le porter ou l\'enlever.</p>' +
+        '<div class="trtabs shtabs">' + [['all', 'Tous'], ['mine', 'À moi']].concat(RORD.filter((r) => K.list.some((x) => x.rar === r)).map((r) => [r, RN[r]])).map((t) => '<button type="button" class="' + (filter === t[0] ? 'on' : '') + '" data-f="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
         '<div class="scgrid">' + (items.length ? items.map(cosTile).join('') : '<p class="tdesc">Rien ici pour l\'instant.</p>') + '</div><div class="okbar"><button type="button" class="big neon small" data-s="close">OK</button></div></div>' + box;
       el.classList.remove('hidden'); if (el.querySelector('.sheet')) el.querySelector('.sheet').scrollTop = sc; return;
     }

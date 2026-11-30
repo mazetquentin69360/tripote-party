@@ -200,10 +200,10 @@
       const d = f.data, ok = !!d && (season ? d.sea === st.info.code : d.tot >= 0), gd = ok && !season ? grade(d.tot) : null;
       const val = !ok ? -1 : season ? d.pts : d.tot;
       const rk = ok && season ? RANKS[rankOf(d.pts)] : null;
-      return { f, val, text: !ok ? (d ? 'Pas à jour' : 'Pas encore de profil') : season ? rk[1] + ' ' + rk[0] : gd.icon + ' ' + gd.name, num: !ok ? '—' : nf(season ? d.pts : d.tot) + ' pts' };
+      return { f, val, look: f.me ? (me.look || '') : (f.look || ''), text: !ok ? (d ? 'Pas à jour' : 'Pas encore de profil') : season ? rk[1] + ' ' + rk[0] : gd.icon + ' ' + gd.name, num: !ok ? '—' : nf(season ? d.pts : d.tot) + ' pts' };
     }).sort((a, b) => b.val - a.val);
     return '<div class="rkseg"><button type="button" data-fs="season" class="' + (season ? 'on' : '') + '">🗓️ Saison</button><button type="button" data-fs="general" class="' + (season ? '' : 'on') + '">⭐ Général</button></div>' +
-      '<ol class="rklist">' + rows.map((r, i) => '<li class="' + (r.f.me ? 'mine' : '') + '"><b class="pos">' + (r.val < 0 ? '·' : ['🥇', '🥈', '🥉'][i] || i + 1) + '</b>' + TPFriends.av(r.f.av || 13) + '<span><b translate="no">' + esc(r.f.name) + '</b><small>' + r.text + (!r.f.me && r.f.at && r.val >= 0 ? ' · vu le ' + new Date(r.f.at).toLocaleDateString('fr-FR') : '') + '</small></span><em>' + r.num + '</em></li>').join('') + '</ol>' +
+      '<ol class="rklist">' + rows.map((r, i) => '<li class="' + (r.f.me ? 'mine' : '') + '"><b class="pos">' + (r.val < 0 ? '·' : ['🥇', '🥈', '🥉'][i] || i + 1) + '</b>' + TPFriends.av(r.f.av || 13, window.TPCos ? TPCos.classes(r.look) : '') + '<span><b>' + (window.TPCos ? TPCos.nm(r.f.name, r.look) : esc(r.f.name)) + '</b><small>' + r.text + (!r.f.me && r.f.at && r.val >= 0 ? ' · vu le ' + new Date(r.f.at).toLocaleDateString('fr-FR') : '') + '</small></span><em>' + r.num + '</em></li>').join('') + '</ol>' +
       (p.length ? '' : '<p class="tdesc">Ajoute des amis avec le bouton en haut à droite du menu.</p>') +
       helpBtn('Le classement montre le dernier profil reçu de chaque ami. Pour le mettre à jour, ton ami doit avoir le jeu ouvert (version 1.4 ou plus pour le général).');
   }

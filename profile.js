@@ -50,14 +50,14 @@
     const rate = s.played ? Math.round(s.wins / s.played * 100) : 0;
     refreshHints();
     el.innerHTML = '<div class="sheet setsheet mpsheet"><h3>👤 Mon profil</h3>' +
-      '<div class="mphead"><div class="mpav">' + H.av(p.av, TPCos.classes(TPCos.pack(p))) + '</div><strong translate="no">' + H.esc(p.name) + '</strong><span class="mpti">' + title() + '</span>' +
+      '<div class="mphead"><div class="mpav">' + H.av(p.av, TPCos.classes(TPCos.pack(p))) + '</div><strong>' + TPCos.nm(p.name, TPCos.pack(p)) + '</strong><span class="mpti">' + title() + '</span>' +
       '<button type="button" class="big ghost small" data-p="edit">✏️ Nom et personnage</button></div>' +
       '<div class="lvbox"><b class="lvn">' + lv.n + '</b><div><strong>Niveau ' + lv.n + '</strong><div class="trp"><s style="width:' + Math.round((lv.xp - lv.from) / (lv.to - lv.from) * 100) + '%"></s></div><small>' + (lv.xp - lv.from) + ' / ' + (lv.to - lv.from) + ' XP avant le niveau ' + (lv.n + 1) + '</small></div></div>' +
       (window.TPSeason ? rankCards(TPSeason.gen(), TPSeason.state().info.icon + ' ' + TPSeason.RANKS[TPSeason.state().rank][0], TPSeason.state().pts, true) : '') +
       '<div class="tkbar"><span><i>🪙</i> <b>' + TPTr.tokens() + '</b> jetons</span><button type="button" data-p="shop">🎭 Boutique ' + TPShop.count().got + ' / ' + TPShop.count().total + '</button></div>' +
       '<div class="setsec"><div class="setlab">💭 Mon statut</div><div class="stin"><input id="mp-status" maxlength="40" placeholder="Ex. : Roi du trio de 7" value="' + H.esc(p.status || '') + '"><button type="button" data-p="status">OK</button></div></div>' +
       '<button type="button" class="pfbook" data-p="book"><i>📒</i><span><b>Le Tripotarium</b><u>Le livret des 100 objets</u></span><small>' + (window.TPDefis ? TPDefis.objects() : 0) + ' / 100</small></button>' +
-      preview('collection', '🗃️', 'Ma collection', 'Titres, cadres, persos secrets, auras, danses, compagnons') +
+      preview('collection', '🗃️', 'Ma collection', 'Titres, cadres, persos secrets, auras, danses, compagnons, écritures') +
       preview('stats', '📊', 'Mes chiffres', '🎮 Parties : ' + s.played) +
       '<div class="setsec"><div class="setlab">❤️ Mon trio préféré</div>' + favHtml(s) + '</div>' +
       preview('records', '🥇', 'Mes records', '🔥 Meilleure série : ' + (s.best || 0)) +
@@ -85,7 +85,7 @@
     ['sea', 'pts', 'xp', 'need', 'nT', 'tT', 'nF', 'tF', 'nS', 'tS', 'nC', 'tC', 'played', 'wins', 'trios', 'tro', 'troT', 'favN', 'best', 'maxDay', 'dbest'].forEach((k) => { c[k] = num(p[k]); });
     c.tot = typeof p.tot === 'number' ? num(p.tot) : -1;
     c.obj = Math.min(100, num(p.obj)); c.fav = num(p.fav) <= 12 ? num(p.fav) : 0;
-    c.look = typeof p.look === 'string' ? p.look.split('~').filter((id) => /^[A-Za-z0-9_-]{1,24}$/.test(id) && window.TPCos && TPCos.byId.hasOwnProperty(id)).slice(0, 4).join('~') : '';
+    c.look = typeof p.look === 'string' ? p.look.split('~').filter((id) => /^[A-Za-z0-9_-]{1,24}$/.test(id) && window.TPCos && TPCos.byId.hasOwnProperty(id)).slice(0, 5).join('~') : '';
     c.rec = {}; const R = isObj(p.rec) ? p.rec : {}; ['fast', 'long', 'trios', 'flips', 'miss'].forEach((k) => { if (typeof R[k] === 'number' && isFinite(R[k]) && R[k] >= 0) c.rec[k] = Math.floor(R[k]); });
     c.show = (Array.isArray(p.show) ? p.show : []).filter((id) => typeof id === 'string' && TPTr.byId.hasOwnProperty(id)).slice(0, 3);
     return c;
@@ -93,14 +93,14 @@
   const fold = (icon, label, line, body) => '<details class="pffold"><summary class="pfmore"><i>' + icon + '</i><span><b>' + label + '</b><small>' + line + '</small></span><em>›</em></summary>' + body + '</details>';
   /* même présentation que « Mon profil » */
   function view(data, name, av) {
-    const c = safeCard(data), head = '<div class="mphead"><div class="mpav">' + H.av(av, c ? TPCos.classes(c.look) : '') + '</div><strong translate="no">' + H.esc(name) + '</strong>' + (c ? '<span class="mpti">' + H.esc(c.title) + '</span>' : '') + (c && c.status ? '<p class="tdesc">« ' + H.esc(c.status) + ' »</p>' : '') + '</div>';
+    const c = safeCard(data), head = '<div class="mphead"><div class="mpav">' + H.av(av, c ? TPCos.classes(c.look) : '') + '</div><strong>' + TPCos.nm(name, c ? c.look : '') + '</strong>' + (c ? '<span class="mpti">' + H.esc(c.title) + '</span>' : '') + (c && c.status ? '<p class="tdesc">« ' + H.esc(c.status) + ' »</p>' : '') + '</div>';
     if (!c) return head;
     const tile = (i, b, n) => '<button type="button" class="ro"><i>' + i + '</i><b>' + b + '</b><small>' + n + '</small></button>', rate = c.played ? Math.min(100, Math.round(c.wins / c.played * 100)) : 0;
     const show = c.show.map((id) => TPTr.byId[id]);
     return head + '<div class="lvbox"><b class="lvn">' + c.lv + '</b><div><strong>Niveau ' + c.lv + '</strong><div class="trp"><s style="width:' + Math.min(100, Math.round(c.xp / (c.need || 1) * 100)) + '%"></s></div><small>' + c.xp + ' / ' + c.need + ' XP avant le niveau ' + (c.lv + 1) + '</small></div></div>' +
       rankCards(c.tot >= 0 && window.TPSeason ? TPSeason.grade(c.tot) : null, H.esc(c.rank), c.pts, false) +
       '<div class="pfbook"><i>📒</i><span><b>Le Tripotarium</b><u>Le livret des 100 objets</u></span><small>' + c.obj + ' / 100</small></div>' +
-      fold('🗃️', 'Sa collection', 'Titres, cadres, persos secrets, auras, danses', '<div class="pfbtns">' + tile('🎖️', 'Titres', c.nT + ' / ' + c.tT) + tile('🖼️', 'Cadres', c.nF + ' / ' + c.tF) + tile('🗝️', 'Persos secrets', c.nS + ' / ' + c.tS) + tile('✨', 'Auras, danses…', c.nC + ' / ' + c.tC) + '</div>') +
+      fold('🗃️', 'Sa collection', 'Titres, cadres, persos secrets, auras, danses, écritures', '<div class="pfbtns">' + tile('🎖️', 'Titres', c.nT + ' / ' + c.tT) + tile('🖼️', 'Cadres', c.nF + ' / ' + c.tF) + tile('🗝️', 'Persos secrets', c.nS + ' / ' + c.tS) + tile('✨', 'Auras, danses…', c.nC + ' / ' + c.tC) + '</div>') +
       fold('📊', 'Ses chiffres', '🎮 Parties : ' + c.played, numsHtml(c, rate, c.tro, c.troT)) +
       '<div class="setsec"><div class="setlab">❤️ Son trio préféré</div>' + (c.fav ? favHtml({ num: { [c.fav]: c.favN || 1 } }) : '<p class="tdesc">Pas encore de trio.</p>') + '</div>' +
       fold('🥇', 'Ses records', '🔥 Meilleure série : ' + c.best, recHtml(c)) +
@@ -126,7 +126,7 @@
     } else if (kind === 'collection') {
       inColl = true;
       const T = TPTr.titles(), nT = T.filter((t) => t.ok).length, nF = FRAMES.filter((f) => frameState(f).ok).length + TPCos.KINDS.frame.list.filter((f) => TPCos.owned(f.id)).length, nS = secrets().filter(unlocked).length;
-      head = '🗃️ Ma collection'; body = '<div class="pfbtns"><button type="button" data-p="titles"><i>🎖️</i><b>Titres</b><small>' + nT + ' / ' + T.length + '</small></button><button type="button" data-p="frames"><i>🖼️</i><b>Cadres</b><small>' + nF + ' / ' + (FRAMES.length - 1 + TPCos.KINDS.frame.list.length) + '</small></button><button type="button" data-p="secrets"><i>🗝️</i><b>Persos secrets</b><small>' + nS + ' / ' + secrets().length + '</small></button><button type="button" data-p="cos"><i>✨</i><b>Auras, danses, compagnons</b><small>Boutique</small></button></div>';
+      head = '🗃️ Ma collection'; body = '<div class="pfbtns"><button type="button" data-p="titles"><i>🎖️</i><b>Titres</b><small>' + nT + ' / ' + T.length + '</small></button><button type="button" data-p="frames"><i>🖼️</i><b>Cadres</b><small>' + nF + ' / ' + (FRAMES.length - 1 + TPCos.KINDS.frame.list.length) + '</small></button><button type="button" data-p="secrets"><i>🗝️</i><b>Persos secrets</b><small>' + nS + ' / ' + secrets().length + '</small></button><button type="button" data-p="cos"><i>✨</i><b>Auras, danses, compagnons, écritures</b><small>Boutique</small></button></div>';
     } else if (kind === 'records') {
       head = '🥇 Mes records'; body = recHtml(TPTr.get());
     } else if (kind === 'stats') {
@@ -177,7 +177,7 @@
     if (!isObj(d) || d.v !== 1 || !isObj(d.p) || typeof d.p.name !== 'string' || !d.p.name.trim()) return null;
     const nbChars = 12 + (window.XCHARS || []).length;
     const p = { name: d.p.name.trim().slice(0, 14), av: d.p.av >= 1 && d.p.av <= nbChars ? d.p.av | 0 : 13, status: String(d.p.status || '').slice(0, 40), title: String(d.p.title || '').slice(0, 24), frame: FRAMES.some((f) => f[0] === d.p.frame) || shopFrame(d.p.frame) ? d.p.frame : 'none', show: (Array.isArray(d.p.show) ? d.p.show : []).filter((id) => TPTr.byId.hasOwnProperty(id)).slice(0, 3) };
-    ['aura', 'dance', 'pet'].forEach((k) => { const it = window.TPCos && TPCos.byId[d.p[k]]; if (it && it.kind === k) p[k] = d.p[k]; });
+    ['aura', 'dance', 'pet', 'write'].forEach((k) => { const it = window.TPCos && TPCos.byId[d.p[k]]; if (it && it.kind === k) p[k] = d.p[k]; });
     const def = TPTr.defaults(), tr = TPTr.defaults(), src = isObj(d.tr) ? d.tr : {};
     Object.keys(def).forEach((k) => { const a = def[k], b = src[k]; if (typeof a === 'number') { if (typeof b === 'number' && isFinite(b)) tr[k] = b; } else if (Array.isArray(a)) { if (Array.isArray(b)) tr[k] = b.filter((x) => typeof x === 'string' && /^[a-z0-9-]{1,20}$/.test(x)).slice(-500); } else if (['daily', 'weekly'].indexOf(k) < 0) tr[k] = safeNums(b); });
     ['daily', 'weekly'].forEach((k) => { const b = src[k], key = k === 'daily' ? 'd' : 'w'; if (isObj(b) && /^\d{4}-\d\d-\d\d$/.test(b[key])) tr[k] = { [key]: b[key], c: safeNums(b.c), done: (Array.isArray(b.done) ? b.done : []).filter((x) => typeof x === 'string' && /^[a-z0-9]{1,10}$/.test(x)).slice(0, 30) }; });

@@ -1,11 +1,12 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '1.6';
+  const VERSION = '1.7';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
   document.documentElement.dataset.ver = VERSION;
   const frc = (id) => (window.TPCos ? TPCos.classes(id) : '');
+  const wn = (name, look) => (window.TPCos ? TPCos.nm(name, look) : esc(name));
   const myFr = () => (window.TPCos ? TPCos.pack(profile) : '');
   const CH = window.CARDS, XCH = window.XCHARS || [], ALL = CH.concat(XCH);
   const SEATS = {
@@ -21,7 +22,7 @@
 
   const saveProfile = () => { try { localStorage.setItem('tp_profile', JSON.stringify(profile)); } catch (e) {} };
   const HAIR = ['#ececec', '#4f8a1e', '#4a2c14', '#f4f4f4', '#8a96ab', '#2a1408', '#15151c', '#d92f4a', '#b8431c', '#f2f2f2', '#3a2412', '#f2f2f2'];
-  const av = (n, x) => { const c = ALL[n - 1] || CH[0]; if (!ALL[n - 1]) n = 1; x = x || ''; const X = window.TPCos ? TPCos.parts(x) : { before: '', after: '', style: '', cls: '' }; return '<span class="av fig ' + x + X.cls + '" style="--a:' + c.a + ';--b:' + c.b + ';--hair:' + (n > 12 ? c.hair : HAIR[n - 1]) + X.style + '">' + X.before + '<i class="pl"></i>' + (n > 12 ? c.svg : window.charSvg(n)).replace('viewBox="0 16 200 280"', 'viewBox="22 12 156 156"') + (x.indexOf('bk') >= 0 ? '<i class="nape"></i>' : '') + '<i class="arm"></i>' + X.after + '</span>'; };
+  const av = (n, x) => { const c = ALL[n - 1] || CH[0]; if (!ALL[n - 1]) n = 1; x = x || ''; const X = window.TPCos ? TPCos.parts(x) : { before: '', after: '', style: '', cls: '' }; return '<span class="av fig ' + x + X.cls + '" style="--a:' + c.a + ';--b:' + c.b + ';--hair:' + (n > 12 ? c.hair : HAIR[n - 1]) + X.style + '">' + X.before + '<i class="pl"></i>' + (window.TPCos ? TPCos.body((n > 12 ? c.svg : window.charSvg(n)), X.cls) : (n > 12 ? c.svg : window.charSvg(n))).replace('viewBox="0 16 200 280"', 'viewBox="22 12 156 156"') + (x.indexOf('bk') >= 0 ? '<i class="nape"></i>' : '') + '<i class="arm"></i>' + X.after + '</span>'; };
   const PEEK = ['💨', '🤮', '🐴', '🍕', '🕊️', '🎶', '⚔️', '➕', '💤', '🦆', '💰', '🍹'];
   (function crew() { const el = document.getElementById('crew'); if (el) el.innerHTML = Array.from({ length: 12 }, (_, i) => '<div class="cr" style="animation-delay:' + (-i * .45) + 's">' + av(i + 1) + '</div>').join(''); })();
   let tt = 0;
@@ -54,7 +55,7 @@
   /* ---------- Profil ---------- */
   function drawChip() {
     const lv = window.TPTr && TPTr.level ? TPTr.level() : null;
-    $('#chip').innerHTML = av(profile.av, frc(myFr())) + '<span><em translate="no">' + esc(profile.name) + '</em><small>' + (lv ? 'Niv. ' + lv.n + ' · Mon profil' : 'Mon profil') + '</small></span>';
+    $('#chip').innerHTML = av(profile.av, frc(myFr())) + '<span><em>' + wn(profile.name, myFr()) + '</em><small>' + (lv ? 'Niv. ' + lv.n + ' · Mon profil' : 'Mon profil') + '</small></span>';
     drawHome();
   }
   window.TPApp = { refresh: () => { if (profile) drawChip(); else drawHome(); } };
@@ -333,7 +334,7 @@
     $('#room-code').textContent = room.code;
     const g = !!room.guest;
     $('#room-players').innerHTML = room.players.map((p, i) =>
-      '<li>' + av(p.avatar, frc(p.fr)) + '<span>' + esc(p.name) + (p.ti ? '<em class="pti">' + esc(p.ti) + '</em>' : '') + (p.st ? '<em class="pst">« ' + esc(p.st) + ' »</em>' : '') + '</span>' + (room.mode === 'teams' && TM[p.team] ? '<button class="tmb" style="--c:' + TM[p.team].c + '" data-tm="' + i + '" type="button"' + (g ? ' disabled' : '') + '>' + TM[p.team].e + ' ' + TM[p.team].n + '</button>' : '') + (p.bot && !g ? '<button class="lvb" data-lvi="' + i + '" type="button">' + LVN[p.lvl || 'medium'] + '</button><button data-rm="' + i + '" type="button">Retirer</button>' : (i === (g ? room.you : 0) ? '<small>toi</small>' : (p.bot ? '<small>bot ' + (LVN[p.lvl || 'medium'] || '').toLowerCase() + '</small>' : ''))) + '</li>').join('');
+      '<li>' + av(p.avatar, frc(p.fr)) + '<span>' + wn(p.name, p.fr) + (p.ti ? '<em class="pti">' + esc(p.ti) + '</em>' : '') + (p.st ? '<em class="pst">« ' + esc(p.st) + ' »</em>' : '') + '</span>' + (room.mode === 'teams' && TM[p.team] ? '<button class="tmb" style="--c:' + TM[p.team].c + '" data-tm="' + i + '" type="button"' + (g ? ' disabled' : '') + '>' + TM[p.team].e + ' ' + TM[p.team].n + '</button>' : '') + (p.bot && !g ? '<button class="lvb" data-lvi="' + i + '" type="button">' + LVN[p.lvl || 'medium'] + '</button><button data-rm="' + i + '" type="button">Retirer</button>' : (i === (g ? room.you : 0) ? '<small>toi</small>' : (p.bot ? '<small>bot ' + (LVN[p.lvl || 'medium'] || '').toLowerCase() + '</small>' : ''))) + '</li>').join('');
     const n = room.players.length; $('#lvs-room').classList.toggle('hidden', g);
     { const rm = $('#room-mode'); if (rm) { rm.classList.toggle('hidden', !!room.tour); rm.querySelectorAll('[data-mode]').forEach((b) => { b.classList.toggle('on', b.dataset.mode === (room.mode || 'classic')); b.disabled = g; }); } }
     ['#btn-addbot', '#btn-start', '#btn-copy', '#btn-roomset', '#btn-table'].forEach((q) => $(q).classList.toggle('hidden', g && q !== '#btn-copy' ? true : (g && q === '#btn-copy')));
@@ -598,7 +599,7 @@
     if (!L.length) { cb(); return; }
     const d = document.createElement('div'); d.id = 'lineup';
     const mi = room && room.guest ? room.you : L.findIndex((p) => p.id === 'me'), meP = L[mi < 0 ? 0 : mi];
-    const luP = (p, i) => { const isMe = p === meP; return '<div class="lu-p" style="animation-delay:' + (i * .12) + 's">' + av(isMe ? profile.av : (p.avatar || 1), frc(isMe ? myFr() : p.fr)) + '<span translate="no">' + esc(isMe ? profile.name : p.name) + (p.ti ? '<em class="pti">' + esc(p.ti) + '</em>' : '') + '</span></div>'; };
+    const luP = (p, i) => { const isMe = p === meP; return '<div class="lu-p" style="animation-delay:' + (i * .12) + 's">' + av(isMe ? profile.av : (p.avatar || 1), frc(isMe ? myFr() : p.fr)) + '<span>' + wn(isMe ? profile.name : p.name, isMe ? myFr() : p.fr) + (p.ti ? '<em class="pti">' + esc(p.ti) + '</em>' : '') + '</span></div>'; };
     const teams = !!(window.TPTeam && room && room.mode === 'teams' && (L.length === 4 || L.length === 6) && L.every((p) => p.team >= 0));
     if (teams) d.className = 'lu-teams';
     d.innerHTML = '<i class="lu-b" style="top:18%"></i><i class="lu-b" style="top:74%;animation-delay:-.6s"></i>' + (teams ? TPTeam.vs(L, meP.team, TM, luP) : '<div class="lu-r">' + L.map(luP).join('') + '</div><div class="lu-vs">C\'EST PARTI !</div>');
@@ -807,7 +808,7 @@
     }).join('');
     /* v57 : celui qui fait le trio est affiché en très grand */
     const mineT = d.pid === 'me', gp = G && G.player && G.player(d.pid), avn = mineT ? profile.av : ((gp && gp.avatar) || 1);
-    st.innerHTML = '<div class="sg-who' + (mineT ? ' mine' : '') + '">' + av(avn, 'playing' + frc(mineT ? myFr() : gp && gp.fr)) + '<b class="sg-name" translate="no">' + esc(mineT ? profile.name : who) + '</b></div><div class="sg-t">' + (mineT ? 'Tu fais' : 'fait') + ' un trio de ' + d.num + ' !</div><div class="sg-r">' + cards + '</div>';
+    st.innerHTML = '<div class="sg-who' + (mineT ? ' mine' : '') + '">' + av(avn, 'playing' + frc(mineT ? myFr() : gp && gp.fr)) + '<b class="sg-name">' + wn(mineT ? profile.name : who, mineT ? myFr() : gp && gp.fr) + '</b></div><div class="sg-t">' + (mineT ? 'Tu fais' : 'fait') + ' un trio de ' + d.num + ' !</div><div class="sg-r">' + cards + '</div>';
     st.classList.remove('hidden'); st.classList.add('on');
     clearTimeout(stageT); stageT = setTimeout(() => { st.classList.remove('on'); st.classList.add('hidden'); st.innerHTML = ''; then(); }, 2900);
   }
@@ -876,7 +877,7 @@
         const step = L > 1 ? Math.min(ow * .52, (pw - 14 - ow) / (L - 1)) : 0, x0 = cx - (ow + step * (L - 1)) / 2, fy = top + AS + 8;
         if (!sel || sel === p.id) p.hand.forEach((c, k) => { if (sel === p.id) return; put(c, cl, x0 + k * step, fy, ow, { alive, z: 2 + k, opp: true }); });
         html += '<div class="seat' + (G.teams ? ' tm' : '') + (act ? ' active' : '') + (tap ? ' tappable' : '') + (sel && sel !== p.id ? ' dim' : '') + '" data-pid="' + p.id + '" style="' + (G.teams && TM[p.team] ? '--tc:' + TM[p.team].c + ';' : '') + 'left:' + cx + 'px;top:' + top + 'px;width:' + pw + 'px;animation-delay:' + (oi * 0.18) + 's">' +
-          '<div class="sh" style="--as:' + AS + 'px">' + av(p.avatar, (act && G.phase === 'play' ? 'playing' : '') + frc(p.fr)) + '<div class="sn"><span>' + (G.teams && TM[p.team] ? TM[p.team].e + ' ' : '') + esc(p.name.split(' ').pop()) + '</span><em>' + L + ' carte' + (L > 1 ? 's' : '') + '</em>' + pips(p.trios.length) + '</div></div>' + (tap ? '<b class="tapme">👆 Touche</b>' : '') + '</div>';
+          '<div class="sh" style="--as:' + AS + 'px">' + av(p.avatar, (act && G.phase === 'play' ? 'playing' : '') + frc(p.fr)) + '<div class="sn"><span>' + (G.teams && TM[p.team] ? TM[p.team].e + ' ' : '') + wn(p.name.split(' ').pop(), p.fr) + '</span><em>' + L + ' carte' + (L > 1 ? 's' : '') + '</em>' + pips(p.trios.length) + '</div></div>' + (tap ? '<b class="tapme">👆 Touche</b>' : '') + '</div>';
       }
     });
     // panneau du joueur choisi : son tas de cartes + boutons « la plus basse / la plus haute »
@@ -888,7 +889,7 @@
       let xx = 8 + (pwid - 16 - (ow2 + p.hand.reduce((s, c, k) => s + (k < L - 1 ? (G.faceUp(c.id) ? ow2 * 1.08 : step2) : 0), 0))) / 2 + 8;
       p.hand.forEach((c, k) => { put(c, cl, xx, 4 + 70 - 4, ow2, { alive, z: 40 + k, pan: true }); xx += G.faceUp(c.id) ? ow2 * 1.08 : step2; });
       const chips = G.revealed.map((r) => '<i class="rv" data-num="' + r.card.num + '" style="--a:' + CH[r.card.num - 1].a + ';--b:' + CH[r.card.num - 1].b + '">' + r.card.num + '</i>').join('');
-      html += '<div class="pnl" style="left:8px;top:4px;width:' + pwid + 'px;height:' + PH + 'px"><div class="ph">' + av(p.avatar, 'playing') + '<div class="sn"><span translate="no">' + esc(p.name.split(' ').pop()) + '</span><em>' + L + ' carte' + (L > 1 ? 's' : '') + ' · ' + pips(p.trios.length) + '</em></div>' + (chips ? '<div class="rvs"><small>Retournées</small>' + chips + '</div>' : '') + '<button class="px" type="button">✕</button></div>' +
+      html += '<div class="pnl" style="left:8px;top:4px;width:' + pwid + 'px;height:' + PH + 'px"><div class="ph">' + av(p.avatar, 'playing') + '<div class="sn"><span>' + wn(p.name.split(' ').pop(), p.fr) + '</span><em>' + L + ' carte' + (L > 1 ? 's' : '') + ' · ' + pips(p.trios.length) + '</em></div>' + (chips ? '<div class="rvs"><small>Retournées</small>' + chips + '</div>' : '') + '<button class="px" type="button">✕</button></div>' +
         '<div class="pb"><button class="pbtn" type="button" data-pos="lo"' + (can(sel, 'lo') ? '' : ' disabled') + '>◀ La plus basse</button><button class="pbtn" type="button" data-pos="hi"' + (can(sel, 'hi') ? '' : ' disabled') + '>La plus haute ▶</button></div></div>';
     }
     // centre : cartes posées sur la table, bien au milieu de la zone libre
@@ -920,7 +921,7 @@
     hud.classList.toggle('mine', mine && G.phase === 'play');
     hud.textContent = G.phase === 'play' ? (mine ? 'À toi ! Carte ' + (G.revealed.length + 1) + ' / 3' : cur.name + ' joue… (' + G.revealed.length + '/3)') : '';
     $('#meinfo').classList.toggle('active', mine);
-    const mh = av(profile.av, 'bk' + (mine && G.phase === 'play' ? ' playing' : '') + frc(myFr())) + '<span>' + (G.teams && TM[me.team] ? TM[me.team].e + ' ' : '') + esc(profile.name) + ' · ' + me.hand.length + ' cartes ' + pips(me.trios.length) + '' + '</span>';
+    const mh = av(profile.av, 'bk' + (mine && G.phase === 'play' ? ' playing' : '') + frc(myFr())) + '<span>' + (G.teams && TM[me.team] ? TM[me.team].e + ' ' : '') + wn(profile.name, myFr()) + ' · ' + me.hand.length + ' cartes ' + pips(me.trios.length) + '' + '</span>';
     if ($('#meinfo').dataset.h !== mh) { $('#meinfo').innerHTML = mh; $('#meinfo').dataset.h = mh; }
   }
 
@@ -1005,14 +1006,14 @@
     const allT = tw != null ? [].concat.apply([], G.players.filter((x) => x.team === tw).map((x) => x.trios || [])) : (p.trios || []);
     const trios = allT.map((t, i) => '<i style="background:' + CH[t - 1].a + ';animation-delay:' + (1.6 + i * .18) + 's">' + t + '</i>').join('');
     const isW = (x) => (tw != null ? x.team === tw : x.id === p.id), ranked = G.players.slice().sort((x, y) => (isW(y) - isW(x)) || (y.trios || []).length - (x.trios || []).length || x.hand.length - y.hand.length);
-    const rank = (x, i) => (tw != null ? (isW(x) ? 1 : 2) : i + 1), nm = (x) => (x.id === 'me' ? 'Toi' : esc(x.name)), face = (x) => av(x.id === 'me' ? profile.av : (x.avatar || 1), frc(x.id === 'me' ? myFr() : x.fr));
+    const rank = (x, i) => (tw != null ? (isW(x) ? 1 : 2) : i + 1), nm = (x) => (x.id === 'me' ? (window.TPCos && TPCos.writeOf(myFr()) ? wn(profile.name, myFr()) : 'Toi') : wn(x.name, x.fr)), face = (x) => av(x.id === 'me' ? profile.av : (x.avatar || 1), frc(x.id === 'me' ? myFr() : x.fr));
     const tour = p.tour || null, podHtml = !window.TPEnd ? '' : tw != null ? TPEnd.teamWin(TPTeam.NAMES[tw], ranked.filter(isW), nm, face) : TPEnd.podium(ranked, rank, nm, face), teamChest = window.TPTr && window.TPEnd ? chestN : 0;
     const look2 = (window.TPVic && TPVic.style && TPVic.style(curTheme())) || { crown: '👑', title: 'VICTOIRE', line: '' };
     const tr = (x) => (window.TPI18n ? TPI18n.t(x) : x); const title = tr(look2.title) + (win ? (window.TPI18n && TPI18n.lang === 'en' ? '!' : ' !') : '');
     $('#end').innerHTML = '<div class="victory v2" data-vth="' + curTheme() + '" style="--a:' + c.a + ';--b:' + c.b + '"><canvas class="vbg"></canvas><div class="vshade"></div>' +
       '<div class="vcrown">' + look2.crown + '</div>' +
       '<div class="vtitle' + (title.length > 11 ? ' long' : '') + '" aria-label="' + title + '">' + title.split(' ').map((w, wi) => '<span class="vw">' + Array.from(w).map((l, i) => '<b style="animation-delay:' + (.5 + (wi * 6 + i) * .06) + 's">' + l + '</b>').join('') + '</span>').join(' ') + '</div>' + (look2.line ? '<p class="vline">' + look2.line + '</p>' : '') +
-      '<div class="vname">' + (tw != null ? (win ? 'Bravo, ton équipe ' + TM[tw].e + ' a gagné !' : 'L\'équipe ' + TM[tw].e + ' ' + TM[tw].n + ' remporte la partie') : (win ? 'Bravo, c\'est toi !' : esc(p.name) + ' remporte la partie')) + '</div>' +
+      '<div class="vname">' + (tw != null ? (win ? 'Bravo, ton équipe ' + TM[tw].e + ' a gagné !' : 'L\'équipe ' + TM[tw].e + ' ' + TM[tw].n + ' remporte la partie') : (win ? (window.TPCos && TPCos.writeOf(myFr()) ? 'Bravo ' + wn(profile.name, myFr()) + ' !' : 'Bravo, c\'est toi !') : wn(p.name, p.fr) + ' remporte la partie')) + '</div>' +
       '<p class="vsub">' + (allT.includes(7) ? 'Trio de 7 : victoire immédiate !' : (tw != null ? '3 trios pour l\'équipe' : '3 trios réussis')) + '</p>' + TPTour.html(tour) + '<div class="vtrios">' + trios + '</div>' + podHtml + (window.TPEnd ? TPEnd.chest(teamChest) + (window.TPTr && G.players.filter((x) => !x.bot).length >= 2 ? TPEnd.progress(TPTr.get().cur, TPTr.get().wins) : '') : '') + (tw != null && window.TPTeam ? TPTeam.endHtml(teamRes) : '') +
       (function () { try {
         const dur = gameT0 ? Math.round((Date.now() - gameT0) / 1000) : 0;
