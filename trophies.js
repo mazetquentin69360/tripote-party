@@ -293,7 +293,7 @@
   /* v58 : mini-jetons (gratuits, gagnés en jouant) et personnages à débloquer */
   const TK = [1, 2, 4, 10]; /* jetons par trophée : bronze, argent, or, coupe */
   const bought = (s) => Object.keys(s.own || {}).filter((k) => s.own[k] > 0 && /^c\d+$/.test(k)).length;
-  const cosCount = (s) => Object.keys(s.own || {}).filter((k) => s.own[k] > 0 && /^(au|f|dn|pt|wr)\d{2,4}$/.test(k)).length;
+  const cosCount = (s) => Object.keys(s.own || {}).filter((k) => s.own[k] > 0 && /^(au|f|dn|pt|wr|sh|gl)\d{2,4}$/.test(k)).length;
   const earned = () => LIST.reduce((a, t) => a + (W[t.id] && !t.g ? TK[t.tier] : 0), 0) + (S.tk || 0);
   const spent = () => Object.keys(S.own || {}).reduce((a, k) => a + (S.own[k] > 0 ? S.own[k] : 0), 0);
   const tokens = () => Math.max(0, earned() - spent());

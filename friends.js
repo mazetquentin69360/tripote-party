@@ -48,7 +48,7 @@
   /* v1.7 : un ami est « en ligne » si son jeu répond (donc s'il est ouvert chez lui) */
   const online = {}; let watch = 0;
   const myLook = () => { const p = H.get(); return p && window.TPCos ? TPCos.pack(p) : ''; };
-  const safeLook = (s) => String(s || '').split('~').filter((id) => /^[a-z0-9]{2,12}$/.test(id) && window.TPCos && TPCos.byId.hasOwnProperty(id)).slice(0, 5).join('~');
+  const safeLook = (s) => String(s || '').split('~').filter((id) => /^[a-z0-9]{2,12}$/.test(id) && window.TPCos && TPCos.byId.hasOwnProperty(id)).slice(0, 7).join('~');
   function seenNow(code, yes) { const was = online[code]; online[code] = { on: yes, at: Date.now() }; if (!was || was.on !== yes) redraw(); }
   function ping(code) {
     listen(); let over = false, tries = 0, c = null;

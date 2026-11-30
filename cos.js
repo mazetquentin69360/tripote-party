@@ -266,14 +266,106 @@
   /* contour et couleur d'un membre en deux morceaux, sans trait au milieu du coude ou du genou */
   const joint = (x, y, up, low, l1, l2, c, end) => '<g transform="translate(' + x + ' ' + y + ')"><g class="' + up + '">' + bar(l1, '#1b1530', 27, 'round') + bar(l1, c, 19, 'round') +
     '<g transform="translate(0 ' + l1 + ')"><g class="' + low + '">' + bar(l2, '#1b1530', 27, 'butt') + '<circle cy="' + l2 + '" r="13.5" fill="#1b1530"/>' + bar(l2, c, 19, 'round') + '<circle r="9.5" fill="' + c + '"/>' + end + '</g></g></g></g>';
-  function rig(svg) {
+  const onFoot = (sh, x, y, dir, k) => '<g class="mshoe" transform="translate(' + x + ' ' + y + ') scale(' + dir * k + ' ' + k + ')">' + shoeSvg(sh) + '</g>';
+  const onHand = (gl, x, y, up) => '<g class="mglove' + (gl.rar === 'ultraleg' ? ' shiny' : '') + '" style="--gc:' + gl.c[1] + '" transform="translate(' + x + ' ' + y + ') scale(1.2)">' + gloveSvg(gl, up) + '</g>';
+  function rig(svg, sh, gl) {
     const col = (svg.match(/<path d="M38 294 [^>]*?fill="([^"]+)"/) || [])[1] || '#6d5bd0';
-    const leg = (x, s) => joint(x, 276, 'l' + s + 'u', 'l' + s + 'f', 38, 36, '#4338ca', '<ellipse cx="' + (s === 'L' ? -7 : 7) + '" cy="38" rx="17" ry="10" fill="#1b1530"/>');
-    const arm = (x, s) => joint(x, 206, 'a' + s + 'u', 'a' + s + 'f', 58, 54, col, '<circle cx="0" cy="58" r="15" fill="#f2b98d" stroke="#1b1530" stroke-width="4"/>');
+    const leg = (x, s) => joint(x, 276, 'l' + s + 'u', 'l' + s + 'f', 38, 36, '#4338ca', sh ? onFoot(sh, s === 'L' ? -5 : 5, 34, s === 'L' ? -1 : 1, 1.12) : '<ellipse cx="' + (s === 'L' ? -7 : 7) + '" cy="38" rx="17" ry="10" fill="#1b1530"/>');
+    const arm = (x, s) => joint(x, 206, 'a' + s + 'u', 'a' + s + 'f', 58, 54, col, gl ? onHand(gl, 0, 58, false) : '<circle cx="0" cy="58" r="15" fill="#f2b98d" stroke="#1b1530" stroke-width="4"/>');
     return svg.replace(/(<svg[^>]*>)/, (m) => m + '<g class="mrig">' + leg(78, 'L') + leg(122, 'R') + '</g><g class="mbody">').replace(/<\/svg>\s*$/, '<g class="mrig">' + arm(62, 'L') + arm(138, 'R') + '</g></g></svg>');
   }
 
-  const ALL = [].concat(AURAS, FRAMES, DANCES, PETS, WRITES), byId = {}; ALL.forEach((x) => { byId[x.id] = x; });
+  /* v1.9 : chaussures et gants. Une chaussure est dessinée de profil, pointe vers la droite, semelle en bas (cadre -20…32 × -18…18).
+     Un gant est dessiné poignet en haut et doigts vers le bas (cadre -20…20). Aucun logo ni modèle de marque. */
+  const SHOES = [], GLOVES = [], K0 = '#1b1530';
+  const sp = (d, f, w, e) => '<path d="' + d + '" fill="' + f + '" stroke="' + K0 + '" stroke-width="' + (w === undefined ? 2 : w) + '" stroke-linejoin="round" stroke-linecap="round"' + (e || '') + '/>';
+  const ln = (d, c, w) => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>';
+  const dot = (x, y, r, f, w) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (w ? ' stroke="' + K0 + '" stroke-width="' + w + '"' : '') + '/>';
+  const shine = (x, y, s) => sp('M' + x + ' ' + (y - s) + 'Q' + x + ' ' + y + ' ' + (x + s) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y + s) + 'Q' + x + ' ' + y + ' ' + (x - s) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y - s) + 'Z', '#fff', 0);
+  const UPPER = 'M-15 -10 Q-6 -13 -1 -7 Q8 1 19 1 Q28 3 27 10 L-16 10 Q-18 -2 -15 -10Z';
+  const sole = (c, y, h) => sp('M-17 ' + y + ' L27 ' + y + ' Q29 ' + (y + h) + ' 22 ' + (y + h) + ' L-13 ' + (y + h) + ' Q-19 ' + (y + h) + ' -17 ' + y + 'Z', c);
+  const boot = (c) => sp('M-14 -17 L4 -17 L5 -4 Q10 0 19 1 Q28 3 27 10 L-15 10Z', c);
+  const claws = (c, y) => [[20, y - 6], [26, y], [23, y + 5]].map((p) => sp('M' + p[0] + ' ' + p[1] + ' q8 0 9 7 q-5 -3 -10 -1z', c, 1.4)).join('');
+  const marks = (kind, c) => (kind === 'spots' ? [[-8, -2], [3, 5], [14, 6], [-10, 6]].map((p) => dot(p[0], p[1], 2.6, c)).join('')
+    : kind === 'stripes' ? ln('M-9 -8 l3 9 M-1 -6 l3 10 M8 0 l2 8', c, 2.6)
+    : kind === 'scales' ? [[-9, -2], [-2, 1], [5, 4], [-6, 5], [12, 6]].map((p) => ln('M' + (p[0] - 3) + ' ' + p[1] + ' q3 4 6 0', c, 1.6)).join('')
+    : kind === 'flames' ? sp('M-14 9 Q-12 -4 -7 3 Q-5 -8 1 2 Q4 -3 7 9Z', c, 0)
+    : kind === 'stars' ? shine(-7, -2, 4) + shine(8, 4, 3) : '');
+  const SHOE = {
+    basic: (a) => sp(UPPER, a, 2.4) + sole('#6b6b70', 9, 6),
+    sneak1: (a, b) => sp(UPPER, a) + ln('M-12 4 Q2 7 20 4', b, 3.2) + sole('#f4f4f5', 9, 5) + ln('M-3 -6 l5 -2 M1 -3 l5 -2', '#f4f4f5', 1.6),
+    sneak2: (a, b) => sp(UPPER, a) + ln('M-9 8 L-1 -5 M0 9 L8 -1', b, 3.2) + sole('#f4f4f5', 9, 5),
+    air: (a, b, c) => sp(UPPER, a) + sp('M-15 2 Q-2 -4 8 5 Q16 9 26 7 L26 10 L-16 10Z', b, 1.2) + sole(c, 8, 9) + [[-10, 12.5], [-2, 12.5], [6, 12.5]].map((p) => '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="3.4" ry="2.6" fill="#e0f2fe" stroke="' + K0 + '" stroke-width="1"/>').join('') + ln('M-3 -7 l6 -2 M1 -3 l6 -2', '#fff', 1.8) + shine(21, -8, 5),
+    clog: (a, b) => sp('M-14 -3 Q-12 -9 -3 -7 Q4 -12 17 -9 Q30 -5 29 6 Q29 13 20 13 L-12 13 Q-19 12 -17 4Z', a) + ln('M-15 -1 Q-2 -14 6 -6', b, 4) + [[6, -3], [13, -3], [20, -1], [10, 2], [17, 4], [23, 4]].map((p) => dot(p[0], p[1], 1.9, K0)).join('') + dot(-8, 1, 3.4, b, 1.2) + ln('M-14 9 L25 9', b, 2) + shine(24, -11, 5),
+    slide: (a, b, c) => sp('M-13 -17 L3 -17 L3 -2 Q12 -1 20 3 Q27 6 22 9 L-13 9 Q-17 0 -13 -4Z', c) + ln('M-13 -13 L3 -13 M-13 -9 L3 -9', a, 2.4) + sole(a, 8, 7) + sp('M-5 8 L-1 -2 Q7 -4 13 2 L16 8Z', a) + ln('M3 1 L7 6 M7 0 L11 5', b, 2.2) + shine(21, -9, 5),
+    foot: (a, b) => sp(UPPER, a) + ln('M-12 3 Q4 8 22 2', b, 3) + sole(b, 9, 3.5) + [-11, -3, 12, 21].map((x) => sp('M' + (x - 2.4) + ' 12.5 L' + (x + 2.4) + ' 12.5 L' + x + ' 18Z', '#e5e7eb', 1.2)).join(''),
+    crampon: (a, b) => boot(a) + sole('#374151', 9, 4) + ln('M-8 -11 L1 -7 M-8 -5 L2 -1 M1 -11 L-8 -7', b, 1.8) + [-13, -5, 4, 13, 22].map((x) => sp('M' + (x - 3) + ' 13 L' + (x + 3) + ' 13 L' + x + ' 19Z', '#cbd5e1', 1.2)).join('') + sp('M25 12 L34 17 L26 15Z', '#cbd5e1', 1.2),
+    fins: (a, b) => sp('M-2 0 Q14 -6 34 -12 Q30 2 36 16 Q14 11 -2 12Z', a) + ln('M6 3 L30 -5 M7 6 L31 8', b, 2) + sp('M-15 -8 Q-4 -12 4 0 L6 11 L-16 11Z', b),
+    skate: (a, b) => boot(a) + ln('M-8 -10 L1 -7 M-8 -4 L3 0', b, 2) + ln('M-9 11 L-9 15 M17 11 L17 15', '#94a3b8', 3) + ln('M-17 16.5 L23 16.5 Q30 16 29 11', '#e5e7eb', 3),
+    roller: (a, b) => boot(a) + ln('M-8 -10 L2 -6 M-8 -4 L4 1', b, 2) + sole(b, 8, 3.5) + [-10, 1, 12, 22].map((x) => dot(x, 15, 4.6, '#fde047', 1.8)).join(''),
+    ski: (a, b) => boot(a) + ln('M-13 -8 L4 -8 M-13 0 L9 0', b, 3) + sp('M-20 11 L28 11 Q35 10 36 3 L39 4 Q38 15 28 16 L-20 16Z', b),
+    ballet: (a, b) => sp('M-15 0 Q-8 -3 -2 2 Q10 6 27 5 Q31 12 20 12 L-13 12 Q-18 8 -15 0Z', a) + ln('M-12 0 L2 -15 M-1 3 L-14 -13 M-14 -13 L2 -15', b, 2.2) + dot(-3, 3, 2.2, b),
+    bowling: (a, b) => sp(UPPER, a) + sp('M-3 -6 Q6 2 14 1 L10 10 L-6 10Z', b, 1.2) + sole('#7c2d12', 9, 5) + ln('M-1 -4 l5 -1 M3 -1 l5 -1', '#fff', 1.6),
+    rain: (a, b) => boot(a) + sp('M-15 -18 L5 -18 L5 -13 L-15 -13Z', b) + sole(b, 9, 5) + ln('M-9 -9 L-9 2', '#ffffff88', 3),
+    snowshoe: (a, b) => '<ellipse cx="5" cy="12" rx="27" ry="7" fill="none" stroke="' + b + '" stroke-width="4"/>' + ln('M-14 8 L18 17 M-6 17 L24 8 M5 6 L5 18', '#e5e7eb', 1.4) + boot(a),
+    clown: (a, b) => sp('M-14 -9 Q-4 -12 2 -3 Q8 -2 12 -2 Q36 -14 38 5 Q38 14 24 13 L-14 12 Q-19 2 -14 -9Z', a) + dot(25, -2, 5, b, 1.6) + sole('#fde047', 11, 5) + ln('M-6 -7 Q0 -12 4 -5 M-6 -7 Q-12 -12 -8 -3', b, 2.4),
+    cowboy: (a, b) => sp('M-13 -18 Q-5 -13 4 -18 L5 -3 Q12 0 20 2 L33 9 L33 11 L-14 11Z', a) + ln('M-8 -11 Q-4 -4 0 -11', b, 2) + sole('#3f2410', 9, 3.5) + sp('M-15 11 L-8 11 L-9 17 L-14 17Z', '#3f2410', 1.4) + dot(-20, 8, 4, '#fde047', 1.4) + ln('M-20 2 V14 M-26 8 H-15', '#b45309', 1.2),
+    wood: (a, b) => sp('M-16 -3 Q-6 -9 2 -4 Q16 -10 26 -4 Q31 -2 34 -9 Q36 14 20 15 L-12 15 Q-20 12 -16 -3Z', a) + ln('M-8 5 Q6 9 22 4', b, 2) + dot(14, -1, 2.6, b) + '<ellipse cx="-7" cy="-4" rx="8" ry="3" fill="' + K0 + '"/>',
+    hoof: (a, b, m, c) => sp('M-10 -16 L7 -16 Q9 -4 14 1 L-15 1 Q-9 -6 -10 -16Z', a) + marks(m, c) + sp('M-15 1 L14 1 L20 14 Q2 19 -19 14Z', b) + ln('M1 6 L2 15', '#ffffff55', 1.6) + ln('M-14 2 L13 2', '#ffffff66', 1.4),
+    paw: (a, b, m, c) => sp('M-13 -15 L5 -15 Q6 -4 15 -1 Q29 2 27 11 Q26 15 18 15 L-10 15 Q-19 13 -16 2Z', a) + marks(m, c) + ln('M13 15 q-1 -6 3 -8 M21 14 q0 -5 3 -6', K0, 1.6) + [4, 13, 22].map((x) => '<ellipse cx="' + x + '" cy="14" rx="3" ry="1.8" fill="' + b + '"/>').join(''),
+    claw: (a, b, m, c) => sp('M-13 -15 L5 -15 Q4 -3 14 0 Q25 1 25 9 L22 14 L-12 14 Q-19 8 -14 -2Z', a) + marks(m, c) + claws(b, 7) + sp('M-14 4 L-24 9 L-14 12Z', b, 1.4),
+    bird: (a, b, m, c) => ln('M-6 -16 Q0 -4 -2 6', K0, 11) + ln('M-6 -16 Q0 -4 -2 6', a, 7) + marks(m, c) + ['M-2 6 L26 3', 'M-2 7 L22 15', 'M-2 7 L8 16', 'M-2 7 L-17 13'].map((d) => ln(d, K0, 7.5) + ln(d, a, 4)).join('') + [[26, 3], [22, 15], [8, 16], [-17, 13]].map((p) => sp('M' + p[0] + ' ' + (p[1] - 2) + ' l7 2 l-6 3z', b, 1)).join(''),
+    web: (a, b, m, c) => ln('M-5 -15 L-3 3', K0, 11) + ln('M-5 -15 L-3 3', a, 7) + sp('M-7 2 Q8 -3 30 0 Q22 5 27 9 Q18 10 20 16 Q4 11 -14 15 Q-12 6 -7 2Z', a) + marks(m, c) + ln('M-3 5 L24 3 M-3 6 L19 13', b, 1.8),
+    stump: (a, b, m, c) => sp('M-12 -16 L10 -16 Q12 0 20 8 L20 15 L-18 15 L-18 8 Q-10 0 -12 -16Z', a) + marks(m, c) + [-11, 0, 11].map((x) => sp('M' + (x - 4.5) + ' 15 Q' + x + ' 5 ' + (x + 4.5) + ' 15Z', b, 1.2)).join(''),
+    longfoot: (a, b, m, c) => sp('M-14 -14 L2 -14 Q0 -2 10 3 Q26 4 38 9 Q40 15 30 15 L-12 15 Q-20 6 -14 -14Z', a) + marks(m, c) + ln('M29 15 q0 -5 5 -5', b, 2)
+  };
+  const shoeSvg = (it) => SHOE[it.style](it.c[0], it.c[1], it.c[2], it.c[3]);
+  const wear = (list, kind, pre, rar, price, rows2) => rows2.forEach(([n, style, c]) => list.push({ id: pre + String(list.length + 1).padStart(2, '0'), kind, name: n, rar, style, c, price }));
+  wear(SHOES, 'shoes', 'sh', 'epique', 250, [['gris', '#9ca3af'], ['noir', '#2b2b33'], ['blanc', '#e5e7eb'], ['bleu', '#2563eb'], ['rouge', '#dc2626']].map(([n, c]) => ['Chaussure moche ' + n, 'basic', [c]]));
+  wear(SHOES, 'shoes', 'sh', 'elite', 450, [['rouge', '#dc2626', 'blanche', '#fff'], ['bleue', '#2563eb', 'blanche', '#fff'], ['verte', '#16a34a', 'blanche', '#fff'], ['jaune', '#facc15', 'noire', '#1f2937'], ['rose', '#ec4899', 'blanche', '#fff'], ['violette', '#7c3aed', 'jaune', '#fde047'], ['orange', '#f97316', 'noire', '#1f2937'], ['noire', '#27272f', 'rouge', '#ef4444'], ['blanche', '#f1f5f9', 'bleue', '#2563eb'], ['turquoise', '#14b8a6', 'blanche', '#fff']]
+    .flatMap(([n, a, s, b]) => [['Basket ' + n + ', une bande ' + s, 'sneak1', [a, b]], ['Basket ' + n + ', deux bandes', 'sneak2', [a, b]]]));
+  wear(SHOES, 'shoes', 'sh', 'ultra', 900, [
+    ['Sabots de cheval', 'hoof', ['#8b5a2b', '#2b2018']], ['Sabots de licorne', 'hoof', ['#fdf2f8', '#f0abfc', 'stars', '#f472b6']], ['Sabots de cerf', 'hoof', ['#b7793e', '#4a2f1b', 'spots', '#fde9c8']], ['Sabots de vache', 'hoof', ['#f8fafc', '#57534e', 'spots', '#1f2937']], ['Sabots de zèbre', 'hoof', ['#f8fafc', '#27272a', 'stripes', '#111827']], ['Sabots de faune', 'hoof', ['#7c5a3a', '#292524', 'stripes', '#a98260']], ['Sabots de centaure doré', 'hoof', ['#fbbf24', '#b45309', 'stars', '#fff']], ['Sabots du Minotaure', 'hoof', ['#5b3420', '#0c0a09', 'stripes', '#3b2012']],
+    ['Pattes de lion', 'paw', ['#eab308', '#fde68a']], ['Pattes de tigre', 'paw', ['#fb923c', '#fecaca', 'stripes', '#1f2937']], ['Pattes de loup', 'paw', ['#9ca3af', '#e5e7eb']], ['Pattes d\'ours', 'paw', ['#7c4a21', '#d6a878']], ['Pattes de panda', 'paw', ['#27272a', '#f9a8d4']], ['Pattes de léopard', 'paw', ['#fcd34d', '#fde68a', 'spots', '#57341a']], ['Pattes de yéti', 'paw', ['#e0f2fe', '#7dd3fc', 'stripes', '#bae6fd']], ['Pattes de Cerbère', 'paw', ['#3f3f46', '#ef4444', 'flames', '#dc2626']],
+    ['Pieds de dragon vert', 'claw', ['#22c55e', '#fef3c7', 'scales', '#14532d']], ['Pieds de dragon rouge', 'claw', ['#ef4444', '#fde047', 'scales', '#7f1d1d']], ['Pieds de dragon de glace', 'claw', ['#7dd3fc', '#ffffff', 'scales', '#1d4ed8']], ['Pieds de T-Rex', 'claw', ['#84a34a', '#e7e5e4', 'spots', '#4d6327']], ['Pieds de crocodile', 'claw', ['#4d7c0f', '#fef9c3', 'scales', '#1a2e05']], ['Pieds de basilic', 'claw', ['#a3e635', '#581c87', 'scales', '#3f6212']],
+    ['Serres d\'aigle', 'bird', ['#facc15', '#1f2937']], ['Pattes de poule', 'bird', ['#fb923c', '#fde9c8']], ['Serres de phénix', 'bird', ['#f97316', '#fde047', 'stars', '#fff']], ['Serres de griffon', 'bird', ['#d4a017', '#78350f', 'stripes', '#92400e']],
+    ['Palmes de canard', 'web', ['#fb923c', '#c2410c']], ['Pattes de grenouille', 'web', ['#4ade80', '#15803d', 'spots', '#166534']],
+    ['Pieds d\'éléphant', 'stump', ['#a1a1aa', '#f4f4f5']], ['Pieds de kangourou', 'longfoot', ['#d6a15f', '#57341a']]
+  ]);
+  wear(SHOES, 'shoes', 'sh', 'legendaire', 1800, [
+    ['Crampons de foot rouges', 'foot', ['#ef4444', '#fff']], ['Crampons de foot bleus', 'foot', ['#2563eb', '#fde047']], ['Crampons de foot verts fluo', 'foot', ['#a3e635', '#111827']],
+    ['Crampons d\'alpiniste orange', 'crampon', ['#f97316', '#111827']], ['Crampons d\'alpiniste rouges', 'crampon', ['#b91c1c', '#fde047']], ['Crampons d\'alpiniste bleus', 'crampon', ['#0369a1', '#e0f2fe']],
+    ['Palmes de plongée jaunes', 'fins', ['#facc15', '#1f2937']], ['Palmes de plongée bleues', 'fins', ['#38bdf8', '#1e3a8a']], ['Patins à glace', 'skate', ['#f8fafc', '#2563eb']],
+    ['Rollers roses', 'roller', ['#ec4899', '#7c3aed']], ['Rollers noirs', 'roller', ['#27272a', '#22d3ee']], ['Chaussures de ski', 'ski', ['#dc2626', '#e5e7eb']], ['Chaussons de danse classique', 'ballet', ['#f9a8d4', '#db2777']],
+    ['Chaussures de bowling', 'bowling', ['#dc2626', '#2563eb']], ['Bottes de pluie jaunes', 'rain', ['#fde047', '#15803d']], ['Bottes de pluie grenouille', 'rain', ['#22c55e', '#facc15']], ['Raquettes à neige', 'snowshoe', ['#7c4a21', '#a16207']],
+    ['Chaussures de clown géantes', 'clown', ['#ef4444', '#2563eb']], ['Bottes de cowboy à éperons', 'cowboy', ['#a0522d', '#fde047']], ['Sabots en bois', 'wood', ['#d6a15f', '#7c4a21']]
+  ]);
+  wear(SHOES, 'shoes', 'sh', 'mega', 4500, [
+    ['Baskets à bulles Aurore', 'air', ['#312e81', '#22d3ee', '#a78bfa']], ['Baskets à bulles Braise', 'air', ['#18181b', '#f97316', '#ef4444']], ['Baskets à bulles Or', 'air', ['#fef3c7', '#f59e0b', '#fde047']], ['Baskets à bulles Océan', 'air', ['#0c4a6e', '#2dd4bf', '#e0f2fe']], ['Baskets à bulles Bonbon', 'air', ['#fdf2f8', '#ec4899', '#67e8f9']],
+    ['Sabots à trous Lime', 'clog', ['#a3e635', '#7c3aed']], ['Sabots à trous Flamant', 'clog', ['#f472b6', '#22d3ee']], ['Sabots à trous Soleil', 'clog', ['#fde047', '#ef4444']], ['Sabots à trous Galaxie', 'clog', ['#4c1d95', '#e879f9']], ['Sabots à trous Lagon', 'clog', ['#22d3ee', '#f97316']],
+    ['Claquettes-chaussettes classiques', 'slide', ['#27272a', '#fff', '#f8fafc']], ['Claquettes-chaussettes Champion', 'slide', ['#f59e0b', '#1f2937', '#fef3c7']], ['Claquettes-chaussettes Royales', 'slide', ['#7c3aed', '#fde047', '#ede9fe']], ['Claquettes-chaussettes Feu', 'slide', ['#dc2626', '#fde047', '#27272a']], ['Claquettes-chaussettes Menthe', 'slide', ['#14b8a6', '#fff', '#ccfbf1']]
+  ]);
+
+  const GSHAPE = 'M-10 -14 L10 -14 L10 -5 Q19 -4 18 5 Q17 10 12 7 L12 11 Q12 18 6.5 16 Q3 20 -2 17 Q-7 20 -10 15 Q-15 14 -13 4 Q-13 -3 -10 -5Z';
+  const gbase = (a, b) => sp(GSHAPE, a, 2.2) + ln('M-5 8 L-5 15 M1 9 L1 16 M7 8 L7 14', '#00000055', 1.4) + sp('M-11 -17 L11 -17 L11 -10 L-11 -10Z', b, 2);
+  const GLOVE = {
+    plain: (a, b) => gbase(a, b),
+    theme: (a, b) => gbase(a, b) + ln('M-9 -7 L9 -7', b, 2),
+    glow: (a, b) => gbase(a, b) + ln('M-7 -3 Q-9 5 -6 10', '#ffffffcc', 3) + shine(5, -1, 5) + shine(-3, 7, 3),
+    s67: (a, b) => gbase(a, b)
+  };
+  /* up : gant tourné doigts vers le haut (main levée) ; le dessin tourne, l'inscription reste à l'endroit */
+  const gloveSvg = (it, up) => (up ? '<g transform="rotate(180)">' : '<g>') + GLOVE[it.style](it.c[0], it.c[1]) + '</g>' +
+    (it.c[2] ? '<text x="0" y="' + (up ? -1 : 5) + '" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="' + (it.style === 's67' ? 9.5 : 12) + '"' + (it.style === 's67' ? ' fill="' + it.c[2] + '" stroke="' + K0 + '" stroke-width=".6" paint-order="stroke">67' : ' fill="#fff">' + it.c[2]) + '</text>' : '');
+  wear(GLOVES, 'glove', 'gl', 'ultra', 1500, [['rouges', '#dc2626'], ['bleus', '#2563eb'], ['verts', '#16a34a'], ['jaunes', '#facc15'], ['roses', '#ec4899'], ['violets', '#7c3aed'], ['orange', '#f97316'], ['noirs', '#27272f'], ['blancs', '#f1f5f9'], ['turquoise', '#14b8a6'], ['marron', '#8b5a2b'], ['gris', '#9ca3af']].map(([n, c]) => ['Gants ' + n, 'plain', [c, c]]));
+  wear(GLOVES, 'glove', 'gl', 'legendaire', 2500, [['Néon', '#1e1b4b', '#22d3ee', '⚡'], ['Halloween', '#f97316', '#27272a', '🎃'], ['Noël', '#dc2626', '#f8fafc', '🎄'], ['Pâques', '#a5f3fc', '#f9a8d4', '🐣'], ['Saint-Valentin', '#f43f5e', '#fecdd3', '💘'], ['Plage', '#38bdf8', '#fde68a', '🌴'], ['Ski', '#e0f2fe', '#1d4ed8', '⛷️'], ['Enfer', '#7f1d1d', '#f97316', '🔥'], ['Jungle', '#166534', '#a3e635', '🐒'], ['Espace', '#1e1b4b', '#a78bfa', '🚀'], ['Pirates', '#27272a', '#dc2626', '☠️'], ['Cyber', '#0f172a', '#e879f9', '🤖'], ['Far West', '#a16207', '#78350f', '🤠'], ['Château', '#64748b', '#fde047', '🏰'], ['Océan', '#0e7490', '#67e8f9', '🐠'], ['Bonbons', '#f9a8d4', '#38bdf8', '🍭'], ['Égypte', '#eab308', '#1d4ed8', '🐫'], ['Dinosaures', '#4d7c0f', '#fb923c', '🦖']].map(([n, a, b, e]) => ['Gants ' + n, 'theme', [a, b, e]]));
+  wear(GLOVES, 'glove', 'gl', 'ultraleg', 4000, [['rubis', '#fb4b6b', '#fecdd3'], ['saphir', '#3b82f6', '#bfdbfe'], ['émeraude', '#10b981', '#bbf7d0'], ['or', '#fbbf24', '#fef9c3'], ['améthyste', '#a855f7', '#e9d5ff'], ['diamant', '#bae6fd', '#ffffff'], ['rose', '#f472b6', '#fce7f3'], ['lave', '#fb923c', '#fde047'], ['argent', '#cbd5e1', '#ffffff'], ['lagon', '#22d3ee', '#a7f3d0']].map(([n, a, b]) => ['Gants brillants ' + n, 'glow', [a, b]]));
+  wear(GLOVES, 'glove', 'gl', 'mega', 6500, [['Nuit', '#18181b', '#fde047', '#fde047'], ['Neige', '#f8fafc', '#dc2626', '#dc2626'], ['Feu', '#dc2626', '#fde047', '#fde047'], ['Océan', '#1d4ed8', '#67e8f9', '#ffffff'], ['Or', '#fbbf24', '#7c2d12', '#7c2d12'], ['Galaxie', '#4c1d95', '#e879f9', '#ffffff'], ['Jungle', '#166534', '#fde047', '#fde047'], ['Bonbon', '#ec4899', '#67e8f9', '#ffffff'], ['Glace', '#a5f3fc', '#1e3a8a', '#1e3a8a'], ['Ombre', '#27272a', '#ef4444', '#ef4444']].map(([n, a, b, t]) => ['Gants 67 ' + n, 's67', [a, b, t]]));
+  /* dessin d'un objet porté, pour la boutique et la petite vignette à côté du personnage */
+  const wearSvg = (it) => (it.kind === 'shoes' ? '<svg viewBox="-28 -30 72 60" overflow="visible"><g transform="translate(-9 -8) scale(.82)" opacity=".92">' + shoeSvg(it) + '</g><g transform="translate(4 7)">' + shoeSvg(it) + '</g></svg>'
+    : '<svg viewBox="-26 -24 52 48" overflow="visible"><g transform="translate(-9 -3) rotate(-14) scale(.9)">' + gloveSvg(it, true) + '</g><g transform="translate(10 3) rotate(12)">' + gloveSvg(it, true) + '</g></svg>');
+
+  const ALL = [].concat(AURAS, FRAMES, DANCES, PETS, WRITES, SHOES, GLOVES), byId = {}; ALL.forEach((x) => { byId[x.id] = x; });
   /* ── dessins des auras ── */
   const ring = (n, f) => Array.from({ length: n }, (_, i) => f(i * 360 / n, i)).join('');
   const LAYER = {
@@ -319,19 +411,23 @@
   const mythWings = (a, b) => ['M40 56 Q4 62 -14 22 Q4 32 6 14 Q18 30 24 14 Q34 34 48 36Z', 'M60 56 Q96 62 114 22 Q96 32 94 14 Q82 30 76 14 Q66 34 52 36Z'].map((d, i) => '<path class="mw mw' + i + '" d="' + d + '" fill="' + (i ? b : a) + '" stroke="#fff" stroke-width="1.5" opacity=".92"/>').join('');
   const petSvg = (it) => { const m = it.rar === M, a = it.c[0], b = it.c[1], c = it.c[2] || b; return '<svg viewBox="0 0 100 100" overflow="visible">' + (m ? '<g class="pmg">' + LAYER.rays(b, c) + '</g><g class="pring"><circle cx="50" cy="54" r="56" fill="none" stroke="' + c + '" stroke-width="3" stroke-dasharray="26 14"/></g>' + mythWings(c, a) : '') + ART[it.style](a, b, it.c[2]) + (m ? '<path d="M34 12 L31 -8 L42 1 L50 -14 L58 1 L69 -8 L66 12Z" fill="#fde047" stroke="#b45309" stroke-width="1.5"/><circle cx="50" cy="2" r="3" fill="#ef4444"/><g class="porb">' + [0, 120, 240].map((g, i) => '<g transform="rotate(' + g + ' 50 54)"><circle cx="50" cy="-4" r="6" fill="' + (i === 1 ? c : i ? b : '#fff') + '" stroke="#fff" stroke-width="2"/></g>').join('') + '</g>' : '') + '</svg>'; };
   const cache = {};
-  const art = (it) => cache[it.id] || (cache[it.id] = it.kind === 'aura' ? auraSvg(it) : petSvg(it));
+  const art = (it) => cache[it.id] || (cache[it.id] = it.kind === 'aura' ? auraSvg(it) : it.kind === 'shoes' || it.kind === 'glove' ? wearSvg(it) : petSvg(it));
 
   /* le « look » complet voyage dans le même champ que l'ancien cadre : « cadre~au01~dn02~pt03 » */
-  const pack = (p) => (p ? [p.frame, p.aura, p.dance, p.pet, p.write].filter((x) => x && x !== 'none').join('~') : '');
-  const classes = (s) => String(s || '').split('~').map((t) => (!/^[a-z0-9]{2,12}$/.test(t) || t === 'none' || /^wr\d{2,4}$/.test(t) ? '' : /^(au|dn|pt)\d{2,4}$/.test(t) ? ' x-' + t : ' fr fr-' + t)).join('');
+  const pack = (p) => (p ? [p.frame, p.aura, p.dance, p.pet, p.write, p.shoes, p.glove].filter((x) => x && x !== 'none').join('~') : '');
+  const classes = (s) => String(s || '').split('~').map((t) => (!/^[a-z0-9]{2,12}$/.test(t) || t === 'none' || /^wr\d{2,4}$/.test(t) ? '' : /^(au|dn|pt|sh|gl)\d{2,4}$/.test(t) ? ' x-' + t : ' fr fr-' + t)).join('');
   /* morceaux à ajouter dans un avatar, d'après ses classes */
   function parts(cls) {
-    const out = { before: '', after: '', style: '', cls: '' };
+    const out = { before: '', after: '', style: '', cls: '', hand: '' };
     const au = /x-(au\d+)/.exec(cls), pt = /x-(pt\d+)/.exec(cls), dn = /x-(dn\d+)/.exec(cls), fr = /fr-(f\d+)/.exec(cls);
     if (au && byId[au[1]]) out.before = '<i class="au6 ' + (byId[au[1]].rar === L ? 'lg' : byId[au[1]].rar === M ? 'lg mg' : byId[au[1]].rar === R ? 'meh' : '') + '">' + art(byId[au[1]]) + '</i>';
     if (pt && byId[pt[1]]) out.after = '<i class="petx' + (byId[pt[1]].rar === R ? ' still' : byId[pt[1]].rar === M ? ' mg' : '') + '">' + art(byId[pt[1]]) + '</i>';
     if (fr && byId[fr[1]]) { const f = byId[fr[1]]; out.style = ';--f1:' + f.c[0] + ';--f2:' + f.c[1] + ';--f3:' + f.c[2]; out.cls += ' pf ' + f.style.split(' ').map((x) => 'pf-' + x).join(' '); if (f.rar !== M && !/live/.test(f.style)) out.cls += ' pf-still'; if (/gems/.test(f.style)) out.after += '<i class="gem"></i>'; if (/mega/.test(f.style)) out.after += '<i class="mgr"></i>'; if (f.orn) out.after += '<i class="orn">' + f.orn + '</i>'; }
     if (dn && byId[dn[1]]) { const d = byId[dn[1]]; out.cls += ' dnc ' + d.style.split(' ').map((x) => 'dn-' + x).join(' '); if (d.c && d.c.length) out.after += '<i class="dfx"><s>' + d.c[0] + '</s><s>' + d.c[1] + '</s></i>'; }
+    /* chaussures : petite vignette discrète à côté du personnage ; gants : sur la main quand elle se lève */
+    const sh = worn(cls, 'sh'), gl = worn(cls, 'gl');
+    if (sh) out.after += '<i class="shoetag">' + art(sh) + '</i>';
+    if (gl) out.hand = '<b class="gv' + (gl.rar === 'ultraleg' ? ' shiny' : '') + '" style="--gc:' + gl.c[1] + '"><svg viewBox="-20 -20 40 40" overflow="visible">' + gloveSvg(gl, true) + '</svg></b>';
     return out;
   }
   /* ornement des cadres légendaires */
@@ -354,17 +450,20 @@
   document.addEventListener('pointerdown', (e) => { const el = e.target.closest && e.target.closest('tpn.wmg'); if (el) burst(el); }, true);
 
   /* danses méga : le personnage a besoin de jambes et de bras pour sortir du cadre */
-  const limb = (cls, d, c) => '<g class="' + cls + '"><path d="' + d + '" fill="none" stroke="#1b1530" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/></g>';
+  const limb = (cls, d, c, end) => '<g class="' + cls + '"><path d="' + d + '" fill="none" stroke="#1b1530" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>' + (end || '') + '</g>';
+  /* l'objet porté, lu dans les classes de l'avatar (x-sh05, x-gl12) */
+  const worn = (cls, pre) => { const m = new RegExp('x-(' + pre + '\\d{2,4})(?![0-9])').exec(String(cls || '')); return m && byId[m[1]] ? byId[m[1]] : null; };
   function body(svg, cls) {
     if (!/dn-mega/.test(cls || '')) return svg;
+    const sh = worn(cls, 'sh'), gl = worn(cls, 'gl');
     const posed = /(^| )dn-p\d/.test(cls);
     /* un cou et un haut du corps pour que la tête ne flotte pas une fois sortie du cadre */
     svg = svg.replace(/<path d="M38 294 [^>]*fill="([^"]+)"/, (m, c) => '<rect x="72" y="122" width="56" height="86" rx="24" fill="' + c + '"/>' + m);
-    if (posed) return rig(svg);
-    return svg.replace(/(<svg[^>]*>)/, (m) => m + limb('mlg l', 'M76 278 L66 348 L46 352', '#4338ca') + limb('mlg r', 'M124 278 L134 348 L154 352', '#4338ca')).replace(/<\/svg>\s*$/, limb('mam l', 'M54 216 L18 190 L8 146', '#f2b98d') + limb('mam r', 'M146 216 L182 190 L192 146', '#f2b98d') + '</svg>');
+    if (posed) return rig(svg, sh, gl);
+    return svg.replace(/(<svg[^>]*>)/, (m) => m + limb('mlg l', 'M76 278 L66 348 L46 352', '#4338ca', sh ? onFoot(sh, 51, 346, -1, 1.12) : '') + limb('mlg r', 'M124 278 L134 348 L154 352', '#4338ca', sh ? onFoot(sh, 149, 346, 1, 1.12) : '')).replace(/<\/svg>\s*$/, limb('mam l', 'M54 216 L18 190 L8 146', '#f2b98d', gl ? onHand(gl, 8, 146, true) : '') + limb('mam r', 'M146 216 L182 190 L192 146', '#f2b98d', gl ? onHand(gl, 192, 146, true) : '') + '</svg>');
   }
 
-  const KINDS = { aura: { name: 'Auras', icon: '✨', field: 'aura', list: AURAS }, frame: { name: 'Cadres', icon: '🖼️', field: 'frame', list: FRAMES }, dance: { name: 'Danses', icon: '💃', field: 'dance', list: DANCES }, pet: { name: 'Compagnons', icon: '🐾', field: 'pet', list: PETS }, write: { name: 'Écritures', icon: '✍️', field: 'write', list: WRITES } };
+  const KINDS = { aura: { name: 'Auras', icon: '✨', field: 'aura', list: AURAS }, frame: { name: 'Cadres', icon: '🖼️', field: 'frame', list: FRAMES }, dance: { name: 'Danses', icon: '💃', field: 'dance', list: DANCES }, pet: { name: 'Compagnons', icon: '🐾', field: 'pet', list: PETS }, write: { name: 'Écritures', icon: '✍️', field: 'write', list: WRITES }, shoes: { name: 'Chaussures', icon: '👟', field: 'shoes', list: SHOES }, glove: { name: 'Gants', icon: '🧤', field: 'glove', list: GLOVES } };
   const owned = (id) => !!(window.TPTr && TPTr.owns(id));
   window.TPCos = { KINDS, all: ALL, byId, pack, classes, parts, art, owned, nm, writeOf, burst, body };
 })();

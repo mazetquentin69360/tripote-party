@@ -310,8 +310,42 @@
       case 'win': sw(130, 38, .6, 'sine', 1); [0, 4, 7, 12, 7, 12, 16, 19, 24].forEach((m, i) => T(N(67 + m), .5, TY, .38, .1 + i * .11)); [0, 4, 7, 12].forEach((m) => T(N(79 + m), 1.6, 'sine', .2, 1.1)); for (let i = 0; i < 8; i++) NZ(.08, 6000, .25, 1.2 + i * .13); break;
     }
   }
+  /* v1.9 : petite musique drôle derrière les danses méga légendaires (6 s, comme la chorégraphie) : tuba « poum-tchak », kazoo, flûte à coulisse et klaxon */
+  let jg = null, jt = 0, jn = 0;
+  const DANCE = ':is(.pj.joy,.pj.party,.scbox.dprev) .av.dnc.dn-mega';
+  /* les vraies danses méga ont une chorégraphie « dn-p… » (5 anciennes danses, devenues légendaires, gardent la classe dn-mega) */
+  const seen = () => Array.from(document.querySelectorAll(DANCE)).some((e) => / dn-p\d/.test(e.className) && !e.closest('.hidden') && e.getClientRects().length);
+  function slide(f0, f1, t, d, v, ty) { const o = ac.createOscillator(), g = ac.createGain(); o.type = ty || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); env(g, t, .03, d, v); o.connect(g); g.connect(jg); o.start(t); o.stop(t + d + .1); }
+  function kazoo(f, t, d, v) {
+    const o = ac.createOscillator(), lfo = ac.createOscillator(), depth = ac.createGain(), g = ac.createGain(), fl = ac.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.value = f; lfo.frequency.value = 11; depth.gain.value = f * .025; lfo.connect(depth); depth.connect(o.frequency);
+    fl.type = 'bandpass'; fl.frequency.value = 1400; fl.Q.value = 1.4; env(g, t, .02, d, v); o.connect(fl); fl.connect(g); g.connect(jg); o.start(t); lfo.start(t); o.stop(t + d + .05); lfo.stop(t + d + .05);
+  }
+  function jingle(t) {
+    const b = .375;
+    for (let i = 0; i < 14; i++) { const x = t + i * b, bar = Math.floor(i / 4), root = [48, 53, 55, 48][bar]; tone(N(root - 12 + (i % 2 ? -5 : 0)), x, .22, 'square', .3, 420, jg); [4, 7].forEach((m) => tone(N(root + 12 + m), x + b / 2, .09, 'triangle', .22, 0, jg)); noise(x + b / 2, .05, 3500, .22, jg); }
+    [[72, 0, .5], [76, .5, .5], [79, 1, .5], [76, 1.5, .5], [79, 2, 1], [81, 4, .5], [77, 4.5, .5], [74, 5, .5], [77, 5.5, .5], [74, 6, .75], [79, 8, .33], [79, 8.5, .33], [79, 9, .33], [83, 9.5, .5], [86, 10, 1], [84, 12, .5], [79, 12.5, .5], [76, 13, .5], [72, 13.5, .5]].forEach((n) => kazoo(N(n[0]), t + n[1] * b, n[2] * b * .95, .75));
+    slide(420, 1500, t + 3 * b, b * .9, .35); slide(1500, 360, t + 11 * b, b * .9, .35);
+    [14, 14.75].forEach((x) => { slide(233, 220, t + x * b, b * .55, .32, 'sawtooth'); slide(294, 277, t + x * b, b * .55, .22, 'sawtooth'); });
+  }
+  function jingleStop() {
+    if (!jg) return; const g = jg, n = ac.currentTime; jg = null;
+    try { g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(0, n + .15); } catch (e) {}
+    setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 400);
+    if (bus) { bus.gain.cancelScheduledValues(n); bus.gain.setValueAtTime(bus.gain.value, n); bus.gain.linearRampToValueAtTime(.8, n + .6); }
+  }
+  function danceWatch() {
+    const want = !!ac && ac.state === 'running' && !muted && musOn && !document.hidden && seen();
+    if (!want) { jingleStop(); return; }
+    if (!jg) { jg = ac.createGain(); jg.gain.value = .85; jg.connect(musG || master); jt = ac.currentTime + .08; }
+    /* la musique de fond baisse pendant la danse */
+    if (bus && bus.gain.value > .2) { const n = ac.currentTime; bus.gain.cancelScheduledValues(n); bus.gain.setValueAtTime(bus.gain.value, n); bus.gain.linearRampToValueAtTime(.12, n + .2); }
+    if (jt - ac.currentTime < .7) { const at = Math.max(jt, ac.currentTime + .05); jingle(at); jn++; jt = at + 6; }
+  }
+  if (document.querySelectorAll) setInterval(() => { try { danceWatch(); } catch (e) {} }, 300);
   const api = {
     sfx,
+    get dancing() { return { on: !!jg, loops: jn }; },
     heat(x) { const v = Math.max(.8, Math.min(1.3, x || 1)); if (v === heatK) return; heatK = v; retime(); },
     get tempoFactor() { return heatK; },
     addSong() {}, preview, songs: () => Object.keys(SONG),

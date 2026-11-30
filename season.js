@@ -47,24 +47,37 @@
   const MQTK = 50;
   /* nom, icône, points nécessaires, clé fixe (les titres déjà gagnés gardent la leur), couleur */
   const RANKS = [['Bronze', '🥉', 0, 0, '#c2783f'], ['Argent', '🥈', 150, 1, '#cbd5e1'], ['Or', '🥇', 400, 2, '#facc15'], ['Platine', '💠', 800, 3, '#38bdf8'], ['Émeraude', '❇️', 1300, 'e', '#10b981'],
-    ['Diamant', '💎', 2000, 4, '#818cf8'], ['Champion', '👑', 3000, 5, '#f59e0b'], ['Légende', '🔱', 4500, 'l', '#e879f9']];
+    ['Diamant', '💎', 2000, 4, '#818cf8'], ['Champion', '👑', 3000, 5, '#f59e0b'], ['Légende', '🔱', 4500, 'l', '#e879f9'],
+    ['Christ', '✝️', 6500, 'c', '#fde68a'], ['Christ cosmique', '🌠', 9000, 'k', '#a5b4fc']];
   const TKEYS = [2, 'l']; /* v1.2 : deux titres par mois, aux rangs Or et Légende */
   /* v1.4 : classement général, sur les points cumulés de tous les mois : [nom, icône, points, couleur] */
   const GRADES = [['Recrue', '🐣', 0, '#a8a29e'], ['Bois', '🪵', 100, '#a16207'], ['Pierre', '🪨', 250, '#9ca3af'], ['Cuivre', '🟤', 450, '#b45309'], ['Fer', '⚙️', 700, '#94a3b8'],
     ['Bronze', '🥉', 1000, '#c2783f'], ['Acier', '🔩', 1400, '#64748b'], ['Argent', '🥈', 1900, '#cbd5e1'], ['Or', '🥇', 2500, '#facc15'], ['Platine', '💠', 3200, '#38bdf8'],
     ['Quartz', '🔹', 4000, '#7dd3fc'], ['Ambre', '🔶', 5000, '#fb923c'], ['Topaze', '🟡', 6200, '#fde047'], ['Améthyste', '🟣', 7600, '#a855f7'], ['Saphir', '🔷', 9200, '#3b82f6'],
     ['Rubis', '♦️', 11000, '#ef4444'], ['Émeraude', '❇️', 13000, '#10b981'], ['Diamant', '💎', 15500, '#818cf8'], ['Obsidienne', '⚫', 18500, '#6b7280'], ['Cristal', '🔮', 22000, '#c084fc'],
-    ['Maître', '🎓', 26000, '#22d3ee'], ['Grand Maître', '🏵️', 31000, '#f472b6'], ['Champion', '👑', 37000, '#f59e0b'], ['Héros', '🦸', 44000, '#f87171'], ['Titan', '🗿', 52000, '#d6d3d1'],
+    ['Maître', '🎓', 26000, '#22d3ee'], ['Champion', '👑', 37000, '#f59e0b'], ['Héros', '🦸', 44000, '#f87171'], ['Titan', '🗿', 52000, '#d6d3d1'],
     ['Mythe', '🐉', 61000, '#4ade80'], ['Légende', '🔱', 71000, '#e879f9'], ['Immortel', '♾️', 82000, '#2dd4bf'], ['Céleste', '☄️', 94000, '#93c5fd'], ['Cosmique', '🌌', 107000, '#8b5cf6'],
-    ['Éternel', '🌟', 125000, '#fde047']];
-  /* le dernier grade a ses niveaux : I (sans chiffre), II à X, puis Suprême */
-  const FINAL = [125000, 140000, 157000, 176000, 197000, 220000, 245000, 273000, 304000, 338000, 400000];
-  const ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX', ' X', ' Suprême'];
+    ['Éternel', '🌟', 125000, '#fde047'],
+  ['Grand prêtre', '📿', 220000, '#fbcfe8']];
+  /* v1.9 : certains grades ont des sous-grades (on touche la case pour les voir) : indice du grade → [nom, points] */
+  const SUBS = {
+    'Cristal': [['Cristal 1', 22000], ['Cristal 2', 23300], ['Cristal voyant', 24600]],
+    'Maître': [['Maître', 26000], ['Grand maître', 31000]],
+    'Champion': [['Champion', 37000], ['Grand champion', 40500]],
+    'Héros': [['Héros', 44000], ['Super-héros', 48000]],
+    'Titan': [['Titan', 52000], ['Grand titan', 56500]],
+    'Mythe': [['Mythe', 61000], ['Mythique', 64500], ['Mythe suprême', 68000]],
+    'Légende': [['Légende 1', 71000], ['Légende vivante', 74500], ['Grande légende', 78000]],
+    'Immortel': [['Immortel 1', 82000], ['Immortel 2', 86000], ['Immortel 3', 90000]],
+    'Cosmique': [['Cosmique', 107000], ['Christ cosmique', 116000]],
+    'Éternel': [['Éternel 1', 125000], ['Éternel 2', 140000], ['Éternel 3', 157000], ['Éternel 4', 176000], ['Éternel suprême', 197000]],
+    'Grand prêtre': [['Grand prêtre 1', 220000], ['Grand prêtre 2', 245000], ['Grand prêtre 3', 273000], ['Grand prêtre 4', 304000], ['Grand prêtre cosmique', 338000]]
+  };
   function grade(p) {
-    const i = GRADES.reduce((a, g, k) => (p >= g[2] ? k : a), 0), g = GRADES[i], last = i === GRADES.length - 1;
-    const lv = last ? FINAL.reduce((a, x, k) => (p >= x ? k : a), 0) : -1, nom = (k, l) => GRADES[k][0] + (l > 0 ? ROMAN[l] : '');
-    const next = !last ? { name: GRADES[i + 1][0], pts: GRADES[i + 1][2] } : lv < FINAL.length - 1 ? { name: nom(i, lv + 1), pts: FINAL[lv + 1] } : null;
-    return { pts: p, i, lv, name: nom(i, lv), icon: g[1], color: g[3], from: last ? FINAL[lv] : g[2], next };
+    const i = GRADES.reduce((a, g, k) => (p >= g[2] ? k : a), 0), g = GRADES[i], subs = SUBS[g[0]];
+    const lv = subs ? subs.reduce((a, x, k) => (p >= x[1] ? k : a), 0) : -1, ng = GRADES[i + 1];
+    const next = subs && lv < subs.length - 1 ? { name: subs[lv + 1][0], pts: subs[lv + 1][1] } : ng ? { name: SUBS[ng[0]] ? SUBS[ng[0]][0][0] : ng[0], pts: ng[2] } : null;
+    return { pts: p, i, lv, name: subs ? subs[lv][0] : g[0], icon: g[1], color: g[3], from: subs ? subs[lv][1] : g[2], next };
   }
   /* premier passage : le cumul part des points du mois en cours et du meilleur rang atteint les mois d'avant */
   function total(s) {
@@ -174,15 +187,15 @@
   /* une case de classement */
   const cell = (icon, name, sub, pts, color, on, cur, attr) => '<' + (attr ? 'button type="button" ' + attr : 'div') + ' class="rung' + (on ? ' got' : '') + (cur ? ' here' : '') + '" style="--rc:' + color + '"><i>' + icon + '</i><span><b>' + name + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + (cur ? '<u>📍 Tu es ici</u>' : '') + '</span><small>' + nf(pts) + ' pts</small></' + (attr ? 'button' : 'div') + '>';
   function genHtml() {
-    const g = gen(), L = TPTr.level(), T = TPTr.titles(), mine = window.TPProfile ? TPProfile.title() : L.title, last = GRADES.length - 1;
+    const g = gen(), L = TPTr.level(), T = TPTr.titles(), mine = window.TPProfile ? TPProfile.title() : L.title;
     return '<div class="rkhero" style="--rc:' + g.color + '"><small>⭐ Classement général · points cumulés</small><i>' + g.icon + '</i><strong>' + g.name + '</strong><small>' + nf(g.pts) + ' points au total</small>' + (g.next ? bar(g.pts - g.from, g.next.pts - g.from) + '<small>Encore ' + nf(g.next.pts - g.pts) + ' pour ' + g.next.name + '</small>' : '<small>Le sommet !</small>') + '</div>' +
       '<button type="button" class="rkbtn wide" data-titles="1"><i>🎖️</i><b>Mes titres</b><small>' + T.filter((t) => t.ok).length + ' / ' + T.length + ' · ' + esc(mine) + ' · niveau ' + L.n + '</small></button>' +
-      '<div class="ladder">' + GRADES.map((x, i) => cell(x[1], x[0], i === last ? 'Toucher pour voir les niveaux ›' : '', x[2], x[3], i <= g.i, i === g.i, i === last ? 'data-v="final"' : '')).reverse().join('') + '</div>' +
+      '<div class="ladder">' + GRADES.map((x, i) => cell(x[1], x[0], SUBS[x[0]] ? 'Toucher pour voir ' + SUBS[x[0]].length + ' niveaux ›' : '', x[2], x[3], i <= g.i, i === g.i, SUBS[x[0]] ? 'data-v="g' + i + '"' : '')).reverse().join('') + '</div>' +
       helpBtn('Tous les points de saison gagnés s’additionnent ici, mois après mois. Ce total ne repart jamais à zéro.');
   }
-  function finalHtml() {
-    const g = gen(), x = GRADES[GRADES.length - 1];
-    return '<h3>' + x[1] + ' Niveaux ' + x[0] + '</h3><p class="tdesc">Le dernier grade du classement général. Tu as ' + nf(g.pts) + ' points.</p><div class="ladder">' + FINAL.map((p, l) => cell(x[1], x[0] + ROMAN[l], '', p, x[3], g.lv >= l, g.lv === l)).reverse().join('') + '</div>';
+  function subHtml(i) {
+    const g = gen(), x = GRADES[i], subs = SUBS[x[0]];
+    return '<h3>' + x[1] + ' ' + x[0] + '</h3><p class="tdesc">Tu as ' + nf(g.pts) + ' points.</p><div class="ladder">' + subs.map((v, l) => cell(x[1], v[0], '', v[1], x[3], g.pts >= v[1], g.i === i && g.lv === l)).reverse().join('') + '</div>';
   }
   function seaHtml() {
     const st = state(), s = S(), it = items(st.info.code), q = quest(st.info.code), r = RANKS[st.rank], nx = st.next;
@@ -218,7 +231,7 @@
   }
   function render(keepScroll) {
     const m = modal('seasonm'), old = m.querySelector('.sheet'), sc = keepScroll && old ? old.scrollTop : 0;
-    const body = view ? (view === 'year' ? yearHtml() : view === 'final' ? finalHtml() : streakHtml()) + '<div class="okbar"><button type="button" class="big neon small okbtn" data-v="">OK</button></div>' :
+    const body = view ? (view === 'year' ? yearHtml() : view[0] === 'g' ? subHtml(+view.slice(1)) : streakHtml()) + '<div class="okbar"><button type="button" class="big neon small okbtn" data-v="">OK</button></div>' :
       '<h3>🏆 Classement</h3><div class="rktabs">' + [['general', '⭐', 'Général'], ['season', '🗓️', 'Saison'], ['friends', '👥', 'Amis']].map((t) => '<button type="button" data-st="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '"><i>' + t[1] + '</i>' + t[2] + '</button>').join('') + '</div>' +
       (tab === 'general' ? genHtml() : tab === 'friends' ? friendsHtml() : seaHtml()) + '<div class="okbar"><button type="button" class="big neon small" data-x="1">OK</button></div>';
     m.innerHTML = '<div class="sheet setsheet v70sheet rksheet">' + body + '</div>';
@@ -261,7 +274,7 @@
   }
   function check() { try { roll(); const r = login(); if (r) { waiting = r; setTimeout(popupWhenFree, 900); } home(); if (r && window.TPApp) TPApp.refresh(); } catch (e) {} }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-  window.TPSeason = { GRADES, FINAL, grade, gen, defis, refresh, TKEYS, MQ, SNAMES, quest, monthly, monthlyGame, RANKS, THEMES, DAYNAMES, login, state, add, gamePoints, titles, items, info, ensure, open, home, check, showLogin, titleName };
+  window.TPSeason = { GRADES, SUBS, grade, gen, defis, refresh, TKEYS, MQ, SNAMES, quest, monthly, monthlyGame, RANKS, THEMES, DAYNAMES, login, state, add, gamePoints, titles, items, info, ensure, open, home, check, showLogin, titleName };
   ensure();
   const bs = $('#btn-season'); if (bs) bs.onclick = () => open();
   /* la connexion est comptée une fois toute la page prête */

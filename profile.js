@@ -38,6 +38,11 @@
   }
   const preview = (k, icon, label, line) => '<button type="button" class="pfmore" data-p="' + k + '"><i>' + icon + '</i><span><b>' + label + '</b><small>' + line + '</small></span><em>›</em></button>';
   const numsHtml = (c, rate, tro, troT) => '<div class="recs"><div><i>🎮</i><b>' + c.played + '</b><small>Parties</small></div><div><i>🏆</i><b>' + c.wins + '</b><small>Victoires</small></div><div><i>📈</i><b>' + rate + ' %</b><small>Réussite</small></div><div><i>🏅</i><b>' + tro + '</b><small>Trophées sur ' + troT + '</small></div></div>';
+  /* v1.9 : les petites cases Chaussures et Gants du profil */
+  function wearCard(p, k) {
+    const K = TPCos.KINDS[k], it = TPCos.byId[p[K.field]], n = K.list.filter((x) => TPCos.owned(x.id)).length;
+    return '<button type="button" class="pfmore pfwear" data-p="' + k + '"><i>' + (it && it.kind === k ? TPCos.art(it) : K.icon) + '</i><span><b>' + K.name + '</b><small>' + (it && it.kind === k ? it.name : n ? 'Rien de porté · ' + n + ' à toi' : 'Rien pour l’instant') + '</small></span><em>›</em></button>';
+  }
   /* v1.6 : titres, cadres, persos, auras, danses et compagnons rangés dans « Ma collection » */
   let inColl = false;
   function open(keep) {
@@ -58,6 +63,7 @@
       '<div class="setsec"><div class="setlab">💭 Mon statut</div><div class="stin"><input id="mp-status" maxlength="40" placeholder="Ex. : Roi du trio de 7" value="' + H.esc(p.status || '') + '"><button type="button" data-p="status">OK</button></div></div>' +
       '<button type="button" class="pfbook" data-p="book"><i>📒</i><span><b>Le Tripotarium</b><u>Le livret des 100 objets</u></span><small>' + (window.TPDefis ? TPDefis.objects() : 0) + ' / 100</small></button>' +
       preview('collection', '🗃️', 'Ma collection', 'Titres, cadres, persos secrets, auras, danses, compagnons, écritures') +
+      wearCard(p, 'shoes') + wearCard(p, 'glove') +
       preview('stats', '📊', 'Mes chiffres', '🎮 Parties : ' + s.played) +
       '<div class="setsec"><div class="setlab">❤️ Mon trio préféré</div>' + favHtml(s) + '</div>' +
       preview('records', '🥇', 'Mes records', '🔥 Meilleure série : ' + (s.best || 0)) +
@@ -85,7 +91,7 @@
     ['sea', 'pts', 'xp', 'need', 'nT', 'tT', 'nF', 'tF', 'nS', 'tS', 'nC', 'tC', 'played', 'wins', 'trios', 'tro', 'troT', 'favN', 'best', 'maxDay', 'dbest'].forEach((k) => { c[k] = num(p[k]); });
     c.tot = typeof p.tot === 'number' ? num(p.tot) : -1;
     c.obj = Math.min(100, num(p.obj)); c.fav = num(p.fav) <= 12 ? num(p.fav) : 0;
-    c.look = typeof p.look === 'string' ? p.look.split('~').filter((id) => /^[A-Za-z0-9_-]{1,24}$/.test(id) && window.TPCos && TPCos.byId.hasOwnProperty(id)).slice(0, 5).join('~') : '';
+    c.look = typeof p.look === 'string' ? p.look.split('~').filter((id) => /^[A-Za-z0-9_-]{1,24}$/.test(id) && window.TPCos && TPCos.byId.hasOwnProperty(id)).slice(0, 7).join('~') : '';
     c.rec = {}; const R = isObj(p.rec) ? p.rec : {}; ['fast', 'long', 'trios', 'flips', 'miss'].forEach((k) => { if (typeof R[k] === 'number' && isFinite(R[k]) && R[k] >= 0) c.rec[k] = Math.floor(R[k]); });
     c.show = (Array.isArray(p.show) ? p.show : []).filter((id) => typeof id === 'string' && TPTr.byId.hasOwnProperty(id)).slice(0, 3);
     return c;
@@ -177,7 +183,7 @@
     if (!isObj(d) || d.v !== 1 || !isObj(d.p) || typeof d.p.name !== 'string' || !d.p.name.trim()) return null;
     const nbChars = 12 + (window.XCHARS || []).length;
     const p = { name: d.p.name.trim().slice(0, 14), av: d.p.av >= 1 && d.p.av <= nbChars ? d.p.av | 0 : 13, status: String(d.p.status || '').slice(0, 40), title: String(d.p.title || '').slice(0, 24), frame: FRAMES.some((f) => f[0] === d.p.frame) || shopFrame(d.p.frame) ? d.p.frame : 'none', show: (Array.isArray(d.p.show) ? d.p.show : []).filter((id) => TPTr.byId.hasOwnProperty(id)).slice(0, 3) };
-    ['aura', 'dance', 'pet', 'write'].forEach((k) => { const it = window.TPCos && TPCos.byId[d.p[k]]; if (it && it.kind === k) p[k] = d.p[k]; });
+    ['aura', 'dance', 'pet', 'write', 'shoes', 'glove'].forEach((k) => { const it = window.TPCos && TPCos.byId[d.p[k]]; if (it && it.kind === k) p[k] = d.p[k]; });
     const def = TPTr.defaults(), tr = TPTr.defaults(), src = isObj(d.tr) ? d.tr : {};
     Object.keys(def).forEach((k) => { const a = def[k], b = src[k]; if (typeof a === 'number') { if (typeof b === 'number' && isFinite(b)) tr[k] = b; } else if (Array.isArray(a)) { if (Array.isArray(b)) tr[k] = b.filter((x) => typeof x === 'string' && /^[a-z0-9-]{1,20}$/.test(x)).slice(-500); } else if (['daily', 'weekly'].indexOf(k) < 0) tr[k] = safeNums(b); });
     ['daily', 'weekly'].forEach((k) => { const b = src[k], key = k === 'daily' ? 'd' : 'w'; if (isObj(b) && /^\d{4}-\d\d-\d\d$/.test(b[key])) tr[k] = { [key]: b[key], c: safeNums(b.c), done: (Array.isArray(b.done) ? b.done : []).filter((x) => typeof x === 'string' && /^[a-z0-9]{1,10}$/.test(x)).slice(0, 30) }; });
@@ -207,6 +213,7 @@
     else if (d.p === 'book') TPDefis.book();
     else if (d.p === 'cos') TPShop.open('aura');
     else if (d.p === 'shopfr') TPShop.open('frame');
+    else if (d.p === 'shoes' || d.p === 'glove') TPShop.open(d.p);
     else if (d.p === 'titles' || d.p === 'frames' || d.p === 'secrets' || d.p === 'records' || d.p === 'stats' || d.p === 'collection') sub(d.p);
     else if (d.p === 'rkgen' || d.p === 'rkmois') { el.classList.add('hidden'); TPSeason.open(d.p === 'rkgen' ? 'general' : 'season', () => { open(); }); }
     else if (d.p === 'edit') { el.classList.add('hidden'); H.edit(); }

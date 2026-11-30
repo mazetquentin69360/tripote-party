@@ -2480,3 +2480,22 @@ html.lite .au6.mg .af2{animation:mgspike .7s ease-in-out infinite alternate!impo
 html.lite .av.fig.fr.pf-live::before,.av.fig.fr.pf-live::before{animation:frspin 5s linear infinite!important}
 html.eco .au6.mg .as,html.eco .au6.mg .mgw,html.eco .au6.mg .af2,html.eco .av.fig.fr.pf-live::before{animation:none!important}
 #pf-avatars button{content-visibility:visible}
+
+/* ===== v1.9 : chaussures et gants (petits, pour ne pas gêner le jeu) ===== */
+.r-ultraleg{--r:#a5f3fc}.sc.r-ultraleg{box-shadow:0 0 13px #a5f3fc77}.sc.r-ultraleg em,.scbox.r-ultraleg em{text-shadow:0 0 6px #fff}
+.shsheet .shkinds{grid-template-columns:repeat(4,minmax(0,1fr))}
+/* vignette de mes chaussures, en bas à gauche du personnage */
+.shoetag{position:absolute;left:-12%;bottom:-3%;width:40%;height:32%;z-index:5;pointer-events:none;filter:drop-shadow(0 2px 1px #000a)}
+.shoetag>svg,.arm .gv>svg{position:static!important;display:block;width:100%!important;height:100%!important;left:0!important;top:0!important;clip-path:none!important;filter:none!important;overflow:visible}
+/* pendant une danse méga, les chaussures sont aux pieds : la vignette disparaît */
+:is(.pj.joy,.pj.party,.scbox.dprev) .av.fig.dnc.dn-mega>.shoetag{display:none}
+/* gant au bout du bras levé */
+.av.fig .arm .gv{position:absolute;left:-28%;top:-32%;width:156%;aspect-ratio:1;z-index:1;pointer-events:none}
+.av.fig .arm .gv.shiny{filter:drop-shadow(0 0 3px var(--gc)) drop-shadow(0 0 5px #fff8)}
+.av.fig svg .mglove.shiny{filter:drop-shadow(0 0 5px var(--gc)) drop-shadow(0 0 3px #fff)}
+/* boutique et profil */
+.wearprev{width:100%;height:62px;display:flex;align-items:center;justify-content:center}
+.wearprev svg{width:84px;max-width:100%;height:100%;overflow:visible}
+.scbox .wearprev{height:120px}.scbox .wearprev svg{width:170px}
+.pfmore.pfwear i{display:flex;align-items:center;justify-content:center;width:46px;height:38px;flex:none}
+.pfmore.pfwear i svg{width:100%;height:100%;overflow:visible}

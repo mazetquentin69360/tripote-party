@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '1.8';
+  const VERSION = '1.9';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
@@ -22,7 +22,7 @@
 
   const saveProfile = () => { try { localStorage.setItem('tp_profile', JSON.stringify(profile)); } catch (e) {} };
   const HAIR = ['#ececec', '#4f8a1e', '#4a2c14', '#f4f4f4', '#8a96ab', '#2a1408', '#15151c', '#d92f4a', '#b8431c', '#f2f2f2', '#3a2412', '#f2f2f2'];
-  const av = (n, x) => { const c = ALL[n - 1] || CH[0]; if (!ALL[n - 1]) n = 1; x = x || ''; const X = window.TPCos ? TPCos.parts(x) : { before: '', after: '', style: '', cls: '' }; return '<span class="av fig ' + x + X.cls + '" style="--a:' + c.a + ';--b:' + c.b + ';--hair:' + (n > 12 ? c.hair : HAIR[n - 1]) + X.style + '">' + X.before + '<i class="pl"></i>' + (window.TPCos ? TPCos.body((n > 12 ? c.svg : window.charSvg(n)), X.cls) : (n > 12 ? c.svg : window.charSvg(n))).replace('viewBox="0 16 200 280"', 'viewBox="22 12 156 156"') + (x.indexOf('bk') >= 0 ? '<i class="nape"></i>' : '') + '<i class="arm"></i>' + X.after + '</span>'; };
+  const av = (n, x) => { const c = ALL[n - 1] || CH[0]; if (!ALL[n - 1]) n = 1; x = x || ''; const X = window.TPCos ? TPCos.parts(x) : { before: '', after: '', style: '', cls: '', hand: '' }; return '<span class="av fig ' + x + X.cls + '" style="--a:' + c.a + ';--b:' + c.b + ';--hair:' + (n > 12 ? c.hair : HAIR[n - 1]) + X.style + '">' + X.before + '<i class="pl"></i>' + (window.TPCos ? TPCos.body((n > 12 ? c.svg : window.charSvg(n)), X.cls + x) : (n > 12 ? c.svg : window.charSvg(n))).replace('viewBox="0 16 200 280"', 'viewBox="22 12 156 156"') + (x.indexOf('bk') >= 0 ? '<i class="nape"></i>' : '') + '<i class="arm">' + (X.hand || '') + '</i>' + X.after + '</span>'; };
   const PEEK = ['💨', '🤮', '🐴', '🍕', '🕊️', '🎶', '⚔️', '➕', '💤', '🦆', '💰', '🍹'];
   (function crew() { const el = document.getElementById('crew'); if (el) el.innerHTML = Array.from({ length: 12 }, (_, i) => '<div class="cr" style="animation-delay:' + (-i * .45) + 's">' + av(i + 1) + '</div>').join(''); })();
   let tt = 0;
@@ -307,7 +307,7 @@
   function autoTeams() { const T = nTeams(room.players.length); room.players.forEach((p, i) => { p.team = i % T; }); }
   function teamsOk() { if (room.mode !== 'teams') return true; const n = room.players.length; if (n !== 4 && n !== 6) return false; const T = n / 2, c = new Array(T).fill(0); room.players.forEach((p) => { if (p.team >= 0 && p.team < T) c[p.team]++; }); return c.every((x) => x === 2); }
   /* Cadre, titre et statut du profil, envoyés aux autres joueurs */
-  const look = (o) => ({ fr: /^[a-z0-9~]{0,44}$/.test(o && o.fr || '') ? o.fr || '' : '', ti: String(o && o.ti || '').slice(0, 24), st: String(o && o.st || '').slice(0, 40) });
+  const look = (o) => ({ fr: /^[a-z0-9~]{0,64}$/.test(o && o.fr || '') ? o.fr || '' : '', ti: String(o && o.ti || '').slice(0, 24), st: String(o && o.st || '').slice(0, 40) });
   const myLook = () => look({ fr: myFr(), ti: window.TPProfile ? TPProfile.title() : '', st: profile.status });
   function newRoom() {
     room = { mode: 'classic', turn: PS('turn'), code: mkCode(), theme: (document.documentElement.dataset.theme || 'neon'), players: [Object.assign({ id: 'me', name: profile.name, avatar: profile.av, bot: false }, myLook())] };

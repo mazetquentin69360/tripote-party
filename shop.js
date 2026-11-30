@@ -29,17 +29,17 @@
   const C = () => window.TPCos;
   const TABS = () => [['char', '🎭', 'Persos']].concat(Object.keys(C().KINDS).map((k) => [k, C().KINDS[k].icon, C().KINDS[k].name]));
   const kindBar = () => '<div class="shkinds">' + TABS().map((t) => '<button type="button" class="' + (kind === t[0] ? 'on' : '') + '" data-kind="' + t[0] + '"><i>' + t[1] + '</i><small>' + t[2] + '</small></button>').join('') + '</div>';
-  const RN = { rare: 'Rare', elite: 'Élite', ultra: 'Ultra rare', legendaire: 'Légendaire', mega: 'Méga légendaire' };
-  const RORD = ['rare', 'elite', 'ultra', 'legendaire', 'mega'];
+  const RN = { rare: 'Rare', epique: 'Épique', elite: 'Élite', ultra: 'Ultra rare', legendaire: 'Légendaire', ultraleg: 'Ultra légendaire', mega: 'Méga légendaire' };
+  const RORD = ['rare', 'epique', 'elite', 'ultra', 'legendaire', 'ultraleg', 'mega'];
   /* un seul bouton « Rareté » ; les objets arrivent par paquets pour que le téléphone reste fluide */
   const PAGE = 24; let menu = false, shownN = PAGE;
   const rarBar = (opts) => { const cur = (opts.find((o) => o[0] === filter) || opts[0]); return '<div class="shrar"><button type="button" class="shrbtn r-' + cur[0] + '" data-s="menu" aria-expanded="' + menu + '">Rareté : <b>' + cur[1] + '</b> <i>' + (menu ? '▲' : '▼') + '</i></button>' + (menu ? '<div class="shrmenu">' + opts.map((o) => '<button type="button" class="r-' + o[0] + (filter === o[0] ? ' on' : '') + '" data-f="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>' : '') + '</div>'; };
   const page = (list, fn) => list.slice(0, shownN).map(fn).join('') + (list.length > shownN ? '<button type="button" class="shmore" data-s="more">Voir plus (' + (list.length - shownN) + ')</button>' : '');
   /* aperçu : mon personnage avec l'objet porté */
   const look = (it, extra) => { const p = H.get() || { av: 13 }, o = Object.assign({}, p); o[C().KINDS[it.kind].field] = it.id; /* l'aperçu ne montre que l'objet regardé (une aura garde mon cadre, pour voir les deux ensemble) */
-    return H.av(p.av, (extra || '') + C().classes(C().pack({ frame: it.kind === 'frame' ? it.id : it.kind === 'aura' ? o.frame : '', aura: it.kind === 'aura' ? it.id : '', dance: it.kind === 'dance' ? it.id : '', pet: it.kind === 'pet' ? it.id : '' }))); };
+    return H.av(p.av, (extra || '') + C().classes(C().pack({ frame: it.kind === 'frame' ? it.id : it.kind === 'aura' ? o.frame : '', aura: it.kind === 'aura' ? it.id : '', dance: it.kind === 'dance' ? it.id : '', pet: it.kind === 'pet' ? it.id : '', shoes: it.kind === 'dance' ? o.shoes : '', glove: it.kind === 'dance' ? o.glove : '' }))); };
   /* pour une écriture, l'aperçu montre mon nom écrit avec */
-  const shown = (it, extra) => (it.kind === 'write' ? '<div class="wprev">' + C().nm((H.get() || {}).name || 'Pseudo', it.id) + '</div>' : look(it, extra));
+  const shown = (it, extra) => (it.kind === 'write' ? '<div class="wprev">' + C().nm((H.get() || {}).name || 'Pseudo', it.id) + '</div>' : it.kind === 'shoes' || it.kind === 'glove' ? '<div class="wearprev">' + C().art(it) + '</div>' : look(it, extra));
   const worn = (it) => { const p = H.get(); return !!p && p[C().KINDS[it.kind].field] === it.id; };
   function cosTile(it) {
     const ok = C().owned(it.id), on = ok && worn(it);
