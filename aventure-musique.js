@@ -88,9 +88,21 @@
     ['7...b..9....7...','7...b..e....c...','5...a..8....c...','6...d..b....8...'], ['e-b-9-7-b-------','c-a-8-5-a-------','d-b-9-6-b-------','b-9-8-6-8-------'], { arp: 1, rev: .45 }));
   C('jeu12', o(120, 41, 'phry', [0, 0, 1, 0], [5, 6, 1, 0], 'steel', 'brass', 'sub', 'x..x..x.x..x..x.', '...s..s....s.s.s', 'aaaaaaaaaaaaaaaa', 'r.r.r..r.r.r..5.', '..x...x...x...xx',
     ['0.00.3.0.00.4.3.','0.00.5.0.00.4.1.','1.11.5.1.11.7.5.','3.1.0...........'], ['7..7.5..4..3....','8..8.7..5..4....','9..8.7..5..8....','4..3.1..0.......'], { amb: ['pop'] }));
+  C('map13', o(68, 54, 'lyd', [0, 1, 5, 4], [3, 0, 1, 4], 'celesta', 'strings', 'sub', 'x...............', '................', '......a.......a.', 'r.......5.......', 'x.......x.......',
+    ['0...4...7...b...','9---7-------4...','b...9...7...4...','5---4-------1---'], ['7...b...e---....','c---b---9---....','e...c...b...7...','9---7---4-------'], { arp: 1, rev: .6 }));
+  C('map14', o(72, 46, 'phry', [0, 1, 0, 6], [3, 1, 4, 0], 'epiano', 'strings', 'sub', 'x.......x..x....', '............w...', '...a.......a....', 'r.......1.......', '..x.......x.....',
+    ['0--..1--0---....','4--..5--4--3----','1--..3--1---0---','3.1.0-----------'], ['7--..8--7---....','b--..c--b--9----','8--..a--8---7---','5---3---1-------'], { rev: .55 }));
+  C('map15', o(84, 41, 'min', [0, 0, 5, 4], [3, 5, 6, 4], 'brass', 'strings', 'synth', 'x...x.......x...', '....s.......s...', '..a...a...a...a.', 'r..r....5.......', 'x..x....x..x....',
+    ['0---3---2--.0...','4---7---5-------','8---7---5---3---','4--.4--.6-------'], ['7---a---9--.7...','b---e---c-------','c---b---a---7---','6---4---2---4---'], { rev: .35, amb: ['pop'] }));
+  C('jeu13', o(104, 54, 'lyd', [0, 4, 1, 5], [3, 1, 4, 0], 'bell', 'celesta', 'upright', 'x.......x.x.....', '....c.......c...', 'h...h.h.h...h.h.', 'r...5...r...o...', '..x...x...x...x.',
+    ['4.7.b...9.7.4...','5.8.c...a.8.5...','4.7.b.e.b.9.7...','1.4.8---4-------'], ['b.e.i...g.e.b...','c.f.j...h.f.c...','e.b.9.7.b.9.7...','8---6---4-------'], { arp: 1, rev: .45 }));
+  C('jeu14', o(96, 46, 'phry', [0, 1, 0, 3], [5, 3, 1, 0], 'pluck', 'strings', 'sub', 'x..x....x.......', '....c.......c.c.', 'a..a..a.a..a..a.', 'r..1..r...r..3..', '...x..x....x..x.',
+    ['0.1.0...4.3.1...','0.1.3...1.0.....','3.4.5...4.3.1...','1.0.1.3.0-------'], ['7.8.7...b.a.8...','7.8.a...8.7.....','a.b.c...b.a.8...','8.7.8.a.7-------'], { rev: .45 }));
+  C('jeu15', o(118, 41, 'min', [0, 5, 6, 4], [3, 6, 5, 4], 'brass', 'steel', 'synth', 'x...x..xx...x...', '....s.......s..s', 'a.aaa.a.aaa.a.aa', 'r.r.r.5.r.r.o.5.', 'x..x..x.x..x..x.',
+    ['0.0.3.4.7.4.3...','5.5.8.9.c.9.8...','6.6.9.a.d.a.9...','4.3.4.6.8-------'], ['7.7.a.b.7.......','c.c.f.g.c.......','d.d.g.h.d.......','b.a.8.6.4-------'], { amb: ['pop'] }));
   /* ---------- quel air pour quel moment ---------- */
-  const DARK = ['glitch', 'tide', 'gulf', 'cave', 'hold', 'root', 'blizzard', 'temple', 'well', 'kitchen'], BRIGHT = ['stone'];
-  const mood = (type, bg) => type === 'funny' ? 'av_drole' : type === 'journal' ? 'av_journal' : type === 'manuscript' ? 'av_mystere' : BRIGHT.includes(bg) ? 'av_victoire' : DARK.includes(bg) ? 'av_danger' : ['portal', 'night', 'wreck', 'deep', 'dawn', 'fresco', 'icehall', 'forestnight', 'cliffs'].includes(bg) ? 'av_mystere' : 'av_calme';
+  const DARK = ['glitch', 'tide', 'gulf', 'cave', 'hold', 'root', 'blizzard', 'temple', 'well', 'kitchen', 'shadow', 'pits'], BRIGHT = ['stone'];
+  const mood = (type, bg) => type === 'funny' ? 'av_drole' : type === 'journal' ? 'av_journal' : type === 'manuscript' ? 'av_mystere' : BRIGHT.includes(bg) ? 'av_victoire' : DARK.includes(bg) ? 'av_danger' : ['portal', 'night', 'wreck', 'deep', 'dawn', 'fresco', 'icehall', 'forestnight', 'cliffs', 'abyss'].includes(bg) ? 'av_mystere' : 'av_calme';
   window.TPAvMusic = {
     mood,
     map(ch) { M.set('menu', 'av_map' + ch); },

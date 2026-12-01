@@ -283,6 +283,16 @@
   butin('pet', 'a1|Petit Automate|mega|bot|#cbd5e1|#fbbf24|#22d3ee');
   choré('aq1', 'Pas de l\'automate', 'mega', ['⚙️', '💨'], ['', 'translateX(10%)', 'translateX(10%) rotate(90deg)', 'rotate(90deg)', 'rotate(180deg) translateY(-14%)', 'rotate(270deg)', 'rotate(360deg) scale(1.15,.85)']);
   butin('frame', 'aboss|Couronne de Chrome|mega|mega saw gems twin|neige|⚙️');
+  /* chapitres 13 à 15 */
+  butin('pet', 'x1|Petite Comète|mega|star|#fde68a|#ffffff|#6366f1');
+  choré('xq1', 'Valse des étoiles', 'mega', ['⭐', '🌙'], ['', 'translateY(-16%) rotate(-12deg)', 'translateY(-24%) rotate(180deg)', 'translateY(-16%) rotate(360deg)', 'scale(1.16,.84)', 'translateX(10%) rotate(14deg)', 'translateX(-10%) rotate(-14deg)']);
+  butin('aura', 'xend|Poussière d\'astres|mega|stars comets arcs rays|#fde68a|#818cf8');
+  butin('pet', 'o1|Ombre Câline|mega|ghost|#7c3aed|#ede9fe|#c084fc');
+  choré('oq1', 'Pas du miroir', 'mega', ['🪞', '✨'], ['', 'translateX(14%) rotate(10deg)', 'scaleX(-1) translateX(14%)', 'scaleX(-1) translateY(-16%)', 'translateX(-14%) rotate(-10deg)', 'scaleX(-1) translateX(-14%)', 'scale(1.14,.86)']);
+  butin('frame', 'oboss|Couronne d\'Ombre|mega|mega tri gems twin|rose|🌑');
+  butin('pet', 'z1|Braisillon|mega|dino|#ea580c|#fde68a|#7f1d1d');
+  choré('zq1', 'Danse de la lave', 'mega', ['🔥', '🌋'], ['', 'translateY(8%) scale(1.2,.8)', 'translateY(-22%) scale(.86,1.16)', 'rotate(-16deg) translateX(-10%)', 'rotate(16deg) translateX(10%)', 'translateY(-22%) rotate(360deg)', 'scale(1.18,.82)']);
+  butin('aura', 'zboss|Rempart de Malakor|mega|flames rays arcs rings|#fb923c|#fbbf24');
 
   /* ── Écritures : 30 + 30 + 30 ── */
   const WCSS = [];

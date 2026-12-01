@@ -21,7 +21,7 @@
   const SEAL = [['m', '🧠', 'Mémoire'], ['a', '⚡', 'Audace'], ['s', '⚖️', 'Mesure']];
   const LOWER = { expert: 'hard', hard: 'medium', medium: 'easy', easy: 'novice', novice: 'novice' };
   const LVL = { novice: 'Débutant', easy: 'Facile', medium: 'Moyen', hard: 'Difficile', expert: 'Très dur' };
-  const MODE = { classic: 'Trio', memory: 'Les Traces', single: 'Un seul trio', goal: 'Cartes visées', stop: 'Quitte ou Cendre', liar: 'Parole de Pirate', line: 'L\'Alignement', suite: 'La Suite', stairs: 'Les Escaliers', poison: 'La Carte Poison', sablier: 'Le Sablier', plafond: 'Le Plafond', cour: 'La Cour des Rives', mise: 'La Mise des Braves', hill: 'Roi de la Colline', chasse: 'La Chasse', danse: 'La Choré', relais: 'Le Relais', course: 'La Course aux Trios', braise: 'La Braise', route: 'La Route des Pierres', vents: 'Les Vents Contraires', bouc: 'Le Bouc Cendré', domaines: 'Les Domaines' };
+  const MODE = { classic: 'Trio', memory: 'Les Traces', single: 'Un seul trio', goal: 'Cartes visées', stop: 'Quitte ou Cendre', liar: 'Parole de Pirate', line: 'L\'Alignement', suite: 'La Suite', stairs: 'Les Escaliers', poison: 'La Carte Poison', sablier: 'Le Sablier', plafond: 'Le Plafond', cour: 'La Cour des Rives', mise: 'La Mise des Braves', hill: 'Roi de la Colline', chasse: 'La Chasse', danse: 'La Choré', relais: 'Le Relais', course: 'La Course aux Trios', braise: 'La Braise', route: 'La Route des Pierres', vents: 'Les Vents Contraires', bouc: 'Le Bouc Cendré', domaines: 'Les Domaines', solo: 'Seul contre tous', constell: 'Les Constellations', taupe: 'La Taupe Cendrée', surench: 'La Surenchère' };
   const goalName = (nums) => (nums[0] > 6 ? 'Les Cimes' : 'Les Fonds');
   const modeName = (r) => r.title || (r.mode === 'goal' ? goalName(r.nums) : MODE[r.mode]);
   const RULES = {
@@ -45,6 +45,10 @@
     vents: (r) => '🌬️ Les Vents Contraires : pose une carte égale ou à 3 près de celle du dessus, sinon pioche. Le 7 passe partout, le 3 change le sens, le 2 fait piocher 2 au suivant, le 11 lui fait sauter son tour. Qui vide sa main gagne la manche ; premier à ' + r.goal + ' manches.',
     bouc: (r) => '🐐 Le Bouc Cendré : les paires se défaussent toutes seules. Chacun pioche une carte cachée chez son voisin. Le 12 est seul : c\'est le Bouc. Le garder à la fin d\'une manche donne une marque. La partie s\'arrête dès qu\'un joueur a ' + r.marks + ' marques : tu gagnes si ce n\'est pas toi.',
     domaines: (r) => '🚩 Les Domaines : 6 domaines (1-2, 3-4… 11-12). À ton tour pose 1 carte, ou 2 du même domaine. Il est à celui qui y a le plus de cartes (égalité : à personne). Commence ton tour avec ' + r.need + ' domaines pour gagner ; sinon, à la fin des cartes, le plus de domaines l\'emporte.',
+    solo: (r) => '⚔️ Seul contre tous : tu joues seul contre ' + r.bots.length + ' adversaires alliés. Il te faut ' + r.quota[0] + ' trios ; eux en veulent ' + r.quota[1] + ' à eux tous. Le 7 ne suffit pas.',
+    constell: (r) => '✨ Les Constellations : à ton tour, attrape une étoile du ciel (2 si la valeur y est en double), pioche à l\'aveugle, ou trace une constellation. 3 cartes identiques : 5 points. Une ligne qui se suit : 3 cartes 3 points, 4 cartes 5, 5 et plus 8. 7 cartes en main au plus. À chaque tour de table, la plus vieille étoile s\'éteint. Premier à ' + r.goal + ' points.',
+    taupe: (r) => '🕯️ La Taupe Cendrée : un de tes compagnons est la Taupe, en secret. Chacun son tour, un chef choisit l\'équipe d\'une mission ; chaque membre pose une carte, mélangée avant d\'être montrée. La mission réussit si le total atteint ' + r.goal + '. Une fois par épreuve, tu peux flairer un membre de la dernière mission. ' + (r.wins || 3) + ' réussites : on vote pour démasquer la Taupe, et ta voix compte double. ' + (r.fails || 4) + ' échecs : elle gagne.',
+    surench: (r) => '📣 La Surenchère : pose une carte plus forte que la précédente, ou une paire, qui coupe toute carte seule. Sinon « J\'encaisse » : les cartes du pli deviennent tes braises (une paire en ajoute 2) et tu relances. Quand quelqu\'un vide sa main, les autres prennent une braise par carte restante. Dès qu\'un joueur atteint ' + r.limit + ' braises, le moins brûlé gagne.',
     stop: (r) => '🔥 Quitte ou Cendre : un trio rapporte sa valeur en points. Ensuite, « Je sécurise » les met à l\'abri, « Encore » te fait rejouer ; un raté fait perdre les points non sécurisés. Premier à ' + r.target + ' points.'
   };
 
@@ -225,7 +229,7 @@
     close();
     const n = M.n, R = n.rounds[M.r];
     let turns = 0, over = false, mineLast = false, trios = 0;
-    const players = [{ id: 'me', name: 'Vagabond', avatar: window.TPApp.myAvNum(), team: R.team ? 0 : undefined }].concat(R.bots.map((b, i) => ({ id: 'adv' + i, name: D.cast[b.who][0], avatar: D.cast[b.who][1], bot: true, lvl: M.help ? LOWER[b.lvl] : b.lvl, team: R.team ? (i === 1 ? 0 : 1) : undefined })));
+    const players = [{ id: 'me', name: 'Vagabond', avatar: window.TPApp.myAvNum(), team: R.team || R.solo ? 0 : undefined }].concat(R.bots.map((b, i) => ({ id: 'adv' + i, name: D.cast[b.who][0], avatar: D.cast[b.who][1], bot: true, lvl: M.help ? LOWER[b.lvl] : b.lvl, team: R.solo ? 1 : R.team ? (i === 1 ? 0 : 1) : undefined })));
     const opts = { turnMs: 45000 };
     if (R.mode === 'memory') Object.assign(opts, { deal: 0, values: R.values });
     if (R.mode === 'single') opts.winTrios = 1;
@@ -255,12 +259,15 @@
     if (R.mode === 'chasse') opts.chasse = { points: R.points, wanted: R.wanted.slice().sort(() => Math.random() - .5) };
     if (R.mode === 'relais') opts.relais = true;
     if (R.mode === 'braise') opts.braise = R.fuse;
+    if (R.solo) opts.quota = R.quota;
+    /* la nuit : les cartes se referment plus vite */
+    if (R.flash) Object.assign(opts, { handMs: R.flash, centerMs: R.flash });
     if (window.TPGros && window.TPGros.games[R.mode]) {
       if (window.TPAvMusic) TPAvMusic.trial(ch.id, n.kind === 'boss');
       window.TPApp.theme(tableTheme());
       window.TPGros.start(R.mode, {
         players: players.map((p, i) => ({ name: p.name, team: p.team, lvl: p.lvl, face: i ? face(R.bots[i - 1].who) : '' })),
-        opts: Object.assign({ goal: R.goal, max: R.max, marks: R.marks, need: R.need, cards: R.cards, team: R.team }, R.meFirst ? { first: 0 } : {}),
+        opts: Object.assign({ goal: R.goal, max: R.max, marks: R.marks, need: R.need, cards: R.cards, team: R.team, limit: R.limit, crew: R.crew, fails: R.fails, wins: R.wins, head: R.head }, R.meFirst ? { first: 0 } : {}),
         title: modeName(R), card: window.TPApp.card, back: window.TPApp.back,
         ev(name) { if (name === 'turn') turns++; else if (name === 'wrong') { M.misses++; M.bust = 1; } else M.got[name] = 1; },
         end: finish,
@@ -325,7 +332,7 @@
       return;
     }
     window.TPApp.start({
-      players, opts, theme: tableTheme(), teams: !!R.team, music: 'av_' + (n.kind === 'boss' ? 'gardien' : 'jeu' + ch.id),
+      players, opts, theme: tableTheme(), teams: !!(R.team || R.solo), music: 'av_' + (n.kind === 'boss' ? 'gardien' : 'jeu' + ch.id),
       goal: () => {
         const g = window.TP.G;
         if (R.mode === 'line') { board(g, R); return 'aligne 3'; }
@@ -335,6 +342,7 @@
         if (R.mode === 'relais') { if (!g) return 'relais : 3 trios'; const t = g.camp(g.player('me')).map((x) => x.trios.length); return '🤝 ' + (t[0] + (t[1] || 0)) + '/3 · chacun au moins 1'; }
         if (R.mode === 'braise') { if (!g || g.ember == null) return '🔥 la braise circule'; const h = g.players[g.ember]; return '🔥 ' + (h.id === 'me' ? 'chez toi' : 'chez ' + h.name) + ' · ' + g.fuse + ' tour' + (g.fuse > 1 ? 's' : ''); }
         if (g && g.boom) { const b = g.boom; g.boom = null; window.TPToast('💥 La braise éclate chez ' + (b.pid === 'me' ? 'toi' : g.player(b.pid).name) + (b.num != null ? ' : un trio perdu' : '')); }
+        if (R.mode === 'solo') { if (!g) return 'seul contre tous'; const sum = (t) => g.players.filter((p) => p.team === t).reduce((s, p) => s + p.trios.length, 0); return '⚔️ toi ' + sum(0) + '/' + R.quota[0] + ' · eux ' + sum(1) + '/' + R.quota[1]; }
         if (R.mode === 'course') return '🏁 premier à ' + R.winTrios + ' trios';
         if (R.mode === 'sablier') return '⏳ tour ' + Math.min(turns, R.turns) + '/' + R.turns;
         if (R.mode === 'suite' && g) { const t = [].concat(...g.camp(g.player('me')).map((x) => x.trios)); return t.length ? 'suite avec ' + Array.from(new Set([].concat.apply([], t.map((v) => [v - 1, v + 1])))).filter((v) => v > 0 && v <= 12).sort((a, b) => a - b).join(' · ') : '2 trios qui se suivent'; }

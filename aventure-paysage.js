@@ -285,10 +285,27 @@
     tram: shadow(34, 7, 10) + R(-30, -28, 60, 30, '#b91c1c', 7) + R(-24, -22, 12, 11, '#fde68a', 2) + R(-6, -22, 12, 11, '#fde68a', 2) + R(12, -22, 12, 11, '#fde68a', 2) + C(-18, 5, 6, '#1f2937') + C(18, 5, 6, '#1f2937') + L('M-8 -28l8 -14l8 14', '#475569', 2.5),
     automaton: shadow(18, 5, 10) + R(-13, -20, 26, 26, '#94a3b8', 5) + R(-10, -38, 20, 16, '#cbd5e1', 5) + C(-4, -30, 2.6, '#22d3ee') + C(5, -30, 2.6, '#22d3ee') + L('M0 -38v-8M-13 -12l-9 8M13 -12l9 8M-6 6v8M6 6v8', '#64748b', 3.5) + C(0, -47, 3, '#ef4444')
   });
+  /* chapitres 13 à 15 : ciel, ombres, cendres */
+  Object.assign(SYM, {
+    scope: shadow(24, 6, 10) + L('M0 10L-14 -12M0 10L14 -12M0 10v-24', '#8a6a48', 3) + '<g transform="rotate(-32 0 -18)">' + R(-24, -26, 44, 15, '#b45309', 6) + R(18, -29, 11, 21, '#fbbf24', 3) + R(-30, -23, 8, 9, '#7c4a1e', 2) + '</g>',
+    dome: shadow(36, 8, 6) + R(-28, -22, 56, 28, '#c7d2fe', 4) + P('M-30 -22Q-28 -56 0 -56T30 -22Z', '#6366f1') + R(-5, -54, 10, 30, '#0b1026', 3) + R(-8, -8, 16, 14, '#312e81', 5) + C(0, -40, 2.5, '#fde047'),
+    starstone: shadow(18, 5, 8) + C(0, -18, 26, '#a5b4fc', ' opacity=".25" class="c-glow"') + P('M0 -40L6 -24L22 -20L8 -10L11 6L0 -3L-11 6L-8 -10L-22 -20L-6 -24Z', '#fde68a', ' stroke="#f59e0b" stroke-width="2"'),
+    orbits: shadow(22, 5, 8) + L('M0 8v-14', '#8a6128', 3) + C(0, -22, 7, '#fbbf24') + E(0, -22, 24, 9, 'none', ' stroke="#c7d2fe" stroke-width="2"') + E(0, -22, 9, 22, 'none', ' stroke="#a5b4fc" stroke-width="2"') + C(24, -22, 3, '#67e8f9') + C(0, -44, 3, '#f472b6'),
+    mirror: shadow(18, 5, 6) + L('M-8 6l8 -10l8 10', '#4c1d95', 3.5) + E(0, -26, 17, 27, '#4c1d95') + E(0, -26, 12, 22, '#a5b4fc') + L('M-7 -34l10 -10M-6 -22l15 -15', '#ffffff', 2, ' opacity=".7"'),
+    wisp: shadow(12, 3, 8) + C(0, -20, 22, '#c084fc', ' opacity=".22" class="c-glow"') + P('M0 -40Q14 -24 9 -12Q6 -4 -1 -6Q-12 -6 -9 -18Q-4 -22 0 -40Z', '#d8b4fe') + C(-3, -16, 1.8, '#1e0b36') + C(4, -16, 1.8, '#1e0b36'),
+    grave: shadow(18, 5, 6) + P('M-14 8V-20Q-14 -34 0 -34T14 -20V8Z', '#6d6483') + P('M4 -33Q14 -30 14 -20V8H6Z', '#544c69') + L('M0 -26v16M-6 -21h12', '#2b2540', 3),
+    lava: E(0, 2, 32, 12, '#1c0a07') + E(0, 0, 26, 9, '#ea580c') + E(-6, -1, 12, 4, '#fbbf24', ' class="c-glow"') + C(11, 1, 3, '#fde047', ' class="c-glow"') + C(-14, -5, 2, '#fb923c'),
+    anvil: shadow(26, 6, 8) + R(-10, -4, 20, 12, '#2b2b33', 2) + P('M-22 -18H20L30 -14Q20 -6 8 -6H-12Q-18 -10 -22 -18Z', '#4b4b57') + L('M-20 -17H20', '#8a8a99', 2) + C(22, -28, 2.5, '#fbbf24', ' class="c-glow"') + C(14, -34, 1.8, '#fb923c'),
+    ashrock: shadow(28, 7, 4) + P('M-28 5L-19 -18L-7 -10L2 -34L15 -14L28 5Z', '#3b2a2c') + P('M2 -34L15 -14L28 5H9Z', '#25191c') + L('M-14 -6L-4 -2L0 -16L10 -2', '#fb923c', 2, ' class="c-glow"'),
+    chain: shadow(12, 4, 6) + L('M0 8V-40', '#3b2a2c', 5) + [-34, -24, -14].map((y) => E(8, y, 4, 7, 'none', ' stroke="#9ca3af" stroke-width="2.5"')).join('') + C(0, -43, 5, '#fb923c', ' class="c-glow"')
+  });
   const NEW = {
     dino: { grad: ['#183f3d', '#2f6b45', '#7ba552', '#c8c26a'], big: ['volcano', 'ribs', 'fern', 'dinoskull'], mid: ['fern', 'egg', 'ribs', 'rock', 'fern'], small: ['pebbles', 'grass', 'fern', 'skull', 'flowers'], path: ['#a8895a', '#d6bd86'], dots: ['#c8e08a', '#1f4a2c'], pad: ['#17331c', '#6b5a3a', '#cdb77f', '#ead9a8'] },
     candy: { grad: ['#6d3fb0', '#d96aa8', '#f7a8c4', '#ffe3b0'], big: ['candyhouse', 'lollyR', 'lollyB', 'jar'], mid: ['lollyG', 'lollyR', 'cake', 'jar', 'candyhouse'], small: ['pebbles', 'flowers', 'lollyB', 'lollyG', 'flowers'], path: ['#f6c453', '#fff0c2'], dots: ['#ffffff', '#db2777'], pad: ['#7c2d6b', '#db5f9c', '#ffd1e3', '#fff1f6'] },
     light: { grad: ['#070a24', '#17215c', '#26407f', '#2c6f8f'], big: ['lamphouse', 'neonA', 'neonB', 'crystal'], mid: ['neonA', 'crystal', 'rockd', 'neonB'], small: ['pebbles', 'crystal', 'rockd', 'grass'], path: ['#5b6bb5', '#aebcf2'], dots: ['#e0f2fe', '#67e8f9'], pad: ['#030514', '#2b2f66', '#7f8fe0', '#c7d2fe'] },
+    astral: { grad: ['#02030d', '#0b1030', '#1f2466', '#3b3a8a'], big: ['dome', 'scope', 'orbits', 'starstone'], mid: ['starstone', 'rockd', 'orbits', 'crystal', 'scope'], small: ['pebbles', 'crystal', 'rockd', 'star'], path: ['#4b4f9c', '#a5b4fc'], dots: ['#fef9c3', '#67e8f9'], pad: ['#010208', '#2e2f73', '#8f93e0', '#d3d6ff'] },
+    shadow: { grad: ['#0a0614', '#1d1233', '#34214f', '#4c3763'], big: ['mirror', 'deadtree', 'grave', 'mirror'], mid: ['wisp', 'grave', 'rock', 'wisp', 'mirror'], small: ['pebbles', 'grass', 'skull', 'pebbles'], path: ['#4a3b66', '#a893c9'], dots: ['#d8b4fe', '#050308'], pad: ['#030106', '#33264d', '#8d77ab', '#cdbfe2'] },
+    ember: { grad: ['#0d0506', '#2a0d0c', '#5a1d12', '#8a3416'], big: ['ashrock', 'volcano', 'anvil', 'chain'], mid: ['lava', 'ashrock', 'lava', 'chain', 'barrels'], small: ['pebbles', 'ashrock', 'skull', 'pebbles'], path: ['#4a3536', '#fb923c'], dots: ['#fbbf24', '#0a0203'], pad: ['#050101', '#4a231c', '#a5694c', '#e3b48a'] },
     steam: { grad: ['#1c1d27', '#3a3440', '#6b4c43', '#a86e48'], big: ['chimney', 'cog', 'tram', 'chimney'], mid: ['cog', 'automaton', 'barrels', 'chimney'], small: ['pebbles', 'cog', 'rock', 'pebbles'], path: ['#6b6f7d', '#b6bac6'], dots: ['#fbbf24', '#0f1117'], pad: ['#0f0f16', '#6b4a38', '#d0a574', '#eccfa4'] }
   };
   Object.assign(VIG, (function () {
@@ -304,8 +321,19 @@
       a5: two('chimney', 'cog'), aq2: two('automaton', 'cards'), a_i2: one('automaton'), a6: two('chimney', 'tram'), aq3: two('longtable', 'cog'), a7: two('cog', 'chimney'), a_j2: book, a8: two('chimney', 'automaton'), a_m2: seal, a_pre: two('chimney', 'automaton'), aboss: two('automaton', 'cog'), a_end: one('star5', 1.1), a_j3: book
     };
   })());
+  Object.assign(VIG, (function () {
+    const one = (s, k) => [[s, 0, 4, k || 1.05]], two = (a, b) => [[a, -10, 4, .9], [b, 22, 8, .65]], book = one('book', 1), tale = one('scroll'), seal = one('seal');
+    return {
+      x_intro: one('dome'), x1: two('starstone', 'cards'), x_j1: book, x2: one('orbits', 1.15), x_i1: one('scope'), x3: two('table4', 'starstone'), x_f1: two('rockd', 'starstone'), xq1: two('scroll', 'book'), x4: two('scope', 'cards'), x_m1: tale,
+      x5: two('starstone', 'orbits'), xq2: two('scope', 'dome'), x_i2: one('scroll'), x6: two('crystal', 'starstone'), xq3: two('orbits', 'scroll'), x7: two('dome', 'scope'), x_j2: book, x8: two('longtable', 'starstone'), x9: two('rockd', 'orbits'), x_m2: seal, xend: one('starstone', 1.6),
+      o_intro: one('mirror', 1.15), o1: two('mirror', 'cards'), o_j1: book, o2: one('wisp', 1.2), o_i1: one('grave'), o3: two('table4', 'mirror'), o_f1: two('deadtree', 'wisp'), oq1: two('rock', 'wisp'), o4: two('deadtree', 'cards'), o_m1: tale,
+      o5: two('grave', 'cards'), oq2: two('scroll', 'wisp'), o_i2: one('wisp'), o6: two('mirror', 'grave'), oq3: two('longtable', 'wisp'), o7: two('deadtree', 'mirror'), o_j2: book, o8: two('table4', 'grave'), o9: two('mirror', 'mirror'), o_m2: seal, o_pre: two('mirror', 'wisp'), oboss: one('mirror', 1.55), o_end: one('star5', 1.1), o_j3: book,
+      z_intro: one('volcano'), z1: two('ashrock', 'cards'), z_j1: book, z2: one('lava', 1.35), z_i1: one('chain', 1.15), z3: two('anvil', 'table4'), z_f1: two('anvil', 'fire'), zq1: two('anvil', 'barrels'), z4: two('lava', 'chain'), z_m1: tale,
+      z5: two('table4', 'barrels'), zq2: two('fire', 'ashrock'), z_i2: one('anvil'), z6: two('anvil', 'lava'), zq3: two('ashrock', 'cards'), z7: two('chain', 'lava'), z_j2: book, z8: two('table4', 'ashrock'), z9: two('chain', 'ashrock'), z_m2: seal, z_pre: two('volcano', 'chain'), zboss: two('volcano', 'lava'), z_end: one('star5', 1.1), z_j3: book
+    };
+  })());
   function build(theme, pos, W, H) {
-    const rnd = seeded({ ocean: 4211, pirates: 9733, jungle: 5519, ski: 7877, egypt: 3331, feed: 6173, doudou: 8461, castle: 2741, west: 9157, dino: 1871, candy: 2663, light: 8089, steam: 4877 }[theme] || 1229);
+    const rnd = seeded({ ocean: 4211, pirates: 9733, jungle: 5519, ski: 7877, egypt: 3331, feed: 6173, doudou: 8461, castle: 2741, west: 9157, dino: 1871, candy: 2663, light: 8089, steam: 4877, astral: 3137, shadow: 6653, ember: 7411 }[theme] || 1229);
     let used = {}, out = '';
     const anim = {};
     const put = (k, x, y, s, flip, cls) => { used[k] = 1; if (cls && (anim[cls] = (anim[cls] || 0) + 1) > 12) cls = ''; out += '<g transform="translate(' + f(x) + ' ' + f(y) + ') scale(' + f(flip ? -s : s) + ' ' + f(s) + ')">' + (cls ? '<g class="' + cls + '" style="animation-delay:-' + f(rnd() * 9) + 's">' : '') + '<use href="#ld-' + k + '"/>' + (cls ? '</g>' : '') + '</g>'; };

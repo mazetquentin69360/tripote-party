@@ -237,7 +237,7 @@ html.noanim #av-dance *{animation:none!important}
 /* petits écrans : tout doit tenir sans se chevaucher */
 @media (max-height:640px){.av-mise .mi-help{display:none}.av-mise .pl-opps .av,.av-cour .pl-opps .av{width:34px!important;height:34px!important}.av-mise .pl-p>span .card,.av-mise .pl-p>u{display:none}.av-mise .pl-p>span{min-height:0}.av-mise .mi-board{padding:6px;gap:6px}.av-mise .pl-hand{min-height:0}.av-mise .pl-msg,.av-cour .pl-msg{min-height:18px;font-size:12.5px}.av-mise .pl-acts button{font-size:12px;padding-top:6px;padding-bottom:6px}.co-pile{padding:5px 12px;gap:2px}.co-hand{min-height:0}}
 /* ---------- Chapitres 9 à 12 ---------- */
-#adv[data-map=dino]{background:#183f3d}#adv[data-map=candy]{background:#6d3fb0}#adv[data-map=light]{background:#070a24}#adv[data-map=steam]{background:#1c1d27}
+#adv[data-map=dino]{background:#183f3d}#adv[data-map=candy]{background:#6d3fb0}#adv[data-map=astral]{background:#02030d}#adv[data-map=shadow]{background:#0a0614}#adv[data-map=ember]{background:#0d0506}#adv[data-map=light]{background:#070a24}#adv[data-map=steam]{background:#1c1d27}
 #av-cap.av-route{background:radial-gradient(circle at 50% 20%,#35693a,#0b1d10 75%)}#av-cap.av-vents{background:radial-gradient(circle at 50% 20%,#7a3c8f,#200b2c 75%)}#av-cap.av-bouc{background:radial-gradient(circle at 50% 20%,#1d3f86,#050a1e 75%)}#av-cap.av-domaines{background:radial-gradient(circle at 50% 20%,#6b5140,#16100c 75%)}
 .av-tb .pl-p>em{font-style:normal;font-size:12px;font-weight:800;white-space:nowrap}.av-tb .pl-p>u{text-decoration:none;font-size:11px;min-height:14px;color:#fde047}
 .av-tb .pl-mid{overflow-y:auto}.tb-mid{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
@@ -253,3 +253,14 @@ html.noanim #av-dance *{animation:none!important}
 .tb-hand{display:flex;justify-content:safe center;gap:4px;overflow-x:auto;padding:12px 6px 4px;min-height:60px}.tb-hand button{flex:0 0 auto;transition:transform .15s}.tb-hand button.sel{transform:translateY(-10px);outline:2px solid #fde047}.tb-hand button:disabled{opacity:.45;cursor:default}.tb-hand button[tabindex="-1"]{cursor:default}
 .tb-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 @media (max-height:640px){.av-tb .pl-opps .av{width:34px!important;height:34px!important}.tb-help{display:none}.tb-mid{gap:5px}.tb-zone{padding:3px 2px}.tb-zone em{font-size:15px}.tb-hand{min-height:0;padding-top:10px}.av-tb .pl-msg{min-height:18px;font-size:12.5px}.tb-acts button{font-size:12px;padding-top:6px;padding-bottom:6px}.tb-backs .card{zoom:.85}}
+
+#av-cap.av-constell{background:radial-gradient(circle at 50% 20%,#2a2f7a,#04051a 75%)}#av-cap.av-taupe{background:radial-gradient(circle at 50% 20%,#3a3550,#07060d 75%)}#av-cap.av-surench{background:radial-gradient(circle at 50% 20%,#8a2f14,#1a0603 75%)}
+.tb-sky{display:grid;grid-template-columns:repeat(3,auto);gap:8px;justify-content:center}.tb-sky button{background:none;border:0;padding:0;line-height:0;cursor:pointer;border-radius:8px;filter:drop-shadow(0 0 10px #a5b4fc99)}.tb-sky button:disabled{cursor:default;opacity:.7}.tb-sky .fading{animation:tb-fade 1.8s ease-in-out infinite}
+@keyframes tb-fade{50%{opacity:.35}}
+.tb-track{display:flex;gap:7px}.tb-track i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;background:#00000066;border:2px solid #ffffff33}.tb-track i.ok{background:#15803d;border-color:#4ade80}.tb-track i.ko{background:#9f1239;border-color:#fb7185}
+.tb-last,.tb-sniff{margin:0;font-size:12.5px;text-align:center;max-width:340px;line-height:1.35}.tb-sniff{color:#fde68a}
+.tb-empty{display:grid;place-items:center;width:96px;height:80px;border:2px dashed #ffffff55;border-radius:12px;font-size:12.5px;opacity:.8}.av-surench .tb-pile{display:flex;gap:6px}
+.av-taupe .tb-acts button{font-size:12.5px}
+@media (max-height:640px){.tb-sky{grid-template-columns:repeat(6,auto);gap:3px}.tb-sky .card{zoom:.8}.tb-track i{width:26px;height:26px;font-size:12px}.tb-last,.tb-sniff{font-size:11.5px}}
+@media (prefers-reduced-motion:reduce){.tb-sky .fading{animation:none}}
+@media (max-width:360px){#av-cap.av-taupe .pl-target b{font-size:22px;white-space:nowrap}}

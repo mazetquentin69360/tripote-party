@@ -203,7 +203,7 @@
       /* Aventure, Le Relais : 3 trios pour le camp, et chacun au moins un */
       else if (this.opts.relais) { const camp = this.camp(p); if (camp.reduce((s, x) => s + x.trios.length, 0) >= 3 && camp.every((x) => x.trios.length)) { this.winner = p.id; if (this.teams) this.teamWin = p.team; } }
       else if (this.opts.chasse) { const hit = num === this.wanted(num); p.pts = (p.pts || 0) + (hit ? 3 : 1); if (hit) this.emit('bounty', p); if (this.pts(p) >= this.opts.chasse.points) { this.winner = p.id; if (this.teams) this.teamWin = p.team; } }
-      else if (this.teams) { const tot = this.players.filter((x) => x.team === p.team).reduce((s, x) => s + x.trios.length, 0); if (num === 7 || tot >= (this.opts.winTrios || 3)) { this.winner = p.id; this.teamWin = p.team; } }
+      else if (this.teams) { const tot = this.players.filter((x) => x.team === p.team).reduce((s, x) => s + x.trios.length, 0), q = this.opts.quota; if (q ? tot >= q[p.team] : num === 7 || tot >= (this.opts.winTrios || 3)) { this.winner = p.id; this.teamWin = p.team; } }
       else if (this.opts.stop) { p.pot = (p.pot || 0) + num; p.potN = (p.potN || 0) + 1; if ((p.bank || 0) + p.pot >= this.opts.stop) { this.bank(p); this.winner = p.id; } }
       else if (this.opts.goal) { if (this.opts.goal.includes(num) || p.trios.length >= this.opts.goalOr) this.winner = p.id; }
       else if (num === 7 || p.trios.length >= (this.opts.winTrios || 3)) this.winner = p.id;

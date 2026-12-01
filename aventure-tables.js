@@ -20,7 +20,7 @@
       const ok = g.moves(i).find((x) => x.k === m.k && x.c === m.c && x.t === m.t);
       if (!ok) return null;
       /* mélanger sa main, ou finir un tour après avoir pioché, ne compte pas pour un tour de plus */
-      if (ok.k !== 'mix' && !(g.drawn && (ok.k === 'play' || ok.k === 'pass'))) g.note(i, 'turn');
+      if (ok.k !== 'mix' && ok.k !== 'flair' && !(g.drawn && (ok.k === 'play' || ok.k === 'pass'))) g.note(i, 'turn');
       return g.apply(i, ok);
     };
     return g;
@@ -310,7 +310,7 @@
     const flush = () => { while (g.ev.length) cfg.ev(g.ev.shift()); };
     const draw = () => {
       const V = G.view(g, T), me = g.turn === 0 && !T.busy && !g.over && g.winner == null;
-      q('.pl-target').innerHTML = '<small>' + (cfg.title || G.name) + (kind === 'vents' || kind === 'bouc' ? ' · manche ' + g.round : '') + '</small><b>' + V.big + '</b><small>' + V.small + '</small>';
+      q('.pl-target').innerHTML = '<small>' + (cfg.title || G.name) + (g.deal && kind !== 'taupe' ? ' · manche ' + g.round : '') + '</small><b>' + V.big + '</b><small>' + V.small + '</small>';
       q('.pl-opps').innerHTML = g.players.slice(1).map((p, k) => { const i = k + 1, o = V.opp(i), ally = p.team != null && g.camp(i) === g.camp(0); return '<div class="pl-p' + (g.turn === i && !g.over ? ' on' : '') + (o.off ? ' out' : '') + '">' + cfg.players[i].face + '<small>' + (ally ? '🤝 ' : '') + p.name + '</small><em>' + o.em + '</em><u>' + (o.sub || '') + '</u></div>'; }).join('');
       q('.tb-mid').innerHTML = V.mid;
       q('.pl-msg').textContent = T.msg || (me ? V.hint : '');
@@ -320,7 +320,7 @@
       q('.tb-hand').innerHTML = h.map((c, k) => { const can = moves.some((m) => m.c === k && m.k !== 'take'); return '<button type="button" data-c="' + k + '" class="' + (T.sel === k ? 'sel' : '') + '"' + (can ? '' : V.look ? ' tabindex="-1"' : ' disabled') + ' aria-label="Carte ' + c.num + '">' + cfg.card(c.num, w) + '</button>'; }).join('');
       /* boutons : les actions de la carte choisie, puis les actions sans carte */
       const shown = moves.map((m, k) => [m, k]).filter((x) => x[0].k !== 'take' && (x[0].c === undefined || x[0].c === T.sel));
-      q('.tb-acts').innerHTML = shown.length ? shown.map((x) => '<button type="button" class="big ' + (x[0].c === undefined || x[0].k === 'drop' ? 'ghost' : 'neon') + ' small" data-mv="' + x[1] + '">' + V.label(x[0]) + '</button>').join('') : '<button type="button" class="big ghost small" disabled>' + (me ? 'Choisis une carte' : '…') + '</button>';
+      q('.tb-acts').innerHTML = shown.length ? shown.map((x) => '<button type="button" class="big ' + (x[0].k === 'flair' || x[0].k === 'blind' || x[0].k === 'cash' || x[0].k === 'pass' || x[0].k === 'draw' || x[0].k === 'mix' || x[0].k === 'drop' ? 'ghost' : 'neon') + ' small" data-mv="' + x[1] + '">' + V.label(x[0]) + '</button>').join('') : '<button type="button" class="big ghost small" disabled>' + (me ? 'Choisis une carte' : '…') + '</button>';
     };
     const reveal = () => {
       T.busy = true;
@@ -361,5 +361,5 @@
     next();
   }
 
-  window.TPGros = { games: GAMES, start, stop, get game() { return T ? T.g : null; }, get kind() { return T ? T.kind : null; } };
+  window.TPGros = { games: GAMES, kit: { base, deckOf, shuffle, best, sharp, byNum }, start, stop, get game() { return T ? T.g : null; }, get kind() { return T ? T.kind : null; } };
 })();
