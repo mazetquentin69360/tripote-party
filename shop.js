@@ -43,8 +43,11 @@
   const worn = (it) => { const p = H.get(); return !!p && p[C().KINDS[it.kind].field] === it.id; };
   function cosTile(it) {
     const ok = C().owned(it.id), on = ok && worn(it);
-    return '<button type="button" class="sc cs r-' + it.rar + (ok ? ' own' : '') + (on ? ' on' : '') + '" data-it="' + it.id + '"><em>' + RN[it.rar] + '</em>' + shown(it) + '<b>' + it.name + '</b><small>' + (ok ? (on ? '✅ Porté' : 'À toi') : '🔒 ' + it.price + ' 🪙') + '</small></button>';
+    return '<button type="button" class="sc cs r-' + it.rar + (ok ? ' own' : '') + (on ? ' on' : '') + '" data-it="' + it.id + '"><em>' + RN[it.rar] + '</em>' + shown(it) + '<b>' + it.name + '</b><small>' + (ok ? (on ? '✅ Porté' : 'À toi') : it.adv ? '🧭 Aventure' : '🔒 ' + it.price + ' 🪙') + '</small></button>';
   }
+  /* le butin d'aventure ne s'achète pas ; tant que le mode est fermé, on ne montre que ce qu'on a déjà */
+  const listed = (x) => !x.adv || C().owned(x.id) || !(window.TPADV && TPADV.locked);
+  const advWhere = (it) => { const D = window.TPADV; if (!D) return ''; const c = D.chapters.find((x) => x.nodes.some((n) => n.id === it.adv)); if (!c) return ''; return (c.label || 'Chapitre ' + c.id) + ', « ' + c.nodes.find((n) => n.id === it.adv).name + ' »'; };
   const root = () => document.getElementById('shop');
   function tile(c) {
     const ok = owned(c.n), r = rarity(c), p = !ok && !c.secret ? price(c.n) : 0, cur = H.get() && H.get().av === c.n;
@@ -54,13 +57,13 @@
     const el = root(); if (!el) return; const sc = keep && el.querySelector('.sheet') ? el.querySelector('.sheet').scrollTop : 0;
     const tk = TPTr.tokens();
     if (kind !== 'char') {
-      const K = C().KINDS[kind];
+      const K = Object.assign({}, C().KINDS[kind]); K.list = K.list.filter(listed);
       let items = K.list.slice().sort((a, b) => RORD.indexOf(a.rar) - RORD.indexOf(b.rar)); if (filter === 'mine') items = items.filter((x) => C().owned(x.id)); else if (RN[filter]) items = items.filter((x) => x.rar === filter);
       let box = '';
       if (ask) {
         const it = C().byId[ask], miss = it.price - tk;
         box = '<div class="scask"><div class="scbox cs dprev r-' + it.rar + '"><em>' + RN[it.rar] + '</em>' + shown(it) + '<b>' + it.name + '</b>' +
-          (miss > 0 ? '<p>Il te manque <b>' + miss + ' 🪙</b>.</p><button type="button" class="big neon small" data-s="troph">🏅 Voir les trophées du jour</button>' : '<p>Prix : <b>' + it.price + ' 🪙</b> · il te restera ' + (tk - it.price) + ' 🪙</p><button type="button" class="big neon small" data-s="buyit">Débloquer</button>') +
+          (it.adv ? '<p>🧭 Se gagne dans le Mode Aventure :<br><b>' + advWhere(it) + '</b></p>' : miss > 0 ? '<p>Il te manque <b>' + miss + ' 🪙</b>.</p><button type="button" class="big neon small" data-s="troph">🏅 Voir les trophées du jour</button>' : '<p>Prix : <b>' + it.price + ' 🪙</b> · il te restera ' + (tk - it.price) + ' 🪙</p><button type="button" class="big neon small" data-s="buyit">Débloquer</button>') +
           '<button type="button" class="big ghost small" data-s="no">Retour</button></div></div>';
       }
       el.innerHTML = '<div class="sheet setsheet shsheet"><h3>🛍️ Boutique</h3>' + kindBar() +

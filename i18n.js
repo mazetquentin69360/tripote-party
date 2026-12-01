@@ -735,7 +735,7 @@ L'hôte a une autre version : il doit recharger la page|The host has another ver
   rx(/^un trio de (\d+)( !)?$/, (m, n, e) => 'a trio of ' + n + (e ? '!' : ''));
   rx(/^Tu fais un trio de (\d+)( !)?$/, (m, n, e) => 'You made a trio of ' + n + (e ? '!' : ''));
   rx(/^(.+) fait un trio de (\d+)( !)?$/, (m, a, n, e) => t(a) + ' made a trio of ' + n + (e ? '!' : ''));
-  rx(/^🏆 TRIO N°(\d) \/ 3$/, (m, n) => '🏆 TRIO #' + n + ' / 3');
+  rx(/^🏆 TRIO N°(\d) \/ (\d)$/, (m, n, t) => '🏆 TRIO #' + n + ' / ' + t);
   rx(/^⭐ TRIO DE 7 = VICTOIRE ! ⭐$/, () => '⭐ TRIO OF 7 = VICTORY! ⭐');
   rx(/^(Ta main|Main de (.+?)) · la plus (petite|grande)$/, (m, a, b, s) => (b ? (b === 'toi' ? 'Your hand' : b + "'s hand") : 'Your hand') + ' · ' + (s === 'petite' ? 'lowest' : 'highest'));
   rx(/^Main de (.+)$/, (m, a) => (a === 'toi' ? 'Your hand' : a + "'s hand"));

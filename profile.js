@@ -170,7 +170,7 @@
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const raw = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   function makeCode() {
-    const d = { v: 1, p: H.get(), tr: TPTr.get(), w: TPTr.won(), st: read('tp_stats'), set: window.TPSet ? TPSet.get() : null, lv: raw('tp_lv'), th: raw('tp_theme') };
+    const d = { v: 1, p: H.get(), tr: TPTr.get(), w: TPTr.won(), st: read('tp_stats'), set: window.TPSet ? TPSet.get() : null, lv: raw('tp_lv'), th: raw('tp_theme'), av: read('tp_av') };
     const body = b64(JSON.stringify(d)); return 'TP1.' + body + '.' + sum(body);
   }
   /* on ne garde que ce qui a la bonne forme : un code modifié ne peut rien casser */
@@ -189,14 +189,14 @@
     ['daily', 'weekly'].forEach((k) => { const b = src[k], key = k === 'daily' ? 'd' : 'w'; if (isObj(b) && /^\d{4}-\d\d-\d\d$/.test(b[key])) tr[k] = { [key]: b[key], c: safeNums(b.c), done: (Array.isArray(b.done) ? b.done : []).filter((x) => typeof x === 'string' && /^[a-z0-9]{1,10}$/.test(x)).slice(0, 30) }; });
     ['mcount', 'lvSeen', 'gx'].forEach((k) => { if (typeof src[k] === 'number') tr[k] = src[k]; });
     const w = {}; if (isObj(d.w)) Object.keys(d.w).forEach((id) => { if (TPTr.byId.hasOwnProperty(id) && typeof d.w[id] === 'number') w[id] = d.w[id]; });
-    return { p, tr, w, st: safeNums(d.st), set: window.TPSet ? TPSet.clean(d.set) : null, lv: /^(easy|medium|hard|expert)$/.test(d.lv) ? d.lv : '', th: /^[a-z]{1,10}$/.test(d.th) ? d.th : '' };
+    return { p, tr, w, adv: window.TPAdventure && d.av ? TPAdventure.clean(d.av) : null, st: safeNums(d.st), set: window.TPSet ? TPSet.clean(d.set) : null, lv: /^(easy|medium|hard|expert)$/.test(d.lv) ? d.lv : '', th: /^[a-z]{1,10}$/.test(d.th) ? d.th : '' };
   }
   function apply(x) {
     x.tr.flags.imported = 1;
     try {
       localStorage.setItem('tp_profile', JSON.stringify(x.p)); localStorage.setItem('tp_tr', JSON.stringify(x.tr)); localStorage.setItem('tp_trw', JSON.stringify(x.w));
       localStorage.setItem('tp_stats', JSON.stringify(Object.assign({ played: 0, wins: 0 }, x.st))); if (x.set) localStorage.setItem('tp_set', JSON.stringify(x.set));
-      if (x.lv) localStorage.setItem('tp_lv', x.lv); if (x.th) localStorage.setItem('tp_theme', x.th);
+      if (x.adv) localStorage.setItem('tp_av', JSON.stringify(x.adv)); else localStorage.removeItem('tp_av'); if (x.lv) localStorage.setItem('tp_lv', x.lv); if (x.th) localStorage.setItem('tp_theme', x.th);
     } catch (e) { return false; }
     return true;
   }

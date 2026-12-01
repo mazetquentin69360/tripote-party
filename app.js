@@ -1,10 +1,11 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '1.9';
+  const VERSION = '2.0';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
   document.documentElement.dataset.ver = VERSION;
+  const myName = () => (room && room.adv ? 'Vagabond' : profile.name);
   const frc = (id) => (window.TPCos ? TPCos.classes(id) : '');
   const wn = (name, look) => (window.TPCos ? TPCos.nm(name, look) : esc(name));
   const myFr = () => (window.TPCos ? TPCos.pack(profile) : '');
@@ -50,7 +51,7 @@
   try { if (!sessionStorage.getItem('tp_tok')) { const b = BK.get(); if (b && b.tok && Date.now() - b.ts < 20 * 60 * 1000) { sessionStorage.setItem('tp_tok', b.tok); if (b.tp_sess) sessionStorage.setItem('tp_sess', JSON.stringify(b.tp_sess)); if (b.tp_host) sessionStorage.setItem('tp_host', JSON.stringify(b.tp_host)); } } } catch (e) {}
   let netGen = 0; let myToken = ''; try { myToken = sessionStorage.getItem('tp_tok') || ''; } catch (e) {} if (!myToken) { myToken = Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem('tp_tok', myToken); } catch (e) {} }
   const ssGet = (k) => { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } }, ssSet = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (k === 'tp_sess' || k === 'tp_host') { const b = BK.get() || {}; b.tok = myToken; b.ts = Date.now(); if (v == null) delete b[k]; else b[k] = v; BK.put(b); } };
-  function show(id) { if (id === 'home') setTimeout(() => { try { drawHome(); } catch (e) {} }, 0); try { LOG.f('écran ' + id + (G ? ' (partie ' + G.phase + ')' : '')); } catch (e) {} if (id === 'home' && window.TPsetTheme && (document.documentElement.dataset.theme || 'neon') !== (function () { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } })()) window.TPsetTheme(function () { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } }(), true); document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('hidden', s.id !== id)); if (window.TPMusic) TPMusic.set(id === 'table' ? 'game' : 'menu', curTheme()); }
+  function show(id) { if (id === 'home') setTimeout(() => { try { drawHome(); } catch (e) {} }, 0); try { LOG.f('écran ' + id + (G ? ' (partie ' + G.phase + ')' : '')); } catch (e) {} if (id === 'home' && window.TPsetTheme && (document.documentElement.dataset.theme || 'neon') !== (function () { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } })()) window.TPsetTheme(function () { try { return localStorage.getItem('tp_theme') || 'neon'; } catch (e) { return 'neon'; } }(), true); document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('hidden', s.id !== id)); if (window.TPMusic) TPMusic.set(id === 'table' ? 'game' : 'menu', (id === 'table' && room && room.adv && room.adv.music) || curTheme()); }
 
   /* ---------- Profil ---------- */
   function drawChip() {
@@ -399,7 +400,7 @@
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) { stopGame(); show(b.dataset.go); } });
   let quitT = 0;
   /* v55 : bouton Quitter toujours au-dessus de tout (même pendant l'écran trio et les grosses animations) */
-  const quitTap = () => { const qs = [$('#btn-quit'), $('#qg')].filter(Boolean); if (qs[0].classList.contains('arm') || PS('confirmQuit') === false) { clearTimeout(quitT); qs.forEach((q) => { q.classList.remove('arm'); q.textContent = '✕'; }); try { if (G && G.phase !== 'over' && G.phase !== 'idle' && window.TPTr) TPTr.add('quits'); } catch (e) {} stopGame(); show('home'); return; } qs.forEach((q) => { q.classList.add('arm'); q.textContent = 'Quitter ?'; }); clearTimeout(quitT); quitT = setTimeout(() => { qs.forEach((q) => { q.classList.remove('arm'); q.textContent = '✕'; }); }, 3000); };
+  const quitTap = () => { const qs = [$('#btn-quit'), $('#qg')].filter(Boolean); if (qs[0].classList.contains('arm') || PS('confirmQuit') === false) { clearTimeout(quitT); qs.forEach((q) => { q.classList.remove('arm'); q.textContent = '✕'; }); try { if (G && G.phase !== 'over' && G.phase !== 'idle' && window.TPTr) TPTr.add('quits'); } catch (e) {} const ad = role === 'local' && room && room.adv; stopGame(); if (ad) { room = null; ad.quit(); } else show('home'); return; } qs.forEach((q) => { q.classList.add('arm'); q.textContent = 'Quitter ?'; }); clearTimeout(quitT); quitT = setTimeout(() => { qs.forEach((q) => { q.classList.remove('arm'); q.textContent = '✕'; }); }, 3000); };
   $('#btn-quit').onclick = quitTap;
   { const g = document.createElement('button'); g.id = 'qg'; g.type = 'button'; g.className = 'quit qg hidden'; g.textContent = '✕'; g.setAttribute('aria-label', 'Quitter'); g.addEventListener('click', quitTap); document.body.appendChild(g);
     setInterval(() => { try { const t = $('#table'), on = !!document.getElementById('lineup') || (!!t && !t.classList.contains('hidden') && $('#end').classList.contains('hidden')); g.classList.toggle('hidden', !on); } catch (e) {} }, 80); }
@@ -511,20 +512,20 @@
     $('#chatbtn').classList.remove('hidden'); $('#chatlog').innerHTML = ''; $('#chatin').classList.add('hidden');
   }
   const H = {
-    turn() { sel = null; render(); botStep(); startClock(); try { const mx = G ? Math.max.apply(null, G.players.map((x) => (G.teams ? G.players.filter((y) => y.team === x.team).reduce((a, y) => a + (y.trios || []).length, 0) : (x.trios || []).length))) : 0; if (window.TPMusic && TPMusic.heat) TPMusic.heat(mx >= 2 ? 1.14 : 1); } catch (e) {} if (G && G.current().id === 'me') { vib(40, 'turn'); if (window.TPMusic) TPMusic.sfx('turn'); } },
+    turn() { sel = null; if (room && room.adv && G && !room.adv.turn(G)) return; render(); botStep(); startClock(); try { const mx = G ? Math.max.apply(null, G.players.map((x) => (G.teams ? G.players.filter((y) => y.team === x.team).reduce((a, y) => a + (y.trios || []).length, 0) : (x.trios || []).length))) : 0; if (window.TPMusic && TPMusic.heat) TPMusic.heat(mx >= 2 ? 1.14 : 1); } catch (e) {} if (G && G.current().id === 'me') { vib(40, 'turn'); if (window.TPMusic) TPMusic.sfx('turn'); } },
     reveal() { try { if (G && window.TPEnd) TPEnd.flip(G.current().id); if (G && G.current().id === 'me') { gFlips++; window.TPTr && TPTr.quiet('flips'); } } catch (e) {} const r = G && G.revealed; const n = r ? r.length : 0; if (window.TPMusic) TPMusic.sfx(n >= 2 && r[n - 1].card.num === r[n - 2].card.num ? 'match' : 'flip'); render(); },
-    mismatch() { try { if (G && window.TPEnd) TPEnd.miss(G.current().id); if (G && G.current().id === 'me') { vib([30, 50, 30], 'miss'); gMiss++; window.TPTr && TPTr.quiet('misses'); } } catch (e) {} sel = null; stopClock(); oops(); if (window.TPMusic) TPMusic.sfx('miss'); render(); },
+    mismatch() { if (room && room.adv && G) room.adv.miss(G.current().id); try { if (G && window.TPEnd) TPEnd.miss(G.current().id); if (G && G.current().id === 'me') { vib([30, 50, 30], 'miss'); gMiss++; window.TPTr && TPTr.quiet('misses'); } } catch (e) {} sel = null; stopClock(); oops(); if (window.TPMusic) TPMusic.sfx('miss'); render(); },
     flipback() { render(); },
     show() { if (window.TPMusic) TPMusic.sfx('match'); render(); },
     trio(d) {
       sel = null; stopClock(); render();
       if (window.TPMusic) TPMusic.sfx('stage');
       const who = d.pid === 'me' ? 'Tu' : d.name;
-      vib([80, 40, 160, 40, 80], 'trio'); noteTrio(d); try { window.TPTeam && TPTeam.trio(d, G); } catch (e) { LOG.f('équipe ' + e.message); }
+      vib([80, 40, 160, 40, 80], 'trio'); if (room && room.adv) room.adv.trio(d, G); else noteTrio(d); try { window.TPTeam && TPTeam.trio(d, G); } catch (e) { LOG.f('équipe ' + e.message); }
       LOG.f('trio ' + d.num + ' par ' + who);
       trioStage(d, who, () => { confetti(); window.playTrio(d.num, esc(who), () => { if (role !== 'guest' && G) G.resume(); }, d.count); });
     },
-    win(p) { if (role !== 'guest' && room && room.tour && G) { p.tour = TPTour.record(room.tour, G.teams && G.teamWin != null ? 'T' + G.teamWin : p.id, G); room.lastTour = p.tour; } stopClock(); vib([120, 60, 120, 60, 260], 'win'); addStats(p); const fresh = recordGame(p); if (window.TPMusic) TPMusic.sfx('win'); endScreen(p, fresh); }
+    win(p) { if (room && room.adv) { stopClock(); vib([120, 60, 120, 60, 260], 'win'); if (window.TPMusic) TPMusic.sfx('win'); room.adv.end(p, G); return; } if (role !== 'guest' && room && room.tour && G) { p.tour = TPTour.record(room.tour, G.teams && G.teamWin != null ? 'T' + G.teamWin : p.id, G); room.lastTour = p.tour; } stopClock(); vib([120, 60, 120, 60, 260], 'win'); addStats(p); const fresh = recordGame(p); if (window.TPMusic) TPMusic.sfx('win'); endScreen(p, fresh); }
   };
   const backId = (vid, id) => (id === 'me' ? vid : id === 'host' ? 'me' : id);
 
@@ -539,12 +540,15 @@
   }
 
   function saveHost() {
+    if (room && room.adv) return;
     if (role === 'local' || role === 'host') { if (!G || G.phase === 'over' || G.winner) { ssSet('tp_host', null); return; } ssSet('tp_host', { role, code: room && room.code, players: room.players.map((p) => ({ id: p.id, tok: p.tok, name: p.name, avatar: p.avatar, bot: p.bot, lvl: p.lvl, fr: p.fr, ti: p.ti, st: p.st })), turn: room.turn, tour: room.tour, mode: room.mode, animals: room.animals, game: G.serialize(), guestN, ts: Date.now() }); }
   }
   function wireGame(g, my) {
     const on = (ev, fn, adapt) => g.on(ev, (d) => { if (G !== g || gen !== my) return; const dd = adapt ? adapt(d) : d; fn(dd); sendAll(ev, dd); saveHost(); });
     on('turn', H.turn); on('reveal', H.reveal); on('mismatch', H.mismatch); on('flipback', H.flipback); on('show', H.show, (d) => ({ pid: d.pid }));
     on('trio', H.trio, (d) => ({ pid: d.pid, num: d.num, name: g.player(d.pid).name, count: g.player(d.pid).trios.length, parts: d.parts }));
+    g.on('choose', (p) => { if (G === g && gen === my && room && room.adv) room.adv.choose(g, p); });
+    g.on('turn', () => { if (G === g && room && room.adv && room.adv.chosen) room.adv.chosen(); });
     on('win', H.win, (p) => ({ id: p.id, name: p.name, trios: p.trios, avatar: p.avatar }));
     g.on('reveal', (d) => remember(d));
   }
@@ -578,10 +582,10 @@
   function startGame(skipIntro) {
     stopGame(true); window.TPTeam && TPTeam.reset(); try { window.TPMusic && TPMusic.heat && TPMusic.heat(1); } catch (e) {} gameT0 = Date.now(); window.TPEnd && TPEnd.reset(); gFlips = 0; gMiss = 0; gLast = null; gBehind = false; gEx = {};
     role = room.online ? 'host' : 'local';
-    setTheme(role === 'local' ? localTable(room.tbKey || 'bots') : (room.theme || curTheme()), true);
+    setTheme(room.adv ? room.adv.theme : role === 'local' ? localTable(room.tbKey || 'bots') : (room.theme || curTheme()), true);
     if (room.mode === 'teams' && teamsOk()) { const T = room.players.length / 2, ord = []; for (let k = 0; k < 2; k++) for (let t = 0; t < T; t++) ord.push(room.players.filter((p) => p.team === t)[k]); room.players = ord; }
     const turn = role === 'local' ? PS('turn') : room.turn;
-    const g = new window.Game(room.players, { trioMs: 1500, teams: room.mode === 'teams' && teamsOk(), turnMs: (turn === undefined ? 30 : turn) * 1000 });
+    const g = new window.Game(room.players, Object.assign({ trioMs: 1500, teams: room.mode === 'teams' && teamsOk(), turnMs: (turn === undefined ? 30 : turn) * 1000 }, room.adv ? Object.assign({}, room.adv.opts, { teams: room.adv.teams }) : {}));
     G = g;
     window.TPTeam && TPTeam.setAnimals(room.animals);
     const my = gen;
@@ -808,7 +812,7 @@
     }).join('');
     /* v57 : celui qui fait le trio est affiché en très grand */
     const mineT = d.pid === 'me', gp = G && G.player && G.player(d.pid), avn = mineT ? profile.av : ((gp && gp.avatar) || 1);
-    st.innerHTML = '<div class="sg-who' + (mineT ? ' mine' : '') + '">' + av(avn, 'playing' + frc(mineT ? myFr() : gp && gp.fr)) + '<b class="sg-name">' + wn(mineT ? profile.name : who, mineT ? myFr() : gp && gp.fr) + '</b></div><div class="sg-t">' + (mineT ? 'Tu fais' : 'fait') + ' un trio de ' + d.num + ' !</div><div class="sg-r">' + cards + '</div>';
+    st.innerHTML = '<div class="sg-who' + (mineT ? ' mine' : '') + '">' + av(avn, 'playing' + frc(mineT ? myFr() : gp && gp.fr)) + '<b class="sg-name">' + wn(mineT ? myName() : who, mineT ? myFr() : gp && gp.fr) + '</b></div><div class="sg-t">' + (mineT ? 'Tu fais' : 'fait') + ' un trio de ' + d.num + ' !</div><div class="sg-r">' + cards + '</div>';
     st.classList.remove('hidden'); st.classList.add('on');
     clearTimeout(stageT); stageT = setTimeout(() => { st.classList.remove('on'); st.classList.add('hidden'); st.innerHTML = ''; then(); }, 2900);
   }
@@ -843,6 +847,7 @@
     const up = o.up || G.faceUp(card.id), wasUp = e.classList.contains('up');
     if (up !== wasUp && e.parentNode === layer && !dealing && !o.mine) { e.classList.remove('back-d'); if (!up) e.classList.add('back-d'); e.classList.add('flipping'); clearTimeout(e.__ft); e.__ft = setTimeout(() => e.classList.remove('flipping', 'back-d'), 850); }
     e.classList.toggle('up', up);
+    e.classList.toggle('ash', G.ash === card.id);
     e.classList.toggle('shown', G.faceUp(card.id));
     e.classList.toggle('pick', pickMap.has(card.id) && !o.opp && !o.pan); e.classList.toggle('inpan', !!o.pan);
     const lift = G.faceUp(card.id);
@@ -877,7 +882,7 @@
         const step = L > 1 ? Math.min(ow * .52, (pw - 14 - ow) / (L - 1)) : 0, x0 = cx - (ow + step * (L - 1)) / 2, fy = top + AS + 8;
         if (!sel || sel === p.id) p.hand.forEach((c, k) => { if (sel === p.id) return; put(c, cl, x0 + k * step, fy, ow, { alive, z: 2 + k, opp: true }); });
         html += '<div class="seat' + (G.teams ? ' tm' : '') + (act ? ' active' : '') + (tap ? ' tappable' : '') + (sel && sel !== p.id ? ' dim' : '') + '" data-pid="' + p.id + '" style="' + (G.teams && TM[p.team] ? '--tc:' + TM[p.team].c + ';' : '') + 'left:' + cx + 'px;top:' + top + 'px;width:' + pw + 'px;animation-delay:' + (oi * 0.18) + 's">' +
-          '<div class="sh" style="--as:' + AS + 'px">' + av(p.avatar, (act && G.phase === 'play' ? 'playing' : '') + frc(p.fr)) + '<div class="sn"><span>' + (G.teams && TM[p.team] ? TM[p.team].e + ' ' : '') + wn(p.name.split(' ').pop(), p.fr) + '</span><em>' + L + ' carte' + (L > 1 ? 's' : '') + '</em>' + pips(p.trios.length) + '</div></div>' + (tap ? '<b class="tapme">👆 Touche</b>' : '') + '</div>';
+          '<div class="sh" style="--as:' + AS + 'px">' + av(p.avatar, (act && G.phase === 'play' ? 'playing' : '') + frc(p.fr)) + '<div class="sn"><span>' + (G.teams && TM[p.team] ? TM[p.team].e + ' ' : '') + wn(room && room.adv ? p.name : p.name.split(' ').pop(), p.fr) + '</span><em>' + L + ' carte' + (L > 1 ? 's' : '') + '</em>' + pips(p.trios.length) + '</div></div>' + (tap ? '<b class="tapme">👆 Touche</b>' : '') + '</div>';
       }
     });
     // panneau du joueur choisi : son tas de cartes + boutons « la plus basse / la plus haute »
@@ -889,11 +894,11 @@
       let xx = 8 + (pwid - 16 - (ow2 + p.hand.reduce((s, c, k) => s + (k < L - 1 ? (G.faceUp(c.id) ? ow2 * 1.08 : step2) : 0), 0))) / 2 + 8;
       p.hand.forEach((c, k) => { put(c, cl, xx, 4 + 70 - 4, ow2, { alive, z: 40 + k, pan: true }); xx += G.faceUp(c.id) ? ow2 * 1.08 : step2; });
       const chips = G.revealed.map((r) => '<i class="rv" data-num="' + r.card.num + '" style="--a:' + CH[r.card.num - 1].a + ';--b:' + CH[r.card.num - 1].b + '">' + r.card.num + '</i>').join('');
-      html += '<div class="pnl" style="left:8px;top:4px;width:' + pwid + 'px;height:' + PH + 'px"><div class="ph">' + av(p.avatar, 'playing') + '<div class="sn"><span>' + wn(p.name.split(' ').pop(), p.fr) + '</span><em>' + L + ' carte' + (L > 1 ? 's' : '') + ' · ' + pips(p.trios.length) + '</em></div>' + (chips ? '<div class="rvs"><small>Retournées</small>' + chips + '</div>' : '') + '<button class="px" type="button">✕</button></div>' +
+      html += '<div class="pnl" style="left:8px;top:4px;width:' + pwid + 'px;height:' + PH + 'px"><div class="ph">' + av(p.avatar, 'playing') + '<div class="sn"><span>' + wn(room && room.adv ? p.name : p.name.split(' ').pop(), p.fr) + '</span><em>' + L + ' carte' + (L > 1 ? 's' : '') + ' · ' + pips(p.trios.length) + '</em></div>' + (chips ? '<div class="rvs"><small>Retournées</small>' + chips + '</div>' : '') + '<button class="px" type="button">✕</button></div>' +
         '<div class="pb"><button class="pbtn" type="button" data-pos="lo"' + (can(sel, 'lo') ? '' : ' disabled') + '>◀ La plus basse</button><button class="pbtn" type="button" data-pos="hi"' + (can(sel, 'hi') ? '' : ' disabled') + '>La plus haute ▶</button></div></div>';
     }
     // centre : cartes posées sur la table, bien au milieu de la zone libre
-    const total = G.center.length, cols = Math.max(1, Math.ceil(total / 2)), rowsC = total > cols ? 2 : 1;
+    const total = G.center.length, traces = !!(G.opts && G.opts.deal === 0) || !!(room && room.adv && room.adv.opts.deal === 0), cols = traces ? 6 : Math.max(1, Math.ceil(total / 2)), rowsC = traces ? Math.max(1, Math.ceil(total / cols)) : total > cols ? 2 : 1;
     const zTop = 6 + zoneH + 14, zH = fh - zTop - 12, LAB = 30;
     const cw = Math.max(G.teams && fh < 460 ? 26 : 34, Math.min(fw * 0.84 / cols - 6, (zH - LAB) / rowsC / 1.4 - 8, 62)), ch = cw * 1.4;
     const gx = cols * (cw + 6) - 6, gy = rowsC * (ch + 6) - 6, x0c = fw / 2 - gx / 2, y0c = zTop + LAB + Math.max(0, (zH - LAB - gy) / 2);
@@ -920,8 +925,9 @@
     const hud = $('#hud');
     hud.classList.toggle('mine', mine && G.phase === 'play');
     hud.textContent = G.phase === 'play' ? (mine ? 'À toi ! Carte ' + (G.revealed.length + 1) + ' / 3' : cur.name + ' joue… (' + G.revealed.length + '/3)') : '';
+    if (room && room.adv && hud.textContent && room.adv.goal()) hud.textContent += ' · ' + room.adv.goal();
     $('#meinfo').classList.toggle('active', mine);
-    const mh = av(profile.av, 'bk' + (mine && G.phase === 'play' ? ' playing' : '') + frc(myFr())) + '<span>' + (G.teams && TM[me.team] ? TM[me.team].e + ' ' : '') + wn(profile.name, myFr()) + ' · ' + me.hand.length + ' cartes ' + pips(me.trios.length) + '' + '</span>';
+    const mh = av(profile.av, 'bk' + (mine && G.phase === 'play' ? ' playing' : '') + frc(myFr())) + '<span>' + (G.teams && TM[me.team] ? TM[me.team].e + ' ' : '') + wn(myName(), myFr()) + ' · ' + me.hand.length + ' cartes ' + pips(me.trios.length) + '' + '</span>';
     if ($('#meinfo').dataset.h !== mh) { $('#meinfo').innerHTML = mh; $('#meinfo').dataset.h = mh; }
   }
 
@@ -945,7 +951,7 @@
 
   /* Bots : 3 niveaux. Mémoire des cartes vues (facile = oublie beaucoup, difficile = n'oublie rien). */
   const botMem = new Map();
-  const REMEMBER = { easy: .3, medium: .72, hard: 1, expert: 1 }, DELAY = { easy: 1400, medium: 1100, hard: 800, expert: 750 };
+  const REMEMBER = { novice: .1, easy: .3, medium: .72, hard: 1, expert: 1 }, DELAY = { novice: 1500, easy: 1400, medium: 1100, hard: 800, expert: 750 };
   const lvOf = (id) => { const rp = room && room.players.find((x) => x.id === id); return (rp && rp.lvl) || 'medium'; };
   function remember(d) {
     if (!G || !d || !d.card) return;
@@ -957,20 +963,26 @@
     const own = new Map(p.hand.map((c) => [c.id, c.num]));
     const numOf = (m) => { const c = g.cardAt(m); if (!c) return undefined; return own.has(c.id) ? c.num : mem.get(c.id); };
     const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+    const weak = lv === 'easy' || lv === 'novice';
+    /* variantes de l'Aventure : valeurs à rechercher ou à éviter */
+    const O = g.opts, bad = (m) => O.poison != null && numOf(m) === O.poison;
+    const want = (n) => (O.line ? (g.owner[O.line.indexOf(n)] ? 0 : .5) : O.stairs ? ((p.floors || []).includes(Math.ceil(n / 4)) ? 0 : 3) : O.suite ? (g.camp(p).some((x) => x.trios.some((t) => Math.abs(t - n) === 1)) ? 1.5 : 0) : O.goal ? (O.goal.includes(n) ? 1.5 : 0) : 0);
     if (!g.revealed.length) {
-      if (lv === 'easy') return rnd(mv);
+      if (weak) { const ok = O.poison != null && Math.random() < .7 ? mv.filter((m) => !bad(m)) : mv; return rnd(ok.length ? ok : mv); }
       const cnt = {}; const ids = new Set(); own.forEach((n, id) => { ids.add(id); cnt[n] = (cnt[n] || 0) + 1; }); mem.forEach((n, id) => { if (!ids.has(id)) cnt[n] = (cnt[n] || 0) + 1; });
       let best = null, bc = 0;
-      mv.forEach((m) => { const n = numOf(m); if (n !== undefined && (cnt[n] || 0) > bc) { bc = cnt[n]; best = m; } });
+      let bw = 0;
+      mv.forEach((m) => { const n = numOf(m); if (n === undefined || n === O.poison) return; const w = (cnt[n] || 0) + (O.line || O.stairs || O.suite ? want(n) : 0); if (w > bw) { bw = w; bc = cnt[n] || 0; best = m; } });
       if (best && bc >= 2) return best;
       const unk = mv.filter((m) => numOf(m) === undefined);
       return rnd(unk.length ? unk : mv);
     }
     const t = g.revealed[g.revealed.length - 1].card.num;
-    const hit = mv.filter((m) => numOf(m) === t);
-    if (hit.length && (lv !== 'easy' || Math.random() < .6)) return rnd(hit);
-    if (lv === 'easy') return rnd(mv);
+    const hit = t === O.poison && !weak ? [] : mv.filter((m) => numOf(m) === t);
+    if (hit.length && (!weak || Math.random() < (lv === 'novice' ? .45 : .6))) return rnd(hit);
+    if (weak) return rnd(mv);
     const unk = mv.filter((m) => numOf(m) === undefined);
+    if (t === O.poison) { const no = mv.filter((m) => numOf(m) !== t); if (no.length) return rnd(no); }
     return rnd(unk.length ? unk : mv);
   }
   function botStep() {
@@ -1058,6 +1070,15 @@
     if (profile) setTimeout(() => joinOnline(q), 400); else pendingJoin = q;
   }
   if (!profile) { /* profil demandé à l'ouverture */ }
+  window.TPApp = {
+    ready() { if (!profile) { openProfile(); return false; } return true; },
+    show, theme(t) { setTheme(t, true); }, av: (n) => av(n), myAv: () => av(profile.av, frc(myFr())), myAvNum: () => profile.av, avWith: (cls) => av(profile.av, cls),
+    card(n, w) { const c = CH[n - 1]; return '<div class="card up" style="--w:' + w + 'px"><div class="inner"><div class="face cback"><i></i></div><div class="face front" style="--a:' + c.a + ';--b:' + c.b + '">' + window.artSvg(n) + '<b class="num">' + n + '</b><em translate="no">' + c.name + '</em></div></div></div>'; },
+    back: (w) => '<div class="card" style="--w:' + w + 'px"><div class="inner"><div class="face cback"><i></i></div><div class="face front"></div></div></div>',
+    go() { if (G && G.phase === 'play') { render(); botStep(); } },
+    start(cfg) { stopGame(); room = { code: '', online: false, players: cfg.players, adv: cfg, mode: cfg.teams ? 'teams' : 'classic' }; startGame(true); },
+    stop() { if (G) { G.disarm(); G.phase = 'over'; } stopGame(); room = null; }
+  };
   window.TP = { get room() { return room; }, get G() { return G; }, get net() { return net; }, render };
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

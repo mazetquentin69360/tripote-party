@@ -301,6 +301,8 @@
   const owns = (n) => !!S.own && Object.prototype.hasOwnProperty.call(S.own, okey(n));
   function buy(n, price) { if (owns(n)) return true; if (!(price > 0) || tokens() < price) return false; S.own[okey(n)] = price; commit(); return true; }
   function grant(n) { if (!owns(n)) { S.own['c' + n] = 0; save(); } }
+  /* Aventure : un objet offert (aura, cadre, danse, compagnon), rangé sous son identifiant */
+  function give(id) { if (!owns(id)) { S.own[id] = 0; save(); } }
   /* v70 : un jour par semaine, au hasard mais le même pour tout le monde : jetons gagnés × 1,5 (arrondi en dessous) */
   const boosted = (d) => { const x = d || new Date(); return hash('boost:' + weekKey(x)) % 7 === (x.getDay() + 6) % 7; };
   const gain = (n) => (boosted() ? Math.floor(n * 1.5) : n);
@@ -488,5 +490,5 @@
   }
   /* rétro-attribution silencieuse au chargement */
   { if (!S.lvSeen) S.lvSeen = 0; const f = evalAll(); if (f.length) { save(); if (f.length) setTimeout(() => banner(f), 2500); } }
-  window.TPTr = { lastGain: () => lastG, gains, gainsBox, bonus(n) { n = gain(n); S.tk += n; save(); return n; }, gain, boosted, save, commit: () => commit(), say(m) { q.push(m); next(); }, tokens, earned, bought: () => bought(S), owns, buy, grant, team, TK, game, add, flag, quiet, trio, render, summary, list: LIST, tiers: TIERS, get: () => S, won: () => W, byId, THN, level, levelOf, TITLES, XTITLES, titles, challenges, secret, showcase, defaults: () => JSON.parse(JSON.stringify(DEF())) };
+  window.TPTr = { lastGain: () => lastG, gains, gainsBox, bonus(n) { n = gain(n); S.tk += n; save(); return n; }, reward(tk, xp) { S.tk += tk; S.bonusXp = (S.bonusXp || 0) + xp; commit(); return { tk, xp }; }, gain, boosted, save, commit: () => commit(), say(m) { q.push(m); next(); }, tokens, earned, bought: () => bought(S), owns, buy, grant, give, team, TK, game, add, flag, quiet, trio, render, summary, list: LIST, tiers: TIERS, get: () => S, won: () => W, byId, THN, level, levelOf, TITLES, XTITLES, titles, challenges, secret, showcase, defaults: () => JSON.parse(JSON.stringify(DEF())) };
 })();

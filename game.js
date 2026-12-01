@@ -37,15 +37,15 @@
 
     start() {
       const n = this.players.length;
-      const deck = [];
+      const deck = [], top = this.opts.values || 12;
       let id = 0;
-      for (let num = 1; num <= 12; num++) for (let k = 0; k < 3; k++) deck.push({ id: 'c' + (id++), num });
-      const per = DEAL[n];
+      for (let num = 1; num <= top; num++) for (let k = 0; k < 3; k++) deck.push({ id: 'c' + (id++), num });
+      const per = this.opts.deal === 0 ? 0 : DEAL[n];
       /* Jamais 3 cartes identiques dans la même main : on remélange jusqu'à ce que ce soit bon. */
       /* Paires rares : au plus 1 paire par main, et peu de paires en tout (parfois un peu plus, pour que ce reste possible). */
       const maxPairs = Math.floor(n / 3) + (Math.random() < .3 ? 1 : 0);
       let best = null, bestScore = 1e9;
-      for (let tries = 0; tries < 3000; tries++) {
+      for (let tries = 0; per && tries < 3000; tries++) {
         shuffle(deck);
         let ok = true, pairs = 0;
         for (let i = 0; i < n && ok; i++) { const c = {}; let hp = 0; for (const k of deck.slice(i * per, (i + 1) * per)) { c[k.num] = (c[k.num] || 0) + 1; if (c[k.num] > 2) { ok = false; break; } if (c[k.num] === 2) hp++; } if (hp > 1) pairs += 5; pairs += hp; }
@@ -57,12 +57,17 @@
       if (best) { deck.length = 0; best.forEach((x) => deck.push(x)); }
       this.players.forEach((p) => {
         p.hand = deck.splice(0, per).sort((a, b) => a.num - b.num || a.id.localeCompare(b.id));
-        p.trios = [];
+        p.trios = []; p.bank = 0; p.pot = 0; p.potN = 0;
       });
+      this.nb = 0;
+      this.owner = [];
+      this.players.forEach((p) => { p.step = 0; p.floors = []; });
       this.center = deck.slice();
+      /* Aventure : une carte du milieu cendrée se retourne plus vite */
+      this.ash = this.opts.ashMs && this.center.length ? this.center[Math.floor(Math.random() * this.center.length)].id : null;
       this.revealed = [];
       this.locked.clear();
-      this.turn = Math.floor(Math.random() * n);
+      this.turn = this.opts.first != null ? this.opts.first : Math.floor(Math.random() * n);
       this.phase = 'play';
       this.winner = null; this.teamWin = null;
       this.emit('start');
@@ -75,6 +80,7 @@
       this.disarm();
       if (!this.opts.turnMs) return;
       this.tl = setTimeout(() => {
+        if (this.phase === 'choose') { this.choose(false); return; }
         if (this.phase !== 'play') return;
         this.emit('timeout', this.current());
         if (this.revealed.length) this.mismatch(); else this.nextTurn();
@@ -152,11 +158,12 @@
     mismatch() {
       this.disarm();
       this.phase = 'resolving';
+      if (this.opts.stop) { const c = this.current(); c.pot = 0; c.potN = 0; }
       const shown = this.revealed.slice();
       this.revealed = [];
       shown.forEach((r) => {
         this.locked.add(r.card.id);
-        const ms = r.src.type === 'center' ? this.opts.centerMs : this.opts.handMs;
+        const ms = r.card.id === this.ash ? this.opts.ashMs : r.src.type === 'center' ? this.opts.centerMs : this.opts.handMs;
         setTimeout(() => { this.locked.delete(r.card.id); this.emit('flipback', r.card.id); }, ms);
       });
       this.emit('mismatch', shown);
@@ -186,8 +193,17 @@
       this.revealed = [];
       p.trios.push(num);
       this.phase = 'fx';
-      if (this.teams) { const tot = this.players.filter((x) => x.team === p.team).reduce((s, x) => s + x.trios.length, 0); if (num === 7 || tot >= 3) { this.winner = p.id; this.teamWin = p.team; } }
-      else if (num === 7 || p.trios.length >= 3) this.winner = p.id;
+      /* Aventure : le trio empoisonné ne compte pas et fait perdre le trio précédent */
+      if (this.opts.poison === num) { p.trios.pop(); if (p.trios.length) p.trios.pop(); this.emit('poison', p); }
+      else if (this.opts.line) { const at = this.opts.line.indexOf(num); if (at >= 0) this.owner[at] = this.side(p); if (this.aligned(this.side(p))) { this.winner = p.id; if (this.teams) this.teamWin = p.team; } }
+      else if (this.opts.stairs) { const camp = this.camp(p), floors = new Set([].concat(...camp.map((x) => x.trios)).map((t) => Math.ceil(t / 4))); camp.forEach((x) => { x.step = floors.size; x.floors = [...floors]; }); if (floors.size >= 3) { this.winner = p.id; if (this.teams) this.teamWin = p.team; } }
+      else if (this.opts.suite) { const all = [].concat(...this.camp(p).map((x) => x.trios)); if (all.some((t) => Math.abs(t - num) === 1)) { this.winner = p.id; if (this.teams) this.teamWin = p.team; } }
+      /* Aventure, La Chasse : l'avis de recherche vaut 3 points, les autres trios 1 */
+      else if (this.opts.chasse) { const hit = num === this.wanted(num); p.pts = (p.pts || 0) + (hit ? 3 : 1); if (hit) this.emit('bounty', p); if (this.pts(p) >= this.opts.chasse.points) { this.winner = p.id; if (this.teams) this.teamWin = p.team; } }
+      else if (this.teams) { const tot = this.players.filter((x) => x.team === p.team).reduce((s, x) => s + x.trios.length, 0); if (num === 7 || tot >= (this.opts.winTrios || 3)) { this.winner = p.id; this.teamWin = p.team; } }
+      else if (this.opts.stop) { p.pot = (p.pot || 0) + num; p.potN = (p.potN || 0) + 1; if ((p.bank || 0) + p.pot >= this.opts.stop) { this.bank(p); this.winner = p.id; } }
+      else if (this.opts.goal) { if (this.opts.goal.includes(num) || p.trios.length >= this.opts.goalOr) this.winner = p.id; }
+      else if (num === 7 || p.trios.length >= (this.opts.winTrios || 3)) this.winner = p.id;
       this.emit('trio', { pid: p.id, num, cards: same.map((r) => r.card).concat(own), parts: same.map((r) => ({ num: r.card.num, from: r.src.type === 'center' ? 'center' : 'hand', pid: r.src.pid, side: r.src.type === 'hand' ? r.src.pos : undefined })).concat(own.map((c) => ({ num: c.num, from: 'own', pid: p.id }))) });
     }
 
@@ -195,13 +211,55 @@
     resume() {
       if (this.phase !== 'fx') return;
       if (this.winner) { this.phase = 'over'; this.emit('win', this.player(this.winner)); return; }
+      /* Quitte ou Cendre : après un trio, le joueur choisit de sécuriser ou de continuer */
+      if (this.opts.stop && !this.empty()) { this.phase = 'choose'; this.arm(); this.emit('choose', this.current()); return; }
       this.nextTurn();
+    }
+    /* Aventure, L'Alignement : grille de 4 colonnes sur 3 lignes, il faut 3 cases du même camp à la suite */
+    side(p) { return this.teams ? 't' + p.team : p.id; }
+    camp(p) { return this.teams ? this.players.filter((x) => x.team === p.team) : [p]; }
+    aligned(s) {
+      const o = this.owner, at = (x, y) => x >= 0 && x < 4 && y >= 0 && y < 3 && o[y * 4 + x] === s;
+      for (let y = 0; y < 3; y++) for (let x = 0; x < 4; x++) if ([[1, 0], [0, 1], [1, 1], [-1, 1]].some((d) => [0, 1, 2].every((k) => at(x + d[0] * k, y + d[1] * k)))) return true;
+      return false;
+    }
+    /* La Chasse : en équipe, les points du camp s'additionnent */
+    pts(p) { return this.camp(p).reduce((s, x) => s + (x.pts || 0), 0); }
+    /* première valeur de l'avis de recherche encore libre (le trio en cours, « fresh », compte comme encore libre) */
+    wanted(fresh) { const taken = new Set([].concat(...this.players.map((x) => x.trios))); if (fresh != null) taken.delete(fresh); const v = this.opts.chasse.wanted.find((x) => !taken.has(x)); return v == null ? null : v; }
+    /* score au bout du temps pour les variantes de l'Aventure */
+    score(p) { return this.opts.chasse ? this.pts(p) * 10 + p.trios.length : this.opts.line ? this.owner.filter((x) => x === this.side(p)).length * 10 + p.trios.length : this.opts.stairs ? p.step * 10 + p.trios.length : p.trios.length; }
+    empty() { return !this.center.some(Boolean) && !this.players.some((p) => p.hand.length); }
+    bank(p) { this.banked = { pid: p.id, n: p.potN || 0, pts: p.pot || 0 }; p.bank = (p.bank || 0) + (p.pot || 0); p.pot = 0; p.potN = 0; this.emit('bank', this.banked); }
+    choose(more) {
+      if (this.phase !== 'choose') return false;
+      this.disarm();
+      if (more) { this.phase = 'play'; this.revealed = []; this.again = true; this.arm(); this.emit('turn', this.current()); this.again = false; return true; }
+      const p = this.current(); this.bank(p); this.phase = 'play'; this.nextTurn(); return true;
     }
 
     nextTurn() {
       if (this.phase === 'over') return;
+      if (this.opts.stop) {
+        /* temps écoulé sans raté : les points en jeu sont perdus. Fin si plus de cartes, ou après 60 tours */
+        const c = this.current(); c.pot = 0; c.potN = 0; this.nb = (this.nb || 0) + 1;
+        if (this.empty() || this.nb >= 60) { const w = this.players.slice().sort((a, b) => (b.bank || 0) - (a.bank || 0))[0]; this.winner = w.id; this.phase = 'over'; this.disarm(); this.emit('win', w); return; }
+      }
+      if (this.opts.line || this.opts.stairs || this.opts.suite || this.opts.chasse) {
+        /* plus de cartes ou trop de tours : le meilleur score gagne (à égalité, l'avantage va à l'adversaire du premier joueur) */
+        this.nb = (this.nb || 0) + 1;
+        if (this.empty() || this.nb >= (this.opts.limit || 75)) { const w = this.players.slice().reverse().sort((a, b) => this.score(b) - this.score(a))[0]; this.winner = w.id; if (this.teams) this.teamWin = w.team; this.phase = 'over'; this.disarm(); this.emit('win', w); return; }
+      }
       this.turn = (this.turn + 1) % this.players.length;
       this.revealed = [];
+      /* Aventure, Roi de la Colline : être seul en tête au début de son tour, plusieurs fois de suite, fait gagner */
+      if (this.opts.hill) {
+        const p = this.current(), mine = this.side(p), tot = {};
+        this.players.forEach((x) => { const k = this.side(x); tot[k] = (tot[k] || 0) + x.trios.length; });
+        const alone = tot[mine] > 0 && Object.keys(tot).every((k) => k === String(mine) || tot[k] < tot[mine]);
+        this.camp(p).forEach((x) => { x.hill = alone ? (x.hill || 0) + (x === p ? 1 : 0) : 0; });
+        if (alone && p.hill >= this.opts.hill) { this.winner = p.id; if (this.teams) this.teamWin = p.team; this.phase = 'over'; this.disarm(); this.emit('win', p); return; }
+      }
       this.phase = 'play';
       this.arm();
       this.emit('turn', this.current());

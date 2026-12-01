@@ -348,7 +348,10 @@
     get dancing() { return { on: !!jg, loops: jn }; },
     heat(x) { const v = Math.max(.8, Math.min(1.3, x || 1)); if (v === heatK) return; heatK = v; retime(); },
     get tempoFactor() { return heatK; },
-    addSong() {}, preview, songs: () => Object.keys(SONG),
+    addSong() {}, preview,
+    /* Aventure : ajoute une composition (même format que SONG) sans toucher à celles du jeu */
+    compose(k, o, sig) { SONG[k] = S(o.bpm, o.key, o.sc, o); if (sig) SIG[k] = sig; },
+    get track() { return theme; }, songs: () => Object.keys(SONG),
     set(m, th) { const nt = th && SONG[th] ? th : theme; if (m === mode && nt === theme) return; mode = m; theme = nt; heatK = m === 'menu' ? 1 : heatK; if (ac) run(); },
     unlock() { if (!ensure()) return; if (ac.state === 'suspended') ac.resume(); if (!timer && mode !== 'off' && !muted && musOn) run(); },
     /* v57 : volumes séparés + musique coupée seule */

@@ -143,7 +143,9 @@
     for (let i = 0; i < 3; i++) E('fx-ring', '', box, { animationDelay: (.1 + i * .22) + 's' });
     for (let i = 0; i < K(34); i++) { const left = i % 2; E('fx-conf', '', box, { left: left ? '2%' : '98%', background: ['#e879f9', '#22d3ee', '#fde047', '#4ade80', '#f472b6', '#fff'][i % 6], '--x': (left ? 1 : -1) * rnd(10, 85) + 'vw', '--y': -rnd(35, 90) + 'vh', '--r': rnd(-900, 900) + 'deg', animationDelay: rnd(.05, .5) + 's' }); }
     if (!LITE) scenes[num](box, fx);
-    E('fx-badge', num === 7 ? '⭐ TRIO DE 7 = VICTOIRE ! ⭐' : '🏆 TRIO N°' + (count || 1) + ' / 3', fx);
+    /* variantes de l'Aventure : pas de « sur 3 » ni de victoire par le 7 */
+    const O = (window.TP && window.TP.G && window.TP.G.opts) || {};
+    E('fx-badge', O.poison === num ? '☠️ TRIO EMPOISONNÉ' : O.line || O.stairs || O.suite || O.stop || O.goal ? '🏆 TRIO !' : num === 7 ? '⭐ TRIO DE 7 = VICTOIRE ! ⭐' : '🏆 TRIO N°' + (count || 1) + ' / ' + (O.winTrios || 3), fx);
     const mq = (c.name.toUpperCase() + ' · ').repeat(9);
     for (let i = 0; i < (LITE ? 0 : 5); i++) E('fx-mq r' + (i % 2), mq, fx, { top: (4 + i * 20) + '%', animationDuration: (14 + i * 3) + 's' });
     E('fx-wipe a', '', fx); E('fx-wipe b', '', fx);

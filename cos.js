@@ -218,6 +218,59 @@
   FAMOUS.forEach(([n, fx, steps]) => { const k = 'p' + (DANCES.length + 1); add(DANCES, 'dance', 'dn', { mega: 0 }, [[n, M, 'mega ' + k, Array.from(fx.matchAll(/\p{Extended_Pictographic}️?⃣?|\d️⃣/gu), (m) => m[0]).slice(0, 2)]]); POSES.push([k, steps]); });
   DANCES.forEach((d) => { d.price = { elite: 400, ultra: 600, legendaire: 1100, mega: 3500 }[d.rar]; if (d.name === 'Six Seven') d.c = ['6️⃣', '7️⃣']; });
 
+  /* ═════════ v2.0 : butin du Mode Aventure. Objets offerts (jamais vendus), « étape|nom|… ». Ajoutés à la suite pour garder les numéros. ═════════ */
+  Object.assign(ART, {
+    camel: (a, b) => S('M30 74 V94 M42 78 V94 M64 78 V94 M76 74 V94', a, 6) + P('M24 76 Q22 56 38 58 Q46 36 56 56 Q66 40 72 58 Q86 58 82 76 Q54 88 24 76Z', a) + S('M28 64 Q16 54 20 36', a, 10) + E(18, 32, 13, 10, a) + E(10, 36, 7, 5, b) + eye(20, 28, 4.5) + S('M8 38 h8', '#1b1530', 1.8) + S('M82 66 Q92 70 90 80', a, 3),
+    cake: (a, b, w) => P('M20 58 H80 V92 Q50 100 20 92Z', a) + P('M20 58 Q50 46 80 58 Q76 70 68 62 Q60 74 52 63 Q44 74 36 62 Q28 70 20 58Z', b) + S('M50 50 V34', w, 5) + P('M50 18 Q60 30 50 34 Q40 30 50 18Z', '#fb923c') + eye(39, 78) + eye(61, 78) + S('M44 87 Q50 92 56 87', '#1b1530', 2.2),
+    knight: (a, b, w) => E(50, 82, 20, 14, a) + E(38, 94, 8, 5, b) + E(62, 94, 8, 5, b) + P('M24 50 Q24 16 50 16 Q76 16 76 50 V64 Q50 74 24 64Z', a) + P('M31 42 H69 V54 H31Z', '#1b1530') + eye(41, 48, 4) + eye(59, 48, 4) + S('M50 54 V68', b, 3) + P('M50 18 Q46 0 70 4 Q60 8 60 18Z', w) + S('M82 90 L94 54', b, 5),
+    cactus: (a, b, w) => P('M32 90 H68 L62 100 H38Z', w) + S('M28 62 Q16 62 18 42 M72 70 Q86 70 84 52', a, 11) + S('M50 86 V30', a, 28) + S('M44 36 v6 M58 44 v6 M42 76 v6 M60 76 v6', b, 2.5) + eye(43, 54) + eye(57, 54) + S('M45 66 Q50 70 55 66', '#1b1530', 2.2) + C2(50, 15, 6, '#f472b6')
+  });
+  const gifts = (list) => list.forEach((x) => { x.price = 0; });
+  const butin = (kind, row) => {
+    const [node, name, rar, ...r] = row.split('|');
+    if (kind === 'aura') add(AURAS, 'aura', 'au', { [rar]: 0 }, [[name, rar, r[0], [r[1], r[2]]]]);
+    else if (kind === 'frame') add(FRAMES, 'frame', 'f', { [rar]: 0 }, [[name, rar, r[0], PAL[r[1]] || r[1].split(','), r[2]]]);
+    else add(PETS, 'pet', 'pt', { [rar]: 0 }, [[name, rar, r[0], [r[1], r[2], r[3] || r[2]]]]);
+    const list = kind === 'aura' ? AURAS : kind === 'frame' ? FRAMES : PETS; list[list.length - 1].adv = node;
+  };
+  const choré = (node, name, rar, fx, frames) => { danceRows(rar, [[name, fx, frames]]); const d = DANCES[DANCES.length - 1]; d.adv = node; gifts([d]); };
+  /* chapitres 1 à 3 : des trucs vraiment nuls */
+  butin('frame', 't1|Sable mouillé|rare|plain|#c2a878,#a8895a,#8a6d45');
+  butin('pet', 'q1|Bouchon de Zébulon|rare|cork|#b98d5c|#7c5a38');
+  choré('boss', 'Crabe fatigué', 'rare', [], ['', 'translateX(-6%)', '', 'translateX(5%)', '', '']);
+  butin('aura', 'b2|Trois bulles molles|rare|meh9|#7dd3fc|#0369a1');
+  butin('pet', 'bq2|Botte repêchée|rare|sock|#5b6b4a|#374030');
+  butin('frame', 'bboss|Corde moisie|rare|plain dots|#a3a86b,#868b55,#656a3e');
+  butin('pet', 'c1|Hareng saur|rare|fish|#a68a6a|#d6c3a8|#7c6248');
+  butin('frame', 'cq2|Planche pourrie|rare|plain|#7c6a4f,#65543c,#4a3d2b');
+  choré('cboss', 'Jambe de bois', 'rare', [], ['', 'rotate(7deg)', '', '', 'rotate(7deg)', '']);
+  /* chapitres 4 et 5 : ça commence à ressembler à quelque chose */
+  butin('pet', 'd1|Feuille de Brindille|rare|leaf|#65a30d|#365314');
+  butin('aura', 'dq1|Pollen qui gratte|rare|meh7|#a3e635|#4d7c0f');
+  butin('pet', 'dboss|Champignon de la Sylve|elite|mushroom|#dc2626|#fef3c7|#ffffff');
+  butin('aura', 'e1|Flocons de Mimosa|elite|snow|#ffffff|#93c5fd');
+  butin('pet', 'eq1|Pingouin lugeur|elite|penguin|#334155|#f59e0b');
+  butin('frame', 'eboss|Glaçon de Gaspard|elite|glow|ciel');
+  /* chapitres 6 à 8 : de beaux objets */
+  butin('frame', 'g1|Balance du Pèse-Sel|ultra|double gems|or|⚖️');
+  butin('pet', 'gq1|Chameau têtu|ultra|camel|#d6a15f|#fde8c8');
+  butin('aura', 'gboss|Sable du Scribe|ultra|spiral|#fde68a|#b45309');
+  butin('frame', 'k1|Rivets d\'acier|ultra|saw|neige');
+  butin('pet', 'kq1|Petit Chevalier rouillé|ultra|knight|#b45309|#57534e|#dc2626');
+  butin('aura', 'kboss|Couronne de la Cour|legendaire|rays arcs|#fde047|#b91c1c');
+  choré('w1', 'Pas du cow-boy', 'ultra', ['🤠', '🌵'], ['', 'translateY(-12%) rotate(-12deg)', 'translateX(14%) rotate(10deg)', 'translateY(-12%) rotate(12deg)', 'translateX(-14%) rotate(-10deg)', 'scale(1.15,.85)']);
+  butin('pet', 'wq1|Cactus Piquant|ultra|cactus|#16a34a|#bbf7d0|#b45309');
+  butin('frame', 'wboss|Étoile du Shérif|legendaire|double gems|or|⭐');
+  /* mini-chapitres et hors-séries */
+  butin('frame', 'sboss|Porte de verre|ultra|glow|neon');
+  butin('frame', 'v1|Six-Sept|ultra|dash gems|neon|🔢');
+  choré('v2', 'Tchiki Brrr', 'ultra', ['🎧', '❄️'], ['', 'translateX(-9%) rotate(-9deg)', 'translateX(9%) rotate(9deg)', 'translateX(-9%) rotate(-9deg)', 'translateY(-18%) scale(.9,1.12)', 'rotate(0) scale(1.14,.86)']);
+  butin('aura', 'vboss|Fil Infini|legendaire|spiral notes|#22d3ee|#e879f9');
+  choré('h1', 'Rebond du Coach', 'ultra', ['⭐', '🎵'], ['scale(1.18,.8)', 'translateY(-24%)', 'scale(1.18,.8)', 'translateY(-24%) rotate(10deg)', 'scale(1.18,.8)', 'translateY(-24%) rotate(-10deg)']);
+  butin('pet', 'hq1|Gâteau retrouvé|ultra|cake|#f9a8d4|#fff7ed|#7c3aed');
+  butin('aura', 'hboss|Boule à facettes|legendaire|notes arcs|#f0abfc|#38bdf8');
+  choré('rboss', 'Salut des Dunes', 'ultra', ['🏜️', '✨'], ['', 'rotate(-14deg)', 'translateY(8%) scale(1.15,.82)', 'translateY(-20%) rotateY(360deg)', 'rotateY(360deg)', 'rotateY(360deg) rotate(14deg)']);
+
   /* ── Écritures : 30 + 30 + 30 ── */
   const WCSS = [];
   const NAMES = { ultra: ['Corail', 'Menthe', 'Lavande', 'Citron', 'Framboise', 'Océan', 'Cuivre', 'Argent', 'Cerise', 'Pistache', 'Azur', 'Pêche', 'Prune', 'Kiwi', 'Rubis pur', 'Saphir pur', 'Ombre violette', 'Halo doré', 'Craie', 'Contour rose', 'Contour bleu', 'Relief orange', 'Relief jade', 'Double néon', 'Pastel', 'Chocolat', 'Camouflage', 'Pointillés', 'Rayures marines', 'Marbre'],
