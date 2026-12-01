@@ -9,7 +9,9 @@
    - Gagne : 3 trios, ou le trio de 7 tout de suite. */
 (function () {
   const DEAL = { 3: 9, 4: 7, 5: 6, 6: 5 };
-  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const rnd = (n) => { try { const c = window.crypto || self.crypto, u = new Uint32Array(1); const lim = 4294967296 - (4294967296 % n); do { c.getRandomValues(u); } while (u[0] >= lim); return u[0] % n; } catch (e) { return Math.floor(Math.random() * n); } };
+  /* v2.3 : mélange plus sérieux (aléa du navigateur, deux passages) */
+  const shuffle = (a) => { for (let r = 0; r < 2; r++) for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   class Game {
     constructor(players, opts) {

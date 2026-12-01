@@ -136,11 +136,14 @@
     const label = () => { q('[data-n]').textContent = full ? 'Tout afficher' : i >= st.lines.length ? 'Terminer' : 'Suite ›'; };
     const step = () => {
       while (st.lines[i] && st.lines[i][0] === '@') { setShot(st.lines[i][1], st.lines[i][2]); i++; }
+      const oldT = q('.c-title'); if (oldT) oldT.remove();
       const l = st.lines[i]; if (!l) return; i++;
+      /* carte titre plein écran : ['!', 'TITRE', 'sous-titre'] (touche pour continuer) */
+      if (l[0] === '!') { const stg = q('.c-stage'); if (stg) { const t = document.createElement('div'); t.className = 'c-title'; t.innerHTML = '<h2></h2><p></p>'; t.firstChild.textContent = l[1]; t.lastChild.textContent = l[2] || ''; stg.appendChild(t); } lines.innerHTML = ''; actor(null); if (window.TPCine && TPCine.blip) TPCine.blip('nar'); label(); return; }
       const who = l[0], c = D.cast[who] || D.cast.nar, nar = who === 'nar';
       if (paper) lines.insertAdjacentHTML('beforeend', '<p class="av-nar"></p>');
       else { lines.innerHTML = nar ? '<p class="av-nar"></p>' : '<div class="av-say w-' + who + '"><b>' + c[0] + '</b><p></p></div>'; actor(nar ? null : who); }
-      if (l[2] && !calm) { const m = q('.c-stage'); if (m) { m.classList.remove('cfx-shake', 'cfx-flash'); void m.offsetWidth; m.classList.add('cfx-' + l[2]); } }
+      if (l[2] && !calm) { const m = q('.c-stage'); if (m) { m.className = m.className.replace(/\s*\bcfx-\S+/g, ''); void m.offsetWidth; m.classList.add('cfx-' + l[2]); } }
       const ps = lines.querySelectorAll('p'); write(ps[ps.length - 1], l[1], who); label();
     };
     const next = () => { if (full) full(); else if (i >= st.lines.length) done(); else step(); };
@@ -256,7 +259,7 @@
     if (R.mode === 'poison') opts.poison = R.poison;
     if (R.mode === 'sablier') Object.assign(opts, { winTrios: R.trios, turnMs: R.secs * 1000 });
     if (R.mode === 'hill') opts.hill = R.hill;
-    if (R.mode === 'chasse') opts.chasse = { points: R.points, wanted: R.wanted.slice().sort(() => Math.random() - .5) };
+    if (R.mode === 'chasse') opts.chasse = { points: R.points, wanted: R.wanted.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map((x) => x[1]) };
     if (R.mode === 'relais') opts.relais = true;
     if (R.mode === 'braise') opts.braise = R.fuse;
     if (R.solo) opts.quota = R.quota;
@@ -478,7 +481,7 @@
   });
 
   /* verrou : le bouton est visible, mais on n'entre pas tant que « locked » est vrai (aventure-data.js) */
-  if (D.locked) { const b = $('#btn-adv'); if (b) { b.classList.add('av-locked'); b.setAttribute('aria-disabled', 'true'); b.innerHTML = '🔒 Mode Aventure<small>Bientôt disponible</small>'; } }
+  if (D.locked) { const b = $('#btn-adv'); if (b) { b.classList.add('av-locked'); b.setAttribute('aria-disabled', 'true'); b.innerHTML = '<span><span class="av-compass" aria-hidden="true"><i>🔒</i></span>Mode Aventure</span><small>Bientôt disponible</small>'; } }
 
   window.TPAdventure = { open, tell, chapter: goChapter, export: () => load(), clean, state: () => S, match: () => M };
 })();

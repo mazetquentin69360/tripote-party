@@ -141,7 +141,7 @@
     ]
   };
 
-  /* locked : le Mode Aventure est publié mais fermé. Passer à false pour l'ouvrir (sur demande de Quentin). */
-  window.TPADV = { cast: CAST, audace: AUDACE, story, chapters: [ch1], next: 'La Fosse des Courants', locked: true };
+  /* locked : le Mode Aventure est publié mais fermé. Ouvert le 01/12/2026 (demande de Quentin). */
+  window.TPADV = { cast: CAST, audace: AUDACE, story, chapters: [ch1], next: 'La Fosse des Courants', locked: false };
   window.TPADV.kit = { S, T, bot, classic, memory, single };
 })();

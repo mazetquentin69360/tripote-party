@@ -58,7 +58,7 @@
     const tk = TPTr.tokens();
     if (kind !== 'char') {
       const K = Object.assign({}, C().KINDS[kind]); K.list = K.list.filter(listed);
-      let items = K.list.slice().sort((a, b) => RORD.indexOf(a.rar) - RORD.indexOf(b.rar)); if (filter === 'mine') items = items.filter((x) => C().owned(x.id)); else if (RN[filter]) items = items.filter((x) => x.rar === filter);
+      let items = K.list.slice().sort((a, b) => RORD.indexOf(a.rar) - RORD.indexOf(b.rar)); if (filter === 'mine') items = items.filter((x) => C().owned(x.id)); else if (filter === 'adv') items = items.filter((x) => x.adv); else if (RN[filter]) items = items.filter((x) => x.rar === filter);
       let box = '';
       if (ask) {
         const it = C().byId[ask], miss = it.price - tk;
@@ -69,7 +69,7 @@
       el.innerHTML = '<div class="sheet setsheet shsheet"><h3>🛍️ Boutique</h3>' + kindBar() +
         '<div class="tkbar"><span><i>🪙</i> <b>' + tk + '</b> jetons</span><span class="shn">' + K.list.filter((x) => C().owned(x.id)).length + ' / ' + K.list.length + ' débloqués</span></div>' +
         '<p class="tdesc">Touche un objet pour le voir, le porter ou l\'enlever.</p>' +
-        rarBar([['all', 'Toutes'], ['mine', 'À moi']].concat(RORD.filter((r) => K.list.some((x) => x.rar === r)).map((r) => [r, RN[r]]))) +
+        rarBar([['all', 'Toutes'], ['mine', 'À moi']].concat(K.list.some((x) => x.adv) ? [['adv', '🧭 Aventure (à gagner)']] : [], RORD.filter((r) => K.list.some((x) => x.rar === r)).map((r) => [r, RN[r]]))) +
         '<div class="scgrid">' + (items.length ? page(items, cosTile) : '<p class="tdesc">Rien ici pour l\'instant.</p>') + '</div><div class="okbar"><button type="button" class="big neon small" data-s="close">OK</button></div></div>' + box;
       el.classList.remove('hidden'); if (el.querySelector('.sheet')) el.querySelector('.sheet').scrollTop = sc; return;
     }

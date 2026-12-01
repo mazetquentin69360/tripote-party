@@ -293,6 +293,28 @@
   butin('pet', 'z1|Braisillon|mega|dino|#ea580c|#fde68a|#7f1d1d');
   choré('zq1', 'Danse de la lave', 'mega', ['🔥', '🌋'], ['', 'translateY(8%) scale(1.2,.8)', 'translateY(-22%) scale(.86,1.16)', 'rotate(-16deg) translateX(-10%)', 'rotate(16deg) translateX(10%)', 'translateY(-22%) rotate(360deg)', 'scale(1.18,.82)']);
   butin('aura', 'zboss|Rempart de Malakor|mega|flames rays arcs rings|#fb923c|#fbbf24');
+  /* chapitres 16 à 18 et hors-série 3 : les plus beaux objets d'aventure (à gagner, jamais vendus) */
+  butin('pet', 'rm1|Petit Souvenir|mega|ghost|#fde68a|#ffffff|#a78bfa');
+  choré('rmq1', 'Pas de la mémoire', 'mega', ['📜', '✨'], ['', 'translateY(-14%) rotate(-10deg)', 'translateX(12%) rotate(12deg)', 'rotate(180deg) translateY(-10%)', 'rotate(360deg)', 'translateX(-12%) rotate(-12deg)', 'scale(1.14,.86)']);
+  butin('aura', 'rmboss|Mémoire retrouvée|mega|stars rays arcs rings|#fde68a|#a78bfa');
+  butin('frame', 'sg1|Givre doré|mega|mega tri gems twin|or|❄️');
+  butin('pet', 'sgq1|Petit Pingouin du Solstice|mega|penguin|#1e293b|#fde68a');
+  butin('aura', 'sgboss|Aurore du Solstice|mega|snow stars comets arcs|#fde68a|#93c5fd');
+  choré('br2', 'Pas Sigma', 'ultra', ['🗿', '😎'], ['', 'scale(1,.86) translateY(6%)', 'translateX(-10%) rotate(-6deg)', 'translateX(10%) rotate(6deg)', 'translateY(-14%) scale(.92,1.1)', 'rotate(360deg)']);
+  butin('frame', 'brq2|Cadre Ohio|ultra|dash gems|neon|🚂');
+  butin('aura', 'brboss|Aura +1000|legendaire|stars spiral notes|#22d3ee|#f0abfc');
+  butin('pet', 'au1|Petite Pousse|mega|leaf|#4ade80|#166534');
+  choré('auq1', 'Valse des bourgeons', 'mega', ['🌱', '🌸'], ['', 'translateY(-12%) scale(.92,1.12)', 'rotate(-14deg) translateX(-8%)', 'rotate(14deg) translateX(8%)', 'translateY(-20%) rotate(360deg)', 'scale(1.16,.84)']);
+  butin('frame', 'auboss|Couronne d\'Aube|mega|mega dash tri|rose|🌅');
+  /* chapitres 19 et 20 : le finale, les plus beaux objets d'aventure (à gagner, jamais vendus) */
+  butin('pet', 'lc1|Petite Chaîne Dorée|mega|ghost|#fde68a|#ffffff|#f59e0b');
+  choré('lcq1', 'Pas des chaînes', 'mega', ['⛓️', '✨'], ['', 'translateY(-12%) rotate(-8deg)', 'translateX(12%) rotate(10deg)', 'rotate(180deg) translateY(-10%)', 'rotate(360deg)', 'scale(1.14,.86)']);
+  butin('frame', 'lcboss|Sceau de la Citadelle|mega|mega dash tri gems|or|🏰');
+  butin('aura', 'lc9|Lien indéfectible|mega|stars rays arcs rings|#fde68a|#f472b6');
+  butin('pet', 'tw1|Petit Vagabond|mega|ghost|#fde68a|#ffffff|#38bdf8');
+  choré('twq3', 'Danse de la marée', 'mega', ['🌊', '✨'], ['', 'translateY(-14%) rotate(-10deg)', 'translateX(12%) rotate(12deg)', 'rotate(180deg) translateY(-10%)', 'rotate(360deg)', 'scale(1.16,.84)']);
+  butin('frame', 'twboss|Couronne du Commencement|mega|mega dash tri gems twin|or|🌅');
+  butin('aura', 'tw17|Aube des Vingt Pierres|mega|stars spiral rays arcs rings|#fde68a|#a5b4fc');
 
   /* ── Écritures : 30 + 30 + 30 ── */
   const WCSS = [];

@@ -249,6 +249,26 @@
     steam: () => cog(26, 560, 54, '#7c5a48', 18) + cog(382, 540, 44, '#64748b', 13) + lantern(60, 90, 0) + lantern(340, 90, -1.6) + pebble(22, 465, 125, '#4a4650')
   });
 
+  /* v2.4 : décors du chapitre 19 et du finale (citadelle, la Couture, l'horizon) */
+  Object.assign(BG, {
+    citadel: () => svg(sky('#0a1020', '#2b3f6e', '#d4a373') + orb(70, 110, 24, '#fff3bf', .3) + ridge(380, 110, '#16203a', 3) +
+      '<path class="c-star" d="M110 300Q155 360 200 300T290 300" stroke="#fde68a" stroke-width="4" fill="none"/><path class="c-star" d="M110 350Q155 410 200 350T290 350" stroke="#fde68a" stroke-width="3" fill="none" style="animation-delay:-1s"/>' +
+      tower(110, 450, 26, 200, '#1b2747', '#3b4f8a') + tower(290, 450, 26, 210, '#1b2747', '#3b4f8a') + tower(200, 460, 40, 300, '#17213d', '#4a5f9f') +
+      rep(7, (i) => glow(190 + (i % 2) * 20, 200 + i * 34, 5, '#fde68a', -i * .4)) + glow(110, 300, 6, '#7dd3fc', -.3) + glow(290, 300, 6, '#7dd3fc', -.8) +
+      wave(480, 10, '#0f1a33', 9) + wave(530, 12, '#080f22', 6)),
+    seam: () => svg(sky('#030009', '#150a2c', '#2a1048') +
+      rep(50, (i) => '<circle class="c-star" cx="' + (i * 97 + 9) % 400 + '" cy="' + (i * 53 + 5) % 420 + '" r="' + (.7 + (i % 3) * .5) + '" fill="#fff" style="animation-delay:' + (-i * .27) + 's"/>') +
+      glow(200, 300, 170, '#f0abfc2e', 0) +
+      '<g class="c-rays">' + rep(10, (i) => '<path d="M200 430L' + (200 + Math.cos(i * .628) * 330) + ' ' + (430 + Math.sin(i * .628) * 330) + 'L' + (200 + Math.cos(i * .628 + .12) * 330) + ' ' + (430 + Math.sin(i * .628 + .12) * 330) + 'Z" fill="#c084fc" opacity=".1"/>') + '</g>' +
+      '<path class="c-star" d="M200 -10L184 90L214 170L176 260L222 350L190 430L204 520" stroke="#f0abfc" stroke-width="18" fill="none" opacity=".35"/>' +
+      '<path d="M200 -10L184 90L214 170L176 260L222 350L190 430L204 520" stroke="#fff7d6" stroke-width="5" fill="none"/>' +
+      wave(450, 14, '#0a0618', 9) + wave(505, 16, '#04020c', 6)),
+    horizon: () => svg(sky('#0b1230', '#7a4f7e', '#f4b072') + orb(200, 330, 40, '#ffe0a3', .4) + cloud(110, 120, 1.2, '#ffe4d144', -3) + cloud(300, 200, 1, '#ffd9c433', -9) +
+      wave(345, 12, '#4a3a68', 11) + wave(390, 16, '#2b2350', 8) +
+      '<g class="c-bob"><path d="M262 342q10 8 40 0l-6 -8h-28z" fill="#0b0a1a"/><path d="M282 334v-48l24 42zM280 334v-36l-20 36z" fill="#f5e6d0"/></g>' +
+      gull(120, 180, 1, 0) + gull(300, 130, .7, -3) + wave(440, 18, '#171235', 6) + wave(500, 20, '#0c0a22', 4.5))
+  });
+
   const bg = (k) => {
     if (!BG[k]) k = 'day';
     let s = BG[k]();

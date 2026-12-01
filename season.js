@@ -48,7 +48,7 @@
   /* nom, icône, points nécessaires, clé fixe (les titres déjà gagnés gardent la leur), couleur */
   const RANKS = [['Bronze', '🥉', 0, 0, '#c2783f'], ['Argent', '🥈', 150, 1, '#cbd5e1'], ['Or', '🥇', 400, 2, '#facc15'], ['Platine', '💠', 800, 3, '#38bdf8'], ['Émeraude', '❇️', 1300, 'e', '#10b981'],
     ['Diamant', '💎', 2000, 4, '#818cf8'], ['Champion', '👑', 3000, 5, '#f59e0b'], ['Légende', '🔱', 4500, 'l', '#e879f9'],
-    ['Christ', '✝️', 6500, 'c', '#fde68a'], ['Christ cosmique', '🌠', 9000, 'k', '#a5b4fc']];
+    ['Cosmique', '🪐', 6500, 'c', '#fde68a'], ['Cosmique suprême', '🌠', 9000, 'k', '#a5b4fc']];
   const TKEYS = [2, 'l']; /* v1.2 : deux titres par mois, aux rangs Or et Légende */
   /* v1.4 : classement général, sur les points cumulés de tous les mois : [nom, icône, points, couleur] */
   const GRADES = [['Recrue', '🐣', 0, '#a8a29e'], ['Bois', '🪵', 100, '#a16207'], ['Pierre', '🪨', 250, '#9ca3af'], ['Cuivre', '🟤', 450, '#b45309'], ['Fer', '⚙️', 700, '#94a3b8'],
@@ -69,7 +69,7 @@
     'Mythe': [['Mythe', 61000], ['Mythique', 64500], ['Mythe suprême', 68000]],
     'Légende': [['Légende 1', 71000], ['Légende vivante', 74500], ['Grande légende', 78000]],
     'Immortel': [['Immortel 1', 82000], ['Immortel 2', 86000], ['Immortel 3', 90000]],
-    'Cosmique': [['Cosmique', 107000], ['Christ cosmique', 116000]],
+    'Cosmique': [['Cosmique', 107000], ['Cosmique suprême', 116000]],
     'Éternel': [['Éternel 1', 125000], ['Éternel 2', 140000], ['Éternel 3', 157000], ['Éternel 4', 176000], ['Éternel suprême', 197000]],
     'Grand prêtre': [['Grand prêtre 1', 220000], ['Grand prêtre 2', 245000], ['Grand prêtre 3', 273000], ['Grand prêtre 4', 304000], ['Grand prêtre cosmique', 338000]]
   };
