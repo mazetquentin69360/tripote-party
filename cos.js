@@ -270,6 +270,19 @@
   butin('pet', 'hq1|Gâteau retrouvé|ultra|cake|#f9a8d4|#fff7ed|#7c3aed');
   butin('aura', 'hboss|Boule à facettes|legendaire|notes arcs|#f0abfc|#38bdf8');
   choré('rboss', 'Salut des Dunes', 'ultra', ['🏜️', '✨'], ['', 'rotate(-14deg)', 'translateY(8%) scale(1.15,.82)', 'translateY(-20%) rotateY(360deg)', 'rotateY(360deg)', 'rotateY(360deg) rotate(14deg)']);
+  /* chapitres 9 à 12 : les plus beaux objets */
+  butin('pet', 'n1|Bébé Écaille|legendaire|dino|#2dd4bf|#fef9c3|#f97316');
+  butin('frame', 'nq1|Os gravés|legendaire|beads gems|neige|🦴');
+  butin('aura', 'nend|Souffle de la Reine|legendaire|leaves flames rings|#4ade80|#f97316');
+  butin('frame', 'u1|Sucre filé|legendaire|twin gems|rose|🍬');
+  choré('uq1', 'Valse du caramel', 'legendaire', ['🍭', '✨'], ['', 'rotate(-16deg) scale(1.08,.9)', 'translateX(12%) rotate(14deg)', 'translateY(-16%) scale(.9,1.14)', 'rotate(360deg)', 'translateX(-12%) rotate(-14deg)']);
+  butin('aura', 'uboss|Tourbillon de sucre|mega|petals spiral hearts comets|#f9a8d4|#67e8f9');
+  butin('pet', 'l1|Étincelle du Phare|mega|star|#67e8f9|#ffffff|#e879f9');
+  butin('frame', 'lq1|Enseigne des Falaises|mega|mega dash tri|neon|🏮');
+  butin('aura', 'lend|Aurore des Falaises|mega|rays arcs stars comets|#a5f3fc|#c084fc');
+  butin('pet', 'a1|Petit Automate|mega|bot|#cbd5e1|#fbbf24|#22d3ee');
+  choré('aq1', 'Pas de l\'automate', 'mega', ['⚙️', '💨'], ['', 'translateX(10%)', 'translateX(10%) rotate(90deg)', 'rotate(90deg)', 'rotate(180deg) translateY(-14%)', 'rotate(270deg)', 'rotate(360deg) scale(1.15,.85)']);
+  butin('frame', 'aboss|Couronne de Chrome|mega|mega saw gems twin|neige|⚙️');
 
   /* ── Écritures : 30 + 30 + 30 ── */
   const WCSS = [];

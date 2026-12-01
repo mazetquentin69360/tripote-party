@@ -265,8 +265,47 @@
     w7: [['mine', 0, 4, 1.05]], w_j2: [['book', 0, 0, 1], ['compass', 26, -12, .45]], w8: [['pit', -12, 4, .9], ['star5', 22, 0, .7]], w_m2: [['seal', 0, 4, 1.05]], w_pre: [['pit', -12, 4, .85], ['saloon', 22, 4, .65]],
     wboss: [['pit', -4, 8, 1.15], ['star5', 4, -18, .8]], w_end: [['star5', 0, 0, 1.2]], w_j3: [['book', 0, 0, 1]]
   });
+  /* ---------- Chapitres 9 à 12 ---------- */
+  const lollyS = (c) => shadow(13, 4, 4) + L('M0 4v-30', '#fff7ed', 4) + C(0, -36, 15, c) + L('M-9 -36a9 9 0 1 1 9 9a5 5 0 1 1 0 -10', '#fff', 3);
+  Object.assign(SYM, {
+    fern: shadow(22, 5, 4) + L('M0 4Q-6 -24 -26 -32M0 4Q2 -30 -4 -46M0 4Q10 -24 28 -30M0 4Q-14 -8 -30 -8M0 4Q16 -8 30 -6', '#2f8f46', 5),
+    ribs: shadow(34, 8, 8) + L('M-32 -2Q0 -18 32 -2M-22 -6q-10 14 -3 22M-6 -10q-10 18 -3 28M10 -10q-8 18 -1 28M24 -6q-6 14 1 22', '#f1e4c4', 4.5),
+    dinoskull: shadow(28, 7, 8) + P('M-26 -4Q-22 -30 4 -28Q30 -24 34 -8L16 -4L14 6L6 -2L0 6L-6 -2L-18 4Z', '#efe2c4') + C(-6, -16, 6, '#3a2a1c') + C(22, -14, 2.5, '#3a2a1c'),
+    egg: shadow(20, 6, 10) + E(0, 8, 24, 7, '#8a6a3c') + E(-9, -4, 9, 13, '#fef3c7') + E(9, -2, 8, 12, '#a7f3d0') + C(-11, -8, 2, '#d9a066') + C(11, -5, 2, '#34d399'),
+    volcano: shadow(46, 9, 10) + P('M-46 12L-14 -34H14L46 12Z', '#5b3f4a') + P('M-14 -34H14L6 -22L0 -30L-8 -20Z', '#fb923c') + C(-2, -46, 7, '#cbd5e1', ' opacity=".7"') + C(8, -56, 9, '#cbd5e1', ' opacity=".5"'),
+    lollyR: lollyS('#f43f5e'), lollyB: lollyS('#22d3ee'), lollyG: lollyS('#84cc16'),
+    candyhouse: shadow(32, 8, 8) + R(-24, -24, 48, 34, '#f59e0b', 4) + P('M-32 -22L0 -52L32 -22Z', '#db2777') + L('M-30 -23q8 8 15 0q8 8 15 0q8 8 15 0q8 8 15 0', '#fff', 4) + R(-7, -8, 14, 18, '#7c2d12', 6) + C(0, -34, 5, '#67e8f9'),
+    jar: shadow(16, 5, 10) + R(-14, -26, 28, 36, '#bae6fd', 9, ' opacity=".8"') + R(-10, -34, 20, 8, '#db2777', 2) + C(-5, -4, 5, '#f472b6') + C(6, -10, 5, '#fde047') + C(2, 2, 5, '#a3e635'),
+    lamphouse: shadow(24, 6, 10) + P('M-14 10L-9 -40H9L14 10Z', '#e2e8f0') + P('M-12 -8H12L11 -20H-11Z', '#ef4444') + R(-11, -52, 22, 12, '#1e293b', 2) + C(0, -46, 15, '#fde047', ' opacity=".35" class="c-glow"') + C(0, -46, 5, '#fde047') + P('M-13 -52L0 -62L13 -52Z', '#ef4444'),
+    neonA: shadow(22, 5, 6) + L('M0 6v-22', '#475569', 4) + R(-24, -42, 48, 27, '#0b0b18', 6, ' stroke="#22d3ee" stroke-width="3"') + L('M-15 -28h30', '#22d3ee', 4, ' stroke-dasharray="7 5"'),
+    neonB: shadow(22, 5, 6) + L('M0 6v-22', '#475569', 4) + R(-22, -44, 44, 29, '#0b0b18', 14, ' stroke="#f472b6" stroke-width="3"') + P('M0 -22C-14 -31 -7 -40 0 -33C7 -40 14 -31 0 -22Z', '#f472b6'),
+    crystal: shadow(24, 6, 8) + P('M-6 8L-18 -20L-8 -32L2 -18L0 8Z', '#67e8f9') + P('M2 8L6 -30L16 -42L24 -24L14 8Z', '#c084fc') + L('M-8 -32l4 40M16 -42l-6 50', '#ffffff', 1.4, ' opacity=".7"'),
+    chimney: shadow(22, 6, 10) + R(-16, -34, 20, 44, '#7c4a3a', 2) + R(-19, -40, 26, 8, '#4a2c24', 2) + R(8, -12, 16, 22, '#64748b', 2) + C(-4, -50, 8, '#e2e8f0', ' opacity=".75"') + C(6, -60, 10, '#e2e8f0', ' opacity=".5"'),
+    cog: shadow(22, 6, 8) + C(0, -16, 19, 'none', ' stroke="#b45309" stroke-width="8" stroke-dasharray="8 6.9"') + C(0, -16, 15, '#d97706') + C(0, -16, 6, '#3f2a14'),
+    tram: shadow(34, 7, 10) + R(-30, -28, 60, 30, '#b91c1c', 7) + R(-24, -22, 12, 11, '#fde68a', 2) + R(-6, -22, 12, 11, '#fde68a', 2) + R(12, -22, 12, 11, '#fde68a', 2) + C(-18, 5, 6, '#1f2937') + C(18, 5, 6, '#1f2937') + L('M-8 -28l8 -14l8 14', '#475569', 2.5),
+    automaton: shadow(18, 5, 10) + R(-13, -20, 26, 26, '#94a3b8', 5) + R(-10, -38, 20, 16, '#cbd5e1', 5) + C(-4, -30, 2.6, '#22d3ee') + C(5, -30, 2.6, '#22d3ee') + L('M0 -38v-8M-13 -12l-9 8M13 -12l9 8M-6 6v8M6 6v8', '#64748b', 3.5) + C(0, -47, 3, '#ef4444')
+  });
+  const NEW = {
+    dino: { grad: ['#183f3d', '#2f6b45', '#7ba552', '#c8c26a'], big: ['volcano', 'ribs', 'fern', 'dinoskull'], mid: ['fern', 'egg', 'ribs', 'rock', 'fern'], small: ['pebbles', 'grass', 'fern', 'skull', 'flowers'], path: ['#a8895a', '#d6bd86'], dots: ['#c8e08a', '#1f4a2c'], pad: ['#17331c', '#6b5a3a', '#cdb77f', '#ead9a8'] },
+    candy: { grad: ['#6d3fb0', '#d96aa8', '#f7a8c4', '#ffe3b0'], big: ['candyhouse', 'lollyR', 'lollyB', 'jar'], mid: ['lollyG', 'lollyR', 'cake', 'jar', 'candyhouse'], small: ['pebbles', 'flowers', 'lollyB', 'lollyG', 'flowers'], path: ['#f6c453', '#fff0c2'], dots: ['#ffffff', '#db2777'], pad: ['#7c2d6b', '#db5f9c', '#ffd1e3', '#fff1f6'] },
+    light: { grad: ['#070a24', '#17215c', '#26407f', '#2c6f8f'], big: ['lamphouse', 'neonA', 'neonB', 'crystal'], mid: ['neonA', 'crystal', 'rockd', 'neonB'], small: ['pebbles', 'crystal', 'rockd', 'grass'], path: ['#5b6bb5', '#aebcf2'], dots: ['#e0f2fe', '#67e8f9'], pad: ['#030514', '#2b2f66', '#7f8fe0', '#c7d2fe'] },
+    steam: { grad: ['#1c1d27', '#3a3440', '#6b4c43', '#a86e48'], big: ['chimney', 'cog', 'tram', 'chimney'], mid: ['cog', 'automaton', 'barrels', 'chimney'], small: ['pebbles', 'cog', 'rock', 'pebbles'], path: ['#6b6f7d', '#b6bac6'], dots: ['#fbbf24', '#0f1117'], pad: ['#0f0f16', '#6b4a38', '#d0a574', '#eccfa4'] }
+  };
+  Object.assign(VIG, (function () {
+    const one = (s, k) => [[s, 0, 4, k || 1.05]], two = (a, b) => [[a, -10, 4, .9], [b, 22, 8, .65]], book = one('book', 1), tale = one('scroll'), seal = one('seal');
+    return {
+      n_intro: one('volcano'), n1: two('ribs', 'cards'), n_j1: book, n2: one('dinoskull'), n_i1: one('ribs'), n3: two('table4', 'fern'), n_f1: two('dinoskull', 'fern'), nq1: two('ribs', 'cards'), n4: two('rock', 'volcano'), n_m1: tale,
+      n5: two('egg', 'fern'), nq2: one('dinoskull'), n_i2: one('egg'), n6: two('ribs', 'rock'), nq3: two('table4', 'egg'), n7: two('dinoskull', 'fire'), n_j2: book, n8: two('fire', 'fern'), n_m2: seal, n_pre: two('volcano', 'egg'), nend: one('egg', 1.3), n_end: one('star5', 1.1), n_j3: book,
+      u_intro: one('candyhouse'), u1: two('lollyR', 'cards'), u_j1: book, u2: two('candyhouse', 'jar'), u_i1: one('jar'), u3: two('table4', 'lollyG'), u_f1: one('cake', 1.2), uq1: two('jar', 'cake'), u4: two('lollyB', 'lollyR'), u_m1: tale,
+      u5: two('flowers', 'jar'), uq2: one('teapot'), u_i2: one('lollyG'), u6: two('barrels', 'jar'), uq3: two('longtable', 'cake'), u7: two('lollyB', 'candyhouse'), u_j2: book, u8: two('candyhouse', 'lollyR'), u_m2: seal, u_pre: two('cake', 'jar'), uboss: one('cake', 1.35), u_end: one('star5', 1.1), u_j3: book,
+      l_intro: one('neonA', 1.2), l1: two('neonB', 'cards'), l_j1: book, l2: one('lamphouse'), l_i1: one('lamphouse'), l3: two('table4', 'neonA'), l_f1: one('neonB'), lq1: two('neonA', 'neonB'), l4: two('neonA', 'crystal'), l_m1: tale,
+      l5: one('lamphouse', 1.15), lq2: two('neonB', 'lamphouse'), l_i2: one('crystal', 1.15), l6: two('neonB', 'cards'), lq3: two('longtable', 'neonA'), l7: two('crystal', 'rockd'), l_j2: book, l8: two('table4', 'crystal'), l_m2: seal, l_pre: two('lamphouse', 'neonB'), lend: one('podium', 1.2), l_end: one('star5', 1.1), l_j3: book,
+      a_intro: one('chimney', 1.15), a1: two('cog', 'cards'), a_j1: book, a2: two('automaton', 'cog'), a_i1: tale, a3: two('table4', 'cog'), a_f1: one('automaton', 1.2), aq1: two('scroll', 'book'), a4: one('tram', 1.1), a_m1: tale,
+      a5: two('chimney', 'cog'), aq2: two('automaton', 'cards'), a_i2: one('automaton'), a6: two('chimney', 'tram'), aq3: two('longtable', 'cog'), a7: two('cog', 'chimney'), a_j2: book, a8: two('chimney', 'automaton'), a_m2: seal, a_pre: two('chimney', 'automaton'), aboss: two('automaton', 'cog'), a_end: one('star5', 1.1), a_j3: book
+    };
+  })());
   function build(theme, pos, W, H) {
-    const rnd = seeded({ ocean: 4211, pirates: 9733, jungle: 5519, ski: 7877, egypt: 3331, feed: 6173, doudou: 8461, castle: 2741, west: 9157 }[theme] || 1229);
+    const rnd = seeded({ ocean: 4211, pirates: 9733, jungle: 5519, ski: 7877, egypt: 3331, feed: 6173, doudou: 8461, castle: 2741, west: 9157, dino: 1871, candy: 2663, light: 8089, steam: 4877 }[theme] || 1229);
     let used = {}, out = '';
     const anim = {};
     const put = (k, x, y, s, flip, cls) => { used[k] = 1; if (cls && (anim[cls] = (anim[cls] || 0) + 1) > 12) cls = ''; out += '<g transform="translate(' + f(x) + ' ' + f(y) + ') scale(' + f(flip ? -s : s) + ' ' + f(s) + ')">' + (cls ? '<g class="' + cls + '" style="animation-delay:-' + f(rnd() * 9) + 's">' : '') + '<use href="#ld-' + k + '"/>' + (cls ? '</g>' : '') + '</g>'; };
@@ -424,6 +463,19 @@
       scatter(['cactus', 'rock', 'barrels', 'poster', 'cactus'], 110, 120, .5, .42, .66, W * .22, W * .78, 66, 50);
       fill(['pebbles', 'rock', 'tumble', 'grass', 'pebbles', 'skull', 'cactus'], 52, .36, .62, W * .16, W * .84, 38);
       scatter(['cloud'], 250, 320, .4, .6, 1, 0, W, 60, 50, 'c-drift');
+    } else if (NEW[theme]) {
+      const T = NEW[theme];
+      ground += R(0, 0, W, H, 'url(#ld-' + theme + ')');
+      defsExtra = '<linearGradient id="ld-' + theme + '" x1="0" y1="0" x2="0" y2="1">' + T.grad.map((c, i) => '<stop offset="' + [0, .3, .68, 1][i] + '" stop-color="' + c + '"/>').join('') + '</linearGradient>';
+      for (let y = 40; y < H; y += 68) { const x = rnd() * W; ground += E(f(x), y, 60 + rnd() * 60, 22 + rnd() * 14, '#000000', ' opacity=".12"') + E(f(W - x), y + 34, 46 + rnd() * 40, 15, T.dots[0], ' opacity=".1"'); }
+      for (let i = 0; i < H / 8; i++) ground += C(f(rnd() * W), f(rnd() * H), f(.7 + rnd() * 1.5), rnd() < .5 ? T.dots[0] : T.dots[1], ' opacity=".5"');
+      const path = edge(W * .5, W * .2, 128, 2);
+      ground += line(path, '#00000044', 52) + line(path, T.path[0], 40) + line(path, T.path[1], 4, ' stroke-dasharray="12 18" opacity=".85"');
+      for (let y = 96; y < H; y += 134) [W * .11, W * .89].forEach((x, i) => { const Y = y + i * 56; if (free(x, Y, 52, 44)) put(pick(T.big), x, Y, (.75 + rnd() * .38) * k, i); });
+      scatter(T.mid, 108, 120, .52, .42, .66, W * .2, W * .8, 66, 50);
+      fill(T.small, 52, .36, .62, W * .14, W * .86, 38);
+      if (theme === 'light') scatter(['bubble'], 70, 80, .55, .35, .8, 0, W, 24, 20, 'c-bob2');
+      scatter(['cloud'], 240, 300, .45, .6, 1.1, 0, W, 60, 50, 'c-drift');
     } else if (theme === 'feed') {
       ground += R(0, 0, W, H, 'url(#ld-feed)');
       defsExtra = '<linearGradient id="ld-feed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16051f"/><stop offset=".35" stop-color="#24124a"/><stop offset=".7" stop-color="#322a78"/><stop offset="1" stop-color="#5b3a8e"/></linearGradient>';
@@ -486,6 +538,7 @@
               : theme === 'egypt' ? E(x, y + 5, 44, 15, '#8a5224', ' opacity=".4"') + E(x, y, 40, 13, '#ffe0a0')
               : theme === 'castle' ? E(x, y + 5, 44, 15, '#2a2438', ' opacity=".4"') + E(x, y, 40, 13, '#d6cfe0')
               : theme === 'west' ? E(x, y + 5, 44, 15, '#6b2a1c', ' opacity=".45"') + E(x, y, 40, 13, '#f2c37e')
+              : NEW[theme] ? E(x, y + 5, 44, 15, NEW[theme].pad[0], ' opacity=".45"') + E(x, y, 40, 13, NEW[theme].pad[2])
               : theme === 'feed' ? E(x, y + 3, 44, 15, '#22d3ee', ' opacity=".3"') + E(x, y, 38, 12, '#312e81')
               : theme === 'doudou' ? E(x, y + 5, 44, 15, '#6b1d5e', ' opacity=".4"') + E(x, y, 40, 13, '#fbcfe8')
                 : E(x, y + 3, 40, 14, '#fff6d6', ' opacity=".75"');
@@ -504,6 +557,7 @@
       else if (theme === 'egypt') pads += E(x, y + 9, 50, 17, '#8a5224', ' opacity=".5"') + E(x, y + 3, 47, 17, '#b87c40') + E(x, y, 47, 16, '#f0c880') + E(x, y - 2, 33, 10, '#ffe0a0') + L('M' + (x - 26) + ' ' + (y - 2) + 'h52M' + (x - 14) + ' ' + (y + 5) + 'h28', '#c8914f', 1.4) + C(x - 38, y + 5, 3.5, '#a89b8b') + C(x + 37, y + 6, 3, '#fde047')
       else if (theme === 'castle') pads += E(x, y + 9, 50, 17, '#2a2438', ' opacity=".5"') + E(x, y + 3, 47, 17, '#6f6684') + E(x, y, 47, 16, '#bfb6cf') + E(x, y - 2, 33, 10, '#e2dcec') + C(x - 39, y + 6, 3.5, '#b91c3c') + C(x + 38, y + 6, 3.5, '#fbbf24')
       else if (theme === 'west') pads += E(x, y + 9, 50, 17, '#6b2a1c', ' opacity=".5"') + E(x, y + 3, 47, 17, '#9c5228') + E(x, y, 47, 16, '#e5a662') + E(x, y - 2, 33, 10, '#f7cd8c') + C(x - 38, y + 5, 3.5, '#8d5a44') + C(x + 37, y + 6, 3, '#6b3f2e')
+      else if (NEW[theme]) { const q = NEW[theme].pad; pads += E(x, y + 9, 50, 17, q[0], ' opacity=".5"') + E(x, y + 3, 47, 17, q[1]) + E(x, y, 47, 16, q[2]) + E(x, y - 2, 33, 10, q[3]) + C(x - 38, y + 5, 3.5, NEW[theme].dots[0]) + C(x + 37, y + 6, 3, NEW[theme].dots[1]); }
       else if (theme === 'feed') pads += E(x, y + 7, 54, 20, '#22d3ee', ' opacity=".28"') + E(x, y + 4, 47, 17, '#0f0a26') + E(x, y, 47, 16, '#4338ca', ' stroke="#22d3ee" stroke-width="2"') + E(x, y - 2, 33, 10, '#6366f1') + C(x - 39, y + 6, 3, '#f472b6') + C(x + 38, y + 7, 3, '#a3e635')
       else if (theme === 'doudou') pads += E(x, y + 9, 50, 17, '#6b1d5e', ' opacity=".5"') + E(x, y + 3, 47, 17, '#9d2b7a') + E(x, y, 47, 16, '#f9a8d4', ' stroke="#fde047" stroke-width="2"') + E(x, y - 2, 33, 10, '#fce7f3') + C(x - 39, y + 6, 3.5, '#22d3ee') + C(x + 38, y + 6, 3.5, '#fde047')
       else pads += E(x, y + 9, 50, 17, '#9c7034', ' opacity=".5"') + E(x, y + 3, 47, 17, '#c9994f') + E(x, y, 47, 16, '#fff0bd') + E(x, y - 2, 33, 10, '#ffe29a') + C(x - 38, y + 5, 4, '#a89b8b') + C(x + 37, y + 6, 3, '#8d8378') + L('M' + (x + 40) + ' ' + y + 'l1 -9M' + (x + 36) + ' ' + y + 'l-4 -7', '#6f9a3a', 2) + C(x - 30, y + 10, 2.5, '#f8b4a6');

@@ -5,20 +5,23 @@
   let ch = D.chapters[0];
   const byId = {}; D.chapters.forEach((c) => c.nodes.forEach((n) => { byId[n.id] = n; }));
   const allNodes = () => [].concat.apply([], D.chapters.map((c) => c.nodes));
-  /* un chapitre s'ouvre quand le gardien précédent est battu */
-  const opened = (i) => i === 0 || !!(S.done[D.chapters[i - 1].nodes.find((n) => n.kind === 'boss').id]);
+  /* un chapitre se termine par un gardien, ou par une dernière étape sans gardien (« end ») */
+  const isEnd = (n) => n.kind === 'boss' || !!n.end;
+  const finale = (c) => c.nodes.find(isEnd);
+  /* un chapitre s'ouvre quand le précédent est terminé */
+  const opened = (i) => i === 0 || !!(S.done[finale(D.chapters[i - 1]).id]);
   /* gains d'une première victoire : jetons selon le chapitre, XP selon l'étape ; le gardien paie le chapitre entier */
   const CHAPTER = { tk: 400, xp: 400 };
   /* les mini-chapitres et hors-séries ont un nom à la place d'un numéro */
   const label = (c) => c.label || 'Chapitre ' + c.id;
   const tableTheme = () => ch.table || ch.theme;
   const veil = () => ch.id >= 5 && !ch.label;
-  const prize = (n) => (n.kind === 'boss' ? ch.bossPrize || CHAPTER : n.kind === 'quest' ? { tk: ch.questTk, xp: 60 } : { tk: ch.trialTk, xp: 40 });
+  const prize = (n) => (isEnd(n) ? ch.bossPrize || CHAPTER : n.kind === 'quest' ? { tk: ch.questTk, xp: 60 } : { tk: ch.trialTk, xp: 40 });
   const money = (r) => '+' + r.tk + ' 🪙 · +' + r.xp + ' XP';
   const SEAL = [['m', '🧠', 'Mémoire'], ['a', '⚡', 'Audace'], ['s', '⚖️', 'Mesure']];
   const LOWER = { expert: 'hard', hard: 'medium', medium: 'easy', easy: 'novice', novice: 'novice' };
   const LVL = { novice: 'Débutant', easy: 'Facile', medium: 'Moyen', hard: 'Difficile', expert: 'Très dur' };
-  const MODE = { classic: 'Trio', memory: 'Les Traces', single: 'Un seul trio', goal: 'Cartes visées', stop: 'Quitte ou Cendre', liar: 'Parole de Pirate', line: 'L\'Alignement', suite: 'La Suite', stairs: 'Les Escaliers', poison: 'La Carte Poison', sablier: 'Le Sablier', plafond: 'Le Plafond', cour: 'La Cour des Rives', mise: 'La Mise des Braves', hill: 'Roi de la Colline', chasse: 'La Chasse', danse: 'La Choré' };
+  const MODE = { classic: 'Trio', memory: 'Les Traces', single: 'Un seul trio', goal: 'Cartes visées', stop: 'Quitte ou Cendre', liar: 'Parole de Pirate', line: 'L\'Alignement', suite: 'La Suite', stairs: 'Les Escaliers', poison: 'La Carte Poison', sablier: 'Le Sablier', plafond: 'Le Plafond', cour: 'La Cour des Rives', mise: 'La Mise des Braves', hill: 'Roi de la Colline', chasse: 'La Chasse', danse: 'La Choré', relais: 'Le Relais', course: 'La Course aux Trios', braise: 'La Braise', route: 'La Route des Pierres', vents: 'Les Vents Contraires', bouc: 'Le Bouc Cendré', domaines: 'Les Domaines' };
   const goalName = (nums) => (nums[0] > 6 ? 'Les Cimes' : 'Les Fonds');
   const modeName = (r) => r.title || (r.mode === 'goal' ? goalName(r.nums) : MODE[r.mode]);
   const RULES = {
@@ -35,6 +38,13 @@
     mise: (r) => '🔥 La Mise des Braves : 2 cartes secrètes, 3 cartes communes dévoilées une à une. À chaque étape tu restes, tu suis, tu mises ou tu te couches. Brelan, puis Double paire, puis Suite de 3, puis Paire. Après ' + r.max + ' manches, il faut avoir seul le plus de braises (les braises n\'existent que dans la partie).',
     hill: (r) => '⛰️ Roi de la Colline : commence ton tour seul en tête en nombre de trios, ' + r.hill + ' fois de suite, pour gagner. Le 7 ou 3 trios gagnent aussi.',
     chasse: (r) => '📜 La Chasse : l\'avis de recherche annonce une valeur. Son trio vaut 3 points, les autres 1. L\'avis change quand la valeur est prise. Premier à ' + r.points + ' points.',
+    relais: () => '🤝 Le Relais : en équipe, réussissez 3 trios, et chacun doit en réussir au moins un. Le 7 ne suffit pas.',
+    course: (r) => '🏁 La Course aux Trios : le premier à ' + r.winTrios + ' trios gagne (le 7 gagne toujours tout de suite).',
+    braise: (r) => '🔥 La Braise : une braise circule. Quand tu réussis un trio, tu la passes à l\'adversaire qui en a le plus. Tous les ' + r.fuse + ' tours elle éclate : qui la tient perd son dernier trio. Le 7 ou 3 trios gagnent.',
+    route: (r) => '🥾 La Route des Pierres : à ton tour tu pioches, puis tu joues ou défausses une carte. 1 à 8 font avancer d\'autant. Le 9 bloque un adversaire, le 10 te dégage, le 11 le fait reculer de 6, le 12 te protège du prochain coup. Premier à ' + r.goal + ' ; après ' + r.max + ' tours chacun, le plus avancé gagne.',
+    vents: (r) => '🌬️ Les Vents Contraires : pose une carte égale ou à 3 près de celle du dessus, sinon pioche. Le 7 passe partout, le 3 change le sens, le 2 fait piocher 2 au suivant, le 11 lui fait sauter son tour. Qui vide sa main gagne la manche ; premier à ' + r.goal + ' manches.',
+    bouc: (r) => '🐐 Le Bouc Cendré : les paires se défaussent toutes seules. Chacun pioche une carte cachée chez son voisin. Le 12 est seul : c\'est le Bouc. Le garder à la fin d\'une manche donne une marque. La partie s\'arrête dès qu\'un joueur a ' + r.marks + ' marques : tu gagnes si ce n\'est pas toi.',
+    domaines: (r) => '🚩 Les Domaines : 6 domaines (1-2, 3-4… 11-12). À ton tour pose 1 carte, ou 2 du même domaine. Il est à celui qui y a le plus de cartes (égalité : à personne). Commence ton tour avec ' + r.need + ' domaines pour gagner ; sinon, à la fin des cartes, le plus de domaines l\'emporte.',
     stop: (r) => '🔥 Quitte ou Cendre : un trio rapporte sa valeur en points. Ensuite, « Je sécurise » les met à l\'abri, « Encore » te fait rejouer ; un raté fait perdre les points non sécurisés. Premier à ' + r.target + ' points.'
   };
 
@@ -151,17 +161,17 @@
     let paths = ''; list.forEach((n, i) => (n.req || []).forEach((r) => { const a = pos[idx[r]], b = pos[i], on = unlocked(n); paths += '<path class="' + (on ? 'on' : '') + (n.side || n.kind === 'quest' ? ' side' : '') + '" d="M' + a.x * 4 + ' ' + a.y + 'C' + a.x * 4 + ' ' + (a.y - 50) + ' ' + b.x * 4 + ' ' + (b.y + 50) + ' ' + b.x * 4 + ' ' + b.y + '"/>'; }));
     const nodes = list.map((n, i) => {
       const open = unlocked(n), ok = isDone(n), st = n.kind === 'story' ? D.story[n.s] : null;
-      const icon = n.secret && !open ? '❔' : st ? ICON[st.type] : ICO[n.kind];
+      const icon = n.secret && !open ? '❔' : st ? ICON[st.type] : n.end ? '🏁' : ICO[n.kind];
       const d = S.done[n.id];
       const label = st ? (n.secret && !open ? 'Chemin secret · ' + ch.secretSeals + ' Sceaux' : st.title) : n.name;
       const under = st ? '' : '<span class="av-seals">' + SEAL.map((x) => '<i class="' + (d && d[x[0]] ? 'on' : '') + '">' + x[1] + '</i>').join('') + '</span>';
       return '<button type="button" class="av-node ' + n.kind + (open ? '' : ' lock') + (ok ? ' ok' : '') + (open && !ok ? ' new' : '') + '" data-node="' + n.id + '" style="left:' + pos[i].x + '%;top:' + pos[i].y + 'px"><b>' + (open || n.secret ? icon : '🔒') + '</b><small>' + label + '</small>' + under + '</button>';
     }).join('');
-    const ci = D.chapters.indexOf(ch), boss = ch.nodes.find((n) => n.kind === 'boss'), won = !!S.done[boss.id], nx = D.chapters[ci + 1];
+    const ci = D.chapters.indexOf(ch), last = finale(ch), won = !!S.done[last.id], nx = D.chapters[ci + 1];
     const top = won ? 80 : 0;
     const map = root.querySelector('.av-map'), keep = map && +root.dataset.ch === ch.id ? map.scrollTop : null;
     root.dataset.ch = ch.id; root.dataset.map = ch.theme; root.classList.toggle('av-hs', !!ch.label); root.innerHTML = '<div class="av-head"><button type="button" class="back" data-av="home">‹ Retour</button><div><div class="av-chnav"><button type="button" data-ch="' + (ci - 1) + '"' + (ci > 0 ? '' : ' disabled') + ' aria-label="Chapitre précédent">◀</button><small>' + label(ch) + (won ? ' · terminé' : '') + '</small><button type="button" data-ch="' + (ci + 1) + '"' + (nx && opened(ci + 1) ? '' : ' disabled') + ' aria-label="Chapitre suivant">▶</button></div><h2>' + ch.name + '</h2></div><div class="av-count"><b>🏵️ ' + seals() + '</b><b>🪙 ' + window.TPTr.tokens() + '</b></div></div>' +
-      '<div class="av-bar"><span>' + (won ? '💠 ' + ch.stone + ' récupérée' : mainSeals() >= ch.bossSeals ? '👑 Gardien ouvert' : '👑 Gardien : ' + mainSeals() + ' / ' + ch.bossSeals + ' Sceaux d\'épreuves') + '</span><button type="button" data-av="camp">🏕️ Bivouac</button></div>' +
+      '<div class="av-bar"><span>' + (won ? '💠 ' + ch.stone + ' récupérée' : last.end ? '🏁 Sans gardien : va au bout du chemin' : mainSeals() >= ch.bossSeals ? '👑 Gardien ouvert' : '👑 Gardien : ' + mainSeals() + ' / ' + ch.bossSeals + ' Sceaux d\'épreuves') + '</span><button type="button" data-av="camp">🏕️ Bivouac</button></div>' +
       '<div class="av-map"><div class="av-land" style="height:' + (H + top) + 'px">' + window.TPLand.build(ch.theme, pos.map((p, i) => ({ x: p.x, y: p.y + top, id: list[i].id })), root.clientWidth || window.innerWidth, H + top) + (won ? (nx ? '<button type="button" class="av-soon av-nextch" data-ch="' + (ci + 1) + '">⛵ ' + label(nx) + ' : ' + nx.name + ' ›</button>' : '<p class="av-soon">⛵ Chapitre ' + (D.chapters.filter((c) => !c.label).length + 1) + ' : ' + D.next + '<br><small>Bientôt</small></p>') : '') + '<div class="av-track" style="height:' + H + 'px"><svg class="av-paths" viewBox="0 0 400 ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + paths + '</svg>' + nodes + '</div></div></div>';
     const m2 = root.querySelector('.av-map');
     if (keep != null) m2.scrollTop = keep;
@@ -185,8 +195,8 @@
       '⚡ <b>Audace</b> : ' + D.audace[n.seals[2]],
       '⚖️ <b>Mesure</b> : ' + n.seals[1] + ' tours à toi au plus par manche (en moyenne)'
     ].map((t, i) => '<li class="' + (d && d[SEAL[i][0]] ? 'on' : '') + '">' + t + (d && d[SEAL[i][0]] ? ' ✔' : '') + '</li>').join('');
-    const reward = d ? 'Déjà réussie : rejoue pour les Sceaux.' : (n.kind === 'boss' ? '🎁 Chapitre réussi : ' : '🎁 Victoire : ') + money(prize(n));
-    modal('av-info', '<h3>' + ICO[n.kind] + ' ' + n.name + '</h3><p>' + n.desc + '</p><p class="av-meta">' + modes + ' · ' + (n.rounds[0].bots.length + 1) + ' joueurs · ' + (n.cup ? 'tournoi en ' + n.rounds.length + ' manches' : n.need > 1 ? n.need + ' manches à gagner sur ' + n.rounds.length : '1 manche') + ' · difficulté ' + '★'.repeat(n.diff) + ' · environ ' + n.min + ' min</p><div class="av-bots">' + bots + '</div>' + rules + '<ul class="av-sl">' + rows + '</ul>' +
+    const reward = d ? 'Déjà réussie : rejoue pour les Sceaux.' : (isEnd(n) ? '🎁 Chapitre réussi : ' : '🎁 Victoire : ') + money(prize(n));
+    modal('av-info', '<h3>' + (n.end ? '🏁' : ICO[n.kind]) + ' ' + n.name + '</h3><p>' + n.desc + '</p><p class="av-meta">' + modes + ' · ' + (n.rounds[0].bots.length + 1) + ' joueurs · ' + (n.cup ? 'tournoi en ' + n.rounds.length + ' manches' : n.need > 1 ? n.need + ' manches à gagner sur ' + n.rounds.length : '1 manche') + ' · difficulté ' + '★'.repeat(n.diff) + ' · environ ' + n.min + ' min</p><div class="av-bots">' + bots + '</div>' + rules + '<ul class="av-sl">' + rows + '</ul>' +
       (n.cup ? '<p class="av-ash">🏆 Tournoi : à chaque manche, le 1er marque 5 points, puis 3, 2 et 1. Il faut finir seul en tête au total.</p>' : '') +
       (veil() ? '<p class="av-ash">🌫️ Palier « Voile » : les cartes restent visibles un peu moins longtemps.</p>' : '') +
       (n.rounds.some((r) => r.ash) ? '<p class="av-ash">🌑 Des cartes cendrées (cerclées de noir) se retournent plus vite.</p>' : '') +
@@ -209,7 +219,7 @@
     if (!g || !R) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('div'); b.id = 'av-line'; b.setAttribute('aria-label', 'Grille de l\'Alignement'); $('#table').appendChild(b); }
     const mine = g.side(g.player('me'));
-    b.innerHTML = R.line.map((n, i) => '<i class="' + (g.owner[i] ? (g.owner[i] === mine ? 'me' : 'foe') : '') + '">' + n + '</i>').join('');
+    b.innerHTML = R.line.map((n, i) => '<i class="' + (g.owner[i] ? (g.owner[i] === mine ? 'own' : 'foe') : '') + '">' + n + '</i>').join('');
   }
   function round() {
     close();
@@ -243,6 +253,21 @@
     if (R.mode === 'sablier') Object.assign(opts, { winTrios: R.trios, turnMs: R.secs * 1000 });
     if (R.mode === 'hill') opts.hill = R.hill;
     if (R.mode === 'chasse') opts.chasse = { points: R.points, wanted: R.wanted.slice().sort(() => Math.random() - .5) };
+    if (R.mode === 'relais') opts.relais = true;
+    if (R.mode === 'braise') opts.braise = R.fuse;
+    if (window.TPGros && window.TPGros.games[R.mode]) {
+      if (window.TPAvMusic) TPAvMusic.trial(ch.id, n.kind === 'boss');
+      window.TPApp.theme(tableTheme());
+      window.TPGros.start(R.mode, {
+        players: players.map((p, i) => ({ name: p.name, team: p.team, lvl: p.lvl, face: i ? face(R.bots[i - 1].who) : '' })),
+        opts: Object.assign({ goal: R.goal, max: R.max, marks: R.marks, need: R.need, cards: R.cards, team: R.team }, R.meFirst ? { first: 0 } : {}),
+        title: modeName(R), card: window.TPApp.card, back: window.TPApp.back,
+        ev(name) { if (name === 'turn') turns++; else if (name === 'wrong') { M.misses++; M.bust = 1; } else M.got[name] = 1; },
+        end: finish,
+        quit() { over = true; M = null; close(); open(); }
+      });
+      return;
+    }
     if (R.mode === 'plafond') {
       window.TPApp.theme(tableTheme());
       if (window.TPAvMusic) TPAvMusic.trial(ch.id, n.kind === 'boss');
@@ -307,6 +332,10 @@
         if (R.mode === 'poison') return '☠️ ' + R.poison;
         if (R.mode === 'hill') { if (!g) return 'sois seul en tête'; const me = g.player('me'), foe = Math.max.apply(null, g.players.filter((p) => g.side(p) !== g.side(me)).map((p) => p.hill || 0)); return '⛰️ ' + (me.hill || 0) + '/' + R.hill + ' · adv. ' + foe + '/' + R.hill; }
         if (R.mode === 'chasse') { if (!g) return 'avis de recherche'; const w = g.wanted(), me = g.player('me'), foe = Math.max.apply(null, g.players.filter((p) => g.side(p) !== g.side(me)).map((p) => g.pts(p))); return '📜 ' + (w == null ? '—' : w) + (g.teams ? ' · vous ' : ' · toi ') + g.pts(me) + '/' + R.points + ' · adv. ' + foe; }
+        if (R.mode === 'relais') { if (!g) return 'relais : 3 trios'; const t = g.camp(g.player('me')).map((x) => x.trios.length); return '🤝 ' + (t[0] + (t[1] || 0)) + '/3 · chacun au moins 1'; }
+        if (R.mode === 'braise') { if (!g || g.ember == null) return '🔥 la braise circule'; const h = g.players[g.ember]; return '🔥 ' + (h.id === 'me' ? 'chez toi' : 'chez ' + h.name) + ' · ' + g.fuse + ' tour' + (g.fuse > 1 ? 's' : ''); }
+        if (g && g.boom) { const b = g.boom; g.boom = null; window.TPToast('💥 La braise éclate chez ' + (b.pid === 'me' ? 'toi' : g.player(b.pid).name) + (b.num != null ? ' : un trio perdu' : '')); }
+        if (R.mode === 'course') return '🏁 premier à ' + R.winTrios + ' trios';
         if (R.mode === 'sablier') return '⏳ tour ' + Math.min(turns, R.turns) + '/' + R.turns;
         if (R.mode === 'suite' && g) { const t = [].concat(...g.camp(g.player('me')).map((x) => x.trios)); return t.length ? 'suite avec ' + Array.from(new Set([].concat.apply([], t.map((v) => [v - 1, v + 1])))).filter((v) => v > 0 && v <= 12).sort((a, b) => a - b).join(' · ') : '2 trios qui se suivent'; }
         if (R.mode === 'stairs' && g) { const f = g.player('me').floors || []; return 'il manque : ' + [1, 2, 3].filter((v) => !f.includes(v)).map((v) => (v * 4 - 3) + '–' + v * 4).join(' · '); }
@@ -352,6 +381,8 @@
           if (P.length === 3 && P.every((x) => x.from === 'center')) M.got.center = 1;
           if (P.length === 3 && P.every((x) => x.from === 'hand' && x.pid !== 'me')) M.got.steal = 1;
         }
+        if (mine && g.opts.braise && g.passed) M.got.passe = 1;
+        if (mine && g.opts.relais) { const t = g.camp(g.player('me')).map((x) => x.trios.length); if (t.every((v) => v > 0)) M.got.relais = 1; }
         trios++;
         /* en équipe, un trio du partenaire ne casse pas la série */
         const ally = !mine && g.teams && g.player(d.pid).team === g.player('me').team;
@@ -397,7 +428,7 @@
     S.done[n.id] = { m: old.m | now.m, a: old.a | now.a, s: old.s | now.s }; delete S.fails[n.id]; save();
     const got = first ? window.TPTr.reward(prize(n).tk, prize(n).xp) : null, won_items = loot(n.id);
     draw();
-    modal('av-info', '<h3>' + (n.kind === 'boss' ? '💠 ' + ch.stone + ' !' : '🏆 Victoire') + '</h3><div class="av-got">' + SEAL.map((x, i) => '<span class="' + (now[x[0]] ? 'on' : '') + '" style="animation-delay:' + (i * .2) + 's"><i>' + x[1] + '</i>' + x[2] + '</span>').join('') + '</div>' + (m.table || '') + '<p class="av-meta">Ratés : ' + m.misses + ' (limite ' + n.seals[0] * m.r + ') · Tes tours : ' + m.turns + ' (limite ' + n.seals[1] * m.r + ')</p>' + (got ? (n.kind === 'boss' ? '<p class="av-meta">🏆 ' + label(ch) + ' terminé !</p>' : '') + '<p class="av-score">' + money(got) + '</p>' : '') + lootBox(won_items) + '<div class="av-btns"><button type="button" class="big neon small" data-go1>Continuer</button></div>');
+    modal('av-info', '<h3>' + (isEnd(n) ? '💠 ' + ch.stone + ' !' : '🏆 Victoire') + '</h3><div class="av-got">' + SEAL.map((x, i) => '<span class="' + (now[x[0]] ? 'on' : '') + '" style="animation-delay:' + (i * .2) + 's"><i>' + x[1] + '</i>' + x[2] + '</span>').join('') + '</div>' + (m.table || '') + '<p class="av-meta">Ratés : ' + m.misses + ' (limite ' + n.seals[0] * m.r + ') · Tes tours : ' + m.turns + ' (limite ' + n.seals[1] * m.r + ')</p>' + (got ? (isEnd(n) ? '<p class="av-meta">🏆 ' + label(ch) + ' terminé !</p>' : '') + '<p class="av-score">' + money(got) + '</p>' : '') + lootBox(won_items) + '<div class="av-btns"><button type="button" class="big neon small" data-go1>Continuer</button></div>');
     box.querySelector('[data-go1]').onclick = () => {
       close();
       const queue = [];
@@ -426,7 +457,7 @@
   function goChapter(i) { if (!D.chapters[i] || !opened(i)) return; ch = D.chapters[i]; const m = $('#adv .av-map'); if (m) m.remove(); open(); }
   let rs = null;
   window.addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { const a = $('#adv'), art = a && a.querySelector('.av-land-art'); if (art && !a.classList.contains('hidden') && Math.abs(a.clientWidth - art.getAttribute('width')) > 8) draw(); }, 250); });
-  function leave() { window.TPLiar.stop(); window.TPPlafond.stop(); window.TPDanse.stop(); window.TPCour.stop(); window.TPMise.stop(); board(); close(); M = null; window.TPApp.show('home'); }
+  function leave() { window.TPLiar.stop(); window.TPPlafond.stop(); window.TPDanse.stop(); window.TPCour.stop(); window.TPMise.stop(); window.TPGros.stop(); board(); close(); M = null; window.TPApp.show('home'); }
 
   document.addEventListener('click', (e) => {
     if (e.target.closest('#btn-adv')) { if (D.locked) window.TPToast('🔒 Le Mode Aventure ouvre bientôt'); else if (window.TPApp.ready()) { const m = $('#adv .av-map'); if (m) m.remove(); latest(); open(); } return; }

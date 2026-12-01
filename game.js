@@ -70,6 +70,7 @@
       this.turn = this.opts.first != null ? this.opts.first : Math.floor(Math.random() * n);
       this.phase = 'play';
       this.winner = null; this.teamWin = null;
+      if (this.opts.braise) { this.ember = (this.turn + n - 1) % n; this.fuse = this.opts.braise; this.passed = false; }
       this.emit('start');
       this.arm();
       this.emit('turn', this.current());
@@ -199,11 +200,15 @@
       else if (this.opts.stairs) { const camp = this.camp(p), floors = new Set([].concat(...camp.map((x) => x.trios)).map((t) => Math.ceil(t / 4))); camp.forEach((x) => { x.step = floors.size; x.floors = [...floors]; }); if (floors.size >= 3) { this.winner = p.id; if (this.teams) this.teamWin = p.team; } }
       else if (this.opts.suite) { const all = [].concat(...this.camp(p).map((x) => x.trios)); if (all.some((t) => Math.abs(t - num) === 1)) { this.winner = p.id; if (this.teams) this.teamWin = p.team; } }
       /* Aventure, La Chasse : l'avis de recherche vaut 3 points, les autres trios 1 */
+      /* Aventure, Le Relais : 3 trios pour le camp, et chacun au moins un */
+      else if (this.opts.relais) { const camp = this.camp(p); if (camp.reduce((s, x) => s + x.trios.length, 0) >= 3 && camp.every((x) => x.trios.length)) { this.winner = p.id; if (this.teams) this.teamWin = p.team; } }
       else if (this.opts.chasse) { const hit = num === this.wanted(num); p.pts = (p.pts || 0) + (hit ? 3 : 1); if (hit) this.emit('bounty', p); if (this.pts(p) >= this.opts.chasse.points) { this.winner = p.id; if (this.teams) this.teamWin = p.team; } }
       else if (this.teams) { const tot = this.players.filter((x) => x.team === p.team).reduce((s, x) => s + x.trios.length, 0); if (num === 7 || tot >= (this.opts.winTrios || 3)) { this.winner = p.id; this.teamWin = p.team; } }
       else if (this.opts.stop) { p.pot = (p.pot || 0) + num; p.potN = (p.potN || 0) + 1; if ((p.bank || 0) + p.pot >= this.opts.stop) { this.bank(p); this.winner = p.id; } }
       else if (this.opts.goal) { if (this.opts.goal.includes(num) || p.trios.length >= this.opts.goalOr) this.winner = p.id; }
       else if (num === 7 || p.trios.length >= (this.opts.winTrios || 3)) this.winner = p.id;
+      /* Aventure, La Braise : un trio la fait passer à l'adversaire le mieux placé */
+      if (this.opts.braise) { this.passed = !this.winner && this.players[this.ember] === p; if (this.passed) this.ember = this.rival(p); }
       this.emit('trio', { pid: p.id, num, cards: same.map((r) => r.card).concat(own), parts: same.map((r) => ({ num: r.card.num, from: r.src.type === 'center' ? 'center' : 'hand', pid: r.src.pid, side: r.src.type === 'hand' ? r.src.pos : undefined })).concat(own.map((c) => ({ num: c.num, from: 'own', pid: p.id }))) });
     }
 
@@ -223,6 +228,7 @@
       for (let y = 0; y < 3; y++) for (let x = 0; x < 4; x++) if ([[1, 0], [0, 1], [1, 1], [-1, 1]].some((d) => [0, 1, 2].every((k) => at(x + d[0] * k, y + d[1] * k)))) return true;
       return false;
     }
+    rival(p) { const o = this.players.map((x, i) => i).filter((i) => this.side(this.players[i]) !== this.side(p)); return o.sort((a, b) => this.players[b].trios.length - this.players[a].trios.length)[0]; }
     /* La Chasse : en équipe, les points du camp s'additionnent */
     pts(p) { return this.camp(p).reduce((s, x) => s + (x.pts || 0), 0); }
     /* première valeur de l'avis de recherche encore libre (le trio en cours, « fresh », compte comme encore libre) */
@@ -245,13 +251,15 @@
         const c = this.current(); c.pot = 0; c.potN = 0; this.nb = (this.nb || 0) + 1;
         if (this.empty() || this.nb >= 60) { const w = this.players.slice().sort((a, b) => (b.bank || 0) - (a.bank || 0))[0]; this.winner = w.id; this.phase = 'over'; this.disarm(); this.emit('win', w); return; }
       }
-      if (this.opts.line || this.opts.stairs || this.opts.suite || this.opts.chasse) {
+      if (this.opts.line || this.opts.stairs || this.opts.suite || this.opts.chasse || this.opts.relais || this.opts.braise) {
         /* plus de cartes ou trop de tours : le meilleur score gagne (à égalité, l'avantage va à l'adversaire du premier joueur) */
         this.nb = (this.nb || 0) + 1;
         if (this.empty() || this.nb >= (this.opts.limit || 75)) { const w = this.players.slice().reverse().sort((a, b) => this.score(b) - this.score(a))[0]; this.winner = w.id; if (this.teams) this.teamWin = w.team; this.phase = 'over'; this.disarm(); this.emit('win', w); return; }
       }
       this.turn = (this.turn + 1) % this.players.length;
       this.revealed = [];
+      /* la mèche brûle d'un cran à chaque tour ; à zéro, le porteur perd son dernier trio */
+      if (this.opts.braise && --this.fuse <= 0) { const h = this.players[this.ember]; const lost = h.trios.pop(); this.boom = { pid: h.id, num: lost }; this.emit('braise', this.boom); this.fuse = this.opts.braise; this.ember = (this.ember + 1) % this.players.length; }
       /* Aventure, Roi de la Colline : être seul en tête au début de son tour, plusieurs fois de suite, fait gagner */
       if (this.opts.hill) {
         const p = this.current(), mine = this.side(p), tot = {};
