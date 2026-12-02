@@ -80,10 +80,47 @@
     M.compose('av_mapb' + id, { bpm: 66 + (id * 7) % 20, key: base, sc, A: pr[0], B: pr[1], lead, comp, bass: 'sub', k: 'x...............', s: '................', h: '....a.......a...', bl: 'r...............', cp: 'x.......x.......',
       mA: line(R, pr[0], SLOW, false), mB: line(R, pr[1], SLOW, true), rev: .65, dly: .35, arp: 2, amb: [['wind', 'birds', 'wave', 'owl'][n % 4]] });
   });
+  /* scènes : une musique par famille de décor + trois musiques de rôle (avant boss, après boss, secret) */
+  const FAMS = [
+    ['mer', 'flute', 'harpsi', 'maj', 50, 76, 'sub', ['wave', 'gull']], ['foret', 'whistle', 'guitar', 'dor', 46, 70, 'upright', ['birds', 'wind']], ['grotte', 'bell', 'strings', 'phry', 42, 62, 'sub', ['drip', 'creak']],
+    ['neige', 'celesta', 'strings', 'lyd', 52, 64, 'sub', ['wind']], ['desert', 'oud', 'guitar', 'harm', 45, 80, 'upright', ['wind']], ['taverne', 'accordion', 'guitar', 'mix', 47, 104, 'upright', ['creak']],
+    ['chateau', 'horn', 'harpsi', 'dor', 47, 84, 'upright', ['toll']], ['nuit', 'bell', 'epiano', 'min', 44, 60, 'sub', ['owl', 'wind']], ['cosmos', 'theremin', 'epiano', 'lyd', 50, 72, 'synth', ['thunder']],
+    ['vapeur', 'steel', 'organ', 'mix', 43, 92, 'upright', ['creak']], ['bonbon', 'marimba', 'celesta', 'maj', 53, 108, 'synth', ['birds']], ['abysses', 'theremin', 'strings', 'loc', 38, 58, 'sub', ['whale', 'drip']]
+  ];
+  FAMS.forEach(([f, lead, comp, sc, key, bpm, bass, amb], n) => {
+    const R = seeded(900 + n * 17), pr = PROGS[(n * 5 + 2) % PROGS.length], fast = bpm > 100;
+    M.compose('av_sc_' + f, { bpm, key, sc, A: pr[0], B: pr[1], lead, comp, bass, k: fast ? 'x...x...x...x...' : 'x...............', s: fast ? '....s.......s...' : '................', h: fast ? 'h.h.h.h.h.h.h.ho' : '....a.......a...', bl: 'r...............', cp: 'x.......x.......',
+      mA: line(R, pr[0], fast ? RH : SLOW, false), mB: line(R, pr[1], fast ? RH : SLOW, true), rev: .6, dly: .3, arp: fast ? 0 : 2, amb });
+  });
+  M.compose('av_sc_tension', { bpm: 96, key: 40, sc: 'phry', A: [0, 1, 0, 6], B: [5, 1, 0, 0], lead: 'bell', comp: 'strings', bass: 'sub', k: 'x...x...x...x...', s: '................', h: '....a.......a...', bl: 'r...............', cp: '................',
+    mA: line(seeded(61), [0, 1, 0, 6], SLOW, false), mB: line(seeded(62), [5, 1, 0, 0], SLOW, true), epic: 1, taiko: 'D.......D...D.D.', rev: .7, dly: .3, amb: ['thunder', 'toll'] });
+  M.compose('av_sc_triomphe', { bpm: 110, key: 48, sc: 'maj', A: [0, 4, 5, 3], B: [0, 3, 4, 0], lead: 'horn', comp: 'strings', bass: 'upright', k: 'x...x...x...x...', s: '....s.......s...', h: 'h.h.h.h.h.h.h.ho', bl: 'r.rr..r.r.rr..o.', cp: 'x...x...x...x...',
+    mA: line(seeded(71), [0, 4, 5, 3], RH, false), mB: line(seeded(72), [0, 3, 4, 0], RH, true), epic: 1, taiko: 'D...D...D...D.DD', rev: .5, dly: .2 });
+  M.compose('av_sc_secret', { bpm: 72, key: 50, sc: 'lyd', A: [0, 2, 5, 3], B: [4, 2, 0, 0], lead: 'celesta', comp: 'harpsi', bass: 'sub', k: '................', s: '................', h: '................', bl: 'r...............', cp: 'x...............',
+    mA: line(seeded(81), [0, 2, 5, 3], SLOW, false), mB: line(seeded(82), [4, 2, 0, 0], SLOW, true), rev: .8, dly: .45, arp: 2, amb: ['drip', 'owl'] });
   /* ---------- quel air, quand ---------- */
   const T = window.TPAvMusic, has = (k) => M.songs().indexOf(k) >= 0, mood0 = T.mood;
   T.mood = (type, bg) => (type === 'scene' || type === 'funny') && bg === 'horizon' ? 'av_epilogue' : type === 'scene' && bg === 'seam' ? 'av_couture' : type === 'scene' && bg === 'citadel' ? 'av_citadelle' : mood0(type, bg);
-  T.scene = (type, bg) => { const k = T.mood(type, bg), dark = k === 'av_couture' || k === 'av_danger'; M.set(dark ? 'game' : 'menu', k); };
+  /* rôle de la scène d'après sa clé : avant un boss, après un boss, scène secrète */
+  let ROLE = null;
+  const roles = () => {
+    if (ROLE) return ROLE; ROLE = {};
+    try { (window.TPADV.chapters || []).forEach((c) => (c.nodes || []).forEach((n) => {
+      const boss = n.kind === 'boss' || n.end;
+      [].concat(n.pre || []).forEach((k) => { ROLE[k] = boss ? 'tension' : ROLE[k]; });
+      [].concat(n.after || []).forEach((k) => { ROLE[k] = boss ? 'triomphe' : ROLE[k]; });
+      if (n.secret) [].concat(n.pre || [], n.after || []).forEach((k) => { ROLE[k] = 'secret'; });
+    })); } catch (e) { /* rôles inconnus : on garde la musique du décor */ }
+    return ROLE;
+  };
+  T.scene = (type, bg, key) => {
+    let k = T.mood(type, bg);
+    const generic = k === 'av_calme' || k === 'av_mystere' || (k === 'av_danger' && ['blizzard', 'tide', 'gulf', 'root', 'temple', 'well', 'kitchen', 'cave', 'hold'].indexOf(bg) >= 0);
+    const role = key && type !== 'funny' ? roles()[key] : null, f = window.TPAmb && window.TPAmb.fam(bg);
+    if (role && has('av_sc_' + role)) k = 'av_sc_' + role; else if (generic && type !== 'funny' && f && has('av_sc_' + f)) k = 'av_sc_' + f;
+    const dark = k === 'av_couture' || k === 'av_danger' || k === 'av_sc_tension';
+    M.set(dark ? 'game' : 'menu', k);
+  };
   const pick = {}, pickMap = {};
   T.map = (ch) => { const b = 'av_mapb' + ch, a = 'av_map' + ch; if (pickMap[ch] == null) pickMap[ch] = has(b) && has(a) ? Math.random() < .5 : false; M.set('menu', pickMap[ch] ? b : has(a) ? a : b); };
   T.trial = (ch, boss, round) => {

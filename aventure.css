@@ -377,3 +377,43 @@ html.noanim .av-cine .c-stage::after,html.lite .av-cine .c-stage::after{animatio
 .av-v2 .av-bar button{background:linear-gradient(180deg,#fde68a,#f59e0b);color:#451a03;font-weight:800;border-radius:12px;box-shadow:0 3px 0 #92400e}
 html.noanim .av-v2 .av-node.story b,html.lite .av-v2 .av-node.story b,html.noanim .av-v2 .av-node.ok b::before,html.lite .av-v2 .av-node.ok b::before,html.noanim .av-v2 .av-land::before,html.lite .av-v2 .av-land::before{animation:none;display:none}
 @media (prefers-reduced-motion:reduce){.av-v2 .av-node.story b,.av-v2 .av-node.ok b::before,.av-v2 .av-node.boss.new b,.av-v2 .av-land::before{animation:none}}
+
+/* ===== v2.5 : ambiance animée par décor + étalonnage de lumière (scènes du chapitre 3 et suivants) ===== */
+.c-stage[data-fam]::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:soft-light;opacity:.85}
+.c-stage[data-fam=mer]::before{background:linear-gradient(180deg,#fff7ed66,#38bdf833 60%,#0ea5e955)}
+.c-stage[data-fam=foret]::before{background:radial-gradient(ellipse at 70% 0,#fef08aaa,#0000 55%),linear-gradient(180deg,#16a34a22,#14532d55)}
+.c-stage[data-fam=grotte]::before{background:radial-gradient(ellipse at 50% 80%,#38bdf855,#0000 60%),linear-gradient(180deg,#0f172a99,#1e1b4b66)}
+.c-stage[data-fam=neige]::before{background:linear-gradient(180deg,#e0f2fe88,#bae6fd33 50%,#93c5fd55)}
+.c-stage[data-fam=desert]::before{background:radial-gradient(ellipse at 20% 0,#fde68acc,#0000 55%),linear-gradient(180deg,#f59e0b33,#b4530955)}
+.c-stage[data-fam=taverne]::before{background:radial-gradient(ellipse at 50% 100%,#fb923c88,#0000 65%),linear-gradient(180deg,#451a0388,#7c2d1255)}
+.c-stage[data-fam=chateau]::before{background:linear-gradient(110deg,#fde68a44,#0000 40%),linear-gradient(180deg,#1e1b4b55,#4c1d9544)}
+.c-stage[data-fam=nuit]::before{background:radial-gradient(ellipse at 80% 5%,#e0e7ffaa,#0000 40%),linear-gradient(180deg,#1e3a8a66,#0f172a88)}
+.c-stage[data-fam=cosmos]::before{background:linear-gradient(120deg,#a855f755,#06b6d444 50%,#ec489944);animation:chue 8s linear infinite}
+.c-stage[data-fam=vapeur]::before{background:radial-gradient(ellipse at 50% 100%,#f59e0b66,#0000 60%),linear-gradient(180deg,#78350f66,#451a0388)}
+.c-stage[data-fam=bonbon]::before{background:linear-gradient(180deg,#fbcfe888,#f9a8d433 50%,#c4b5fd55)}
+.c-stage[data-fam=abysses]::before{background:repeating-linear-gradient(100deg,#38bdf822 0 14px,#0000 14px 34px),linear-gradient(180deg,#0c4a6e77,#082f4999);animation:ccaus 7s linear infinite}
+@keyframes chue{to{filter:hue-rotate(360deg)}}
+@keyframes ccaus{to{background-position:68px 0,0 0}}
+.amb-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.amb{position:absolute;left:var(--x);top:var(--y);display:block;background:var(--c);opacity:0;animation:amb-up var(--d) ease-in-out var(--l) infinite;will-change:transform,opacity}
+.amb-spark{width:3px;height:3px;border-radius:50%;box-shadow:0 0 6px var(--c);animation-name:amb-twinkle}
+.amb-firefly{width:4px;height:4px;border-radius:50%;box-shadow:0 0 10px 3px var(--c);animation-name:amb-float}
+.amb-dust{width:2px;height:2px;border-radius:50%;box-shadow:0 0 4px var(--c);animation-name:amb-drift}
+.amb-snow{width:5px;height:5px;border-radius:50%;filter:blur(.5px);animation-name:amb-fall;top:-6%}
+.amb-sand{width:14px;height:1.5px;border-radius:2px;animation-name:amb-wind}
+.amb-star{width:2px;height:2px;border-radius:50%;box-shadow:0 0 5px 1px var(--c);animation-name:amb-twinkle}
+.amb-steam{width:26px;height:26px;border-radius:50%;filter:blur(8px);animation-name:amb-steam;top:80%}
+.amb-confetti{width:6px;height:9px;border-radius:2px;animation-name:amb-confetti;top:100%;background:var(--c)}
+.amb-confetti:nth-child(3n){--c:#fde68a;background:#fde68a}.amb-confetti:nth-child(3n+1){--c:#a5f3fc;background:#a5f3fc}
+.amb-bubble{width:9px;height:9px;border-radius:50%;background:#0000;border:1.5px solid var(--c);animation-name:amb-bubble;top:100%}
+@keyframes amb-up{0%,100%{opacity:0}50%{opacity:.8}}
+@keyframes amb-twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(var(--s))}}
+@keyframes amb-float{0%,100%{opacity:0;transform:translate(0,0)}25%{opacity:.9}50%{transform:translate(var(--w),-34px)}75%{opacity:.9}}
+@keyframes amb-drift{0%{opacity:0;transform:translate(0,0)}30%,70%{opacity:.7}100%{opacity:0;transform:translate(var(--w),-20px)}}
+@keyframes amb-fall{0%{opacity:0;transform:translate(0,0)}15%,85%{opacity:.9}100%{opacity:0;transform:translate(var(--w),110vh)}}
+@keyframes amb-wind{0%{opacity:0;transform:translateX(-30px)}30%,70%{opacity:.6}100%{opacity:0;transform:translateX(120px)}}
+@keyframes amb-steam{0%{opacity:0;transform:translateY(0) scale(.5)}30%{opacity:.35}100%{opacity:0;transform:translateY(-110px) scale(1.6)}}
+@keyframes amb-confetti{0%{opacity:0;transform:translateY(0) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-110vh) rotate(540deg)}}
+@keyframes amb-bubble{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:.8}100%{opacity:0;transform:translateY(-110vh) translateX(var(--w)) scale(1.2)}}
+html.noanim .amb-layer,html.lite .amb-layer,html.noanim .c-stage[data-fam]::before,html.lite .c-stage[data-fam]::before{animation:none;display:none}
+@media (prefers-reduced-motion:reduce){.amb-layer{display:none}.c-stage[data-fam]::before{animation:none}}
