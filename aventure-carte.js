@@ -54,6 +54,7 @@
       const put = (n) => { pion.style.left = n.style.left; pion.style.top = (parseFloat(n.style.top) - 58) + 'px'; pion.dataset.at = n.dataset.node; };
       put(at); land.appendChild(pion); land.__pion = { el: pion, put };
     }
+    if (window.TPDeco) window.TPDeco.enhance(root, ch, famOf(ch));
     /* 4b. lieux cachés (2 par chapitre, à trouver en touchant) */
     {
       const R2 = seed(ch.id * 977 + 13), H2 = land.clientHeight || 1400, key = 'tp_hid_' + ch.id; let got = []; try { got = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { got = []; }
