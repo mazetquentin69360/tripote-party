@@ -58,5 +58,5 @@
     }
   };
   const done = new Set();
-  window.TPMini = { done, play(id, cb) { const g = Object.keys(GAMES), k = g[Math.floor(Math.random() * g.length)]; GAMES[k]((ok) => { if (ok && !done.has(id)) { done.add(id); if (window.TPTr && TPTr.bonus) TPTr.bonus(1); } cb(ok); }); } };
+  window.TPMini = { done, play(id, cb) { const g = Object.keys(GAMES), k = g[Math.floor(Math.random() * g.length)]; GAMES[k]((ok) => { if (ok && !done.has(id)) { done.add(id); if (window.TPTr && TPTr.bonus) TPTr.bonus(3); } cb(ok); }); } };
 })();

@@ -248,9 +248,9 @@
   /* v61 : points de niveau selon la difficulté ; une défaite en retire un peu (jamais de jetons) */
   /* v1.1 : gains d'une partie finie selon le nombre de vraies personnes (mêmes gains en classique, équipe et tournoi) */
   const GAINS = [
-    { who: '🤖 Toi avec des bots', win: { xp: 1, pts: 0, tk: 0 }, loss: { xp: 1, pts: 0, tk: 0 } },
-    { who: '👥 2 vraies personnes', win: { xp: 30, pts: 30, tk: 8 }, loss: { xp: 10, pts: 10, tk: 4 } },
-    { who: '🎉 3 personnes ou plus', win: { xp: 40, pts: 40, tk: 12 }, loss: { xp: 15, pts: 15, tk: 6 } }
+    { who: '🤖 Toi avec des bots', win: { xp: 1, pts: 0, tk: 3 }, loss: { xp: 1, pts: 0, tk: 1 } },
+    { who: '👥 2 vraies personnes', win: { xp: 30, pts: 30, tk: 12 }, loss: { xp: 10, pts: 10, tk: 5 } },
+    { who: '🎉 3 personnes ou plus', win: { xp: 40, pts: 40, tk: 18 }, loss: { xp: 15, pts: 15, tk: 7 } }
   ];
   const tierOf = (h) => (h >= 3 ? 2 : h === 2 ? 1 : 0);
   const gains = (h, won) => GAINS[tierOf(h || 1)][won ? 'win' : 'loss'];

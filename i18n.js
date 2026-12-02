@@ -554,7 +554,7 @@ Mon partenaire|My partner
 ⚔️ Jouer maintenant|⚔️ Play now
 🌐 Avec mes potes (code)|🌐 With friends (code)
 Ce que tu gagnes|What you win
-🏆 Victoire : +30 pts et +8 🪙|🏆 Win: +30 pts and +8 🪙
+🏆 Victoire : +30 pts et +12 🪙|🏆 Win: +30 pts and +12 🪙
 💪 Défaite : +8 pts et +3 🪙 (on ne perd jamais de points)|💪 Loss: +8 pts and +3 🪙 (you never lose points)
 ✨ Chacun de tes trios : +3 pts|✨ Each of your trios: +3 pts
 🎁 Passe décisive (trio avec une carte de la main de ton partenaire, ou l'inverse) : +3 pts et +1 🪙|🎁 Assist (a trio using a card from your partner's hand, or the other way round): +3 pts and +1 🪙

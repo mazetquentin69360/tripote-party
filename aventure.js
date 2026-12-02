@@ -16,7 +16,8 @@
   const label = (c) => c.label || 'Chapitre ' + c.id;
   const tableTheme = () => ch.table || ch.theme;
   const veil = () => ch.id >= 5 && !ch.label;
-  const prize = (n) => (isEnd(n) ? ch.bossPrize || CHAPTER : n.kind === 'quest' ? { tk: ch.questTk, xp: 60 } : { tk: ch.trialTk, xp: 40 });
+  /* 2.15 : plus de jetons : épreuves et quêtes ×1,5, fin de chapitre ×2 */
+  const prize = (n) => { const p = isEnd(n) ? ch.bossPrize || CHAPTER : n.kind === 'quest' ? { tk: ch.questTk, xp: 60 } : { tk: ch.trialTk, xp: 40 }; return { tk: Math.round(p.tk * (isEnd(n) ? 2 : 1.5)), xp: p.xp }; };
   const money = (r) => '+' + r.tk + ' 🪙 · +' + r.xp + ' XP';
   const SEAL = [['m', '🧠', 'Mémoire'], ['a', '⚡', 'Audace'], ['s', '⚖️', 'Mesure']];
   /* plus dur dès le chapitre 3 (un cran), boss et finales : deux crans ; l'aide du Vagabond rabaisse d'un cran */
@@ -482,12 +483,12 @@
     const aud = n.seals[2] === 'sweep' ? !m.losses : n.seals[2] === 'honest' ? !m.lied : n.seals[2] === 'clean' || n.seals[2] === 'flow' ? !m.bust : n.seals[2] === 'nopoison' ? !m.poisoned : !!m.got[n.seals[2]];
     const now = { m: m.misses <= n.seals[0] * m.r ? 1 : 0, a: aud && !m.help ? 1 : 0, s: m.turns <= n.seals[1] * m.r ? 1 : 0 };
     S.done[n.id] = { m: old.m | now.m, a: old.a | now.a, s: old.s | now.s }; delete S.fails[n.id]; save();
-    const got = first ? window.TPTr.reward(prize(n).tk, prize(n).xp) : null, won_items = loot(n.id), rel = first ? relicOf(ch, n) : null;
+    const got = first ? window.TPTr.reward(prize(n).tk, prize(n).xp) : null, won_items = loot(n.id), rel = first ? relicOf(ch, n) : null, rejeu = first ? 0 : window.TPTr.bonus(Math.max(2, Math.round(prize(n).tk * .15)));
     draw();
-    modal('av-info', '<h3>' + (isEnd(n) ? '💠 ' + ch.stone + ' !' : '🏆 Victoire') + '</h3><div class="av-got">' + SEAL.map((x, i) => '<span class="' + (now[x[0]] ? 'on' : '') + '" style="animation-delay:' + (i * .2) + 's"><i>' + x[1] + '</i>' + x[2] + '</span>').join('') + '</div>' + (m.table || '') + '<p class="av-meta">Ratés : ' + m.misses + ' (limite ' + n.seals[0] * m.r + ') · Tes tours : ' + m.turns + ' (limite ' + n.seals[1] * m.r + ')</p>' + (got ? (isEnd(n) ? '<p class="av-meta">🏆 ' + label(ch) + ' terminé !</p>' : '') + '<p class="av-score">' + money(got) + '</p>' : '') + relicBox(rel) + '<div class="av-btns"><button type="button" class="big neon small" data-go1>Continuer</button></div>');
+    modal('av-info', '<h3>' + (isEnd(n) ? '💠 ' + ch.stone + ' !' : '🏆 Victoire') + '</h3><div class="av-got">' + SEAL.map((x, i) => '<span class="' + (now[x[0]] ? 'on' : '') + '" style="animation-delay:' + (i * .2) + 's"><i>' + x[1] + '</i>' + x[2] + '</span>').join('') + '</div>' + (m.table || '') + '<p class="av-meta">Ratés : ' + m.misses + ' (limite ' + n.seals[0] * m.r + ') · Tes tours : ' + m.turns + ' (limite ' + n.seals[1] * m.r + ')</p>' + (got ? (isEnd(n) ? '<p class="av-meta">🏆 ' + label(ch) + ' terminé !</p>' : '') + '<p class="av-score">' + money(got) + '</p>' : '') + (rejeu ? '<p class="av-score">🪙 +' + rejeu + ' (victoire rejouée)</p>' : '') + relicBox(rel) + '<div class="av-btns"><button type="button" class="big neon small" data-go1>Continuer</button></div>');
     if (ch.id >= 3 && window.TPMini && !n.end && n.kind !== 'boss' && !TPMini.done.has(n.id)) {
-      const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'big ghost small'; bt.textContent = '⚡ Mini-défi (+1 🪙)';
-      const row = box.querySelector('.av-btns'); if (row) { row.insertBefore(bt, row.firstChild); bt.onclick = () => { bt.disabled = true; TPMini.play(n.id, (ok) => { bt.textContent = ok ? '✅ Bonus gagné : +1 🪙' : '❌ Raté'; draw(); }); }; }
+      const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'big ghost small'; bt.textContent = '⚡ Mini-défi (+3 🪙)';
+      const row = box.querySelector('.av-btns'); if (row) { row.insertBefore(bt, row.firstChild); bt.onclick = () => { bt.disabled = true; TPMini.play(n.id, (ok) => { bt.textContent = ok ? '✅ Bonus gagné : +3 🪙' : '❌ Raté'; draw(); }); }; }
     }
     box.querySelector('[data-go1]').onclick = () => {
       close();
