@@ -9,8 +9,8 @@
   const HID = ['Un vieux carnet dit : « les cendres se souviennent de ceux qui passent. »', 'Une pierre gravée de trois traits : un trio a dormi ici.', 'Un coin tranquille. Quelqu\u2019un y a laissé une carte froissée.', 'Des traces anciennes mènent ailleurs. Le chemin est secret.'];
   const ROAD = ['Une plume de cendre tombe devant toi.', 'Un vent tiède fait claquer ta cape.', 'Au loin, une ombre te regarde passer.', 'Tu entends un rire derrière les arbres.', 'Une carte déchirée traîne dans l\u2019herbe.'];
   const say = (land, at, txt) => {
-    const o = land.querySelector('.av-say'); if (o) o.remove();
-    const b = document.createElement('div'); b.className = 'av-say'; b.textContent = txt; { const w = land.clientWidth || 360, x = parseFloat(at.style.left) || at.offsetLeft; b.style.left = Math.max(110, Math.min(w - 110, at.style.left && /%/.test(at.style.left) ? w * x / 100 : x)) + 'px'; } b.style.top = (parseFloat(at.style.top) || at.offsetTop) - 70 + 'px';
+    const o = land.querySelector('.av-road'); if (o) o.remove();
+    const b = document.createElement('div'); b.className = 'av-road'; b.textContent = txt; { const w = land.clientWidth || 360, x = parseFloat(at.style.left) || at.offsetLeft; b.style.left = Math.max(110, Math.min(w - 110, at.style.left && /%/.test(at.style.left) ? w * x / 100 : x)) + 'px'; } b.style.top = (parseFloat(at.style.top) || at.offsetTop) - 70 + 'px';
     land.appendChild(b); setTimeout(() => b.remove(), 3600);
   };
   const A = window.TPADV;

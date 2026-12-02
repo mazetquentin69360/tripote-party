@@ -236,7 +236,7 @@
     box.querySelector('[data-go1]').onclick = () => {
       const help = !!(box.querySelector('#av-help') || {}).checked;
       const go = () => start(n, help);
-      if (n.pre && !S.seen[n.pre]) tell(n.pre, go); else { close(); go(); }
+      if (n.pre) tell(n.pre, go); else { close(); go(); }
     };
   }
 
@@ -492,7 +492,7 @@
     box.querySelector('[data-go1]').onclick = () => {
       close();
       const queue = [];
-      const go2 = () => { if (first) (n.after || []).forEach((k) => queue.push(k)); if (first) (n.then || []).forEach((k) => { if (!S.seen[k]) queue.push(k); }); const play2 = () => { const k = queue.shift(); if (k) tell(k, play2); }; play2(); };
+      const go2 = () => { (n.after || []).forEach((k) => queue.push(k)); if (first) (n.then || []).forEach((k) => { if (!S.seen[k]) queue.push(k); }); const play2 = () => { const k = queue.shift(); if (k) tell(k, play2); }; play2(); };
       if (first && isEnd(n) && ch.id >= 3 && window.TPCinema) { const tr = ch.nodes.filter((x) => x.kind !== 'story'); TPCinema.chapterEnd({ id: ch.id, name: ch.name, stone: ch.stone, trials: tr.filter((x) => S.done[x.id]).length, seals: seals(), scenes: Object.keys(S.seen).filter((k) => S.seen[k]).length }, go2); return; }
       go2();
     };
