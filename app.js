@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '2.3';
+  const VERSION = '2.4';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
@@ -1043,7 +1043,7 @@
   }
 
   function checkVersion() {
-    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (j.v !== VERSION && !G && !net) location.reload(); }).catch(() => {});
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (j.v !== VERSION && !G && !net) { if (window.TPAdventure && TPAdventure.busy && TPAdventure.busy()) toast('Nouvelle version prête : elle se chargera après ton épreuve'); else location.reload(); } }).catch(() => {});
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
   setInterval(checkVersion, 60000); checkVersion();

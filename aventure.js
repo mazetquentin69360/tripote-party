@@ -180,6 +180,8 @@
     root.dataset.ch = ch.id; root.dataset.map = ch.theme; root.classList.toggle('av-hs', !!ch.label); root.innerHTML = '<div class="av-head"><button type="button" class="back" data-av="home">‹ Retour</button><div><div class="av-chnav"><button type="button" data-ch="' + (ci - 1) + '"' + (ci > 0 ? '' : ' disabled') + ' aria-label="Chapitre précédent">◀</button><small>' + label(ch) + (won ? ' · terminé' : '') + '</small><button type="button" data-ch="' + (ci + 1) + '"' + (nx && opened(ci + 1) ? '' : ' disabled') + ' aria-label="Chapitre suivant">▶</button></div><h2>' + ch.name + '</h2></div><div class="av-count"><b>🏵️ ' + seals() + '</b><b>🪙 ' + window.TPTr.tokens() + '</b></div></div>' +
       '<div class="av-bar"><span>' + (won ? '💠 ' + ch.stone + ' récupérée' : last.end ? '🏁 Sans gardien : va au bout du chemin' : mainSeals() >= ch.bossSeals ? '👑 Gardien ouvert' : '👑 Gardien : ' + mainSeals() + ' / ' + ch.bossSeals + ' Sceaux d\'épreuves') + '</span><button type="button" data-av="camp">🏕️ Bivouac</button></div>' +
       '<div class="av-map"><div class="av-land" style="height:' + (H + top) + 'px">' + window.TPLand.build(ch.theme, pos.map((p, i) => ({ x: p.x, y: p.y + top, id: list[i].id })), root.clientWidth || window.innerWidth, H + top) + (won ? (nx ? '<button type="button" class="av-soon av-nextch" data-ch="' + (ci + 1) + '">⛵ ' + label(nx) + ' : ' + nx.name + ' ›</button>' : '<p class="av-soon">⛵ Chapitre ' + (D.chapters.filter((c) => !c.label).length + 1) + ' : ' + D.next + '<br><small>Bientôt</small></p>') : '') + '<div class="av-track" style="height:' + H + 'px"><svg class="av-paths" viewBox="0 0 400 ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + paths + '</svg>' + nodes + '</div></div></div>';
+    root.classList.toggle('av-v2', ch.id >= 3);
+    if (ch.id >= 3) { const land = root.querySelector('.av-land'); if (land) land.insertAdjacentHTML('afterbegin', '<div class="av-amb" aria-hidden="true"></div><div class="av-vig" aria-hidden="true"></div>'); }
     const m2 = root.querySelector('.av-map');
     if (keep != null) m2.scrollTop = keep;
     else { const next = root.querySelector('.av-node.trial.new, .av-node.boss.new') || root.querySelector('.av-node.new'); if (next) requestAnimationFrame(() => { m2.scrollTop = next.offsetTop + (won ? 80 : 0) - m2.clientHeight * .55; }); }
@@ -266,7 +268,7 @@
     /* la nuit : les cartes se referment plus vite */
     if (R.flash) Object.assign(opts, { handMs: R.flash, centerMs: R.flash });
     if (window.TPGros && window.TPGros.games[R.mode]) {
-      if (window.TPAvMusic) TPAvMusic.trial(ch.id, n.kind === 'boss');
+      if (window.TPAvMusic) TPAvMusic.trial(ch.id, n.kind === 'boss', M ? M.r : 0);
       window.TPApp.theme(tableTheme());
       window.TPGros.start(R.mode, {
         players: players.map((p, i) => ({ name: p.name, team: p.team, lvl: p.lvl, face: i ? face(R.bots[i - 1].who) : '' })),
@@ -280,7 +282,7 @@
     }
     if (R.mode === 'plafond') {
       window.TPApp.theme(tableTheme());
-      if (window.TPAvMusic) TPAvMusic.trial(ch.id, n.kind === 'boss');
+      if (window.TPAvMusic) TPAvMusic.trial(ch.id, n.kind === 'boss', M ? M.r : 0);
       window.TPPlafond.start({
         players: players.map((p, i) => ({ name: p.name, team: p.team, lvl: p.lvl, face: i ? face(R.bots[i - 1].who) : '' })),
         opts: { goal: R.points, max: R.max }, card: window.TPApp.card, back: window.TPApp.back,
@@ -291,7 +293,7 @@
       return;
     }
     if (R.mode === 'cour' || R.mode === 'mise') {
-      if (window.TPAvMusic) TPAvMusic.trial(ch.id, n.kind === 'boss');
+      if (window.TPAvMusic) TPAvMusic.trial(ch.id, n.kind === 'boss', M ? M.r : 0);
       window.TPApp.theme(tableTheme());
       (R.mode === 'cour' ? window.TPCour : window.TPMise).start({
         players: players.map((p, i) => ({ name: p.name, team: p.team, lvl: p.lvl, face: i ? face(R.bots[i - 1].who) : '' })),
@@ -316,7 +318,7 @@
       return;
     }
     if (R.mode === 'liar') {
-      if (window.TPAvMusic) TPAvMusic.trial(ch.id, n.kind === 'boss');
+      if (window.TPAvMusic) TPAvMusic.trial(ch.id, n.kind === 'boss', M ? M.r : 0);
       window.TPApp.theme(tableTheme());
       window.TPLiar.start({
         players: players.map((p, i) => ({ name: p.name, team: p.team, lvl: p.lvl, face: i ? face(R.bots[i - 1].who) : '' })),
@@ -483,5 +485,5 @@
   /* verrou : le bouton est visible, mais on n'entre pas tant que « locked » est vrai (aventure-data.js) */
   if (D.locked) { const b = $('#btn-adv'); if (b) { b.classList.add('av-locked'); b.setAttribute('aria-disabled', 'true'); b.innerHTML = '<span><span class="av-compass" aria-hidden="true"><i>🔒</i></span>Mode Aventure</span><small>Bientôt disponible</small>'; } }
 
-  window.TPAdventure = { open, tell, chapter: goChapter, export: () => load(), clean, state: () => S, match: () => M };
+  window.TPAdventure = { open, tell, chapter: goChapter, busy: () => !!M || !!document.querySelector('.av-story'), export: () => load(), clean, state: () => S, match: () => M };
 })();

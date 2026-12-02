@@ -57,6 +57,8 @@
         if (pairs <= maxPairs) break;
       }
       if (best) { deck.length = 0; best.forEach((x) => deck.push(x)); }
+      /* Les Traces (aucune carte en main) : sans cette ligne, le milieu restait rangé 1-1-1, 2-2-2… et les trios étaient toujours au même endroit */
+      if (!per) { shuffle(deck); shuffle(deck); }
       this.players.forEach((p) => {
         p.hand = deck.splice(0, per).sort((a, b) => a.num - b.num || a.id.localeCompare(b.id));
         p.trios = []; p.bank = 0; p.pot = 0; p.potN = 0;

@@ -299,3 +299,81 @@ html.noanim #av-dance *{animation:none!important}
 @keyframes ctrack{from{letter-spacing:.7em;opacity:0;filter:blur(8px)}45%{opacity:1;filter:none}to{letter-spacing:.14em}}
 @keyframes cfadeup{from{opacity:0;translate:0 10px}}
 @media (prefers-reduced-motion:reduce){.c-title,.c-title h2,.c-title p{animation:none}}
+
+/* ===== Cartes version 2 (chapitres 3 et suivants) : plus moderne, façon jeu vidéo ===== */
+.av-v2 .av-head{background:linear-gradient(180deg,#0b1030ee,#0b103099);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #fde68a44;box-shadow:0 6px 18px #0008}
+.av-v2 .av-bar{background:#0b1030aa;border:1px solid #ffffff22;border-radius:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.av-v2 .av-land{--pc:#fde68a}
+.av-v2[data-map=ember] .av-land,.av-v2[data-map=hell] .av-land{--pc:#fb923c}
+.av-v2[data-map=ski] .av-land,.av-v2[data-map=light] .av-land{--pc:#e0f2fe}
+.av-v2[data-map=jungle] .av-land{--pc:#bef264}
+.av-v2[data-map=candy] .av-land{--pc:#f9a8d4}
+.av-v2[data-map=shadow] .av-land,.av-v2[data-map=astral] .av-land{--pc:#c4b5fd}
+.av-v2[data-map=castle] .av-land,.av-v2[data-map=steam] .av-land{--pc:#fde68a}
+.av-v2[data-map=beach] .av-land,.av-v2[data-map=ocean] .av-land,.av-v2[data-map=pirates] .av-land{--pc:#bae6fd}
+.av-amb,.av-vig{position:absolute;inset:0;pointer-events:none;z-index:1}
+.av-amb{opacity:.75;background:
+ radial-gradient(circle 3px at 12% 90%,var(--pc),#0000 70%),radial-gradient(circle 2px at 78% 80%,var(--pc),#0000 70%),radial-gradient(circle 3px at 40% 60%,var(--pc),#0000 70%),
+ radial-gradient(circle 2px at 88% 40%,var(--pc),#0000 70%),radial-gradient(circle 3px at 22% 25%,var(--pc),#0000 70%),radial-gradient(circle 2px at 60% 10%,var(--pc),#0000 70%);
+ background-size:100% 520px;background-repeat:repeat-y;animation:avrise 14s linear infinite}
+@keyframes avrise{to{background-position:0 -520px}}
+.av-vig{background:radial-gradient(ellipse at 50% 50%,#0000 55%,#0000009a 100%);mix-blend-mode:multiply}
+.av-v2 .av-track>svg path{stroke:#ffffff88;stroke-width:8;stroke-dasharray:1 14;filter:drop-shadow(0 0 4px #fff6)}
+.av-v2 .av-track>svg path.on{stroke:var(--pc);stroke-width:10;stroke-dasharray:2 12;filter:drop-shadow(0 0 7px var(--pc));animation:avflow 1.4s linear infinite}
+@keyframes avflow{to{stroke-dashoffset:-28}}
+.av-v2 .av-node b{border:2px solid #ffffffcc;background:radial-gradient(circle at 32% 26%,#ffffffcc 0 8%,#0000 9%),radial-gradient(circle at 35% 30%,#7dd3fc,#1d4ed8 60%,#172554);box-shadow:inset 0 -6px 10px #0006,0 0 0 4px #0b103099,0 8px 14px #0009,0 0 16px #38bdf866;position:relative}
+.av-v2 .av-node.quest b{background:radial-gradient(circle at 32% 26%,#ffffffcc 0 8%,#0000 9%),radial-gradient(circle at 35% 30%,#5eead4,#0f766e 60%,#042f2e);box-shadow:inset 0 -6px 10px #0006,0 0 0 4px #0b103099,0 8px 14px #0009,0 0 16px #2dd4bf66}
+.av-v2 .av-node.story b{background:radial-gradient(circle at 32% 26%,#ffffffcc 0 8%,#0000 9%),radial-gradient(circle at 35% 30%,#fde68a,#b45309 65%,#451a03);box-shadow:inset 0 -5px 8px #0006,0 0 0 3px #0b103099,0 6px 10px #0009}
+.av-v2 .av-node.boss b{border-color:#fecaca;background:radial-gradient(circle at 32% 26%,#ffffff99 0 7%,#0000 8%),radial-gradient(circle at 35% 30%,#64748b,#0f172a 60%,#000);box-shadow:inset 0 -8px 14px #0008,0 0 0 5px #0b103099,0 0 30px #ef4444aa,0 10px 16px #000a}
+.av-v2 .av-node.boss::before{content:"";position:absolute;left:50%;top:38px;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:conic-gradient(from 0deg,#ef444400,#ef4444aa,#fde04700,#ef444400);animation:avspin 5s linear infinite;z-index:-1;filter:blur(3px)}
+@keyframes avspin{to{transform:rotate(360deg)}}
+.av-v2 .av-node.ok b{border-color:#fef9c3;background:radial-gradient(circle at 32% 26%,#ffffffcc 0 8%,#0000 9%),radial-gradient(circle at 35% 30%,#fde047,#d97706 65%,#78350f);box-shadow:inset 0 -6px 10px #0006,0 0 0 4px #0b103099,0 8px 14px #0009,0 0 20px #fbbf24aa}
+.av-v2 .av-node.ok b::after{content:"✓";position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:#22c55e;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;border:2px solid #fff}
+.av-v2 .av-node.new b{animation:avp 1.5s ease-in-out infinite}
+.av-v2 .av-node.new b::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--pc);opacity:.8;animation:avring 1.6s ease-out infinite}
+@keyframes avring{from{transform:scale(.8);opacity:.9}to{transform:scale(1.35);opacity:0}}
+.av-v2 .av-node.lock b{filter:grayscale(1) brightness(.55);box-shadow:0 0 0 4px #0b103099,0 6px 10px #0009}
+.av-v2 .av-node small{background:linear-gradient(180deg,#111a3acc,#0b1030cc);border:1px solid #ffffff2e;border-radius:10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 3px 8px #0007;text-shadow:0 1px 2px #000}
+.av-v2 .av-node{animation:avpop .5s cubic-bezier(.2,1.4,.4,1) both}
+.av-v2 .av-node:nth-child(2n){animation-delay:.06s}.av-v2 .av-node:nth-child(3n){animation-delay:.12s}.av-v2 .av-node:nth-child(5n){animation-delay:.18s}
+@keyframes avpop{from{opacity:0;scale:.6}}
+.av-v2 .av-nextch{background:linear-gradient(180deg,#fde68a,#f59e0b);color:#451a03;border-radius:16px;box-shadow:0 0 22px #fbbf24aa,0 5px 0 #92400e;animation:avp 1.6s ease-in-out infinite}
+html.noanim .av-amb,html.lite .av-amb,html.noanim .av-v2 .av-node.boss::before,html.lite .av-v2 .av-node.boss::before{animation:none;display:none}
+html.noanim .av-v2 .av-track>svg path.on,html.lite .av-v2 .av-track>svg path.on,html.noanim .av-v2 .av-node,html.lite .av-v2 .av-node{animation:none}
+@media (prefers-reduced-motion:reduce){.av-amb,.av-v2 .av-track>svg path.on,.av-v2 .av-node,.av-v2 .av-node.boss::before,.av-v2 .av-node.new b::before,.av-v2 .av-nextch{animation:none}}
+
+/* ===== v2.4 : cinématiques et fenêtres plus modernes ===== */
+.av-cine .c-stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,#0000 52%,#000000b0 100%),repeating-linear-gradient(0deg,#ffffff06 0 1px,#0000 1px 3px);mix-blend-mode:multiply;animation:cgrain 1.2s steps(3) infinite}
+@keyframes cgrain{50%{background-position:0 0,0 2px}}
+.av-cine .av-say p{background:linear-gradient(180deg,#141c44f2,#0b1028f2);border:1px solid #fcd34daa;box-shadow:0 0 0 3px #0b102899,0 10px 26px #000a,inset 0 1px 0 #ffffff22;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.av-cine .av-say b{background:linear-gradient(180deg,#fde68a,#f59e0b);box-shadow:0 3px 8px #0008;letter-spacing:.03em}
+.av-cine .av-say{animation:csay .35s cubic-bezier(.2,1.3,.4,1) both}@keyframes csay{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.av-cine .av-nar{background:linear-gradient(180deg,#000000c8,#000000a0);border:1px solid #ffffff22;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 8px 22px #000a}
+.av-cine h3{text-shadow:0 0 14px #f59e0b99,0 2px 4px #000;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+.av-cine .av-btns .big{box-shadow:0 0 18px #a855f788,0 5px 0 #0006}
+.av-sheet{background:linear-gradient(180deg,#16204a,#0c1236);box-shadow:0 0 0 1px #fde68a33,0 24px 60px #000c,0 0 40px #4c1d9555;animation:avsheet .35s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes avsheet{from{opacity:0;transform:translateY(18px) scale(.96)}}
+.av-sheet h3{text-shadow:0 0 14px #fbbf2466}
+.av-got span.on{filter:drop-shadow(0 0 8px #fde047)}
+.av-score{text-shadow:0 0 20px #fbbf24aa}
+@media (prefers-reduced-motion:reduce){.av-cine .c-stage::after,.av-cine .av-say,.av-sheet{animation:none}}
+html.noanim .av-cine .c-stage::after,html.lite .av-cine .c-stage::after{animation:none}
+
+/* ===== v2.4 bis : encore plus de vie sur les cartes (chapitres 3+) ===== */
+.av-v2 .av-node.story b{animation:avbob 3.2s ease-in-out infinite}
+@keyframes avbob{50%{translate:0 -4px}}
+.av-v2 .av-node.ok b{overflow:hidden}
+.av-v2 .av-node.ok b::before{content:"";position:absolute;top:-30%;left:-60%;width:40%;height:160%;background:linear-gradient(90deg,#fff0,#ffffffaa,#fff0);transform:rotate(18deg);animation:avshine 4.5s ease-in-out infinite}
+@keyframes avshine{0%,70%{left:-60%}100%{left:130%}}
+.av-v2 .av-node.boss.new b{animation:avboss 1.2s ease-in-out infinite}
+@keyframes avboss{50%{transform:scale(1.1);box-shadow:inset 0 -8px 14px #0008,0 0 0 5px #0b103099,0 0 46px #ef4444,0 10px 16px #000a}}
+.av-v2 .av-node:active b{transform:scale(.92)}
+.av-v2 .av-node.lock small{opacity:.7}
+.av-v2 .av-seals i.on{text-shadow:0 0 8px #fde047}
+.av-v2 .av-land::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.55;background:
+ radial-gradient(circle 2px at 30% 70%,#fff,#0000 70%),radial-gradient(circle 2px at 70% 30%,#fff,#0000 70%),radial-gradient(circle 1.5px at 50% 90%,#fff,#0000 70%),radial-gradient(circle 1.5px at 15% 40%,#fff,#0000 70%);
+ background-size:100% 360px;background-repeat:repeat-y;animation:avrise 22s linear infinite reverse}
+.av-v2 .av-head small{letter-spacing:.14em;text-transform:uppercase}
+.av-v2 .av-bar button{background:linear-gradient(180deg,#fde68a,#f59e0b);color:#451a03;font-weight:800;border-radius:12px;box-shadow:0 3px 0 #92400e}
+html.noanim .av-v2 .av-node.story b,html.lite .av-v2 .av-node.story b,html.noanim .av-v2 .av-node.ok b::before,html.lite .av-v2 .av-node.ok b::before,html.noanim .av-v2 .av-land::before,html.lite .av-v2 .av-land::before{animation:none;display:none}
+@media (prefers-reduced-motion:reduce){.av-v2 .av-node.story b,.av-v2 .av-node.ok b::before,.av-v2 .av-node.boss.new b,.av-v2 .av-land::before{animation:none}}

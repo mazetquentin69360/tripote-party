@@ -64,7 +64,7 @@
   /* ── moteur musical v61 : instruments, écho, réverbération, ambiances ── */
   let heatK = 1, cur = null, theme = 'neon';
   function rig(ctx, out, song, lite) {
-    const G = { ctx, song, in: ctx.createGain() };
+    const G = { ctx, song, lite, in: ctx.createGain() };
     G.in.connect(out);
     G.pad = ctx.createGain(); G.pad.connect(G.in);
     G.dly = ctx.createGain(); const d = ctx.createDelay(1.5), fb = ctx.createGain(), lp = ctx.createBiquadFilter(); d.delayTime.value = 60 / song.bpm * .75; fb.gain.value = .32; lp.type = 'lowpass'; lp.frequency.value = 2600;
@@ -119,7 +119,13 @@
     harpsi: { osc: [['sawtooth', 1], ['square', 2, 3, .35]], cut: 3000, env: 2, v: .06, short: .28, rev: .3 },
     oud: { osc: [['sawtooth', 1], ['triangle', 2.005, 0, .4]], cut: 1100, env: 4.5, q: 4, v: .17, vib: .007, rev: .4, dly: .3 },
     accordion: { osc: [['square', 1, -11, .35], ['sawtooth', 1, 11, .45], ['square', 2, 0, .12]], a: .03, cut: 2200, v: .1, hold: 1, vib: .005, rev: .25 },
-    dist: { osc: [['sawtooth', 1, -6, .6], ['square', 1.5, 6, .35]], cut: 1500, env: 2.5, q: 5, v: .13, hold: 1, rev: .15 }
+    dist: { osc: [['sawtooth', 1, -6, .6], ['square', 1.5, 6, .35]], cut: 1500, env: 2.5, q: 5, v: .13, hold: 1, rev: .15 },
+    /* v2.4 : instruments d'orchestre pour les musiques de boss et de finale */
+    choir: { osc: [['sawtooth', 1, -7, .5], ['triangle', 2, 7, .4]], a: .5, v: .07, hold: 1, cut: 1100, q: 2.5, vib: .006, vibF: 5, r: .7, rev: .9, pad: 1 },
+    harp: { osc: [['triangle', 1], ['sine', 2, 3, .35]], v: .22, short: .5, r: .35, rev: .55, dly: .3 },
+    trem: { osc: [['sawtooth', 1, 0, .7]], a: .004, cut: 2400, env: 1.6, v: .05, short: .13, r: .03, rev: .3 },
+    horn: { osc: [['sawtooth', 1, -5, .55], ['sawtooth', 1, 5, .55], ['square', .5, 0, .3]], a: .09, cut: 900, env: 2.6, q: 2, v: .12, hold: 1, vib: .004, rev: .5, dly: .2 },
+    stab: { osc: [['sawtooth', 1, -8, .5], ['sawtooth', 1, 8, .5], ['square', 2, 0, .2]], a: .004, cut: 2800, env: 2, v: .12, short: .35, r: .25, rev: .6 }
   };
   const BASS = {
     synth: { osc: [['sawtooth', 1], ['square', .5, 0, .6]], cut: 300, env: 4, q: 5, v: .28, hold: 1 },
@@ -137,6 +143,9 @@
     else if (k === 'w') boom(900, 700, .07, .2 * v, { rev: .2, pan: .3 });
     else if (k === 't') boom(190, 95, .22, .45 * v, { rev: .25, pan: -.25 });
     else if (k === 'T') boom(120, 55, .38, .6 * v, { rev: .35, pan: .25 });
+    else if (k === 'D') { boom(95, 38, .55, 1 * v, { rev: .5 }); nz(G, t, .05, 'lowpass', 900, .22 * v, { rev: .3 }); }
+    else if (k === 'C') nz(G, t, 1.6, 'highpass', 4200, .22 * v, { rev: .7 });
+    else if (k === 'R') [0, .06, .12, .18].forEach((x, i) => boom(150, 90, .12, (.25 + i * .12) * v, { rev: .3, pan: i % 2 ? .3 : -.3 }));
     else if (k === 'h') nz(G, t, .04, 'highpass', 8000, .13 * v, { pan: .2 });
     else if (k === 'o') nz(G, t, .22, 'highpass', 7000, .1 * v, { pan: .2 });
     else if (k === 'a') nz(G, t, .07, 'bandpass', 6000, .09 * v, { a: .02, pan: -.3 });
@@ -168,6 +177,7 @@
     else if (k === 'roar') { V(t, 62, 1.3, { glide: 130, v: .12, osc: [['sawtooth', 1], ['square', 1.02]], cut: 420, vib: .1, vibF: 23, a: .15 }); nz(G, t, 1.2, 'lowpass', 600, .14, { a: .2, to: 120 }); }
   }
   /* intro 4, A 8, B 8, pause 4, A 8, B 8 … */
+  const FM = (s) => s.form || FORM;
   const FORM = ['b', 'b', 'b', 'b', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'b', 'b', 'b', 'b', 'b', 'b', 'b', 'b', 'p', 'p', 'p', 'p'];
   /* v63 : motif signature de chaque monde [instrument, notes de l'accord (0 2 4 7), percussion en plus] */
   const SIG = {
@@ -180,9 +190,11 @@
   };
   const dg = (s, d) => { const sc = SC[s.sc]; return s.key + sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7); };
   function stepAt(G, n, t, sd, calm) {
-    const s = G.song, k = n % s.n, barN = Math.floor(n / s.n), idx = barN % FORM.length, sec = FORM[idx], bar = barN % 4;
+    const s0 = G.song, F = FM(s0), k = n % s0.n, barN = Math.floor(n / s0.n), idx = barN % F.length, sec = F[idx], bar = barN % 4;
+    let off = 0; (s0.mod || []).forEach((m) => { if (idx >= m[0] && idx < m[1]) off = m[2]; });
+    const s = off ? Object.assign({}, s0, { key: s0.key + off }) : s0;
     const prog = sec === 'b' ? s.B : s.A, root = prog[bar], phrase = sec === 'b' ? s.mB : s.mA;
-    const chord = [0, 2, 4].concat(s.sev ? [6] : []).map((i) => dg(s, root + i)), lastBar = FORM[idx + 1] !== sec && bar === 3;
+    const chord = [0, 2, 4].concat(s.sev ? [6] : []).map((i) => dg(s, root + i)), lastBar = F[(idx + 1) % F.length] !== sec && bar === 3;
     const t2 = t + (k % 2 ? sd * s.sw : 0), full = sec === 'a' || sec === 'b', dv = calm ? .45 : sec === 'i' ? .65 : 1;
     if (sec !== 'p') {
       if (s.k[k] === 'x' && !(calm && k)) drum(G, t2, 'x', calm ? .4 : 1);
@@ -208,7 +220,7 @@
       if (c && c !== '.') play(G, t2, dg(s, root + parseInt(c, 10)) + (sig[0] === 'dist' || sig[0] === 'brass' ? 0 : 12), sd * 1.6, INS[sig[0]], { v: INS[sig[0]].v * (sec === 'b' ? .42 : .55), pan: k % 4 < 2 ? -.45 : .45 });
       if (sig[2][k] && sig[2][k] !== '.') drum(G, t2, sig[2][k], sec === 'b' ? .75 : .5);
       /* coup de cymbale au début de chaque nouvelle partie */
-      if (k === 0 && bar === 0 && FORM[(idx + FORM.length - 1) % FORM.length] !== sec) nz(G, t, 1.4, 'highpass', 5000, .16, { rev: .5 });
+      if (k === 0 && bar === 0 && F[(idx + F.length - 1) % F.length] !== sec) nz(G, t, 1.4, 'highpass', 5000, .16, { rev: .5 });
     }
     /* v64 : couche « club » en partie — claps, charleston ouvert, montée avant chaque partie, impact et contre-chant */
     if (!calm && sec !== 'p') {
@@ -222,6 +234,16 @@
     }
     if (!calm && k === 0 && bar === 0 && sec === 'b') { drum(G, t, 'T', 1); nz(G, t, 1.6, 'highpass', 4000, .2, { rev: .6 }); }
     if (s.horn && k === 0 && sec === 'b' && bar % 2 === 0) [0, 4].forEach((i) => play(G, t, dg(s, root + i), sd * 12, INS.brass, { v: .06 }));
+    if (s.epic && !calm) {
+      const full2 = sec === 'a' || sec === 'b', big = sec === 'b';
+      if (k === 0 && bar === 0 && full2 && F[(idx + F.length - 1) % F.length] !== sec) { drum(G, t, 'C', 1); [0, 2, 4].forEach((i) => play(G, t, dg(s, root + i) + 12, sd * 4, INS.stab, { pan: (i - 2) * .25 })); }
+      if (k === 0 && (full2 || sec === 'p')) chord.forEach((m, i) => play(G, t, m + (big ? 12 : 0), sd * s.n * .98, INS.choir, { pan: (i - 1) * .4, v: big ? .075 : .05 }));
+      if (s.taiko && s.taiko[k % s.taiko.length] !== '.' && sec !== 'p' && !(sec === 'a' && barN % 2)) drum(G, t2, s.taiko[k % s.taiko.length], big ? 1 : .7);
+      if (big && !G.lite && k % 4 === 0) [0, 2].forEach((i) => play(G, t2, chord[i] + (i === 2 ? 12 : 0), sd * .9, INS.trem, { pan: (i - 1) * .5 }));
+      if (sec === 'b' && !G.lite && k % 4 === 0) play(G, t2, dg(s, root + [0, 2, 4, 7][(k / 4) % 4]) + 24, sd * 3, INS.harp, { pan: .4 });
+      if (lastBar && k >= s.n - 4 && sec !== 'p') drum(G, t2, 'R', 1);
+      if (s.horn2 && big && bar % 2 === 0 && k === 0) [0, 4, 7].forEach((i) => play(G, t, dg(s, root + i) - 12, sd * s.n * 1.9, INS.horn, { pan: -.3 }));
+    }
     if (k === 0 && s.amb.length && (barN % 2 === 0 || sec === 'p')) ambient(G, t + sd * (sec === 'p' ? 0 : 6), s.amb[(barN >> 1) % s.amb.length], sd * s.n * 1.6);
   }
   const tempo = (s, calm) => 60 / (s.bpm * (calm ? .82 : heatK * 1.05)) / 4;
@@ -252,7 +274,7 @@
     if (busy) { if (lastItem && left < .15) put(lastItem, pos); return; }
     if (lastItem && left > lastItem.dur + .6) return;
     busy = true; const my = token, ci = pos;
-    render(theme, ci, calm, heatK).then((item) => { if (my !== token) return; busy = false; put(item, ci); pos = (ci + 1) % (FORM.length / CH); sched(); }, () => { if (my === token) busy = false; });
+    render(theme, ci, calm, heatK).then((item) => { if (my !== token) return; busy = false; put(item, ci); pos = (ci + 1) % (FM(SONG[theme]).length / CH); sched(); }, () => { if (my === token) busy = false; });
   }
   function run() {
     clearInterval(timer); timer = 0; token++; busy = false; queue = []; lastItem = null;
