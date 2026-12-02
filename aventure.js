@@ -68,11 +68,12 @@
   }
   /* on ne garde que ce qui a la bonne forme (code de sauvegarde modifié, ancienne version…) */
   function clean(s) {
-    const o = { done: {}, seen: {}, fails: {} };
+    const o = { done: {}, seen: {}, fails: {}, pg: {} };
     if (!s || typeof s !== 'object') return o;
     allNodes().forEach((n) => {
       const d = s.done && s.done[n.id]; if (d && typeof d === 'object') o.done[n.id] = { m: d.m ? 1 : 0, a: d.a ? 1 : 0, s: d.s ? 1 : 0 };
       if (n.s && s.seen && s.seen[n.s]) o.seen[n.s] = 1;
+      if (s.pg && s.pg[n.id]) o.pg[n.id] = 1;
       const f = s.fails && s.fails[n.id]; if (f > 0) o.fails[n.id] = Math.min(999, f | 0);
     });
     Object.keys(D.story).forEach((k) => { if (s.seen && s.seen[k]) o.seen[k] = 1; });
@@ -98,7 +99,9 @@
   let box = null;
   function modal(cls, html) {
     close(); box = document.createElement('div'); box.id = 'av-modal'; box.className = 'av-modal ' + cls;
-    box.innerHTML = '<div class="av-sheet">' + html + '</div>'; document.body.appendChild(box); return box;
+    box.innerHTML = '<div class="av-sheet">' + html + '</div>'; document.body.appendChild(box);
+    if (/\bav-(camp|book)\b/.test(cls)) { const me = box; me.addEventListener('click', (e) => { if (e.target === me) close(); }); }
+    return box;
   }
   function close() { if (box) { box.remove(); box = null; } }
 
@@ -483,9 +486,9 @@
     const aud = n.seals[2] === 'sweep' ? !m.losses : n.seals[2] === 'honest' ? !m.lied : n.seals[2] === 'clean' || n.seals[2] === 'flow' ? !m.bust : n.seals[2] === 'nopoison' ? !m.poisoned : !!m.got[n.seals[2]];
     const now = { m: m.misses <= n.seals[0] * m.r ? 1 : 0, a: aud && !m.help ? 1 : 0, s: m.turns <= n.seals[1] * m.r ? 1 : 0 };
     S.done[n.id] = { m: old.m | now.m, a: old.a | now.a, s: old.s | now.s }; delete S.fails[n.id]; save();
-    const got = first ? window.TPTr.reward(prize(n).tk, prize(n).xp) : null, won_items = loot(n.id), rel = first ? relicOf(ch, n) : null, rejeu = first ? 0 : window.TPTr.bonus(Math.max(2, Math.round(prize(n).tk * .15)));
+    const got = first ? window.TPTr.reward(prize(n).tk, prize(n).xp) : null, won_items = loot(n.id), rel = first ? relicOf(ch, n) : null, pts = grantPts(ch, n), rejeu = first ? 0 : window.TPTr.bonus(Math.max(2, Math.round(prize(n).tk * .15)));
     draw();
-    modal('av-info', '<h3>' + (isEnd(n) ? '💠 ' + ch.stone + ' !' : '🏆 Victoire') + '</h3><div class="av-got">' + SEAL.map((x, i) => '<span class="' + (now[x[0]] ? 'on' : '') + '" style="animation-delay:' + (i * .2) + 's"><i>' + x[1] + '</i>' + x[2] + '</span>').join('') + '</div>' + (m.table || '') + '<p class="av-meta">Ratés : ' + m.misses + ' (limite ' + n.seals[0] * m.r + ') · Tes tours : ' + m.turns + ' (limite ' + n.seals[1] * m.r + ')</p>' + (got ? (isEnd(n) ? '<p class="av-meta">🏆 ' + label(ch) + ' terminé !</p>' : '') + '<p class="av-score">' + money(got) + '</p>' : '') + (rejeu ? '<p class="av-score">🪙 +' + rejeu + ' (victoire rejouée)</p>' : '') + relicBox(rel) + '<div class="av-btns"><button type="button" class="big neon small" data-go1>Continuer</button></div>');
+    modal('av-info', '<h3>' + (isEnd(n) ? '💠 ' + ch.stone + ' !' : '🏆 Victoire') + '</h3><div class="av-got">' + SEAL.map((x, i) => '<span class="' + (now[x[0]] ? 'on' : '') + '" style="animation-delay:' + (i * .2) + 's"><i>' + x[1] + '</i>' + x[2] + '</span>').join('') + '</div>' + (m.table || '') + '<p class="av-meta">Ratés : ' + m.misses + ' (limite ' + n.seals[0] * m.r + ') · Tes tours : ' + m.turns + ' (limite ' + n.seals[1] * m.r + ')</p>' + (got ? (isEnd(n) ? '<p class="av-meta">🏆 ' + label(ch) + ' terminé !</p>' : '') + '<p class="av-score">' + money(got) + '</p>' : '') + (pts ? '<p class="av-score">⭐ +' + pts.toLocaleString('fr-FR') + ' points (classement général)</p>' : '') + (rejeu ? '<p class="av-score">🪙 +' + rejeu + ' (victoire rejouée)</p>' : '') + relicBox(rel) + '<div class="av-btns"><button type="button" class="big neon small" data-go1>Continuer</button></div>');
     if (ch.id >= 3 && window.TPMini && !n.end && n.kind !== 'boss' && !TPMini.done.has(n.id)) {
       const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'big ghost small'; bt.textContent = '⚡ Mini-défi (+3 🪙)';
       const row = box.querySelector('.av-btns'); if (row) { row.insertBefore(bt, row.firstChild); bt.onclick = () => { bt.disabled = true; TPMini.play(n.id, (ok) => { bt.textContent = ok ? '✅ Bonus gagné : +3 🪙' : '❌ Raté'; draw(); }); }; }
@@ -505,7 +508,19 @@
   function loot(id) { return lootOf(id).filter((x) => !window.TPTr.owns(x.id)).map((x) => { window.TPTr.give(x.id); return x; }); }
   const lootBox = (l) => (l.length ? '<div class="av-loot">' + l.map((it) => '<div><i class="lk-' + it.kind + '">' + (it.kind === 'dance' ? '💃' : it.kind === 'frame' ? window.TPApp.avWith(window.TPCos.classes(it.id)) : window.TPCos.art(it)) + '</i><span><small>Nouvel objet · ' + window.TPCos.KINDS[it.kind].name + '</small><b>' + it.name + '</b></span></div>').join('') + '<p>À porter depuis la Boutique.</p></div>' : '');
 
-  /* ---------- Reliques de l'Aventure : créées pour l'histoire, séparées de la boutique ---------- */
+  /* ---------- Points d'Aventure (classement général) : un chapitre rapporte 2000 points, +100 par chapitre ; le boss en donne 40 % ---------- */
+  const CPTS = (c) => 2000 + 100 * (c.id - 1);
+  function nodePts(c, n) {
+    if (c.label || n.kind === 'story') return 0;
+    const real = c.nodes.filter((x) => x.kind !== 'story'), boss = real.filter(isEnd).length, others = real.length - boss;
+    return isEnd(n) ? Math.round(CPTS(c) * .4 / Math.max(1, boss)) : Math.ceil(CPTS(c) * .6 / Math.max(1, others));
+  }
+  function grantPts(c, n) {
+    if (!window.TPSeason || !TPSeason.addTotal || S.pg[n.id]) return 0;
+    const p = nodePts(c, n); if (!p) return 0;
+    S.pg[n.id] = 1; save(); (TPSeason.addTotal(p) || []).forEach((m) => { if (window.TPToast) window.TPToast(m); }); return p;
+  }
+  /* Reliques de l'Aventure : créées pour l'histoire, séparées de la boutique ---------- */
   const RIC = ['🏺', '🪶', '🧭', '🔔', '🕯️', '🪞', '📿', '🧿', '⚓', '🔭'];
   const hsum = (t) => Array.from(t).reduce((a, c) => a + c.charCodeAt(0), 0);
   function relicOf(c, n) {
@@ -529,6 +544,7 @@
   /* ---------- Entrée ---------- */
   function open(silent) {
     S = load();
+    { let back = 0; D.chapters.forEach((c) => c.nodes.forEach((n) => { if (S.done[n.id]) back += grantPts(c, n); })); if (back && window.TPToast) setTimeout(() => window.TPToast('⭐ Points d\'Aventure rattrapés : +' + back.toLocaleString('fr-FR')), 600); }
     /* les étapes réussies avant l'arrivée du butin le donnent aussi */
     allNodes().forEach((n) => { if (S.done[n.id]) loot(n.id); }); window.TPApp.show('adv'); window.TPApp.theme(tableTheme()); draw(); music();
     if (!silent && !S.seen[ch.nodes[0].s]) tell(ch.nodes[0].s);
@@ -553,5 +569,5 @@
   /* verrou : le bouton est visible, mais on n'entre pas tant que « locked » est vrai (aventure-data.js) */
   if (D.locked) { const b = $('#btn-adv'); if (b) { b.classList.add('av-locked'); b.setAttribute('aria-disabled', 'true'); b.innerHTML = '<span><span class="av-compass" aria-hidden="true"><i>🔒</i></span>Mode Aventure</span><small>Bientôt disponible</small>'; } }
 
-  window.TPAdventure = { open, tell, chapter: goChapter, busy: () => !!M || !!document.querySelector('.av-story'), export: () => load(), clean, state: () => S, match: () => M };
+  window.TPAdventure = { open, tell, chapter: goChapter, busy: () => !!M || !!document.querySelector('.av-story'), export: () => load(), pts: () => { let t = 0; const per = D.chapters.filter((c) => !c.label).map((c) => { const v = c.nodes.reduce((a, n) => a + nodePts(c, n), 0); t += v; return [c.id, v]; }); return { total: t, per }; }, clean, state: () => S, match: () => M };
 })();

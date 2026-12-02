@@ -150,6 +150,8 @@
     if (msgs.length) ensure();
     return msgs;
   }
+  /* 2.17 : points ajoutés seulement au classement général (points d'Aventure), sans toucher à la saison */
+  function addTotal(n) { const s = S(); roll(); const g0 = grade(s.totPts); s.totPts += Math.max(0, n | 0); const g1 = grade(s.totPts), msgs = []; if (g1.i !== g0.i || g1.lv !== g0.lv) msgs.push(g1.icon + ' Classement général : ' + g1.name + ' !'); keep(s); if (msgs.length) ensure(); return msgs; }
   /* v1.4 : 10 défis réussis = 1 point de saison et 1 XP */
   function defis(n) { roll(); const s = S(); s.dfc = (s.dfc || 0) + n; const p = Math.floor(s.dfc / 10); s.dfc %= 10; s.bonusXp = (s.bonusXp || 0) + p; const before = s.seaPts, ranks = p ? add(p, true) : []; return { pts: s.seaPts - before, xp: p, ranks }; }
   const gamePoints = (g) => TPTr.gains(g.humans, g.won).pts;
@@ -274,7 +276,7 @@
   }
   function check() { try { roll(); const r = login(); if (r) { waiting = r; setTimeout(popupWhenFree, 900); } home(); if (r && window.TPApp) TPApp.refresh(); } catch (e) {} }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-  window.TPSeason = { GRADES, SUBS, grade, gen, defis, refresh, TKEYS, MQ, SNAMES, quest, monthly, monthlyGame, RANKS, THEMES, DAYNAMES, login, state, add, gamePoints, titles, items, info, ensure, open, home, check, showLogin, titleName };
+  window.TPSeason = { GRADES, SUBS, grade, gen, defis, addTotal, refresh, TKEYS, MQ, SNAMES, quest, monthly, monthlyGame, RANKS, THEMES, DAYNAMES, login, state, add, gamePoints, titles, items, info, ensure, open, home, check, showLogin, titleName };
   ensure();
   const bs = $('#btn-season'); if (bs) bs.onclick = () => open();
   /* la connexion est comptée une fois toute la page prête */
