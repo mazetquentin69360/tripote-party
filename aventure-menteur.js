@@ -14,7 +14,7 @@
     const g = {
       players, hands: players.map((p, i) => deck.splice(0, i === 0 && opts.mine ? opts.mine : per).sort((a, b) => a.num - b.num)),
       pile: [], last: null, fam: rnd() * 3 | 0, turn: opts.first != null ? opts.first : rnd() * N | 0,
-      plays: 0, max: opts.max || 80, winner: null, mine: players.map(() => [])
+      plays: 0, max: opts.max || 80, winner: null, mine: players.map(() => []), log: []
     };
     const team = (i) => (players[i].team != null ? players[i].team : 'p' + i);
     g.team = team;
@@ -27,20 +27,26 @@
       g.hands[i] = g.hands[i].filter((c) => !ids.includes(c.id));
       const passed = g.last;
       g.pile.push.apply(g.pile, cards); g.mine[i].push.apply(g.mine[i], cards);
-      g.last = { by: i, cards, n: cards.length, lie: cards.some((c) => !inFam(c.num, g.fam)) };
+      g.last = { by: i, cards, n: cards.length, lie: cards.some((c) => !inFam(c.num, g.fam)) }; g.log.push(g.last);
       g.plays++; g.turn = (i + 1) % N;
       /* limite de tours : le moins de cartes gagne */
       if (g.plays >= g.max && !g.pending()) { let b = 0; g.hands.forEach((h, k) => { if (h.length < g.hands[b].length) b = k; }); win(b); }
       return { passed };
     };
     g.letGo = (i) => { if (g.winner != null || i !== g.turn || !g.pending()) return false; win(g.last.by); return true; };
-    g.call = (i) => {
+    /* joueurs qu'on peut accuser : tous ceux qui ont posé des cartes dans le pot (sauf soi et ses alliés) */
+    g.targets = (i) => { if (g.pending()) return g.team(g.last.by) !== g.team(i) ? [g.last.by] : []; const o = []; g.log.forEach((r) => { if (r.by !== i && g.team(r.by) !== g.team(i) && o.indexOf(r.by) < 0) o.push(r.by); }); return o; };
+    /* on peut crier « Menteur ! » contre n'importe quel joueur du pot : on vérifie sa dernière pose */
+    g.call = (i, target) => {
       if (g.winner != null || i !== g.turn || !g.last) return null;
-      const L = g.last, lie = L.lie, loser = lie ? L.by : i, starter = lie ? i : L.by, got = g.pile.length;
-      const res = { caller: i, by: L.by, cards: L.cards, lie, loser, got, fam: g.fam };
+      const t = target == null ? g.last.by : target; if (g.targets(i).indexOf(t) < 0) return null;
+      let L = null; for (let k = g.log.length - 1; k >= 0; k--) if (g.log[k].by === t) { L = g.log[k]; break; }
+      if (!L) return null;
+      const lie = L.lie, loser = lie ? L.by : i, starter = lie ? i : L.by, got = g.pile.length;
+      const res = { caller: i, by: L.by, cards: L.cards, lie, loser, got, fam: g.fam, older: L !== g.last };
       if (!lie && !g.hands[L.by].length) { win(L.by); g.last = null; return res; }
       g.hands[loser] = g.hands[loser].concat(g.pile).sort((a, b) => a.num - b.num);
-      g.pile = []; g.last = null; g.mine = players.map(() => []);
+      g.pile = []; g.last = null; g.log = []; g.mine = players.map(() => []);
       g.fam = (g.fam + 1) % 3; g.turn = starter;
       if (g.plays >= g.max) { let b = 0; g.hands.forEach((h, k) => { if (h.length < g.hands[b].length) b = k; }); win(b); }
       return res;
@@ -103,7 +109,7 @@
       const h = g.hands[0], w = Math.max(40, Math.min(66, Math.floor((box.clientWidth - 24) / Math.min(8, Math.max(1, h.length))) - 4));
       q('.lp-hand').innerHTML = h.map((c) => '<button type="button" data-c="' + c.id + '" class="' + (T.sel.includes(c.id) ? 'sel' : '') + (inFam(c.num, g.fam) ? ' fam' : '') + '" aria-pressed="' + T.sel.includes(c.id) + '" aria-label="Carte ' + c.num + '">' + cfg.card(c.num, w) + '</button>').join('');
       const call = q('[data-call]'), put = q('[data-put]');
-      call.disabled = !(me && g.last && g.team(g.last.by) !== g.team(0));
+      call.disabled = !(me && g.last && g.targets(0).length);
       call.textContent = '🏴‍☠️ Menteur !';
       if (g.pending() && me) { put.disabled = false; put.textContent = 'Je le crois'; }
       else { put.disabled = !(me && T.sel.length); put.textContent = T.sel.length ? 'Poser : « ' + T.sel.length + ' ' + word(g.fam, T.sel.length) + ' »' : 'Choisis 1 à 3 cartes'; }
@@ -113,12 +119,12 @@
       const won = g.won(0); T.msg = won ? '🏆 Manche gagnée !' : '🌊 ' + g.players[g.winner].name + ' remporte la manche.'; q('.lp-msg').textContent = T.msg; T.busy = true;
       later(() => { stop(); cfg.end(won); }, 1800);
     };
-    const doCall = (i) => {
-      const r = g.call(i); if (!r) return;
+    const doCall = (i, target) => {
+      const r = g.call(i, target); if (!r) return;
       T.busy = true; T.sel = []; T.bubble = {};
       if (i === 0) cfg.ev(r.lie ? 'caught' : 'wrong'); else if (r.by === 0 && r.lie) cfg.ev('busted');
       const show = q('.lp-show');
-      show.innerHTML = '<h3>' + (i === 0 ? 'Tu cries' : g.players[i].name + ' crie') + ' : Menteur !</h3><div>' + r.cards.map((c) => '<span class="' + (inFam(c.num, r.fam) ? 'ok' : 'ko') + '">' + cfg.card(c.num, 74) + '</span>').join('') + '</div><p>' + (r.lie ? '❌ C\'était un mensonge ! ' + (r.by === 0 ? 'Tu ramasses' : g.players[r.by].name + ' ramasse') : '✅ C\'était vrai ! ' + (r.loser === 0 ? 'Tu ramasses' : g.players[r.loser].name + ' ramasse')) + (g.winner != null && !r.lie ? ' rien : la main est vide.' : ' le pot (' + r.got + ' cartes).') + '</p>';
+      show.innerHTML = '<h3>' + (i === 0 ? 'Tu cries' : g.players[i].name + ' crie') + ' : Menteur !' + (r.older ? ' <small>contre ' + nm(r.by) + '</small>' : '') + '</h3><div>' + r.cards.map((c) => '<span class="' + (inFam(c.num, r.fam) ? 'ok' : 'ko') + '">' + cfg.card(c.num, 74) + '</span>').join('') + '</div><p>' + (r.lie ? '❌ C\'était un mensonge ! ' + (r.by === 0 ? 'Tu ramasses' : g.players[r.by].name + ' ramasse') : '✅ C\'était vrai ! ' + (r.loser === 0 ? 'Tu ramasses' : g.players[r.loser].name + ' ramasse')) + (g.winner != null && !r.lie ? ' rien : la main est vide.' : ' le pot (' + r.got + ' cartes).') + '</p>';
       show.classList.remove('hidden'); if (navigator.vibrate && (!window.TPSet || TPSet.get('vib') !== false)) try { navigator.vibrate(60); } catch (e) {}
       later(() => { show.classList.add('hidden'); T.busy = false; if (g.winner != null) return finish(); T.msg = 'Nouvel ordre. ' + (g.turn === 0 ? 'Tu commences.' : g.players[g.turn].name + ' commence.'); next(); }, 3600);
     };
@@ -144,7 +150,16 @@
       if (T.busy || g.winner != null || g.turn !== 0) return;
       const c = e.target.closest('[data-c]');
       if (c) { if (g.pending()) return; const id = +c.dataset.c, k = T.sel.indexOf(id); if (k >= 0) T.sel.splice(k, 1); else if (T.sel.length < 3) T.sel.push(id); else window.TPToast('3 cartes au plus'); draw(); return; }
-      if (e.target.closest('[data-call]')) { doCall(0); return; }
+      const tg = e.target.closest('[data-tgt]'); if (tg) { const pk = q('.lp-pick'); if (pk) pk.remove(); doCall(0, +tg.dataset.tgt); return; }
+      if (e.target.closest('[data-pickx]')) { const pk = q('.lp-pick'); if (pk) pk.remove(); return; }
+      if (e.target.closest('[data-call]')) {
+        const ts = g.targets(0); if (!ts.length) return;
+        if (ts.length === 1) { doCall(0, ts[0]); return; }
+        const old = q('.lp-pick'); if (old) { old.remove(); return; }
+        const pk = document.createElement('div'); pk.className = 'lp-pick';
+        pk.innerHTML = '<h4>Menteur ! Contre qui ?</h4><div>' + ts.map((t) => '<button type="button" data-tgt="' + t + '">' + g.players[t].face + '<b>' + g.players[t].name + (t === g.last.by ? ' <small>(dernier)</small>' : '') + '</b></button>').join('') + '</div><button type="button" class="ghost" data-pickx>Annuler</button>';
+        box.appendChild(pk); return;
+      }
       if (e.target.closest('[data-put]')) { if (g.pending()) doLet(0); else if (T.sel.length) doPlay(0, T.sel.slice()); }
     });
     T.msg = g.turn === 0 ? 'À toi de commencer.' : g.players[g.turn].name + ' commence.';

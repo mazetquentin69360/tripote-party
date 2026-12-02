@@ -33,7 +33,7 @@
   const goalName = (nums) => (nums[0] > 6 ? 'Les Cimes' : 'Les Fonds');
   const modeName = (r) => r.title || (r.mode === 'goal' ? goalName(r.nums) : MODE[r.mode]);
   const RULES = {
-    liar: (r) => '🏴‍☠️ Parole de Pirate : le capitaine ordonne une famille (Petites 1-4, Moyennes 5-8 ou Grandes 9-12). Pose 1 à 3 cartes face cachée en jurant qu\'elles en sont, vraies ou non. Le joueur suivant peut crier « Menteur ! » : le menteur pris ramasse le pot, sinon c\'est l\'accusateur. Le premier sans cartes gagne.' + (r.mine ? ' Tu commences avec ' + r.mine + ' cartes seulement.' : ''),
+    liar: (r) => '🏴‍☠️ Parole de Pirate : le capitaine ordonne une famille (Petites 1-4, Moyennes 5-8 ou Grandes 9-12). Pose 1 à 3 cartes face cachée en jurant qu\'elles en sont, vraies ou non. À ton tour, tu peux crier « Menteur ! » contre n\'importe quel joueur qui a posé des cartes dans le pot (on vérifie sa dernière pose) : le menteur pris ramasse le pot, sinon c\'est l\'accusateur. Le premier sans cartes gagne.' + (r.mine ? ' Tu commences avec ' + r.mine + ' cartes seulement.' : ''),
     goal: (r) => '🎯 ' + (r.title || goalName(r.nums)) + ' : le premier trio de ' + r.nums.join(', de ').replace(/, de (\d+)$/, ' ou de $1') + ' gagne la manche. ' + (r.or ? 'Sinon, le premier à ' + r.or + ' trios gagne.' : 'Les autres trios ne comptent pas.'),
     line: () => '🌿 L\'Alignement : chaque trio prend sa case sur la grille. Le premier camp qui aligne 3 cases (en ligne, en colonne ou en biais) gagne. S\'il n\'y a plus de cartes, le plus de cases l\'emporte.',
     suite: () => '🪜 La Suite : gagne avec deux trios dont les valeurs se suivent (par exemple 4 et 5).',
@@ -109,7 +109,7 @@
     const paper = st.type === 'journal' || st.type === 'manuscript';
     const calm = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (window.TPSet && TPSet.get('noAnim'));
     const stop = () => { clearInterval(typing); typing = null; };
-    const done = () => { stop(); S.seen[key] = 1; save(); close(); draw(); music(); if (then) then(); };
+    const done = () => { stop(); const fresh = !S.seen[key]; S.seen[key] = 1; save(); close(); draw(); music(); if (fresh && st.type === 'journal' && window.TPToast) window.TPToast('📖 Nouvelle relique : ' + st.title); if (then) then(); };
     modal('av-story av-' + st.type + (paper ? ' av-paper' : ' av-cine'),
       (paper ? '' : '<div class="c-stage"><div class="c-cam"></div><div class="c-fx"></div><div class="c-cast"></div><div class="c-flash"></div></div><i class="c-bar t"></i><i class="c-bar b"></i>') +
       '<h3>' + ICON[st.type] + ' ' + st.title + '</h3><div class="av-lines" role="log" aria-live="polite"></div><div class="av-btns"><button type="button" class="big ghost small" data-h aria-label="Historique des dialogues">📜</button><button type="button" class="big ghost small" data-p>Passer</button><button type="button" class="big neon small" data-n>Suite ›</button></div>');
@@ -198,7 +198,7 @@
     const top = won ? 80 : 0;
     const map = root.querySelector('.av-map'), keep = map && +root.dataset.ch === ch.id ? map.scrollTop : null;
     root.dataset.ch = ch.id; root.dataset.map = ch.theme; root.classList.toggle('av-hs', !!ch.label); root.innerHTML = '<div class="av-head"><button type="button" class="back" data-av="home">‹ Retour</button><div><div class="av-chnav"><button type="button" data-ch="' + (ci - 1) + '"' + (ci > 0 ? '' : ' disabled') + ' aria-label="Chapitre précédent">◀</button><small>' + label(ch) + (won ? ' · terminé' : '') + '</small><button type="button" data-ch="' + (ci + 1) + '"' + (nx && opened(ci + 1) ? '' : ' disabled') + ' aria-label="Chapitre suivant">▶</button></div><h2>' + ch.name + '</h2></div><div class="av-count"><b>🏵️ ' + seals() + '</b><b>🪙 ' + window.TPTr.tokens() + '</b></div></div>' +
-      '<div class="av-bar"><span>' + (won ? '💠 ' + ch.stone + ' récupérée' : last.end ? '🏁 Sans gardien : va au bout du chemin' : mainSeals() >= ch.bossSeals ? '👑 Gardien ouvert' : '👑 Gardien : ' + mainSeals() + ' / ' + ch.bossSeals + ' Sceaux d\'épreuves') + '</span><button type="button" data-av="camp">🏕️ Bivouac</button></div>' +
+      '<div class="av-bar"><span>' + (won ? '💠 ' + ch.stone + ' récupérée' : last.end ? '🏁 Sans gardien : va au bout du chemin' : mainSeals() >= ch.bossSeals ? '👑 Gardien ouvert' : '👑 Gardien : ' + mainSeals() + ' / ' + ch.bossSeals + ' Sceaux d\'épreuves') + '</span><span class="av-bt"><button type="button" data-av="book">📖 Livre</button><button type="button" data-av="camp">🏕️ Bivouac</button></span></div>' +
       '<div class="av-map"><div class="av-land" style="height:' + (H + top) + 'px">' + window.TPLand.build(ch.theme, pos.map((p, i) => ({ x: p.x, y: p.y + top, id: list[i].id })), root.clientWidth || window.innerWidth, H + top) + (won ? (nx ? '<button type="button" class="av-soon av-nextch" data-ch="' + (ci + 1) + '">⛵ ' + label(nx) + ' : ' + nx.name + ' ›</button>' : '<p class="av-soon">⛵ Chapitre ' + (D.chapters.filter((c) => !c.label).length + 1) + ' : ' + D.next + '<br><small>Bientôt</small></p>') : '') + '<div class="av-track" style="height:' + H + 'px"><svg class="av-paths" viewBox="0 0 400 ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + paths + '</svg>' + nodes + '</div></div></div>';
     root.classList.toggle('av-v2', ch.id >= 3);
     if (ch.id >= 3) { const land = root.querySelector('.av-land'); if (land) land.insertAdjacentHTML('afterbegin', '<div class="av-amb" aria-hidden="true"></div><div class="av-vig" aria-hidden="true"></div>' + (window.TPAmb ? TPAmb.sky() : '')); }
@@ -482,9 +482,9 @@
     const aud = n.seals[2] === 'sweep' ? !m.losses : n.seals[2] === 'honest' ? !m.lied : n.seals[2] === 'clean' || n.seals[2] === 'flow' ? !m.bust : n.seals[2] === 'nopoison' ? !m.poisoned : !!m.got[n.seals[2]];
     const now = { m: m.misses <= n.seals[0] * m.r ? 1 : 0, a: aud && !m.help ? 1 : 0, s: m.turns <= n.seals[1] * m.r ? 1 : 0 };
     S.done[n.id] = { m: old.m | now.m, a: old.a | now.a, s: old.s | now.s }; delete S.fails[n.id]; save();
-    const got = first ? window.TPTr.reward(prize(n).tk, prize(n).xp) : null, won_items = loot(n.id);
+    const got = first ? window.TPTr.reward(prize(n).tk, prize(n).xp) : null, won_items = loot(n.id), rel = first ? relicOf(ch, n) : null;
     draw();
-    modal('av-info', '<h3>' + (isEnd(n) ? '💠 ' + ch.stone + ' !' : '🏆 Victoire') + '</h3><div class="av-got">' + SEAL.map((x, i) => '<span class="' + (now[x[0]] ? 'on' : '') + '" style="animation-delay:' + (i * .2) + 's"><i>' + x[1] + '</i>' + x[2] + '</span>').join('') + '</div>' + (m.table || '') + '<p class="av-meta">Ratés : ' + m.misses + ' (limite ' + n.seals[0] * m.r + ') · Tes tours : ' + m.turns + ' (limite ' + n.seals[1] * m.r + ')</p>' + (got ? (isEnd(n) ? '<p class="av-meta">🏆 ' + label(ch) + ' terminé !</p>' : '') + '<p class="av-score">' + money(got) + '</p>' : '') + lootBox(won_items) + '<div class="av-btns"><button type="button" class="big neon small" data-go1>Continuer</button></div>');
+    modal('av-info', '<h3>' + (isEnd(n) ? '💠 ' + ch.stone + ' !' : '🏆 Victoire') + '</h3><div class="av-got">' + SEAL.map((x, i) => '<span class="' + (now[x[0]] ? 'on' : '') + '" style="animation-delay:' + (i * .2) + 's"><i>' + x[1] + '</i>' + x[2] + '</span>').join('') + '</div>' + (m.table || '') + '<p class="av-meta">Ratés : ' + m.misses + ' (limite ' + n.seals[0] * m.r + ') · Tes tours : ' + m.turns + ' (limite ' + n.seals[1] * m.r + ')</p>' + (got ? (isEnd(n) ? '<p class="av-meta">🏆 ' + label(ch) + ' terminé !</p>' : '') + '<p class="av-score">' + money(got) + '</p>' : '') + relicBox(rel) + '<div class="av-btns"><button type="button" class="big neon small" data-go1>Continuer</button></div>');
     if (ch.id >= 3 && window.TPMini && !n.end && n.kind !== 'boss' && !TPMini.done.has(n.id)) {
       const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'big ghost small'; bt.textContent = '⚡ Mini-défi (+1 🪙)';
       const row = box.querySelector('.av-btns'); if (row) { row.insertBefore(bt, row.firstChild); bt.onclick = () => { bt.disabled = true; TPMini.play(n.id, (ok) => { bt.textContent = ok ? '✅ Bonus gagné : +1 🪙' : '❌ Raté'; draw(); }); }; }
@@ -499,10 +499,31 @@
   }
 
   /* ---------- Butin d'aventure : petits objets gagnés à certaines étapes (aucun titre, aucune couleur) ---------- */
-  const lootOf = (id) => (window.TPCos ? window.TPCos.all.filter((x) => x.adv === id) : []);
+  const lootOf = () => []; /* plus d'objets de la boutique dans l'Aventure : voir les reliques ci-dessous */
   /* donne les objets d'une étape réussie, et renvoie ceux qu'on n'avait pas encore */
   function loot(id) { return lootOf(id).filter((x) => !window.TPTr.owns(x.id)).map((x) => { window.TPTr.give(x.id); return x; }); }
   const lootBox = (l) => (l.length ? '<div class="av-loot">' + l.map((it) => '<div><i class="lk-' + it.kind + '">' + (it.kind === 'dance' ? '💃' : it.kind === 'frame' ? window.TPApp.avWith(window.TPCos.classes(it.id)) : window.TPCos.art(it)) + '</i><span><small>Nouvel objet · ' + window.TPCos.KINDS[it.kind].name + '</small><b>' + it.name + '</b></span></div>').join('') + '<p>À porter depuis la Boutique.</p></div>' : '');
+
+  /* ---------- Reliques de l'Aventure : créées pour l'histoire, séparées de la boutique ---------- */
+  const RIC = ['🏺', '🪶', '🧭', '🔔', '🕯️', '🪞', '📿', '🧿', '⚓', '🔭'];
+  const hsum = (t) => Array.from(t).reduce((a, c) => a + c.charCodeAt(0), 0);
+  function relicOf(c, n) {
+    if (n.kind === 'story') { const st = D.story[n.s]; return st && st.type === 'journal' ? { icon: '📖', name: st.title, kind: 'Page de journal', desc: 'Une page du journal du Vagabond, trouvée dans « ' + c.name + ' ».' } : null; }
+    if (isEnd(n)) return { icon: '💠', name: c.stone, kind: 'Pierre', desc: 'Gardée à la fin de « ' + c.name + ' ».' };
+    if (n.kind === 'quest') return { icon: '🗝️', name: 'Trophée : ' + n.name, kind: 'Trophée de quête', desc: 'Rapporté de la quête « ' + n.name + ' » (' + c.name + ').' };
+    return { icon: RIC[hsum(n.id) % RIC.length], name: 'Souvenir : ' + n.name, kind: 'Souvenir', desc: 'Gagné en réussissant « ' + n.name + ' » (' + c.name + ').' };
+  }
+  const relicBox = (r) => (r ? '<div class="av-loot av-rel"><div><i>' + r.icon + '</i><span><small>Nouvelle relique · ' + r.kind + '</small><b>' + r.name + '</b></span></div><p>Rangée dans le Livre de l\'Aventure (📖 sur la carte).</p></div>' : '');
+  function book() {
+    let tot = 0, own = 0;
+    const secs = D.chapters.map((c, ci) => {
+      if (ci > 0 && !opened(ci)) return '';
+      const list = c.nodes.map((n) => ({ n, r: relicOf(c, n) })).filter((x) => x.r);
+      const got = list.filter((x) => isDone(x.n)); tot += list.length; own += got.length;
+      return '<h4>' + label(c) + ' · ' + c.name + ' <small>' + got.length + ' / ' + list.length + '</small></h4><div class="av-rgrid">' + list.map((x) => isDone(x.n) ? '<div class="on" title="' + x.r.desc.replace(/"/g, '') + '"><i>' + x.r.icon + '</i><b>' + x.r.name + '</b></div>' : '<div><i>❔</i><b>???</b></div>').join('') + '</div>';
+    }).join('');
+    modal('av-info av-book', '<h3>📖 Livre de l\'Aventure</h3><p class="av-meta">' + own + ' / ' + tot + ' reliques trouvées. Elles se gagnent seulement en jouant.</p><div class="av-bkscroll">' + secs + '</div><div class="av-btns"><button type="button" class="big ghost small" data-x>Fermer</button></div>');
+  }
 
   /* ---------- Entrée ---------- */
   function open(silent) {
@@ -521,7 +542,7 @@
   document.addEventListener('click', (e) => {
     if (e.target.closest('#btn-adv')) { if (D.locked) window.TPToast('🔒 Le Mode Aventure ouvre bientôt'); else if (window.TPApp.ready()) { const go = () => { const m = $('#adv .av-map'); if (m) m.remove(); latest(); open(); }; if (window.TPCinema) TPCinema.opening(go); else go(); } return; }
     const c = e.target.closest('#adv [data-ch]'); if (c) { if (!c.disabled) goChapter(+c.dataset.ch); return; }
-    const a = e.target.closest('#adv [data-av]'); if (a) { if (a.dataset.av === 'home') leave(); else camp(); return; }
+    const a = e.target.closest('#adv [data-av]'); if (a) { if (a.dataset.av === 'home') leave(); else if (a.dataset.av === 'book') book(); else camp(); return; }
     const b = e.target.closest('#adv [data-node]'); if (!b) return;
     const n = byId[b.dataset.node];
     if (!unlocked(n)) { window.TPToast(n.secret ? 'Chemin secret : ' + ch.secretSeals + ' Sceaux d\'épreuves' : n.kind === 'boss' && (n.req || []).every((r) => isDone(byId[r])) ? 'Il faut ' + ch.bossSeals + ' Sceaux : rejoue des épreuves' : 'Termine d\'abord le chemin'); return; }

@@ -702,3 +702,20 @@ html.lite .av-dec,html.slow .av-dec,html.noanim .av-dec{animation:none}
 @keyframes dflap{from{scale:1 1}to{scale:1 .72}}
 html.lite .av-dec svg,html.lite .av-dec svg *,html.slow .av-dec svg *,html.noanim .av-dec svg *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.av-dec svg,.av-dec svg *{animation:none!important}}
+
+/* ===== 2.13 : Livre de l'Aventure (reliques) ===== */
+.av-bt{display:flex;gap:6px;flex:none}
+.av-rel>div{display:flex;gap:10px;align-items:center}.av-rel i{font-style:normal;font-size:34px;filter:drop-shadow(0 0 8px #fde68a)}
+.av-book .av-sheet{max-height:86vh;display:flex;flex-direction:column;font-family:Georgia,serif}
+.av-bkscroll{overflow:auto;min-height:0;flex:1;text-align:left;padding-right:4px}
+.av-bkscroll h4{margin:12px 0 6px;color:#fde68a;font-size:13px;letter-spacing:.04em}.av-bkscroll h4 small{color:#cbd5e1;font-weight:400}
+.av-rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.av-rgrid>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:#ffffff10;border:1px dashed #ffffff26;text-align:center;min-height:68px;justify-content:center}
+.av-rgrid>div.on{background:linear-gradient(180deg,#f5e6c4,#e3cc9a);border:1px solid #92400e;color:#3b2410}
+.av-rgrid i{font-style:normal;font-size:24px}.av-rgrid b{font-size:10.5px;line-height:1.15}.av-rgrid>div:not(.on){opacity:.55}
+
+/* ===== 2.14 : Menteur contre n'importe quel joueur ===== */
+#av-liar>.lp-pick{position:absolute;left:12px;right:12px;max-width:440px;margin:auto;bottom:30%;z-index:6;background:#0b0f24f8;border:3px solid #fde047;border-radius:18px;padding:12px;text-align:center;color:#fff}
+.lp-pick h4{margin:0 0 8px;font-size:15px}.lp-pick>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.lp-pick>div button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:78px;padding:8px;border-radius:12px;background:#ffffff14;border:1px solid #fde04788;color:#fff}
+.lp-pick .ghost{margin-top:8px;background:none;border:0;color:#cbd5e1;text-decoration:underline}.lp-show h3 small{font-size:12px;opacity:.85}

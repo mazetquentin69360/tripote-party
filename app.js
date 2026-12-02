@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '2.12';
+  const VERSION = '2.14';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
@@ -1046,8 +1046,15 @@
     $('#e-home').onclick = () => { stopGame(); show('home'); };
   }
 
+  let verToast = '';
   function checkVersion() {
-    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (j.v !== VERSION && !G && !net) { if (window.TPAdventure && TPAdventure.busy && TPAdventure.busy()) toast('Nouvelle version prête : elle se chargera après ton épreuve'); else location.reload(); } }).catch(() => {});
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => {
+      if (j.v === VERSION || G || net) return;
+      /* jamais de rechargement pendant l'Aventure, un mini-défi, une scène ou une fenêtre : seulement depuis le menu */
+      const home = document.querySelector('#home'), onHome = !!home && !home.classList.contains('hidden') && !document.querySelector('#av-modal, .av-story, .av-intro, .av-mini');
+      if (onHome && !(window.TPAdventure && TPAdventure.busy && TPAdventure.busy())) { location.reload(); return; }
+      if (verToast !== j.v) { verToast = j.v; toast('Nouvelle version prête : elle se chargera au retour au menu'); }
+    }).catch(() => {});
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
   setInterval(checkVersion, 60000); checkVersion();
