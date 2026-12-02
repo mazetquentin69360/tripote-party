@@ -437,3 +437,108 @@ html.noanim .amb-layer,html.lite .amb-layer,html.noanim .c-stage[data-fam]::befo
 html.noanim .c-fg,html.lite .c-rays{display:none}
 html.noanim .c-fgs,html.lite .c-fgs{animation:none}
 @media (prefers-reduced-motion:reduce){.c-fg{display:none}}
+
+/* ===== v2.7 : personnages expressifs (émotions, gestes, entrées, tenues) ===== */
+.c-act{position:absolute}
+.c-emo{position:absolute;top:-4%;right:6%;font-style:normal;font-size:30px;filter:drop-shadow(0 2px 4px #000a);animation:cemo 1.6s ease-out both;pointer-events:none;z-index:3}
+@keyframes cemo{0%{opacity:0;transform:translateY(14px) scale(.3)}25%{opacity:1;transform:translateY(-6px) scale(1.25)}60%{transform:translateY(-2px) scale(1)}100%{opacity:.95;transform:translateY(-8px) scale(1)}}
+.c-hat{position:absolute;top:6%;left:20%;font-style:normal;font-size:30px;rotate:-12deg;filter:drop-shadow(0 2px 3px #000a);pointer-events:none;z-index:3;animation:chat .5s .25s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes chat{from{opacity:0;translate:0 -24px;scale:.3}}
+.c-puff{position:absolute;left:50%;bottom:-2%;width:70%;height:22px;translate:-50% 0;border-radius:50%;background:radial-gradient(#fff6,#0000 70%);opacity:0;pointer-events:none;animation:cpuff .8s .15s ease-out both}
+@keyframes cpuff{0%{opacity:.9;scale:.3 .3}100%{opacity:0;scale:1.6 1}}
+/* entrées */
+.c-act.ent-drop{animation:centdrop .7s cubic-bezier(.3,1.4,.5,1) both}
+.c-act.ent-spin{animation:centspin .7s cubic-bezier(.2,1.2,.4,1) both}
+.c-act.ent-zoom{animation:centzoom .55s cubic-bezier(.2,1.5,.4,1) both}
+.c-act.ent-smoke{animation:centsmoke .8s ease-out both}
+.c-act.ent-slide{animation:cin .45s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes centdrop{from{translate:0 -120vh;opacity:0}60%{translate:0 6%}80%{translate:0 -2%}}
+@keyframes centspin{from{rotate:-540deg;scale:0;opacity:0}}
+@keyframes centzoom{from{scale:3;opacity:0;filter:blur(8px)}}
+@keyframes centsmoke{from{opacity:0;filter:blur(14px) brightness(3);scale:1.2}}
+/* gestes selon l'émotion pendant que le personnage parle */
+.c-act.talk[data-emo=joy]>div{animation:chop .45s ease-in-out 6}
+.c-act.talk[data-emo=love]>div{animation:chop .7s ease-in-out 4}
+.c-act.talk[data-emo=anger]>div{animation:cangry .12s linear 14}
+.c-act.talk[data-emo=fear]>div{animation:cfear .09s linear 20}
+.c-act.talk[data-emo=surprise]>div{animation:cpop .5s cubic-bezier(.3,1.7,.5,1) 1}
+.c-act.talk[data-emo=sad]>div{animation:csad 2.4s ease-in-out both}
+.c-act.talk[data-emo=think]>div{animation:cthink 1.6s ease-in-out 2}
+.c-act[data-emo=dance]>div,.c-act.talk[data-emo=dance]>div{animation:cdance .7s ease-in-out infinite}
+@keyframes chop{50%{translate:0 -22px;rotate:4deg}}
+@keyframes cangry{50%{translate:5px 0}}
+@keyframes cfear{50%{translate:-3px 2px}}
+@keyframes cpop{0%{scale:.8}40%{scale:1.22;translate:0 -14px}100%{scale:1}}
+@keyframes csad{to{translate:0 10px;rotate:-6deg}}
+@keyframes cthink{50%{rotate:-7deg;translate:-6px 0}}
+@keyframes cdance{0%,100%{rotate:-8deg;translate:-8px 0}25%{translate:0 -16px}50%{rotate:8deg;translate:8px 0}75%{translate:0 -10px}}
+/* teinte du visage */
+.c-act[data-emo=anger] .av{filter:sepia(.5) saturate(2.2) hue-rotate(-30deg) drop-shadow(0 0 10px #ef4444aa)}
+.c-act[data-emo=fear] .av{filter:saturate(.45) brightness(1.15) drop-shadow(0 0 8px #93c5fdaa)}
+.c-act[data-emo=sad] .av{filter:saturate(.5) hue-rotate(160deg) brightness(.85)}
+.c-act[data-emo=joy]>div::after,.c-act[data-emo=love]>div::after{content:"";position:absolute;left:18%;right:18%;top:52%;height:14%;background:radial-gradient(circle at 12% 50%,#fb7185aa 0 10%,#0000 11%),radial-gradient(circle at 88% 50%,#fb7185aa 0 10%,#0000 11%);pointer-events:none}
+.c-act>div{position:relative}
+html.noanim .c-emo,html.noanim .c-hat,html.noanim .c-puff,html.lite .c-puff{animation:none}
+@media (prefers-reduced-motion:reduce){.c-act>div,.c-act.talk>div{animation:none!important}.c-act[class*=ent-]{animation:none}.c-puff{display:none}}
+
+/* ===== v2.7 : intros d'épreuve et de boss, scène de défaite, foudre du 7, réaction au trio ===== */
+.av-intro{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#fff;background:#020617;animation:aiin .35s ease-out both;cursor:pointer;padding:20px}
+.av-intro.out{animation:aiout .38s ease-in both}
+@keyframes aiin{from{opacity:0}}@keyframes aiout{to{opacity:0;scale:1.08}}
+.ai-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#7c3aed66,#0000 60%),repeating-conic-gradient(from 0deg at 50% 45%,#ffffff0d 0 6deg,#0000 6deg 14deg);animation:aibg 12s linear infinite}
+.av-intro.boss .ai-bg{background:radial-gradient(ellipse at 50% 40%,#dc262688,#0000 62%),repeating-conic-gradient(from 0deg at 50% 45%,#ef444422 0 6deg,#0000 6deg 14deg)}
+@keyframes aibg{to{transform:rotate(360deg) scale(1.4)}}
+.av-intro>*{position:relative;z-index:1}
+.ai-tag{letter-spacing:.3em;font-weight:900;color:#fde68a;animation:aitag .6s .1s both}.boss .ai-tag{color:#fca5a5;font-size:15px}
+@keyframes aitag{from{opacity:0;letter-spacing:1em}}
+.av-intro h2{margin:0;font-size:34px;line-height:1.1;text-shadow:0 0 18px #a855f7,0 4px 0 #000;animation:aih .7s .25s cubic-bezier(.2,1.5,.4,1) both}
+.boss h2{font-size:40px;text-shadow:0 0 24px #ef4444,0 4px 0 #000}
+@keyframes aih{from{opacity:0;scale:2.4;filter:blur(10px)}}
+.av-intro p{margin:0;opacity:.85;max-width:300px;animation:aitag .6s .7s both}
+.ai-faces{display:flex;gap:8px;margin-top:14px}.ai-faces span{width:74px;display:block;animation:aiface .6s calc(.9s + var(--k) * .25s) cubic-bezier(.2,1.6,.4,1) both}
+.ai-faces .av{width:100%!important;height:auto!important;aspect-ratio:1;background:none;border:none;box-shadow:none}
+.boss .ai-faces span{filter:drop-shadow(0 0 10px #ef4444)}
+@keyframes aiface{from{opacity:0;translate:0 60px;scale:.3}}
+.ai-skip{position:absolute!important;bottom:calc(env(safe-area-inset-bottom) + 20px);font-size:12px;opacity:.5;font-style:normal}
+.ai-bolt{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.boss .ai-bolt{animation:aibolt 1.6s .5s ease-out both}
+@keyframes aibolt{0%,30%{opacity:0}4%{opacity:.9}10%{opacity:.1}14%{opacity:.7}40%{opacity:0}}
+.av-def{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.ad-face{width:64px;flex:none;animation:csad 2.4s ease-in-out both}
+.ad-face .av{width:100%!important;height:auto!important;aspect-ratio:1;background:none;border:none;box-shadow:none;filter:saturate(.7)}
+.av-def p{margin:0;background:#ffffff14;border-radius:12px;padding:8px 10px;font-style:italic}.av-def b{display:block;font-style:normal;font-size:12px;color:#fde68a}
+.tp-bolt{position:absolute;inset:0;z-index:40;pointer-events:none;background:#fff;animation:tbolt 1.2s ease-out both}
+.tp-bolt svg{position:absolute;left:25%;width:50%;height:100%;fill:#fef08a;filter:drop-shadow(0 0 14px #facc15)}
+@keyframes tbolt{0%{opacity:0}6%{opacity:.85}14%{opacity:.15}22%{opacity:.6}100%{opacity:0}}
+.tp-react{position:absolute;z-index:41;left:50%;top:18%;width:70px;translate:-50% 0;pointer-events:none;animation:trx 1.5s ease-out both}
+.tp-react .av{width:100%!important;height:auto!important;aspect-ratio:1;background:none;border:none;box-shadow:none}
+.tp-react i{position:absolute;right:-12px;top:-10px;font-style:normal;font-size:28px}
+@keyframes trx{0%{opacity:0;translate:-50% 30px;scale:.4}20%{opacity:1;translate:-50% 0;scale:1.2}80%{opacity:1;scale:1}100%{opacity:0;translate:-50% -20px}}
+html.noanim .tp-bolt,html.noanim .tp-react,html.noanim .ai-bg{animation:none}
+@media (prefers-reduced-motion:reduce){.av-intro *,.tp-bolt,.tp-react{animation:none!important}}
+
+/* ===== mini-défis bonus ===== */
+.av-mini{z-index:310}.av-mini .mh{text-align:center;opacity:.9}.av-mini .mr{text-align:center;min-height:22px;font-weight:800}
+.mg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.mg-grid button{aspect-ratio:1;border-radius:12px;background:#1e293b;border:2px solid #334155;font-size:26px;color:#fff;padding:0}
+.mg-grid button.on{background:radial-gradient(circle,#fde68a,#f59e0b);border-color:#fff;box-shadow:0 0 16px #fbbf24;animation:mgpulse .5s ease-in-out infinite alternate}
+@keyframes mgpulse{to{scale:1.07}}
+.mg-mem .show{font-size:34px;text-align:center;letter-spacing:.2em;margin:10px 0;min-height:44px}
+.mg-4{grid-template-columns:repeat(4,1fr)}
+.mg-q{display:flex;flex-direction:column;gap:8px;margin:8px 0}.mg-q button{padding:12px;border-radius:12px;background:#312e81;color:#fff;font-weight:800;border:2px solid #6366f1}
+.mg-bar .bar{position:relative;height:36px;border-radius:18px;background:#1e293b;border:2px solid #334155;margin:14px 0;overflow:hidden}
+.mg-bar .zone{position:absolute;top:0;bottom:0;background:#22c55e88;border-left:2px solid #22c55e;border-right:2px solid #22c55e}
+.mg-bar .cur{position:absolute;top:2px;bottom:2px;width:6px;margin-left:-3px;background:#fff;border-radius:3px;box-shadow:0 0 8px #fff}
+.mg-hits{text-align:center;min-height:24px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){.mg-grid button.on{animation:none}}
+
+/* ===== v2.7 : ciel de la carte (heure du jour + météo) ===== */
+.av-sky{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.av-sky[data-tod=night]{background:linear-gradient(180deg,#0b1030aa,#1e1b4b55 60%,#0b103088);mix-blend-mode:multiply}
+.av-sky[data-tod=dusk]{background:linear-gradient(180deg,#fb923c33,#7c3aed33 70%,#1e1b4b44);mix-blend-mode:multiply}
+.av-sky[data-wx=mist]{background:linear-gradient(180deg,#ffffff44,#ffffff11 40%,#ffffff55);animation:cmist 9s ease-in-out infinite alternate}
+.av-sky[data-wx=mist][data-tod=night]{background:linear-gradient(180deg,#0b1030aa,#94a3b822 50%,#0b103088)}
+@keyframes cmist{to{opacity:.5}}
+.amb-rain{width:2px;height:22px;border-radius:1px;background:linear-gradient(#0000,#bae6fdcc);animation-name:amb-rain;top:-8%}
+@keyframes amb-rain{0%{opacity:0;transform:translate(0,0)}10%{opacity:.8}100%{opacity:0;transform:translate(-14px,110vh)}}
+.amb-leaf{width:8px;height:5px;border-radius:50% 0;background:#86efac;animation-name:amb-wind}
+html.noanim .av-sky .amb,html.lite .av-sky .amb{display:none}
+@media (prefers-reduced-motion:reduce){.av-sky .amb,.av-sky[data-wx=mist]{animation:none;display:none}}

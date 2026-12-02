@@ -19,6 +19,14 @@
   const prize = (n) => (isEnd(n) ? ch.bossPrize || CHAPTER : n.kind === 'quest' ? { tk: ch.questTk, xp: 60 } : { tk: ch.trialTk, xp: 40 });
   const money = (r) => '+' + r.tk + ' 🪙 · +' + r.xp + ' XP';
   const SEAL = [['m', '🧠', 'Mémoire'], ['a', '⚡', 'Audace'], ['s', '⚖️', 'Mesure']];
+  /* plus dur dès le chapitre 3 (un cran), boss et finales : deux crans ; l'aide du Vagabond rabaisse d'un cran */
+  const UP = { novice: 'easy', easy: 'medium', medium: 'hard', hard: 'expert', expert: 'expert' };
+  const harder = (l, n) => (ch.id < 3 ? l : n.kind === 'boss' || n.end ? UP[UP[l]] : UP[l]);
+  /* chaque adversaire a son style de jeu, toujours le même (d'après son identifiant) */
+  const STYLES = ['vif', 'prudent', 'chanceux', 'elephant'];
+  const styleOf = (who) => STYLES[Array.from(who).reduce((a, c) => a + c.charCodeAt(0), 0) % 4];
+  const STY_LAB = { vif: 'Vif', prudent: 'Prudent', chanceux: 'Chanceux', elephant: 'Éléphant' };
+  const STY_TXT = { vif: 'joue vite', prudent: 'prudent, ne rate presque pas', chanceux: 'tente des coups de chance', elephant: 'retient toutes les cartes' };
   const LOWER = { expert: 'hard', hard: 'medium', medium: 'easy', easy: 'novice', novice: 'novice' };
   const LVL = { novice: 'Débutant', easy: 'Facile', medium: 'Moyen', hard: 'Difficile', expert: 'Très dur' };
   const MODE = { classic: 'Trio', memory: 'Les Traces', single: 'Un seul trio', goal: 'Cartes visées', stop: 'Quitte ou Cendre', liar: 'Parole de Pirate', line: 'L\'Alignement', suite: 'La Suite', stairs: 'Les Escaliers', poison: 'La Carte Poison', sablier: 'Le Sablier', plafond: 'Le Plafond', cour: 'La Cour des Rives', mise: 'La Mise des Braves', hill: 'Roi de la Colline', chasse: 'La Chasse', danse: 'La Choré', relais: 'Le Relais', course: 'La Course aux Trios', braise: 'La Braise', route: 'La Route des Pierres', vents: 'Les Vents Contraires', bouc: 'Le Bouc Cendré', domaines: 'Les Domaines', solo: 'Seul contre tous', constell: 'Les Constellations', taupe: 'La Taupe Cendrée', surench: 'La Surenchère' };
@@ -145,7 +153,7 @@
       if (l[0] === '!') { const stg = q('.c-stage'); if (stg) { const t = document.createElement('div'); t.className = 'c-title'; t.innerHTML = '<h2></h2><p></p>'; t.firstChild.textContent = l[1]; t.lastChild.textContent = l[2] || ''; stg.appendChild(t); } lines.innerHTML = ''; actor(null); if (window.TPCine && TPCine.blip) TPCine.blip('nar'); label(); return; }
       const who = l[0], c = D.cast[who] || D.cast.nar, nar = who === 'nar';
       if (paper) lines.insertAdjacentHTML('beforeend', '<p class="av-nar"></p>');
-      else { lines.innerHTML = nar ? '<p class="av-nar"></p>' : '<div class="av-say w-' + who + '"><b>' + c[0] + '</b><p></p></div>'; actor(nar ? null : who); }
+      else { lines.innerHTML = nar ? '<p class="av-nar"></p>' : '<div class="av-say w-' + who + '"><b>' + c[0] + '</b><p></p></div>'; actor(nar ? null : who); if (!nar && !calm && window.TPAmb) { const stg = q('.c-stage'); TPAmb.react(q('.c-cast [data-who="' + who + '"]'), l[1], l[2], stg && stg.dataset.fam, st.type); } }
       if (l[2] && !calm) { const m = q('.c-stage'); if (m) { m.className = m.className.replace(/\s*\bcfx-\S+/g, ''); void m.offsetWidth; m.classList.add('cfx-' + l[2]); } }
       const ps = lines.querySelectorAll('p'); write(ps[ps.length - 1], l[1], who); label();
     };
@@ -184,7 +192,7 @@
       '<div class="av-bar"><span>' + (won ? '💠 ' + ch.stone + ' récupérée' : last.end ? '🏁 Sans gardien : va au bout du chemin' : mainSeals() >= ch.bossSeals ? '👑 Gardien ouvert' : '👑 Gardien : ' + mainSeals() + ' / ' + ch.bossSeals + ' Sceaux d\'épreuves') + '</span><button type="button" data-av="camp">🏕️ Bivouac</button></div>' +
       '<div class="av-map"><div class="av-land" style="height:' + (H + top) + 'px">' + window.TPLand.build(ch.theme, pos.map((p, i) => ({ x: p.x, y: p.y + top, id: list[i].id })), root.clientWidth || window.innerWidth, H + top) + (won ? (nx ? '<button type="button" class="av-soon av-nextch" data-ch="' + (ci + 1) + '">⛵ ' + label(nx) + ' : ' + nx.name + ' ›</button>' : '<p class="av-soon">⛵ Chapitre ' + (D.chapters.filter((c) => !c.label).length + 1) + ' : ' + D.next + '<br><small>Bientôt</small></p>') : '') + '<div class="av-track" style="height:' + H + 'px"><svg class="av-paths" viewBox="0 0 400 ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + paths + '</svg>' + nodes + '</div></div></div>';
     root.classList.toggle('av-v2', ch.id >= 3);
-    if (ch.id >= 3) { const land = root.querySelector('.av-land'); if (land) land.insertAdjacentHTML('afterbegin', '<div class="av-amb" aria-hidden="true"></div><div class="av-vig" aria-hidden="true"></div>'); }
+    if (ch.id >= 3) { const land = root.querySelector('.av-land'); if (land) land.insertAdjacentHTML('afterbegin', '<div class="av-amb" aria-hidden="true"></div><div class="av-vig" aria-hidden="true"></div>' + (window.TPAmb ? TPAmb.sky() : '')); }
     const m2 = root.querySelector('.av-map');
     if (keep != null) m2.scrollTop = keep;
     else { const next = root.querySelector('.av-node.trial.new, .av-node.boss.new') || root.querySelector('.av-node.new'); if (next) requestAnimationFrame(() => { m2.scrollTop = next.offsetTop + (won ? 80 : 0) - m2.clientHeight * .55; }); }
@@ -199,7 +207,7 @@
 
   function sheet(n) {
     const d = S.done[n.id], fails = S.fails[n.id] || 0;
-    const bots = n.rounds[0].bots.map((b) => '<span>' + face(b.who) + '<small>' + D.cast[b.who][0] + '<br>' + LVL[b.lvl] + '</small></span>').join('');
+    const bots = n.rounds[0].bots.map((b) => '<span>' + face(b.who) + '<small>' + D.cast[b.who][0] + '<br>' + LVL[harder(b.lvl, n)] + (ch.id >= 3 ? '<br><i title="' + STY_TXT[styleOf(b.who)] + '">' + STY_LAB[styleOf(b.who)] + '</i>' : '') + '</small></span>').join('');
     const modes = Array.from(new Set(n.rounds.map((r) => modeName(r) + (r.team ? ' en équipe' : '')))).join(', ');
     const rules = Array.from(new Set(n.rounds.filter((r) => RULES[r.mode]).map((r) => RULES[r.mode](r)))).map((t) => '<p class="av-ash">' + t + '</p>').join('');
     const rows = [
@@ -224,7 +232,21 @@
 
   /* ---------- Épreuve ---------- */
   let M = null;
-  function start(n, help) { M = { n, help, r: 0, wins: 0, losses: 0, misses: 0, turns: 0, got: {}, pts: [] }; round(); }
+  /* arrivée sur une étape : petite cinématique (plus longue et plus épique pour un boss) ; toucher pour passer */
+  function intro(n, go) {
+    const calm = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (window.TPSet && TPSet.get('noAnim'));
+    if (calm || ch.id < 3 || n.kind === 'story' || n.kind === 'quest') { go(); return; }
+    const boss = n.kind === 'boss' || !!n.end, bots = (n.rounds[0].bots || []).slice(0, 4);
+    const el = document.createElement('div'); el.className = 'av-intro' + (boss ? ' boss' : ''); el.dataset.map = ch.theme;
+    el.innerHTML = '<div class="ai-bg"></div><div class="ai-bolt"></div>' + (boss ? '<small class="ai-tag">⚔️ BOSS ⚔️</small>' : '<small class="ai-tag">' + ICO[n.kind] + ' ÉPREUVE</small>') +
+      '<h2></h2><p></p><div class="ai-faces">' + bots.map((b, k) => '<span style="--k:' + k + '">' + face(b.who) + '</span>').join('') + '</div><i class="ai-skip">Touche pour passer</i>';
+    el.querySelector('h2').textContent = n.name; el.querySelector('p').textContent = boss ? (ch.name || '') : (n.desc || '').split('.')[0];
+    document.body.appendChild(el);
+    if (window.TPCine && TPCine.blip) TPCine.blip('nar');
+    let done = false; const end = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => { el.remove(); go(); }, 380); };
+    el.onclick = end; setTimeout(end, boss ? 4200 : 1900);
+  }
+  function start(n, help) { M = { n, help, r: 0, wins: 0, losses: 0, misses: 0, turns: 0, got: {}, pts: [] }; intro(n, round); }
   /* L'Alignement : la grille au-dessus de la table */
   function board(g, R) {
     let b = document.getElementById('av-line');
@@ -237,7 +259,8 @@
     close();
     const n = M.n, R = n.rounds[M.r];
     let turns = 0, over = false, mineLast = false, trios = 0;
-    const players = [{ id: 'me', name: 'Vagabond', avatar: window.TPApp.myAvNum(), team: R.team || R.solo ? 0 : undefined }].concat(R.bots.map((b, i) => ({ id: 'adv' + i, name: D.cast[b.who][0], avatar: D.cast[b.who][1], bot: true, lvl: M.help ? LOWER[b.lvl] : b.lvl, team: R.solo ? 1 : R.team ? (i === 1 ? 0 : 1) : undefined })));
+    const players = [{ id: 'me', name: 'Vagabond', avatar: window.TPApp.myAvNum(), team: R.team || R.solo ? 0 : undefined }].concat(R.bots.map((b, i) => ({ id: 'adv' + i, name: D.cast[b.who][0], avatar: D.cast[b.who][1], bot: true, lvl: M.help ? LOWER[b.lvl] : harder(b.lvl, n), team: R.solo ? 1 : R.team ? (i === 1 ? 0 : 1) : undefined })));
+    window.TPBotSty = {}; R.bots.forEach((b) => { window.TPBotSty[D.cast[b.who][0]] = styleOf(b.who); });
     const opts = { turnMs: 45000 };
     if (R.mode === 'memory') Object.assign(opts, { deal: 0, values: R.values });
     if (R.mode === 'single') opts.winTrios = 1;
@@ -382,6 +405,11 @@
       miss(pid) { if (pid === 'me') M.misses++; },
       trio(d, g) {
         const P = d.parts || [], mine = d.pid === 'me';
+        if (window.TPAmb && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+          const who = mine ? null : R.bots[+String(d.pid).replace('adv', '')], tb = $('#table');
+          if (d.num === 7 && tb) { const bl = document.createElement('div'); bl.className = 'tp-bolt'; bl.innerHTML = '<svg viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M58 0 38 78h18L30 200l48-96H58l22-104z"/></svg>'; tb.appendChild(bl); setTimeout(() => bl.remove(), 1300); }
+          if (tb) { const rx = document.createElement('div'); rx.className = 'tp-react' + (mine ? ' me' : ''); rx.innerHTML = '<span>' + (mine ? window.TPApp.myAv() : who ? face(who.who) : '') + '</span><i>' + (d.num === 7 ? '⚡' : mine ? '✨' : '💢') + '</i>'; tb.appendChild(rx); setTimeout(() => rx.remove(), 1500); }
+        }
         if (R.mode === 'poison' && d.num === R.poison) { if (mine) M.poisoned = 1; window.TPToast('☠️ Trio empoisonné : un trio perdu'); mineLast = false; return; }
         if (R.mode === 'line') board(g, R);
         if (mine) {
@@ -433,7 +461,9 @@
     const m = M, n = m.n; M = null;
     if (!won) {
       S.fails[n.id] = (S.fails[n.id] || 0) + 1; save(); draw();
-      modal('av-info', '<h3>🌊 La marée l\'emporte</h3><p>Rien n\'est perdu : retente quand tu veux.</p>' + (m.table || '') + (S.fails[n.id] >= 3 ? '<p class="av-ash">🐾 L\'aide de Pip est disponible (facultative).</p>' : '') + '<div class="av-btns"><button type="button" class="big ghost small" data-x>Carte</button><button type="button" class="big neon small" data-go1>Rejouer</button></div>');
+      const foe = (n.rounds[n.rounds.length - 1].bots || [])[0], TAUNT = ['« Pas mal. Mais pas assez. »', '« Encore un essai, Vagabond ? »', '« Je t\'attendais plus fort. »', '« La prochaine fois, peut-être. »', '« Tu as failli m\'avoir. Failli. »'];
+      const defeat = foe && ch.id >= 3 ? '<div class="av-def"><span class="ad-face">' + face(foe.who) + '</span><p><b>' + D.cast[foe.who][0] + '</b>' + TAUNT[(S.fails[n.id] + n.id.length) % TAUNT.length] + '</p></div>' : '';
+      modal('av-info', defeat + '<h3>🌊 La marée l\'emporte</h3><p>Rien n\'est perdu : retente quand tu veux.</p>' + (m.table || '') + (S.fails[n.id] >= 3 ? '<p class="av-ash">🐾 L\'aide de Pip est disponible (facultative).</p>' : '') + '<div class="av-btns"><button type="button" class="big ghost small" data-x>Carte</button><button type="button" class="big neon small" data-go1>Rejouer</button></div>');
       box.querySelector('[data-x]').onclick = close;
       box.querySelector('[data-go1]').onclick = () => sheet(n);
       return;
@@ -445,6 +475,10 @@
     const got = first ? window.TPTr.reward(prize(n).tk, prize(n).xp) : null, won_items = loot(n.id);
     draw();
     modal('av-info', '<h3>' + (isEnd(n) ? '💠 ' + ch.stone + ' !' : '🏆 Victoire') + '</h3><div class="av-got">' + SEAL.map((x, i) => '<span class="' + (now[x[0]] ? 'on' : '') + '" style="animation-delay:' + (i * .2) + 's"><i>' + x[1] + '</i>' + x[2] + '</span>').join('') + '</div>' + (m.table || '') + '<p class="av-meta">Ratés : ' + m.misses + ' (limite ' + n.seals[0] * m.r + ') · Tes tours : ' + m.turns + ' (limite ' + n.seals[1] * m.r + ')</p>' + (got ? (isEnd(n) ? '<p class="av-meta">🏆 ' + label(ch) + ' terminé !</p>' : '') + '<p class="av-score">' + money(got) + '</p>' : '') + lootBox(won_items) + '<div class="av-btns"><button type="button" class="big neon small" data-go1>Continuer</button></div>');
+    if (ch.id >= 3 && window.TPMini && !n.end && n.kind !== 'boss' && !TPMini.done.has(n.id)) {
+      const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'big ghost small'; bt.textContent = '⚡ Mini-défi (+1 🪙)';
+      const row = box.querySelector('.av-btns'); if (row) { row.insertBefore(bt, row.firstChild); bt.onclick = () => { bt.disabled = true; TPMini.play(n.id, (ok) => { bt.textContent = ok ? '✅ Bonus gagné : +1 🪙' : '❌ Raté'; draw(); }); }; }
+    }
     box.querySelector('[data-go1]').onclick = () => {
       close();
       const queue = [];

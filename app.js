@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '2.6';
+  const VERSION = '2.7';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
@@ -953,12 +953,16 @@
   const botMem = new Map();
   const REMEMBER = { novice: .1, easy: .3, medium: .72, hard: 1, expert: 1 }, DELAY = { novice: 1500, easy: 1400, medium: 1100, hard: 800, expert: 750 };
   const lvOf = (id) => { const rp = room && room.players.find((x) => x.id === id); return (rp && rp.lvl) || 'medium'; };
+  /* styles de jeu des bots de l'Aventure (window.TPBotSty : nom -> style) : vif, prudent, chanceux, éléphant */
+  const styOf = (p) => (window.TPBotSty && p && window.TPBotSty[p.name]) || '';
+  const STY_MEM = { vif: .85, prudent: 1.15, chanceux: .9, elephant: 10 }, STY_DELAY = { vif: .6, prudent: 1.25, chanceux: .9, elephant: 1.1 };
   function remember(d) {
     if (!G || !d || !d.card) return;
-    G.players.forEach((p) => { if (!p.bot) return; if (Math.random() < REMEMBER[lvOf(p.id)]) { let m = botMem.get(p.id); if (!m) botMem.set(p.id, m = new Map()); m.set(d.card.id, d.card.num); } });
+    G.players.forEach((p) => { if (!p.bot) return; if (Math.random() < Math.min(1, REMEMBER[lvOf(p.id)] * (STY_MEM[styOf(p)] || 1))) { let m = botMem.get(p.id); if (!m) botMem.set(p.id, m = new Map()); m.set(d.card.id, d.card.num); } });
   }
   function botMove(g, p) {
     const lv = lvOf(p.id), mem = botMem.get(p.id) || new Map(), mv = g.legalMoves(p.id);
+    if (styOf(p) === 'chanceux' && mv.length && Math.random() < .12) return mv[Math.floor(Math.random() * mv.length)];
     if (lv === 'expert' && window.TPExpert) return TPExpert(g, p, mem, mv);
     const own = new Map(p.hand.map((c) => [c.id, c.num]));
     const numOf = (m) => { const c = g.cardAt(m); if (!c) return undefined; return own.has(c.id) ? c.num : mem.get(c.id); };
@@ -997,7 +1001,7 @@
       if (!mv.length) return;
       g.reveal(p.id, botMove(g, p) || mv[0]);
       if (G === g && g.phase === 'play' && g.current() === p) botStep();
-    }, DELAY[lvOf(p.id)] || 1100);
+    }, Math.round((DELAY[lvOf(p.id)] || 1100) * (STY_DELAY[styOf(p)] || 1)));
   }
 
   function confetti() {

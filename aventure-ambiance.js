@@ -36,5 +36,40 @@
     abysses: '<path d="M0 100V70q4-10 6 0t4-12 4 16 4-6v32zM100 100V64q-4-10-6 0t-4-12-4 16-4-6v38z"/>'
   };
   const fg = (bg) => { const f = fam(bg); return f ? '<svg class="c-fgs" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + SIL[f] + '</svg>' : ''; };
-  window.TPAmb = { fam, html, fg, FAMS };
+  /* personnages expressifs : émotion déduite du texte et de l'effet, bulle d'émotion, tenue du lieu, entrée spectaculaire */
+  const EMO = [
+    ['anger', '💢', /(col[eè]re|rage|furieu|hurl|silence !|maudi|tra[iî]tre|insolen|comment oses|jamais !|gr[rr]+|je te briserai|fini de rire)/i],
+    ['fear', '😱', /(peur|trembl|terrifi|au secours|fuyez|cauchemar|ne bougez|l[aâ]chez|derri[eè]re toi|cours|monstre|danger)/i],
+    ['sad', '💧', /(triste|pleur|seul|adieu|h[eé]las|d[eé]sol[eé]|pardon|je ne peux plus|perdu|manqu|souvenir|disparu)/i],
+    ['joy', '✨', /(haha|hihi|g[eé]nial|bravo|victoire|merci|youpi|super|ravi|f[eê]te|danse|chante|ensemble|gagn[eé]|incroyable !|champion)/i],
+    ['love', '💖', /(je t'aime|adorable|mon ami|ch[eè]re|tendre|amiti[eé]|c[oœ]ur)/i],
+    ['surprise', '❗', /(quoi \?|\?!|!\?|impossible|soudain|comment \?|c'est .{0,10}\?|attendez|regardez|oh )/i],
+    ['think', '💭', /(hmm|r[eé]fl[eé]chi|peut-[eê]tre|et si|je crois|mystère|myst[eè]re|\.\.\.)/i]
+  ];
+  const FXEMO = { shake: 'fear', quake: 'fear', ember: 'anger', flash: 'surprise', glitch: 'surprise', bloom: 'joy', fade: 'sad', rift: 'surprise', wave: 'joy', zoom: 'surprise' };
+  const OUT = { mer: '🕶️', foret: '🍃', grotte: '⛑️', neige: '🧣', desert: '🤠', taverne: '🍺', chateau: '👑', nuit: '🌙', cosmos: '🪐', vapeur: '⚙️', bonbon: '🍭', abysses: '🫧' };
+  const ENT = ['drop', 'spin', 'zoom', 'smoke', 'slide'];
+  const emo = (text, fx) => { for (const e of EMO) if (e[2].test(text || '')) return e; const k = FXEMO[fx]; if (k) { const f = EMO.find((x) => x[0] === k); if (f) return f; } return /!\s*$/.test(text || '') ? ['joy', '✨'] : null; };
+  const react = (el, text, fx, f, type) => {
+    if (!el) return;
+    if (!el.dataset.rx) {
+      el.dataset.rx = '1'; const who = el.dataset.who || '';
+      const h = Array.from(who).reduce((a, c) => a + c.charCodeAt(0), 0); el.classList.add('ent-' + ENT[h % ENT.length]);
+      const puff = document.createElement('i'); puff.className = 'c-puff'; el.appendChild(puff);
+      if (f && OUT[f] && who !== 'nar') { const o = document.createElement('i'); o.className = 'c-hat'; o.textContent = OUT[f]; el.appendChild(o); }
+    }
+    const e = emo(text, fx); const old = el.querySelector('.c-emo'); if (old) old.remove();
+    el.dataset.emo = e ? e[0] : (type === 'funny' ? 'dance' : '');
+    if (type === 'funny' && !e) el.dataset.emo = 'dance';
+    if (e) { const b = document.createElement('i'); b.className = 'c-emo'; b.textContent = e[1]; el.appendChild(b); }
+  };
+  /* ciel de la carte : jour / crépuscule / nuit selon l'heure, et météo du jour (clair, pluie, brume, vent) */
+  const sky = () => {
+    const h = new Date().getHours(), tod = h >= 21 || h < 6 ? 'night' : h >= 18 || h < 8 ? 'dusk' : 'day', d = new Date(), wk = ['clear', 'rain', 'mist', 'wind', 'clear'][(d.getDate() + d.getMonth()) % 5];
+    const R = seed(d.getDate() * 97 + 13); let p = '';
+    const n = wk === 'rain' ? 40 : tod === 'night' ? 22 : wk === 'wind' ? 12 : 0, kind = wk === 'rain' ? 'rain' : tod === 'night' ? 'star' : 'leaf';
+    for (let i = 0; i < n; i++) p += '<i class="amb amb-' + kind + '" style="--x:' + Math.round(R() * 100) + '%;--y:' + Math.round(R() * 100) + '%;--d:' + (wk === 'rain' ? .7 + R() * .6 : 3 + R() * 6).toFixed(2) + 's;--l:-' + (R() * 6).toFixed(1) + 's;--s:' + (0.6 + R()).toFixed(2) + ';--c:#e0f2fe;--w:' + Math.round(R() * 60 - 20) + 'px"></i>';
+    return '<div class="av-sky" data-tod="' + tod + '" data-wx="' + wk + '" aria-hidden="true">' + p + '</div>';
+  };
+  window.TPAmb = { fam, html, fg, react, sky, FAMS };
 })();
