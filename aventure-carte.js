@@ -6,6 +6,13 @@
   const calm = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (window.TPSet && TPSet.get('noAnim')) || document.documentElement.classList.contains('noanim');
   const lite = () => document.documentElement.classList.contains('lite');
   let zoom = 1;
+  const HID = ['Un vieux carnet dit : « les cendres se souviennent de ceux qui passent. »', 'Une pierre gravée de trois traits : un trio a dormi ici.', 'Un coin tranquille. Quelqu\u2019un y a laissé une carte froissée.', 'Des traces anciennes mènent ailleurs. Le chemin est secret.'];
+  const ROAD = ['Une plume de cendre tombe devant toi.', 'Un vent tiède fait claquer ta cape.', 'Au loin, une ombre te regarde passer.', 'Tu entends un rire derrière les arbres.', 'Une carte déchirée traîne dans l\u2019herbe.'];
+  const say = (land, at, txt) => {
+    const o = land.querySelector('.av-say'); if (o) o.remove();
+    const b = document.createElement('div'); b.className = 'av-say'; b.textContent = txt; { const w = land.clientWidth || 360, x = parseFloat(at.style.left) || at.offsetLeft; b.style.left = Math.max(110, Math.min(w - 110, at.style.left && /%/.test(at.style.left) ? w * x / 100 : x)) + 'px'; } b.style.top = (parseFloat(at.style.top) || at.offsetTop) - 70 + 'px';
+    land.appendChild(b); setTimeout(() => b.remove(), 3600);
+  };
   const A = window.TPADV;
   const seed = (s) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
   const famOf = (c) => { if (!window.TPAmb || !A) return null; for (const n of c.nodes) { const st = A.story[n.pre] || A.story[n.s]; const l = st && st.lines && st.lines.find((x) => x[0] === '@'); if (l) return window.TPAmb.fam(l[1]); } return null; };
@@ -43,9 +50,21 @@
     const start = land.querySelector('.av-node.new') || open[open.length - 1] || land.querySelector('.av-node');
     const saved = getPos(ch), at = (saved && land.querySelector('.av-node[data-node="' + saved + '"]:not(.lock)')) || start;
     if (at && window.TPApp && window.TPApp.myAv) {
-      const pion = document.createElement('div'); pion.className = 'av-pion'; pion.innerHTML = '<span>' + window.TPApp.myAv() + '</span><i></i>';
+      const pion = document.createElement('div'); pion.className = 'av-pion'; pion.innerHTML = '<span>' + window.TPApp.myAv() + '</span><i></i><u>Toi</u>';
       const put = (n) => { pion.style.left = n.style.left; pion.style.top = (parseFloat(n.style.top) - 58) + 'px'; pion.dataset.at = n.dataset.node; };
       put(at); land.appendChild(pion); land.__pion = { el: pion, put };
+    }
+    /* 4b. lieux cachés (2 par chapitre, à trouver en touchant) */
+    {
+      const R2 = seed(ch.id * 977 + 13), H2 = land.clientHeight || 1400, key = 'tp_hid_' + ch.id; let got = []; try { got = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { got = []; }
+      for (let i = 0; i < 2; i++) {
+        const x = Math.round(8 + R2() * 78), y = Math.round(160 + R2() * (H2 - 320));
+        land.insertAdjacentHTML('beforeend', '<button type="button" class="av-hid' + (got.indexOf(i) >= 0 ? ' on' : '') + '" data-hid="' + i + '" style="left:' + x + '%;top:' + y + 'px" aria-label="Lieu caché">' + (got.indexOf(i) >= 0 ? '📜' : '✨') + '</button>');
+      }
+      land.querySelectorAll('.av-hid').forEach((h) => h.addEventListener('click', (e) => {
+        e.stopPropagation(); const i = +h.dataset.hid; if (got.indexOf(i) < 0) { got.push(i); try { localStorage.setItem(key, JSON.stringify(got)); } catch (er) { /* stockage indisponible */ } }
+        h.classList.add('on'); h.textContent = '📜'; say(land, h, HID[(ch.id + i) % HID.length]);
+      }));
     }
     /* 5. zoom */
     const apply = (z, keepCenter) => {
@@ -76,6 +95,8 @@
     const k = Math.max(2, Math.round(d / 70)), frames = [];
     for (let i = 0; i <= k; i++) { const t = i / k; frames.push({ left: (x0 + (x1 - x0) * t) + 'px', top: (y0 + (y1 - y0) * t - (i % 2 ? 10 : 0)) + 'px', offset: t }); }
     const anim = el.animate(frames, { duration: ms, easing: 'ease-in-out' });
+    if (!lite()) { const nf = Math.max(3, Math.round(d / 36)); for (let i = 1; i <= nf; i++) setTimeout(() => { const t = i / nf, f = document.createElement('i'); f.className = 'av-fp' + (i % 2 ? '' : ' r'); f.textContent = '👣'; f.style.left = (x0 + (x1 - x0) * t + 14) + 'px'; f.style.top = (y0 + (y1 - y0) * t + 34) + 'px'; f.style.rotate = (x1 < x0 ? -90 : 90) * (Math.abs(x1 - x0) > Math.abs(y1 - y0) ? 1 : 0) + (y1 < y0 ? 0 : 180) * (Math.abs(x1 - x0) > Math.abs(y1 - y0) ? 0 : 1) + 'deg'; land.appendChild(f); setTimeout(() => f.remove(), 9000); }, ms * i / (nf + 1)); }
+    if (d > 150 && Math.random() < .4) setTimeout(() => { if (P.busy) say(land, el, ROAD[Math.floor(Math.random() * ROAD.length)]); }, ms * .5);
     const finish = () => { P.busy = false; el.classList.remove('walk'); el.style.left = b.style.left; el.style.top = y1 + 'px'; el.dataset.at = b.dataset.node; setPos({ id: land.closest('#adv').dataset.ch }, b.dataset.node); b.dataset.walked = '1'; b.click(); };
     anim.onfinish = finish; anim.oncancel = finish;
   }, true);
