@@ -84,9 +84,9 @@ html.noanim .av-node.new b,html.lite .av-node.new b{animation:none}
 .c-fx{pointer-events:none}.c-ash i{position:absolute;top:-3%;background:#07070d;border-radius:30% 60%;opacity:.8;animation:cash linear infinite}
 @keyframes cash{to{transform:translate(60px,110vh) rotate(520deg)}}
 .c-cast{pointer-events:none}
-.c-act{position:absolute;bottom:31%;width:46%;max-width:210px;transition:transform .25s,filter .25s;filter:brightness(.5) saturate(.7);transform:scale(.86);animation:cin .45s cubic-bezier(.2,1.3,.4,1) both}
+.c-act{position:absolute;bottom:31%;width:46%;max-width:210px;transition:transform .25s,filter .25s;filter:brightness(.5) saturate(.7);transform:scale(.86);animation:cin .25s cubic-bezier(.2,1.3,.4,1) both}
 .c-act.l{left:2%;--from:-120%}.c-act.r{right:2%;--from:120%}
-@keyframes cin{from{translate:var(--from) 0;opacity:0}}
+@keyframes cin{from{translate:calc(var(--from)*.35) 0;opacity:.4}}
 .c-act.talk{filter:drop-shadow(0 12px 14px #000a);transform:scale(1.08)}
 .c-act>div{animation:cbreath 3.2s ease-in-out infinite}.c-act.talk>div{animation:ctalk .5s ease-in-out 5}
 @keyframes cbreath{50%{translate:0 -5px}}@keyframes ctalk{50%{translate:0 -9px;rotate:2deg}}
@@ -447,15 +447,15 @@ html.noanim .c-fgs,html.lite .c-fgs{animation:none}
 .c-puff{position:absolute;left:50%;bottom:-2%;width:70%;height:22px;translate:-50% 0;border-radius:50%;background:radial-gradient(#fff6,#0000 70%);opacity:0;pointer-events:none;animation:cpuff .8s .15s ease-out both}
 @keyframes cpuff{0%{opacity:.9;scale:.3 .3}100%{opacity:0;scale:1.6 1}}
 /* entrées */
-.c-act.ent-drop{animation:centdrop .7s cubic-bezier(.3,1.4,.5,1) both}
-.c-act.ent-spin{animation:centspin .7s cubic-bezier(.2,1.2,.4,1) both}
-.c-act.ent-zoom{animation:centzoom .55s cubic-bezier(.2,1.5,.4,1) both}
-.c-act.ent-smoke{animation:centsmoke .8s ease-out both}
-.c-act.ent-slide{animation:cin .45s cubic-bezier(.2,1.3,.4,1) both}
-@keyframes centdrop{from{translate:0 -120vh;opacity:0}60%{translate:0 6%}80%{translate:0 -2%}}
-@keyframes centspin{from{rotate:-540deg;scale:0;opacity:0}}
-@keyframes centzoom{from{scale:3;opacity:0;filter:blur(8px)}}
-@keyframes centsmoke{from{opacity:0;filter:blur(14px) brightness(3);scale:1.2}}
+.c-act.ent-drop{animation:centdrop .3s cubic-bezier(.3,1.4,.5,1) both}
+.c-act.ent-spin{animation:centspin .3s cubic-bezier(.2,1.2,.4,1) both}
+.c-act.ent-zoom{animation:centzoom .25s cubic-bezier(.2,1.5,.4,1) both}
+.c-act.ent-smoke{animation:centsmoke .3s ease-out both}
+.c-act.ent-slide{animation:cin .25s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes centdrop{from{translate:0 -30%;opacity:.4}60%{translate:0 3%}80%{translate:0 -1%}}
+@keyframes centspin{from{rotate:-120deg;scale:.4;opacity:.4}}
+@keyframes centzoom{from{scale:1.5;opacity:.4}}
+@keyframes centsmoke{from{opacity:.4;scale:1.08}}
 /* gestes selon l'émotion pendant que le personnage parle */
 .c-act.talk[data-emo=joy]>div{animation:chop .45s ease-in-out 6}
 .c-act.talk[data-emo=love]>div{animation:chop .7s ease-in-out 4}
