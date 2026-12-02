@@ -417,3 +417,23 @@ html.noanim .av-v2 .av-node.story b,html.lite .av-v2 .av-node.story b,html.noani
 @keyframes amb-bubble{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:.8}100%{opacity:0;transform:translateY(-110vh) translateX(var(--w)) scale(1.2)}}
 html.noanim .amb-layer,html.lite .amb-layer,html.noanim .c-stage[data-fam]::before,html.lite .c-stage[data-fam]::before{animation:none;display:none}
 @media (prefers-reduced-motion:reduce){.amb-layer{display:none}.c-stage[data-fam]::before{animation:none}}
+
+/* ===== v2.6 : profondeur, rayons de lumière, personnages et dialogues plus soignés (chapitre 3 et suivants) ===== */
+.c-fg{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.c-fgs{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;opacity:.8;fill:#05030cdd;filter:drop-shadow(0 0 8px #000a);animation:cfgsway 9s ease-in-out infinite alternate;transform-origin:50% 100%}
+.c-stage[data-fam=neige] .c-fgs{fill:#0c1a33cc}.c-stage[data-fam=bonbon] .c-fgs{fill:#4a1d5ccc}.c-stage[data-fam=desert] .c-fgs{fill:#3a1805cc}.c-stage[data-fam=mer] .c-fgs{fill:#04202fcc}
+@keyframes cfgsway{from{transform:scale(1.03) translateX(-5px)}to{transform:scale(1.05) translateX(5px)}}
+.c-rays{position:absolute;inset:-20% -10% 30% -10%;background:conic-gradient(from 190deg at 70% -10%,#0000 0 6%,#fff3 8% 10%,#0000 12% 20%,#fff2 22% 25%,#0000 27% 36%,#fff3 38% 40%,#0000 42%);mix-blend-mode:screen;opacity:.55;animation:crays 10s ease-in-out infinite alternate;filter:blur(3px)}
+@keyframes crays{from{opacity:.25;transform:rotate(-3deg)}to{opacity:.65;transform:rotate(3deg)}}
+.c-stage[data-fam=grotte] .c-rays,.c-stage[data-fam=abysses] .c-rays{background:conic-gradient(from 190deg at 50% -10%,#0000 0 8%,#7dd3fc33 10% 12%,#0000 14% 30%,#7dd3fc22 32% 35%,#0000 37%)}
+.c-stage[data-fam=cosmos] .c-rays,.c-stage[data-fam=nuit] .c-rays{opacity:.3}
+.c-stage[data-fam] .c-act::after{content:"";position:absolute;left:12%;right:12%;bottom:-4%;height:9%;border-radius:50%;background:radial-gradient(#000b,#0000 70%);z-index:-1}
+.c-stage[data-fam] .c-act.talk{filter:drop-shadow(0 0 14px #fff6) drop-shadow(0 12px 14px #000a)}
+.c-stage[data-fam] .c-act.l.talk{filter:drop-shadow(8px 0 10px #7dd3fc88) drop-shadow(0 12px 14px #000a)}
+.c-stage[data-fam] .c-act.r.talk{filter:drop-shadow(-8px 0 10px #fbbf2488) drop-shadow(0 12px 14px #000a)}
+.av-cine .av-lines>*{text-shadow:0 1px 2px #000}
+.av-cine .av-lines em,.av-cine .av-lines b{letter-spacing:.02em}
+.av-cine .c-stage::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 55%,#000a 100%)}
+html.noanim .c-fg,html.lite .c-rays{display:none}
+html.noanim .c-fgs,html.lite .c-fgs{animation:none}
+@media (prefers-reduced-motion:reduce){.c-fg{display:none}}

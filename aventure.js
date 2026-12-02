@@ -110,7 +110,9 @@
       if (paper || k === shot) return; shot = k;
       if (window.TPAvMusic) TPAvMusic.scene(st.type, k, key);
       const cam = q('.c-cam'); cam.innerHTML = window.TPCine.bg(k); q('.c-fx').innerHTML = window.TPCine.ash(ashN == null ? 18 : ashN) + (ch.id >= 3 && window.TPAmb && !calm ? window.TPAmb.html(k) : ''); q('.c-cast').innerHTML = '';
-      { const stg = q('.c-stage'), f = ch.id >= 3 && window.TPAmb ? window.TPAmb.fam(k) : null; if (f) stg.dataset.fam = f; else delete stg.dataset.fam; }
+      { const stg = q('.c-stage'), f = ch.id >= 3 && window.TPAmb ? window.TPAmb.fam(k) : null; if (f) stg.dataset.fam = f; else delete stg.dataset.fam;
+        let fgEl = stg.querySelector('.c-fg'); if (!fgEl) { fgEl = document.createElement('div'); fgEl.className = 'c-fg'; stg.insertBefore(fgEl, stg.querySelector('.c-flash')); }
+        fgEl.innerHTML = f && !calm ? window.TPAmb.fg(k) + '<i class="c-rays"></i>' : ''; }
       cam.classList.remove('go'); void cam.offsetWidth; cam.classList.add('go');
     };
     /* les deux derniers personnages restent en scène, celui qui parle est mis en avant */

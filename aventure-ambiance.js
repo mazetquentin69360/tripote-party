@@ -20,5 +20,21 @@
     for (let i = 0; i < p[1]; i++) out.push('<i class="amb amb-' + p[0] + '" style="--x:' + Math.round(R() * 100) + '%;--y:' + Math.round(R() * 100) + '%;--d:' + (4 + R() * 9).toFixed(1) + 's;--l:-' + (R() * 9).toFixed(1) + 's;--s:' + (0.5 + R() * 1.1).toFixed(2) + ';--c:' + p[2] + ';--w:' + Math.round(R() * 40 - 20) + 'px"></i>');
     return '<div class="amb-layer">' + out.join('') + '</div>';
   };
-  window.TPAmb = { fam, html, FAMS };
+  /* premier plan : silhouettes sombres sur les bords (donne de la profondeur devant les personnages) */
+  const SIL = {
+    mer: '<path d="M0 100V78q6-14 10-2t8-18 8 20V100zM84 100V70q4-22 8-4t8-14v48z"/><path d="M0 100q25-8 50-2t50-4v6z" opacity=".6"/>',
+    foret: '<path d="M0 100V30l5 14-3 6 7 8-4 6 8 10-3 26zM100 100V24l-6 16 4 6-8 8 5 7-9 11 4 28z"/><path d="M12 100q4-20 8-6t6-12 6 18z" opacity=".8"/>',
+    grotte: '<path d="M0 0h16l-4 22-6 12-4-8zM84 0h16v26l-6-10-6 22-4-14zM0 100V84l8-10 4 12 6-8 6 22zM100 100V80l-8-6-6 14-6-10-4 22z"/>',
+    neige: '<path d="M0 100V76q10-10 20-4t12-10v38zM100 100V70q-12-8-22-2t-14-8v40z"/><path d="M30 100q20-8 40 0z" opacity=".5"/>',
+    desert: '<path d="M0 100V62l5 0V48l5 0V66l6 0 0 34zM92 100V58h6v10h4v32z"/><path d="M20 100q30-10 60 0z" opacity=".5"/>',
+    taverne: '<path d="M0 100V60h14v40zM86 100V56h14v44z"/><path d="M0 0h100v8q-25 8-50 2T0 10z"/>',
+    chateau: '<path d="M0 100V20h10v80zM90 100V20h10v80z"/><path d="M0 0h100v10l-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6z"/>',
+    nuit: '<path d="M0 100V72l4-14 4 14 4-24 4 24 4-10 4 36zM100 100V66l-5-18-5 18-4-26-5 26-4-12-5 46z"/>',
+    cosmos: '<path d="M0 100q10-30 30-24t12 24zM100 100q-10-34-30-26t-12 26z" opacity=".7"/>',
+    vapeur: '<path d="M0 100V50h8v50zM92 100V44h8v56z"/><circle cx="6" cy="64" r="5"/><circle cx="94" cy="60" r="5"/>',
+    bonbon: '<path d="M0 100V70q8-8 14 0t8 30zM100 100V66q-8-8-14 0t-8 34z"/>',
+    abysses: '<path d="M0 100V70q4-10 6 0t4-12 4 16 4-6v32zM100 100V64q-4-10-6 0t-4-12-4 16-4-6v38z"/>'
+  };
+  const fg = (bg) => { const f = fam(bg); return f ? '<svg class="c-fgs" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + SIL[f] + '</svg>' : ''; };
+  window.TPAmb = { fam, html, fg, FAMS };
 })();
