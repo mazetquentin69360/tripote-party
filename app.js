@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '2.7';
+  const VERSION = '2.8';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
@@ -916,7 +916,7 @@
     const k = me.hand.length;
     const step = k > 1 ? Math.min(w * 0.92, (hw - w - 10) / (k - 1)) : 0;
     const sx = (hw - (w + step * (k - 1))) / 2;
-    me.hand.forEach((c, i) => { const m = i - (k - 1) / 2; put(c, hand, sx + i * step, hh - w * 1.4 - 4, w, { alive, up: true, mine: true, z: 3 + i, rot: m * 2.2, dy: Math.abs(m) * Math.abs(m) * 0.6 }); });
+    me.hand.forEach((c, i) => { const m = i - (k - 1) / 2; put(c, hand, sx + i * step, hh - w * 1.4 - 4, w, { alive, up: true, mine: true, z: 3 + i, rot: m * 3.3, dy: Math.abs(m) * Math.abs(m) * 1.5 }); });
 
     els.forEach((e, id) => { if (!alive.has(id)) { els.delete(id); e.classList.add('gone'); setTimeout(() => e.remove(), 400); } });
 

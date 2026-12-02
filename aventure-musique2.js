@@ -113,6 +113,7 @@
     })); } catch (e) { /* rôles inconnus : on garde la musique du décor */ }
     return ROLE;
   };
+  T.role = (key) => (key ? roles()[key] || null : null);
   T.scene = (type, bg, key) => {
     let k = T.mood(type, bg);
     const generic = k === 'av_calme' || k === 'av_mystere' || (k === 'av_danger' && ['blizzard', 'tide', 'gulf', 'root', 'temple', 'well', 'kitchen', 'cave', 'hold'].indexOf(bg) >= 0);

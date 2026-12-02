@@ -2499,3 +2499,19 @@ html.eco .au6.mg .as,html.eco .au6.mg .mgw,html.eco .au6.mg .af2,html.eco .av.fi
 .scbox .wearprev{height:120px}.scbox .wearprev svg{width:170px}
 .pfmore.pfwear i{display:flex;align-items:center;justify-content:center;width:46px;height:38px;flex:none}
 .pfmore.pfwear i svg{width:100%;height:100%;overflow:visible}
+
+/* ===== v2.8 : flip 3D plus réaliste, cartes spéciales, main en éventail ===== */
+.card::before{content:"";position:absolute;left:8%;right:8%;bottom:-7%;height:14%;border-radius:50%;background:radial-gradient(#000b,#0000 70%);opacity:.35;pointer-events:none;z-index:-1}
+.card.up::before{animation:flipshadow .6s cubic-bezier(.3,1.2,.4,1)}
+@keyframes flipshadow{0%{opacity:.2;scale:1}45%{opacity:.7;scale:1.3 .7;translate:0 6%}100%{opacity:.35;scale:1}}
+.card .inner{transition:transform .62s cubic-bezier(.25,1.25,.45,1)}
+.card.up .inner{animation:flipkick .62s cubic-bezier(.25,1.25,.45,1)}
+@keyframes flipkick{0%{transform:rotateY(0) scale(1)}40%{transform:rotateY(100deg) scale(1.1) translateY(-4%)}100%{transform:rotateY(180deg) scale(1)}}
+.card.up .face.front::after{animation:sheen .9s .3s ease-out}
+.card[data-num="7"] .face.front,.card[data-num="12"] .face.front,.card[data-num="11"] .face.front{border-color:#fde68a;box-shadow:0 0 0 2px #f59e0b,0 0 18px 2px #fbbf24aa,0 4px 14px #0009}
+.card[data-num="7"] .face.front::before{content:"";position:absolute;inset:-30%;background:conic-gradient(from 0deg,#0000,#fde68a55 8%,#0000 16%,#fde68a44 30%,#0000 40%,#fde68a55 58%,#0000 66%);animation:spin7 6s linear infinite;pointer-events:none;mix-blend-mode:screen}
+@keyframes spin7{to{rotate:360deg}}
+.card[data-num="11"] .face.front::before,.card[data-num="12"] .face.front::before{content:"";position:absolute;inset:3%;border-radius:7cqw;border:2px solid #fde68acc;box-shadow:inset 0 0 12px #fde68a88;pointer-events:none}
+html.lite .card[data-num="7"] .face.front::before,html.noanim .card[data-num="7"] .face.front::before{animation:none}
+html.lite .card.up .inner,html.noanim .card.up .inner{animation:none}
+@media (prefers-reduced-motion:reduce){.card.up .inner,.card.up::before,.card[data-num="7"] .face.front::before{animation:none}}

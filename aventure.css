@@ -379,7 +379,7 @@ html.noanim .av-v2 .av-node.story b,html.lite .av-v2 .av-node.story b,html.noani
 @media (prefers-reduced-motion:reduce){.av-v2 .av-node.story b,.av-v2 .av-node.ok b::before,.av-v2 .av-node.boss.new b,.av-v2 .av-land::before{animation:none}}
 
 /* ===== v2.5 : ambiance animée par décor + étalonnage de lumière (scènes du chapitre 3 et suivants) ===== */
-.c-stage[data-fam]::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:soft-light;opacity:.85}
+.c-stage[data-fam]::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.4}
 .c-stage[data-fam=mer]::before{background:linear-gradient(180deg,#fff7ed66,#38bdf833 60%,#0ea5e955)}
 .c-stage[data-fam=foret]::before{background:radial-gradient(ellipse at 70% 0,#fef08aaa,#0000 55%),linear-gradient(180deg,#16a34a22,#14532d55)}
 .c-stage[data-fam=grotte]::before{background:radial-gradient(ellipse at 50% 80%,#38bdf855,#0000 60%),linear-gradient(180deg,#0f172a99,#1e1b4b66)}
@@ -420,10 +420,10 @@ html.noanim .amb-layer,html.lite .amb-layer,html.noanim .c-stage[data-fam]::befo
 
 /* ===== v2.6 : profondeur, rayons de lumière, personnages et dialogues plus soignés (chapitre 3 et suivants) ===== */
 .c-fg{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
-.c-fgs{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;opacity:.8;fill:#05030cdd;filter:drop-shadow(0 0 8px #000a);animation:cfgsway 9s ease-in-out infinite alternate;transform-origin:50% 100%}
+.c-fgs{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;opacity:.8;fill:#05030cdd;animation:cfgsway 9s ease-in-out infinite alternate;transform-origin:50% 100%}
 .c-stage[data-fam=neige] .c-fgs{fill:#0c1a33cc}.c-stage[data-fam=bonbon] .c-fgs{fill:#4a1d5ccc}.c-stage[data-fam=desert] .c-fgs{fill:#3a1805cc}.c-stage[data-fam=mer] .c-fgs{fill:#04202fcc}
 @keyframes cfgsway{from{transform:scale(1.03) translateX(-5px)}to{transform:scale(1.05) translateX(5px)}}
-.c-rays{position:absolute;inset:-20% -10% 30% -10%;background:conic-gradient(from 190deg at 70% -10%,#0000 0 6%,#fff3 8% 10%,#0000 12% 20%,#fff2 22% 25%,#0000 27% 36%,#fff3 38% 40%,#0000 42%);mix-blend-mode:screen;opacity:.55;animation:crays 10s ease-in-out infinite alternate;filter:blur(3px)}
+.c-rays{position:absolute;inset:-20% -10% 30% -10%;background:conic-gradient(from 190deg at 70% -10%,#0000 0 6%,#fff3 8% 10%,#0000 12% 20%,#fff2 22% 25%,#0000 27% 36%,#fff3 38% 40%,#0000 42%);mix-blend-mode:screen;opacity:.5;animation:crays 10s ease-in-out infinite alternate}
 @keyframes crays{from{opacity:.25;transform:rotate(-3deg)}to{opacity:.65;transform:rotate(3deg)}}
 .c-stage[data-fam=grotte] .c-rays,.c-stage[data-fam=abysses] .c-rays{background:conic-gradient(from 190deg at 50% -10%,#0000 0 8%,#7dd3fc33 10% 12%,#0000 14% 30%,#7dd3fc22 32% 35%,#0000 37%)}
 .c-stage[data-fam=cosmos] .c-rays,.c-stage[data-fam=nuit] .c-rays{opacity:.3}
@@ -542,3 +542,91 @@ html.noanim .tp-bolt,html.noanim .tp-react,html.noanim .ai-bg{animation:none}
 .amb-leaf{width:8px;height:5px;border-radius:50% 0;background:#86efac;animation-name:amb-wind}
 html.noanim .av-sky .amb,html.lite .av-sky .amb{display:none}
 @media (prefers-reduced-motion:reduce){.av-sky .amb,.av-sky[data-wx=mist]{animation:none;display:none}}
+
+/* ===== v2.8 : carte vivante (pion, zoom, relief, promeneurs) ===== */
+.av-pion{position:absolute;z-index:6;width:38px;translate:12px 0;pointer-events:none;filter:drop-shadow(0 6px 4px #0008);animation:pionidle 2.4s ease-in-out infinite}
+.av-pion span{display:block}.av-pion .av{width:100%!important;height:auto!important;aspect-ratio:1;background:none;border:none;box-shadow:none}
+.av-pion i{position:absolute;left:50%;bottom:-6px;width:26px;height:8px;translate:-50% 0;border-radius:50%;background:radial-gradient(#0009,#0000 70%)}
+.av-pion.walk{animation:none}.av-pion.walk span{animation:pionwalk .24s ease-in-out infinite alternate}.av-pion.flip span{scale:-1 1}
+@keyframes pionidle{50%{translate:12px -4px}}@keyframes pionwalk{from{rotate:-8deg}to{rotate:8deg}}
+.av-zoomctl{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:12;display:flex;flex-direction:column;align-items:center;gap:4px;background:#0b1030cc;border:1px solid #ffffff33;border-radius:16px;padding:6px;backdrop-filter:blur(4px)}
+.av-zoomctl button{width:38px;height:38px;border-radius:12px;background:#1e293b;color:#fff;font-size:20px;font-weight:900;border:1px solid #475569;padding:0}.av-zoomctl b{font-size:11px;opacity:.8}
+.av-mist{position:absolute;left:-20%;width:140%;height:180px;top:8%;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 30% 50%,#ffffff55,#0000 65%);animation:mistdrift 28s ease-in-out infinite alternate}
+.av-mist.m2{top:48%;height:220px;animation-duration:36s;animation-direction:alternate-reverse;opacity:.7}
+@keyframes mistdrift{from{translate:-8% 0}to{translate:14% 0}}
+.av-life{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.av-walker{position:absolute;left:0;width:34px;animation:avwalk var(--d) linear infinite}
+.av-walker em{display:block;font-style:normal;filter:drop-shadow(0 4px 3px #0007);animation:avstep .5s ease-in-out infinite alternate}
+.av-walker .av{width:100%!important;height:auto!important;aspect-ratio:1;background:none;border:none;box-shadow:none}
+@keyframes avwalk{0%{transform:translateX(var(--a)) scaleX(1)}49.9%{transform:translateX(var(--b)) scaleX(1)}50%{transform:translateX(var(--b)) scaleX(-1)}99.9%{transform:translateX(var(--a)) scaleX(-1)}100%{transform:translateX(var(--a)) scaleX(1)}}
+@keyframes avstep{to{translate:0 -4px}}
+.av-crit{position:absolute;font-size:16px;opacity:.85;animation:avcrit var(--d) ease-in-out infinite alternate}
+@keyframes avcrit{from{translate:0 0;rotate:-8deg}to{translate:34px -18px;rotate:10deg}}
+html.lite .av-mist,html.lite .av-crit,html.noanim .av-mist,html.noanim .av-crit,html.noanim .av-walker{animation:none}
+html.lite .av-mist,html.noanim .av-mist{display:none}
+@media (prefers-reduced-motion:reduce){.av-pion,.av-mist,.av-walker,.av-walker em,.av-crit{animation:none}}
+#adv.hidden .av-zoomctl,.hidden>.av-zoomctl{display:none}
+
+/* ===== v2.8 : historique, plans de caméra, ralenti, rythme, tristesse, titres, ouverture et fin de chapitre ===== */
+.av-hist{position:absolute;inset:0;z-index:9;overflow:auto;background:#050816f2;border-radius:inherit;padding:14px;display:flex;flex-direction:column;gap:8px}
+.av-hist h4{margin:0 0 4px;text-align:center;color:#fde68a}.av-hist p{margin:0;font-size:14px;line-height:1.4}.av-hist b{color:#93c5fd}.av-hist i{opacity:.8}
+.av-story .av-sheet{position:relative}
+/* plans de caméra : poussée, travelling gauche, travelling droite, recul */
+.c-cam.go.cv1{animation:ccamL 14s ease-out both}.c-cam.go.cv2{animation:ccamR 14s ease-out both}.c-cam.go.cv3{animation:ccamB 14s ease-out both}
+@keyframes ccamL{from{opacity:0;transform:scale(1.16) translateX(5%)}8%{opacity:1}to{opacity:1;transform:scale(1.04) translateX(-3%)}}
+@keyframes ccamR{from{opacity:0;transform:scale(1.16) translateX(-5%)}8%{opacity:1}to{opacity:1;transform:scale(1.04) translateX(3%)}}
+@keyframes ccamB{from{opacity:0;transform:scale(1.02)}8%{opacity:1}to{opacity:1;transform:scale(1.2) translateY(2%)}}
+/* ralenti (dernière réplique avant un boss) */
+.cfx-slow .c-cam{filter:saturate(.65) contrast(1.15);transition:filter 1.4s}
+.cfx-slow .c-cam svg{animation:cslow 6s ease-in-out both}
+.cfx-slow::after{animation:cslowv 3s ease-in-out infinite alternate}
+@keyframes cslow{from{transform:scale(1)}to{transform:scale(1.12)}}
+@keyframes cslowv{from{opacity:.7}to{opacity:1}}
+.cfx-slow .c-act.talk>div{animation-duration:2.4s}
+/* rythme : les personnages dansent sur le tempo dans les scènes de boss */
+.c-stage.beat .c-act>div{animation:cbeat .46s ease-in-out infinite}.c-stage.beat .c-act.l>div{animation-delay:.23s}
+@keyframes cbeat{50%{translate:0 -9px;rotate:2.5deg}}
+/* tristesse : décor désaturé, pluie fine */
+.c-stage.mood-sad .c-cam{filter:saturate(.5) brightness(.78);transition:filter 1.2s}
+.c-stage.mood-love .c-cam{filter:saturate(1.2) sepia(.15) brightness(1.05);transition:filter 1.2s}
+.c-rain{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.c-rain i{position:absolute;top:-6%;width:1.5px;height:20px;background:linear-gradient(#0000,#bfdbfe99);animation:cdrop var(--d) linear var(--l) infinite}
+@keyframes cdrop{to{transform:translate(-10px,115vh)}}
+/* cartons de titre plus spectaculaires */
+.c-title::before{content:"";position:absolute;left:50%;top:calc(50% - 56px);height:2px;width:0;translate:-50% 0;background:linear-gradient(90deg,#0000,#fde68a,#0000);animation:cline 1.6s .2s ease-out forwards}
+.c-title::after{content:"";position:absolute;left:50%;top:calc(50% + 62px);height:2px;width:0;translate:-50% 0;background:linear-gradient(90deg,#0000,#c084fc,#0000);animation:cline 1.6s .6s ease-out forwards}
+@keyframes cline{to{width:70%}}
+.c-title h2{background:linear-gradient(100deg,#fde68a 0 38%,#fff 50%,#fde68a 62% 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #f59e0b) drop-shadow(0 0 30px #a855f7);animation:ctrack 2.6s ease-out both,cshine 2.8s .5s ease-in-out both}
+@keyframes cshine{from{background-position:120% 0}to{background-position:-60% 0}}
+/* cinématiques d'ouverture et de fin de chapitre */
+.av-cin{position:fixed;inset:0;z-index:320;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff;background:#04030c;cursor:pointer;padding:20px;animation:aiin .5s ease-out both;overflow:hidden}
+.av-cin.out{animation:aiout .42s ease-in both}
+.av-cin>*{position:relative;z-index:1}
+.cin-bg{position:absolute!important;inset:0;background:radial-gradient(ellipse at 50% 100%,#f9731666,#0000 60%),radial-gradient(ellipse at 50% 30%,#7c3aed55,#0000 65%)}
+.av-cin.end .cin-bg{background:radial-gradient(ellipse at 50% 45%,#38bdf877,#0000 60%),radial-gradient(ellipse at 50% 100%,#fbbf2455,#0000 55%)}
+.cin-sparks{position:absolute!important;inset:0;overflow:hidden;pointer-events:none}
+.cin-ember{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#fb923c;box-shadow:0 0 8px 2px #f97316;opacity:0;animation:cember var(--d) ease-out var(--l) infinite;scale:var(--s)}
+@keyframes cember{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(24px,-95vh)}}
+.cin-conf{position:absolute;top:-10px;width:7px;height:11px;border-radius:2px;background:#fde68a;opacity:0;animation:cconf var(--d) linear var(--l) infinite;scale:var(--s)}
+.cin-conf:nth-child(3n){background:#7dd3fc}.cin-conf:nth-child(3n+1){background:#f9a8d4}
+@keyframes cconf{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:1}100%{opacity:0;transform:translateY(110vh) rotate(540deg)}}
+.av-cin small{letter-spacing:.4em;font-weight:900;color:#fde68a;animation:aitag .8s .2s both}
+.av-cin h1{margin:0;font-size:clamp(30px,10vw,52px);line-height:1.05;display:flex;flex-direction:column;filter:drop-shadow(0 0 18px #f97316) drop-shadow(0 4px 0 #000)}
+.av-cin h1 span{animation:cin-h 1.2s cubic-bezier(.2,1.3,.4,1) both}.av-cin h1 span:nth-child(2){animation-delay:.45s;color:#fde68a}
+@keyframes cin-h{from{opacity:0;scale:1.8;filter:blur(14px);letter-spacing:.3em}}
+.av-cin p{margin:6px 0 0;max-width:300px;opacity:.9;animation:aitag 1s 1.4s both}
+.cin-skip{position:absolute!important;bottom:calc(env(safe-area-inset-bottom) + 22px);font-size:12px;opacity:.5;font-style:normal;animation:aitag 1s 2s both}
+.cin-stone{font-size:84px;filter:drop-shadow(0 0 24px #38bdf8);animation:cstone 1.4s .3s cubic-bezier(.2,1.6,.4,1) both,cfloat 3s 1.7s ease-in-out infinite}
+@keyframes cstone{from{scale:0;rotate:-180deg;opacity:0}}@keyframes cfloat{50%{translate:0 -10px}}
+.cin-rays{position:absolute!important;inset:-30%;background:repeating-conic-gradient(from 0deg at 50% 45%,#fde68a22 0 7deg,#0000 7deg 16deg);animation:aibg 30s linear infinite;mask:radial-gradient(circle at 50% 45%,#000 0,#0000 65%)}
+.cin-rec{display:flex;gap:18px;margin-top:14px;animation:aitag 1s 2.2s both}
+.cin-rec span{display:flex;flex-direction:column;font-size:12px;opacity:.85}.cin-rec b{font-size:26px;color:#fde68a}
+html.noanim .av-cin *,html.lite .cin-ember{animation:none}
+@media (prefers-reduced-motion:reduce){.av-cin *{animation:none!important}}
+
+/* ===== v2.8 : allègement (le téléphone chauffait) ===== */
+html.tp-paused *,html.tp-paused *::before,html.tp-paused *::after{animation-play-state:paused!important}
+html.lite .ai-bg,html.lite .cin-rays,html.lite .av-pion,html.lite .av-zoomctl,html.lite .c-fgs,html.lite .c-emo,html.lite .c-stage.beat .c-act>div{animation:none}
+html.lite .av-intro .ai-faces span,html.lite .av-cin h1 span{animation-duration:.5s}
+html.lite .c-cam.go.cv1,html.lite .c-cam.go.cv2,html.lite .c-cam.go.cv3{animation-duration:9s}
+html.lite .c-rain{display:none}

@@ -17,7 +17,8 @@
   const html = (bg) => {
     const f = fam(bg), p = PART[f]; if (!p) return '';
     const R = seed(Array.from(bg).reduce((a, c) => a + c.charCodeAt(0) * 31, 7)), out = [];
-    for (let i = 0; i < p[1]; i++) out.push('<i class="amb amb-' + p[0] + '" style="--x:' + Math.round(R() * 100) + '%;--y:' + Math.round(R() * 100) + '%;--d:' + (4 + R() * 9).toFixed(1) + 's;--l:-' + (R() * 9).toFixed(1) + 's;--s:' + (0.5 + R() * 1.1).toFixed(2) + ';--c:' + p[2] + ';--w:' + Math.round(R() * 40 - 20) + 'px"></i>');
+    const cnt = Math.max(5, Math.round(p[1] * .65));
+    for (let i = 0; i < cnt; i++) out.push('<i class="amb amb-' + p[0] + '" style="--x:' + Math.round(R() * 100) + '%;--y:' + Math.round(R() * 100) + '%;--d:' + (4 + R() * 9).toFixed(1) + 's;--l:-' + (R() * 9).toFixed(1) + 's;--s:' + (0.5 + R() * 1.1).toFixed(2) + ';--c:' + p[2] + ';--w:' + Math.round(R() * 40 - 20) + 'px"></i>');
     return '<div class="amb-layer">' + out.join('') + '</div>';
   };
   /* premier plan : silhouettes sombres sur les bords (donne de la profondeur devant les personnages) */
@@ -61,6 +62,13 @@
     const e = emo(text, fx); const old = el.querySelector('.c-emo'); if (old) old.remove();
     el.dataset.emo = e ? e[0] : (type === 'funny' ? 'dance' : '');
     if (type === 'funny' && !e) el.dataset.emo = 'dance';
+    const stg = el.closest && el.closest('.c-stage');
+    if (stg) {
+      const sad = !!e && e[0] === 'sad'; stg.classList.toggle('mood-sad', sad); stg.classList.toggle('mood-love', !!e && e[0] === 'love');
+      let r = stg.querySelector('.c-rain');
+      if (sad && !r && !document.documentElement.classList.contains('lite')) { r = document.createElement('div'); r.className = 'c-rain'; let h = ''; for (let k = 0; k < 28; k++) h += '<i style="left:' + (k * 3.6 + (k % 3)) + '%;--d:' + (.8 + (k % 5) * .15) + 's;--l:-' + ((k % 7) * .2) + 's"></i>'; r.innerHTML = h; stg.insertBefore(r, stg.querySelector('.c-flash')); }
+      if (!sad && r) r.remove();
+    }
     if (e) { const b = document.createElement('i'); b.className = 'c-emo'; b.textContent = e[1]; el.appendChild(b); }
   };
   /* ciel de la carte : jour / crépuscule / nuit selon l'heure, et météo du jour (clair, pluie, brume, vent) */
@@ -71,5 +79,9 @@
     for (let i = 0; i < n; i++) p += '<i class="amb amb-' + kind + '" style="--x:' + Math.round(R() * 100) + '%;--y:' + Math.round(R() * 100) + '%;--d:' + (wk === 'rain' ? .7 + R() * .6 : 3 + R() * 6).toFixed(2) + 's;--l:-' + (R() * 6).toFixed(1) + 's;--s:' + (0.6 + R()).toFixed(2) + ';--c:#e0f2fe;--w:' + Math.round(R() * 60 - 20) + 'px"></i>';
     return '<div class="av-sky" data-tod="' + tod + '" data-wx="' + wk + '" aria-hidden="true">' + p + '</div>';
   };
+  /* économie : tout se met en pause quand la page est cachée ; mode léger si la batterie est faible */
+  const root = document.documentElement;
+  document.addEventListener('visibilitychange', () => root.classList.toggle('tp-paused', document.hidden));
+  try { if (navigator.getBattery) navigator.getBattery().then((b) => { const f = () => { if (!b.charging && b.level <= .2) root.classList.add('lite'); }; f(); b.addEventListener('levelchange', f); b.addEventListener('chargingchange', f); }); } catch (e) { /* batterie indisponible */ }
   window.TPAmb = { fam, html, fg, react, sky, FAMS };
 })();

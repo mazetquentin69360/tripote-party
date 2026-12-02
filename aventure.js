@@ -105,14 +105,14 @@
   const ICON = { scene: '🎬', funny: '😂', journal: '📖', manuscript: '📜', talk: '💬' };
   let typing = null;
   function tell(key, then) {
-    const st = D.story[key]; let i = 0, shot = '', full = null;
+    const st = D.story[key]; let i = 0, shot = '', full = null, shots = 0; const hist = [];
     const paper = st.type === 'journal' || st.type === 'manuscript';
     const calm = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (window.TPSet && TPSet.get('noAnim'));
     const stop = () => { clearInterval(typing); typing = null; };
     const done = () => { stop(); S.seen[key] = 1; save(); close(); draw(); music(); if (then) then(); };
     modal('av-story av-' + st.type + (paper ? ' av-paper' : ' av-cine'),
       (paper ? '' : '<div class="c-stage"><div class="c-cam"></div><div class="c-fx"></div><div class="c-cast"></div><div class="c-flash"></div></div><i class="c-bar t"></i><i class="c-bar b"></i>') +
-      '<h3>' + ICON[st.type] + ' ' + st.title + '</h3><div class="av-lines" role="log" aria-live="polite"></div><div class="av-btns"><button type="button" class="big ghost small" data-p>Passer</button><button type="button" class="big neon small" data-n>Suite ›</button></div>');
+      '<h3>' + ICON[st.type] + ' ' + st.title + '</h3><div class="av-lines" role="log" aria-live="polite"></div><div class="av-btns"><button type="button" class="big ghost small" data-h aria-label="Historique des dialogues">📜</button><button type="button" class="big ghost small" data-p>Passer</button><button type="button" class="big neon small" data-n>Suite ›</button></div>');
     const q = (s) => box.querySelector(s), lines = q('.av-lines');
     const setShot = (k, ashN) => {
       if (paper || k === shot) return; shot = k;
@@ -121,7 +121,7 @@
       { const stg = q('.c-stage'), f = ch.id >= 3 && window.TPAmb ? window.TPAmb.fam(k) : null; if (f) stg.dataset.fam = f; else delete stg.dataset.fam;
         let fgEl = stg.querySelector('.c-fg'); if (!fgEl) { fgEl = document.createElement('div'); fgEl.className = 'c-fg'; stg.insertBefore(fgEl, stg.querySelector('.c-flash')); }
         fgEl.innerHTML = f && !calm ? window.TPAmb.fg(k) + '<i class="c-rays"></i>' : ''; }
-      cam.classList.remove('go'); void cam.offsetWidth; cam.classList.add('go');
+      cam.classList.remove('go', 'cv0', 'cv1', 'cv2', 'cv3'); void cam.offsetWidth; cam.classList.add('go', 'cv' + (shots++ % 4));
     };
     /* les deux derniers personnages restent en scène, celui qui parle est mis en avant */
     const actor = (who) => {
@@ -152,6 +152,9 @@
       /* carte titre plein écran : ['!', 'TITRE', 'sous-titre'] (touche pour continuer) */
       if (l[0] === '!') { const stg = q('.c-stage'); if (stg) { const t = document.createElement('div'); t.className = 'c-title'; t.innerHTML = '<h2></h2><p></p>'; t.firstChild.textContent = l[1]; t.lastChild.textContent = l[2] || ''; stg.appendChild(t); } lines.innerHTML = ''; actor(null); if (window.TPCine && TPCine.blip) TPCine.blip('nar'); label(); return; }
       const who = l[0], c = D.cast[who] || D.cast.nar, nar = who === 'nar';
+      hist.push([nar ? '' : c[0], l[1]]);
+      { const role = window.TPAvMusic && TPAvMusic.role ? TPAvMusic.role(key) : null, sg = q('.c-stage');
+        if (sg) { sg.classList.toggle('beat', role === 'tension' || role === 'triomphe'); sg.classList.toggle('c-last', i >= st.lines.length); if (role === 'tension' && i >= st.lines.length && !calm) { sg.className = sg.className.replace(/\s*\bcfx-\S+/g, ''); sg.classList.add('cfx-slow'); } } }
       if (paper) lines.insertAdjacentHTML('beforeend', '<p class="av-nar"></p>');
       else { lines.innerHTML = nar ? '<p class="av-nar"></p>' : '<div class="av-say w-' + who + '"><b>' + c[0] + '</b><p></p></div>'; actor(nar ? null : who); if (!nar && !calm && window.TPAmb) { const stg = q('.c-stage'); TPAmb.react(q('.c-cast [data-who="' + who + '"]'), l[1], l[2], stg && stg.dataset.fam, st.type); } }
       if (l[2] && !calm) { const m = q('.c-stage'); if (m) { m.className = m.className.replace(/\s*\bcfx-\S+/g, ''); void m.offsetWidth; m.classList.add('cfx-' + l[2]); } }
@@ -162,6 +165,12 @@
     if (!paper) { const s0 = st.lines[0] && st.lines[0][0] === '@' ? st.lines[0] : null; setShot(s0 ? s0[1] : st.bg || 'day', s0 ? s0[2] : st.ash); q('.c-stage').onclick = next; lines.onclick = next; }
     q('[data-n]').onclick = next;
     q('[data-p]').onclick = done;
+    q('[data-h]').onclick = () => {
+      let h = box.querySelector('.av-hist'); if (h) { h.remove(); return; }
+      h = document.createElement('div'); h.className = 'av-hist'; h.innerHTML = '<h4>📜 Dialogues</h4>' + (hist.slice(0, -1).map((x) => '<p>' + (x[0] ? '<b></b> ' : '<i></i> ') + '</p>').join('') || '<p><i>Rien encore.</i></p>');
+      hist.slice(0, -1).forEach((x, k) => { const p = h.querySelectorAll('p')[k]; if (p) { if (x[0]) p.querySelector('b').textContent = x[0] + ' :'; p.appendChild(document.createTextNode(x[1])); } });
+      h.onclick = () => h.remove(); box.querySelector('.av-sheet').appendChild(h); h.scrollTop = h.scrollHeight;
+    };
     step();
   }
 
@@ -193,6 +202,7 @@
       '<div class="av-map"><div class="av-land" style="height:' + (H + top) + 'px">' + window.TPLand.build(ch.theme, pos.map((p, i) => ({ x: p.x, y: p.y + top, id: list[i].id })), root.clientWidth || window.innerWidth, H + top) + (won ? (nx ? '<button type="button" class="av-soon av-nextch" data-ch="' + (ci + 1) + '">⛵ ' + label(nx) + ' : ' + nx.name + ' ›</button>' : '<p class="av-soon">⛵ Chapitre ' + (D.chapters.filter((c) => !c.label).length + 1) + ' : ' + D.next + '<br><small>Bientôt</small></p>') : '') + '<div class="av-track" style="height:' + H + 'px"><svg class="av-paths" viewBox="0 0 400 ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + paths + '</svg>' + nodes + '</div></div></div>';
     root.classList.toggle('av-v2', ch.id >= 3);
     if (ch.id >= 3) { const land = root.querySelector('.av-land'); if (land) land.insertAdjacentHTML('afterbegin', '<div class="av-amb" aria-hidden="true"></div><div class="av-vig" aria-hidden="true"></div>' + (window.TPAmb ? TPAmb.sky() : '')); }
+    if (window.TPCarte) TPCarte.enhance(root, ch);
     const m2 = root.querySelector('.av-map');
     if (keep != null) m2.scrollTop = keep;
     else { const next = root.querySelector('.av-node.trial.new, .av-node.boss.new') || root.querySelector('.av-node.new'); if (next) requestAnimationFrame(() => { m2.scrollTop = next.offsetTop + (won ? 80 : 0) - m2.clientHeight * .55; }); }
@@ -482,10 +492,9 @@
     box.querySelector('[data-go1]').onclick = () => {
       close();
       const queue = [];
-      if (first) (n.after || []).forEach((k) => queue.push(k));
-      if (first) (n.then || []).forEach((k) => { if (!S.seen[k]) queue.push(k); });
-      const play = () => { const k = queue.shift(); if (k) tell(k, play); };
-      play();
+      const go2 = () => { if (first) (n.after || []).forEach((k) => queue.push(k)); if (first) (n.then || []).forEach((k) => { if (!S.seen[k]) queue.push(k); }); const play2 = () => { const k = queue.shift(); if (k) tell(k, play2); }; play2(); };
+      if (first && isEnd(n) && ch.id >= 3 && window.TPCinema) { const tr = ch.nodes.filter((x) => x.kind !== 'story'); TPCinema.chapterEnd({ id: ch.id, name: ch.name, stone: ch.stone, trials: tr.filter((x) => S.done[x.id]).length, seals: seals(), scenes: Object.keys(S.seen).filter((k) => S.seen[k]).length }, go2); return; }
+      go2();
     };
   }
 
@@ -510,7 +519,7 @@
   function leave() { window.TPLiar.stop(); window.TPPlafond.stop(); window.TPDanse.stop(); window.TPCour.stop(); window.TPMise.stop(); window.TPGros.stop(); board(); close(); M = null; window.TPApp.show('home'); }
 
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#btn-adv')) { if (D.locked) window.TPToast('🔒 Le Mode Aventure ouvre bientôt'); else if (window.TPApp.ready()) { const m = $('#adv .av-map'); if (m) m.remove(); latest(); open(); } return; }
+    if (e.target.closest('#btn-adv')) { if (D.locked) window.TPToast('🔒 Le Mode Aventure ouvre bientôt'); else if (window.TPApp.ready()) { const go = () => { const m = $('#adv .av-map'); if (m) m.remove(); latest(); open(); }; if (window.TPCinema) TPCinema.opening(go); else go(); } return; }
     const c = e.target.closest('#adv [data-ch]'); if (c) { if (!c.disabled) goChapter(+c.dataset.ch); return; }
     const a = e.target.closest('#adv [data-av]'); if (a) { if (a.dataset.av === 'home') leave(); else camp(); return; }
     const b = e.target.closest('#adv [data-node]'); if (!b) return;
