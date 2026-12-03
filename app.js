@@ -1,6 +1,6 @@
 /* Tripote Party – interface. Étape 1 : profil, salon, table, bots. (Jeu en ligne : étape suivante.) */
 (function () {
-  const VERSION = '2.17';
+  const VERSION = '2.18';
   const $ = (s) => document.querySelector(s);
   const PS = (k) => (window.TPSet ? TPSet.get(k) : undefined);
   const vib = (p, kind) => window.TPSet && TPSet.vibrate(p, kind);
@@ -898,9 +898,12 @@
         '<div class="pb"><button class="pbtn" type="button" data-pos="lo"' + (can(sel, 'lo') ? '' : ' disabled') + '>◀ La plus basse</button><button class="pbtn" type="button" data-pos="hi"' + (can(sel, 'hi') ? '' : ' disabled') + '>La plus haute ▶</button></div></div>';
     }
     // centre : cartes posées sur la table, bien au milieu de la zone libre
-    const total = G.center.length, traces = !!(G.opts && G.opts.deal === 0) || !!(room && room.adv && room.adv.opts.deal === 0), cols = traces ? 6 : Math.max(1, Math.ceil(total / 2)), rowsC = traces ? Math.max(1, Math.ceil(total / cols)) : total > cols ? 2 : 1;
+    const total = G.center.length, traces = !!(G.opts && G.opts.deal === 0) || !!(room && room.adv && room.adv.opts.deal === 0); let cols = traces ? 6 : Math.max(1, Math.ceil(total / 2)), rowsC = traces ? Math.max(1, Math.ceil(total / cols)) : total > cols ? 2 : 1;
     const zTop = 6 + zoneH + 14, zH = fh - zTop - 12, LAB = 30;
-    const cw = Math.max(G.teams && fh < 460 ? 26 : 34, Math.min(fw * 0.84 / cols - 6, (zH - LAB) / rowsC / 1.4 - 8, 62)), ch = cw * 1.4;
+    const minCw = G.teams && fh < 460 ? 26 : 34, fitCw = (cl_, rw_) => Math.min(fw * 0.84 / cl_ - 6, (zH - LAB) / rw_ / 1.4 - 8, 62);
+    /* beaucoup de cartes au milieu (ex. L'Alignement) : plus de rangées pour que tout tienne à l'écran */
+    for (let r = rowsC; !traces && r <= 8 && cols * (Math.max(minCw, fitCw(cols, rowsC)) + 6) - 6 > fw - 8; r++) { rowsC = r; cols = Math.max(1, Math.ceil(total / r)); }
+    const cw = Math.max(cols * (minCw + 6) - 6 > fw - 8 ? 22 : minCw, fitCw(cols, rowsC)), ch = cw * 1.4;
     const gx = cols * (cw + 6) - 6, gy = rowsC * (ch + 6) - 6, x0c = fw / 2 - gx / 2, y0c = zTop + LAB + Math.max(0, (zH - LAB - gy) / 2);
     html += '<div class="zlab" style="left:' + fw / 2 + 'px;top:' + (y0c - 28) + 'px">Cartes du milieu</div>';
     if (seats.dataset.h !== html) { seats.innerHTML = html; seats.dataset.h = html; }
